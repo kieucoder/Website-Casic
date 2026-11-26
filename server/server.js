@@ -1,0 +1,698 @@
+/* ==========================================================================
+   CASIC.VN — Work Appointment Booking Backend & Static Server (server/server.js)
+   - Serves entire CASIC website + full REST API on http://127.0.0.1:3000
+   - SQLite Database (node:sqlite) + Real RFC 5321 SMTP Mailer + 24h Reminder
+   - Atomic double-booking protection & 5-minute temporary slot hold mechanism
+   ========================================================================== */
+
+'use strict';
+
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const { loadEnv } = require('./env');
+loadEnv();
+
+const { initDatabase } = require('./db');
+const mailer = require('./mailer');
+const { runReminderCycle } = require('./reminder-worker');
+
+const PROJECT_ROOT = path.resolve(__dirname, '..');
+const UPLOADS_DIR = path.join(__dirname, 'uploads');
+fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.pdf': 'application/pdf',
+  '.txt': 'text/plain; charset=utf-8',
+  '.doc': 'application/msword',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+};
+
+const ALLOWED_ATTACH_EXT = new Set(['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.png', '.jpg', '.jpeg', '.txt']);
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5MB
+
+function getAdminKey() {
+  return (process.env.ADMIN_ACCESS_KEY || 'CASIC-ADMIN-2026').trim();
+}
+
+function sendJson(res, statusCode, payload) {
+  const body = JSON.stringify(payload);
+  res.writeHead(statusCode, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Key'
+  });
+  res.end(body);
+}
+
+function readJsonBody(req, maxBytes = 8 * 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    req.on('data', (chunk) => {
+      total += chunk.length;
+      if (total > maxBytes) {
+        reject(Object.assign(new Error('Dữ liệu gửi lên vượt quá giới hạn cho phép (tối đa 5MB tệp đính kèm).'), { statusCode: 413 }));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      const raw = Buffer.concat(chunks).toString('utf8').trim();
+      if (!raw) return resolve({});
+      try {
+        resolve(JSON.parse(raw));
+      } catch {
+        reject(Object.assign(new Error('Định dạng JSON không hợp lệ.'), { statusCode: 400 }));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || '').trim());
+}
+
+function isValidPhone(phone) {
+  const digits = String(phone || '').replace(/[\s().+-]/g, '');
+  return digits.length >= 9 && digits.length <= 15 && /^\d+$/.test(digits);
+}
+
+function saveBase64Attachment(att) {
+  if (!att || !att.dataBase64 || !att.name) return { name: '', path: '', size: 0 };
+  const origName = path.basename(String(att.name)).replace(/[^\w.\-\u00C0-\u1EF9\s]/g, '_').slice(0, 120);
+  const ext = path.extname(origName).toLowerCase();
+  if (!ALLOWED_ATTACH_EXT.has(ext)) {
+    throw Object.assign(new Error(`Định dạng tệp "${ext || 'không xác định'}" không được hỗ trợ. Chỉ chấp nhận PDF, Word, Excel, PowerPoint, ảnh hoặc TXT.`), { statusCode: 400 });
+  }
+  const cleanB64 = String(att.dataBase64).replace(/^data:[^;]+;base64,/, '');
+  const buf = Buffer.from(cleanB64, 'base64');
+  if (buf.length > MAX_UPLOAD_BYTES) {
+    throw Object.assign(new Error('Tài liệu đính kèm vượt quá 5MB.'), { statusCode: 400 });
+  }
+  const storedName = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
+  const fullPath = path.join(UPLOADS_DIR, storedName);
+  fs.writeFileSync(fullPath, buf);
+  return { name: origName, path: fullPath, storedName, size: buf.length };
+}
+
+function checkAdminAuth(req, res) {
+  const key = (req.headers['x-admin-key'] || '').trim();
+  if (!key || key !== getAdminKey()) {
+    sendJson(res, 401, { ok: false, error: 'Chưa xác thực quản trị viên. Vui lòng nhập đúng mã truy cập quản trị.' });
+    return false;
+  }
+  return true;
+}
+
+function createAppServer(options = {}) {
+  const store = initDatabase(options.dbPath);
+
+  async function logAndSend(apptId, type, sendPromise) {
+    const res = await sendPromise;
+    store.recordNotificationLog({
+      appointmentId: apptId,
+      type,
+      recipient: res.recipient,
+      subject: res.subject,
+      preview: res.preview,
+      status: res.status,
+      error: res.error,
+      smtpResponse: res.smtpResponse
+    });
+    return {
+      type,
+      recipient: res.recipient,
+      status: res.status,
+      ok: res.ok,
+      configured: res.configured,
+      error: res.error || '',
+      setupGuide: res.setupGuide || ''
+    };
+  }
+
+  function serveStatic(req, res, pathname) {
+    let relPath = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+    relPath = decodeURIComponent(relPath);
+    const resolved = path.resolve(PROJECT_ROOT, relPath);
+    if (!resolved.startsWith(PROJECT_ROOT)) {
+      res.writeHead(403);
+      res.end('Forbidden');
+      return;
+    }
+    // Block direct access to server/, .env, database files
+    const normRel = relPath.replace(/\\/g, '/').toLowerCase();
+    if (normRel.startsWith('server/') || normRel === '.env' || normRel.endsWith('.db')) {
+      res.writeHead(403);
+      res.end('Forbidden');
+      return;
+    }
+
+    fs.stat(resolved, (err, st) => {
+      if (err || !st.isFile()) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('404 Not Found: ' + pathname);
+        return;
+      }
+      const ext = path.extname(resolved).toLowerCase();
+      res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+      fs.createReadStream(resolved).pipe(res);
+    });
+  }
+
+  const server = http.createServer(async (req, res) => {
+    const urlObj = new URL(req.url || '/', `http://${req.headers.host || '127.0.0.1'}`);
+    const pathname = urlObj.pathname;
+    const method = (req.method || 'GET').toUpperCase();
+
+    if (method === 'OPTIONS') {
+      res.writeHead(204, {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Key'
+      });
+      res.end();
+      return;
+    }
+
+    try {
+      // ---------------------- PUBLIC BOOKING API ----------------------
+      if (pathname === '/api/health' && method === 'GET') {
+        const smtp = mailer.getSmtpConfig();
+        return sendJson(res, 200, {
+          ok: true,
+          database: 'sqlite (node:sqlite)',
+          smtpConfigured: smtp.configured,
+          smtpHost: smtp.host || null,
+          smtpMissing: smtp.missing,
+          smtpSetupGuide: smtp.setupGuide
+        });
+      }
+
+      if (pathname === '/api/booking/bootstrap' && method === 'GET') {
+        const smtp = mailer.getSmtpConfig();
+        return sendJson(res, 200, {
+          ok: true,
+          services: store.getServices(),
+          locations: store.getLocations(),
+          settings: store.getSettings(),
+          smtp: {
+            configured: smtp.configured,
+            missing: smtp.missing,
+            setupGuide: smtp.setupGuide
+          }
+        });
+      }
+
+      if (pathname === '/api/booking/calendar' && method === 'GET') {
+        const monthParam = urlObj.searchParams.get('month') || '';
+        const serviceId = urlObj.searchParams.get('service_id') || 'srv-ip';
+        const m = monthParam.match(/^(\d{4})-(\d{2})$/);
+        const now = new Date();
+        const year = m ? parseInt(m[1], 10) : now.getFullYear();
+        const month = m ? parseInt(m[2], 10) : now.getMonth() + 1;
+        if (month < 1 || month > 12) {
+          return sendJson(res, 400, { ok: false, error: 'Tham số month phải có định dạng YYYY-MM.' });
+        }
+        return sendJson(res, 200, Object.assign({ ok: true }, store.getMonthCalendar({ year, month, serviceId })));
+      }
+
+      if (pathname === '/api/booking/slots' && method === 'GET') {
+        const date = urlObj.searchParams.get('date') || '';
+        const serviceId = urlObj.searchParams.get('service_id') || 'srv-ip';
+        const holdToken = urlObj.searchParams.get('hold_token') || '';
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+          return sendJson(res, 400, { ok: false, error: 'Ngày không hợp lệ (định dạng YYYY-MM-DD).' });
+        }
+        return sendJson(res, 200, Object.assign({ ok: true }, store.getDaySlots({ date, serviceId, holdToken })));
+      }
+
+      if (pathname === '/api/booking/hold' && method === 'POST') {
+        const body = await readJsonBody(req);
+        if (!body.service_id || !/^\d{4}-\d{2}-\d{2}$/.test(body.appointment_date || '') || !/^\d{2}:\d{2}$/.test(body.start_time || '')) {
+          return sendJson(res, 400, { ok: false, error: 'Thiếu thông tin dịch vụ, ngày hoặc khung giờ.' });
+        }
+        const result = store.createOrRefreshHold({
+          serviceId: body.service_id,
+          locationId: body.location_id,
+          date: body.appointment_date,
+          startTime: body.start_time,
+          existingToken: body.hold_token || ''
+        });
+        return sendJson(res, result.ok ? 200 : result.status || 409, result);
+      }
+
+      const holdDelMatch = pathname.match(/^\/api\/booking\/hold\/([a-zA-Z0-9_-]+)$/);
+      if (holdDelMatch && method === 'DELETE') {
+        store.releaseHold(holdDelMatch[1]);
+        return sendJson(res, 200, { ok: true });
+      }
+
+      // Create Appointment + Fire Email 1 (CASIC) & Email 2 (Customer)
+      if (pathname === '/api/appointments' && method === 'POST') {
+        const body = await readJsonBody(req);
+        const errors = [];
+        if (!body.service_id) errors.push('Vui lòng chọn dịch vụ.');
+        if (!body.location_id) errors.push('Vui lòng chọn cơ sở CASIC.');
+        if (!['IN_PERSON', 'ONLINE'].includes(body.meeting_mode)) errors.push('Hình thức làm việc không hợp lệ.');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(body.appointment_date || '')) errors.push('Ngày hẹn không hợp lệ.');
+        if (!/^\d{2}:\d{2}$/.test(body.start_time || '')) errors.push('Khung giờ không hợp lệ.');
+        if (!String(body.customer_name || '').trim() || String(body.customer_name).trim().length < 2) errors.push('Vui lòng nhập họ và tên đầy đủ.');
+        if (!isValidEmail(body.customer_email)) errors.push('Địa chỉ email không hợp lệ.');
+        if (!isValidPhone(body.customer_phone)) errors.push('Số điện thoại không hợp lệ (cần 9–15 chữ số).');
+
+        if (errors.length > 0) {
+          return sendJson(res, 400, { ok: false, error: errors[0], errors });
+        }
+
+        const savedAtt = saveBase64Attachment(body.attachment);
+        const created = store.createAppointment({
+          service_id: body.service_id,
+          location_id: body.location_id,
+          meeting_mode: body.meeting_mode,
+          appointment_date: body.appointment_date,
+          start_time: body.start_time,
+          hold_token: body.hold_token || '',
+          customer_name: String(body.customer_name).trim(),
+          customer_email: String(body.customer_email).trim(),
+          customer_phone: String(body.customer_phone).trim(),
+          organization: String(body.organization || '').trim(),
+          job_title: String(body.job_title || '').trim(),
+          attendees_count: body.attendees_count || 1,
+          topic_content: String(body.topic_content).trim(),
+          attachment_name: savedAtt.name,
+          attachment_path: savedAtt.path,
+          attachment_size: savedAtt.size
+        });
+
+        if (!created.ok) {
+          if (savedAtt.path && fs.existsSync(savedAtt.path)) fs.unlinkSync(savedAtt.path);
+          return sendJson(res, created.status || 409, created);
+        }
+
+        const appt = created.appointment;
+        // Fire EMAIL 1 (CASIC) & EMAIL 2 (Customer) honestly
+        const [emailToCasic, emailToCustomer] = await Promise.all([
+          logAndSend(appt.id, 'CASIC_NEW', mailer.sendEmail1ToCasic(appt)),
+          logAndSend(appt.id, 'CUSTOMER_RECEIVED', mailer.sendEmail2ToCustomerReceived(appt))
+        ]);
+
+        const freshAppt = store.getAppointmentById(appt.id);
+        return sendJson(res, 201, {
+          ok: true,
+          appointment: freshAppt,
+          emailDelivery: {
+            smtpConfigured: mailer.getSmtpConfig().configured,
+            casic: emailToCasic,
+            customer: emailToCustomer,
+            setupGuide: mailer.getSmtpConfig().setupGuide
+          }
+        });
+      }
+
+      // Customer Appointment Lookup
+      if (pathname === '/api/appointments/lookup' && method === 'GET') {
+        const code = (urlObj.searchParams.get('code') || '').trim();
+        const contact = (urlObj.searchParams.get('contact') || '').trim().toLowerCase();
+        if (!code) {
+          return sendJson(res, 400, { ok: false, error: 'Vui lòng nhập mã lịch hẹn (ví dụ: CASIC-2026-00001).' });
+        }
+        const appt = store.getAppointmentByCode(code);
+        if (!appt) {
+          return sendJson(res, 404, { ok: false, error: `Không tìm thấy lịch hẹn với mã "${code}".` });
+        }
+        if (contact) {
+          const phoneClean = appt.customer_phone.replace(/\D/g, '');
+          const contactDigits = contact.replace(/\D/g, '');
+          const emailMatch = appt.customer_email.toLowerCase() === contact;
+          const phoneMatch = contactDigits.length >= 6 && phoneClean.includes(contactDigits);
+          if (!emailMatch && !phoneMatch) {
+            return sendJson(res, 403, { ok: false, error: 'Email hoặc số điện thoại đối chiếu không khớp với mã lịch hẹn.' });
+          }
+        }
+        // Strip internal staff notes from public lookup response
+        const pub = Object.assign({}, appt, { internal_notes: undefined, attachment_path: undefined });
+        return sendJson(res, 200, { ok: true, appointment: pub });
+      }
+
+      // Customer "My Appointments" Lookup (by email/phone or browser-saved codes)
+      if (pathname === '/api/appointments/mine' && method === 'GET') {
+        const contact = (urlObj.searchParams.get('contact') || '').trim();
+        const codesRaw = (urlObj.searchParams.get('codes') || '').trim();
+        const codes = codesRaw ? codesRaw.split(',').map((s) => s.trim()).filter(Boolean) : [];
+        const items = store.findAppointmentsByContactOrCodes({ contact, codes }).map((appt) =>
+          Object.assign({}, appt, { internal_notes: undefined, attachment_path: undefined })
+        );
+        return sendJson(res, 200, { ok: true, appointments: items });
+      }
+
+      // Customer Self-Reschedule (Enforces CASIC 4-hour rule + Atomic DB conflict check)
+      const custReschedMatch = pathname.match(/^\/api\/appointments\/([A-Za-z0-9-]+)\/reschedule$/);
+      if (custReschedMatch && method === 'POST') {
+        const code = custReschedMatch[1];
+        const body = await readJsonBody(req);
+        const appt = store.getAppointmentByCode(code);
+        if (!appt) return sendJson(res, 404, { ok: false, error: 'Không tìm thấy lịch hẹn.' });
+
+        const contact = String(body.contact || '').trim().toLowerCase();
+        const phoneClean = appt.customer_phone.replace(/\D/g, '');
+        const contactDigits = contact.replace(/\D/g, '');
+        const verified = contact && (appt.customer_email.toLowerCase() === contact || (contactDigits.length >= 6 && phoneClean.includes(contactDigits)));
+        if (!verified) {
+          return sendJson(res, 403, { ok: false, error: 'Vui lòng xác thực đúng Email hoặc Số điện thoại đã đăng ký để đổi lịch.' });
+        }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(body.appointment_date || '') || !/^\d{2}:\d{2}$/.test(body.start_time || '')) {
+          return sendJson(res, 400, { ok: false, error: 'Vui lòng chọn ngày và khung giờ mới hợp lệ.' });
+        }
+
+        const updated = store.rescheduleAppointmentByCustomer(appt.id, {
+          appointment_date: body.appointment_date,
+          start_time: body.start_time,
+          hold_token: body.hold_token || ''
+        });
+        if (!updated.ok) return sendJson(res, updated.status || 400, updated);
+
+        const [emailCasic, emailCust] = await Promise.all([
+          logAndSend(appt.id, 'CASIC_NEW', mailer.sendEmail1ToCasic(updated.appointment)),
+          logAndSend(appt.id, 'CUSTOMER_RESCHEDULED', mailer.sendEmail4StatusChange(updated.appointment, 'RESCHEDULE'))
+        ]);
+        const pub = Object.assign({}, store.getAppointmentById(appt.id), { internal_notes: undefined, attachment_path: undefined });
+        return sendJson(res, 200, {
+          ok: true,
+          appointment: pub,
+          emailDelivery: { smtpConfigured: mailer.getSmtpConfig().configured, casic: emailCasic, customer: emailCust }
+        });
+      }
+
+      // Valid Customer Cancellation (Enforces CASIC 4-hour rule) + Fire Email 4
+      const custCancelMatch = pathname.match(/^\/api\/appointments\/([A-Za-z0-9-]+)\/cancel$/);
+      if (custCancelMatch && method === 'POST') {
+        const code = custCancelMatch[1];
+        const body = await readJsonBody(req);
+        const appt = store.getAppointmentByCode(code);
+        if (!appt) return sendJson(res, 404, { ok: false, error: 'Không tìm thấy lịch hẹn.' });
+
+        const contact = String(body.contact || '').trim().toLowerCase();
+        const phoneClean = appt.customer_phone.replace(/\D/g, '');
+        const contactDigits = contact.replace(/\D/g, '');
+        const verified = contact && (appt.customer_email.toLowerCase() === contact || (contactDigits.length >= 6 && phoneClean.includes(contactDigits)));
+        if (!verified) {
+          return sendJson(res, 403, { ok: false, error: 'Vui lòng nhập đúng Email hoặc Số điện thoại đã đăng ký để xác thực hủy lịch.' });
+        }
+        if (['CANCELLED', 'COMPLETED', 'REJECTED'].includes(appt.status)) {
+          return sendJson(res, 400, { ok: false, error: 'Lịch hẹn này đã kết thúc hoặc đã được hủy trước đó.' });
+        }
+        if (store.getHoursUntilAppointment(appt.appointment_date, appt.start_time) < 4) {
+          return sendJson(res, 400, {
+            ok: false,
+            error: 'Theo quy định của CASIC, chỉ được hủy lịch hẹn trước giờ hẹn tối thiểu 4 giờ. Vui lòng liên hệ Hotline 02923 824 031 để được hỗ trợ.'
+          });
+        }
+
+        const updated = store.updateAppointmentStatus(appt.id, {
+          status: 'CANCELLED',
+          reason: String(body.reason || 'Khách hàng chủ động hủy lịch hẹn qua cổng Lịch hẹn của tôi CASIC.VN.').trim()
+        });
+        const emailResult = await logAndSend(appt.id, 'CUSTOMER_CANCELLED', mailer.sendEmail4StatusChange(updated.appointment, 'CANCEL'));
+        const pub = Object.assign({}, store.getAppointmentById(appt.id), { internal_notes: undefined, attachment_path: undefined });
+        return sendJson(res, 200, { ok: true, appointment: pub, emailDelivery: emailResult });
+      }
+
+      // Event Participation Registration (Floating Popup Modal)
+      if (pathname === '/api/events/register' && method === 'POST') {
+        const body = await readJsonBody(req);
+        const errors = [];
+        if (!String(body.full_name || '').trim() || String(body.full_name).trim().length < 2) {
+          errors.push('Vui lòng nhập họ và tên đầy đủ.');
+        }
+        if (!['Nam', 'Nữ', 'Khác'].includes(String(body.gender || '').trim())) {
+          errors.push('Vui lòng chọn giới tính.');
+        }
+        if (!isValidPhone(body.phone)) {
+          errors.push('Số điện thoại không hợp lệ (cần 9–15 chữ số).');
+        }
+        if (!isValidEmail(body.email)) {
+          errors.push('Địa chỉ email không hợp lệ.');
+        }
+        if (!String(body.participant_type || '').trim()) {
+          errors.push('Vui lòng chọn đối tượng tham gia.');
+        }
+        if (!String(body.organization || '').trim() || String(body.organization).trim().length < 2) {
+          errors.push('Vui lòng nhập tên đơn vị công tác / học tập.');
+        }
+        if (errors.length > 0) {
+          return sendJson(res, 400, { ok: false, error: errors[0], errors });
+        }
+
+        const reg = store.createEventRegistration(body);
+        const [toCasic, toAttendee] = await Promise.all([
+          mailer.sendEventRegistrationToCasic(reg),
+          mailer.sendEventRegistrationToAttendee(reg)
+        ]);
+        return sendJson(res, 201, {
+          ok: true,
+          registration: reg,
+          emailDelivery: {
+            smtpConfigured: mailer.getSmtpConfig().configured,
+            casic: { status: toCasic.status, ok: toCasic.ok, recipient: toCasic.recipient, error: toCasic.error || '' },
+            attendee: { status: toAttendee.status, ok: toAttendee.ok, recipient: toAttendee.recipient, error: toAttendee.error || '' }
+          }
+        });
+      }
+
+      if (pathname === '/api/admin/event-registrations' && method === 'GET') {
+        if (!checkAdminAuth(req, res)) return;
+        return sendJson(res, 200, { ok: true, registrations: store.listEventRegistrations() });
+      }
+
+      // ---------------------- ADMIN MANAGEMENT API ----------------------
+      if (pathname === '/api/admin/auth' && method === 'POST') {
+        const body = await readJsonBody(req);
+        if (String(body.accessKey || '').trim() === getAdminKey()) {
+          return sendJson(res, 200, { ok: true });
+        }
+        return sendJson(res, 401, { ok: false, error: 'Mã truy cập quản trị không chính xác.' });
+      }
+
+      if (pathname === '/api/admin/dashboard' && method === 'GET') {
+        if (!checkAdminAuth(req, res)) return;
+        const smtp = mailer.getSmtpConfig();
+        return sendJson(res, 200, {
+          ok: true,
+          stats: store.getDashboardStats(),
+          services: store.getServices(),
+          locations: store.getLocations(),
+          staff: store.getStaff(),
+          settings: store.getSettings(),
+          smtp: {
+            configured: smtp.configured,
+            host: smtp.host,
+            port: smtp.port,
+            mailFrom: smtp.mailFrom,
+            casicEmail: smtp.casicEmail,
+            missing: smtp.missing,
+            setupGuide: smtp.setupGuide
+          }
+        });
+      }
+
+      if (pathname === '/api/admin/appointments' && method === 'GET') {
+        if (!checkAdminAuth(req, res)) return;
+        const items = store.listAppointments({
+          status: urlObj.searchParams.get('status') || 'ALL',
+          service_id: urlObj.searchParams.get('service_id') || 'ALL',
+          location_id: urlObj.searchParams.get('location_id') || 'ALL',
+          staff_id: urlObj.searchParams.get('staff_id') || 'ALL',
+          from: urlObj.searchParams.get('from') || '',
+          to: urlObj.searchParams.get('to') || '',
+          q: urlObj.searchParams.get('q') || ''
+        });
+        return sendJson(res, 200, { ok: true, appointments: items, stats: store.getDashboardStats() });
+      }
+
+      const adminDetailMatch = pathname.match(/^\/api\/admin\/appointments\/(\d+)$/);
+      if (adminDetailMatch && method === 'GET') {
+        if (!checkAdminAuth(req, res)) return;
+        const appt = store.getAppointmentById(adminDetailMatch[1]);
+        if (!appt) return sendJson(res, 404, { ok: false, error: 'Không tìm thấy lịch hẹn.' });
+        return sendJson(res, 200, { ok: true, appointment: appt });
+      }
+
+      if (adminDetailMatch && method === 'PATCH') {
+        if (!checkAdminAuth(req, res)) return;
+        const body = await readJsonBody(req);
+        const upd = store.updateAppointmentStatus(adminDetailMatch[1], {
+          assigned_staff_id: body.assigned_staff_id,
+          internal_notes: body.internal_notes,
+          meeting_link: body.meeting_link,
+          meeting_instructions: body.meeting_instructions
+        });
+        return sendJson(res, upd.ok ? 200 : upd.status || 400, upd);
+      }
+
+      const adminActionMatch = pathname.match(/^\/api\/admin\/appointments\/(\d+)\/(confirm|reject|reschedule|complete|cancel)$/);
+      if (adminActionMatch && method === 'POST') {
+        if (!checkAdminAuth(req, res)) return;
+        const apptId = adminActionMatch[1];
+        const action = adminActionMatch[2];
+        const body = await readJsonBody(req);
+
+        if (action === 'confirm') {
+          const resConf = store.confirmAppointment(apptId, {
+            assigned_staff_id: body.assigned_staff_id,
+            meeting_link: body.meeting_link,
+            meeting_instructions: body.meeting_instructions,
+            internal_notes: body.internal_notes
+          });
+          if (!resConf.ok) return sendJson(res, resConf.status || 409, resConf);
+          const emailRes = await logAndSend(resConf.appointment.id, 'CUSTOMER_CONFIRMED', mailer.sendEmail3OfficialConfirmed(resConf.appointment));
+          return sendJson(res, 200, {
+            ok: true,
+            appointment: store.getAppointmentById(apptId),
+            emailDelivery: emailRes
+          });
+        }
+
+        if (action === 'reject') {
+          const upd = store.updateAppointmentStatus(apptId, {
+            status: 'REJECTED',
+            reason: String(body.reason || 'Khung giờ không phù hợp lịch công tác chuyên môn.').trim(),
+            internal_notes: body.internal_notes
+          });
+          if (!upd.ok) return sendJson(res, upd.status || 400, upd);
+          const emailRes = await logAndSend(upd.appointment.id, 'CUSTOMER_REJECTED', mailer.sendEmail4StatusChange(upd.appointment, 'REJECT'));
+          return sendJson(res, 200, { ok: true, appointment: store.getAppointmentById(apptId), emailDelivery: emailRes });
+        }
+
+        if (action === 'reschedule') {
+          const upd = store.updateAppointmentStatus(apptId, {
+            status: 'RESCHEDULE_PROPOSED',
+            reason: String(body.reason || 'CASIC đề xuất điều chỉnh sang khung giờ thay thế.').trim(),
+            proposed_date: body.proposed_date || '',
+            proposed_start_time: body.proposed_start_time || '',
+            proposed_end_time: body.proposed_end_time || '',
+            internal_notes: body.internal_notes
+          });
+          if (!upd.ok) return sendJson(res, upd.status || 400, upd);
+          const emailRes = await logAndSend(upd.appointment.id, 'CUSTOMER_RESCHEDULED', mailer.sendEmail4StatusChange(upd.appointment, 'RESCHEDULE'));
+          return sendJson(res, 200, { ok: true, appointment: store.getAppointmentById(apptId), emailDelivery: emailRes });
+        }
+
+        if (action === 'cancel') {
+          const upd = store.updateAppointmentStatus(apptId, {
+            status: 'CANCELLED',
+            reason: String(body.reason || 'Hủy lịch bởi quản trị viên CASIC.').trim(),
+            internal_notes: body.internal_notes
+          });
+          if (!upd.ok) return sendJson(res, upd.status || 400, upd);
+          const emailRes = await logAndSend(upd.appointment.id, 'CUSTOMER_CANCELLED', mailer.sendEmail4StatusChange(upd.appointment, 'CANCEL'));
+          return sendJson(res, 200, { ok: true, appointment: store.getAppointmentById(apptId), emailDelivery: emailRes });
+        }
+
+        if (action === 'complete') {
+          const upd = store.updateAppointmentStatus(apptId, {
+            status: 'COMPLETED',
+            internal_notes: body.internal_notes
+          });
+          return sendJson(res, upd.ok ? 200 : upd.status || 400, upd);
+        }
+      }
+
+      if (pathname === '/api/admin/settings' && method === 'GET') {
+        if (!checkAdminAuth(req, res)) return;
+        return sendJson(res, 200, { ok: true, settings: store.getSettings() });
+      }
+
+      if (pathname === '/api/admin/settings' && method === 'PUT') {
+        if (!checkAdminAuth(req, res)) return;
+        const body = await readJsonBody(req);
+        const next = store.updateSettings(body);
+        return sendJson(res, 200, { ok: true, settings: next });
+      }
+
+      if (pathname === '/api/admin/reminders/run' && method === 'POST') {
+        if (!checkAdminAuth(req, res)) return;
+        const summary = await runReminderCycle(store);
+        return sendJson(res, 200, Object.assign({ ok: true }, summary));
+      }
+
+      // Download uploaded customer attachment (Admin verified)
+      const uploadMatch = pathname.match(/^\/api\/admin\/appointments\/(\d+)\/attachment$/);
+      if (uploadMatch && method === 'GET') {
+        // Allow key via header or query for browser download link
+        const qKey = urlObj.searchParams.get('key') || req.headers['x-admin-key'] || '';
+        if (qKey.trim() !== getAdminKey()) {
+          return sendJson(res, 401, { ok: false, error: 'Unauthorized' });
+        }
+        const appt = store.getAppointmentById(uploadMatch[1]);
+        if (!appt || !appt.attachment_path || !fs.existsSync(appt.attachment_path)) {
+          return sendJson(res, 404, { ok: false, error: 'Không có tệp đính kèm.' });
+        }
+        const ext = path.extname(appt.attachment_name || '').toLowerCase();
+        res.writeHead(200, {
+          'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+          'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(appt.attachment_name || 'attachment')}`
+        });
+        fs.createReadStream(appt.attachment_path).pipe(res);
+        return;
+      }
+
+      // Unknown API route
+      if (pathname.startsWith('/api/')) {
+        return sendJson(res, 404, { ok: false, error: 'API endpoint không tồn tại.' });
+      }
+
+      // Static Website Files
+      serveStatic(req, res, pathname);
+    } catch (err) {
+      console.error('[CASIC Server Error]', err);
+      sendJson(res, err.statusCode || 500, { ok: false, error: err.message || 'Lỗi xử lý máy chủ nội bộ.' });
+    }
+  });
+
+  // Periodic 24-hour reminder background scheduler (every 5 minutes)
+  let reminderTimer = null;
+  if (options.enableReminderInterval !== false) {
+    reminderTimer = setInterval(() => {
+      runReminderCycle(store).catch((e) => console.error('[CASIC Reminder]', e.message));
+    }, 5 * 60 * 1000);
+    if (reminderTimer.unref) reminderTimer.unref();
+  }
+
+  return { server, store, stop: () => { if (reminderTimer) clearInterval(reminderTimer); server.close(); } };
+}
+
+if (require.main === module) {
+  const PORT = parseInt(process.env.PORT || '3000', 10) || 3000;
+  const app = createAppServer();
+  app.server.listen(PORT, '127.0.0.1', () => {
+    const smtp = mailer.getSmtpConfig();
+    console.log(`[CASIC Booking Server] Đang chạy tại http://127.0.0.1:${PORT}`);
+    console.log(`[CASIC Booking Server] SQLite Database: ${app.store.dbPath}`);
+    console.log(`[CASIC Booking Server] Trang Đặt lịch: http://127.0.0.1:${PORT}/dat-lich.html`);
+    console.log(`[CASIC Booking Server] Trang Quản trị: http://127.0.0.1:${PORT}/quan-tri-lich-hen.html`);
+    if (!smtp.configured) {
+      console.warn(`[CASIC SMTP] CHƯA CẤU HÌNH (${smtp.missing.join(', ')}). Xem .env.example để cấu hình gửi email thực tế.`);
+    } else {
+      console.log(`[CASIC SMTP] Sẵn sàng gửi email qua ${smtp.host}:${smtp.port} -> CASIC: ${smtp.casicEmail}`);
+    }
+  });
+}
+
+module.exports = { createAppServer };

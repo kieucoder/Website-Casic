@@ -1,0 +1,514 @@
+<!-- ======================================================================
+     CASIC.VN — SHARED HEADER COMPONENT (components/header.html)
+     Thứ tự chuẩn (7 mục): Trang chủ | Giới thiệu | Hệ sinh thái | Dịch vụ | Tin tức | Giải pháp | Liên hệ
+     Cụm phải: [Button Đặt lịch làm việc] | [Chuông thông báo]
+     ====================================================================== -->
+<header class="site-header" id="siteHeader">
+  <div class="container header__inner">
+    <!-- Left: Official Logo -->
+    <a class="header__brand" href="{{ROOT}}index.html" data-home-anchor="#top"
+      aria-label="Trang chủ CASIC — Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ">
+      <img class="header__logo" src="{{ROOT}}image/logo-casic.png" alt="Logo CASIC — From Vision To Value" width="164"
+        height="38">
+    </a>
+
+    <!-- Center: 7 Evenly-Spaced Nav Links + Right: CTA Button & Notification Bell -->
+    <div class="header__right">
+      <nav class="primary-nav" aria-label="Điều hướng chính">
+        <ul class="primary-nav__list">
+          <!-- 1. TRANG CHỦ -->
+          <li class="primary-nav__item">
+            <a class="primary-nav__link" href="{{ROOT}}index.html" data-nav="home" data-home-anchor="#top">Trang chủ</a>
+          </li>
+
+          <!-- 2. GIỚI THIỆU -->
+          <li class="primary-nav__item" data-dropdown>
+            <a class="primary-nav__link" href="{{ROOT}}gioithieu/ve-casic.html" data-nav="about"
+              aria-expanded="false" aria-haspopup="true">
+              <span>Giới thiệu</span>
+              <svg class="primary-nav__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </a>
+            <div class="dropdown-menu">
+              <div class="dropdown-menu__panel">
+                <a class="dropdown-link" href="{{ROOT}}gioithieu/ve-casic.html" data-subpage="ve-casic">
+                  <strong>Về CASIC</strong>
+                  <span>Tổng quan 39 năm, vai trò &amp; dấu ấn CASIC</span>
+                </a>
+                <a class="dropdown-link" href="{{ROOT}}gioithieu/su-menh-tam-nhin.html"
+                  data-subpage="su-menh-tam-nhin">
+                  <strong>Sứ mệnh – Tầm nhìn</strong>
+                  <span>Sứ mệnh, tầm nhìn 2031–2035 &amp; giá trị cốt lõi</span>
+                </a>
+                <a class="dropdown-link" href="{{ROOT}}gioithieu/lich-su-phat-trien.html"
+                  data-subpage="lich-su-phat-trien">
+                  <strong>Lịch sử phát triển</strong>
+                  <span>4 giai đoạn &amp; 7 cột mốc hình thành 1987–2035</span>
+                </a>
+                <a class="dropdown-link" href="{{ROOT}}gioithieu/chuc-nang-nhiem-vu.html"
+                  data-subpage="chuc-nang-nhiem-vu">
+                  <strong>Chức năng – Nhiệm vụ</strong>
+                  <span>4 nhóm chức năng &amp; nhiệm vụ chuyên môn trọng tâm</span>
+                </a>
+                <a class="dropdown-link" href="{{ROOT}}gioithieu/doi-ngu-nhan-su.html"
+                  data-subpage="doi-ngu-nhan-su">
+                  <strong>Đội ngũ nhân sự</strong>
+                  <span>Lãnh đạo, cán bộ chuyên môn &amp; mạng lưới cố vấn</span>
+                </a>
+              </div>
+            </div>
+          </li>
+
+          <!-- 3. HỆ SINH THÁI -->
+          <li class="primary-nav__item">
+            <a class="primary-nav__link" href="{{ROOT}}he-sinh-thai.html" data-nav="ecosystem">Hệ sinh thái</a>
+          </li>
+
+          <!-- 4. DỊCH VỤ (CASIC INNOVATION SERVICE HUB — 2-Column Mega Menu) -->
+          <li class="primary-nav__item primary-nav__item--mega" data-dropdown>
+            <a class="primary-nav__link" href="{{ROOT}}tu-van-giai-phap.html" data-nav="services" aria-expanded="false"
+              aria-haspopup="true">
+              <span>Dịch vụ</span>
+              <svg class="primary-nav__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </a>
+            <div class="dropdown-menu mega-menu--services" role="region" aria-label="CASIC Innovation Service Hub">
+              <div class="mega-services__panel">
+                <!-- LEFT COLUMN (40%): Editorial Feature & Overview CTA -->
+                <div class="mega-services__feature">
+                  <div class="mega-services__feature-top">
+                    <div class="mega-services__media">
+                      <img src="{{ROOT}}image/media/about-casic.jpg"
+                        alt="Chuyên gia và đại diện doanh nghiệp trao đổi giải pháp đổi mới sáng tạo tại CASIC"
+                        width="480" height="300" loading="lazy">
+                      <span class="mega-services__media-badge">
+                        <span class="mega-services__badge-dot" aria-hidden="true"></span>
+                        <span>CASIC • TP. Cần Thơ</span>
+                      </span>
+                    </div>
+                    <div class="mega-services__intro">
+                      <span class="mega-services__eyebrow">CASIC INNOVATION SERVICE HUB</span>
+                      <p class="mega-services__title">DỊCH VỤ ĐỔI MỚI SÁNG TẠO</p>
+                      <p class="mega-services__desc">
+                        Đầu mối tư vấn giải pháp công nghệ, kết nối chuyên gia và đồng hành cùng doanh nghiệp, tổ chức
+                        trong hệ sinh thái đổi mới sáng tạo.
+                      </p>
+                    </div>
+                  </div>
+                  <a class="mega-services__cta" href="{{ROOT}}gioi-thieu-giai-phap.html">
+                    <span>KHÁM PHÁ TẤT CẢ DỊCH VỤ</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                      <path d="M5 12h14" />
+                      <path d="m12 5 7 7-7 7" />
+                    </svg>
+                  </a>
+                </div>
+
+                <!-- RIGHT COLUMN (60%): 06 Core Innovation Service Groups + Support Strip -->
+                <div class="mega-services__directory">
+                  <div class="mega-services__dir-head">
+                    <span class="mega-services__dir-label">DANH MỤC DỊCH VỤ TRỌNG TÂM</span>
+                    <span class="mega-services__dir-count">06 Nhóm dịch vụ</span>
+                  </div>
+
+                  <div class="mega-services__grid">
+                    <!-- 01. Tư vấn giải pháp -->
+                    <a class="mega-srv-item" href="{{ROOT}}tu-van-giai-phap.html" data-consulting-subpage="tu-van">
+                      <span class="mega-srv-item__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                          <path
+                            d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                        </svg>
+                      </span>
+                      <span class="mega-srv-item__body">
+                        <span class="mega-srv-item__top">
+                          <span class="mega-srv-item__num">01</span>
+                          <strong class="mega-srv-item__title">Tư vấn giải pháp</strong>
+                          <svg class="mega-srv-item__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.1" aria-hidden="true">
+                            <path d="M5 12h14" />
+                            <path d="m12 5 7 7-7 7" />
+                          </svg>
+                        </span>
+                        <span class="mega-srv-item__desc">Tư vấn đổi mới công nghệ, chuyển đổi số, sở hữu trí tuệ và
+                          phát triển doanh nghiệp.</span>
+                      </span>
+                    </a>
+
+                    <!-- 02. Kết nối chuyên gia -->
+                    <a class="mega-srv-item" href="{{ROOT}}gioi-thieu-giai-phap.html?giai-phap=05#section-solutions">
+                      <span class="mega-srv-item__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                          <circle cx="18" cy="5" r="3" />
+                          <circle cx="6" cy="12" r="3" />
+                          <circle cx="18" cy="19" r="3" />
+                          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+                        </svg>
+                      </span>
+                      <span class="mega-srv-item__body">
+                        <span class="mega-srv-item__top">
+                          <span class="mega-srv-item__num">02</span>
+                          <strong class="mega-srv-item__title">Kết nối chuyên gia</strong>
+                          <svg class="mega-srv-item__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.1" aria-hidden="true">
+                            <path d="M5 12h14" />
+                            <path d="m12 5 7 7-7 7" />
+                          </svg>
+                        </span>
+                        <span class="mega-srv-item__desc">Kết nối chuyên gia, nhà khoa học, cố vấn và đối tác.</span>
+                      </span>
+                    </a>
+
+                    <!-- 03. Chuyển giao công nghệ -->
+                    <a class="mega-srv-item" href="{{ROOT}}gioi-thieu-giai-phap.html?giai-phap=03#section-solutions">
+                      <span class="mega-srv-item__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                          <rect x="4" y="4" width="16" height="16" rx="2" />
+                          <rect x="9" y="9" width="6" height="6" />
+                          <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+                        </svg>
+                      </span>
+                      <span class="mega-srv-item__body">
+                        <span class="mega-srv-item__top">
+                          <span class="mega-srv-item__num">03</span>
+                          <strong class="mega-srv-item__title">Chuyển giao công nghệ</strong>
+                          <svg class="mega-srv-item__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.1" aria-hidden="true">
+                            <path d="M5 12h14" />
+                            <path d="m12 5 7 7-7 7" />
+                          </svg>
+                        </span>
+                        <span class="mega-srv-item__desc">Kết nối cung cầu, giới thiệu và thương mại hóa công
+                          nghệ.</span>
+                      </span>
+                    </a>
+
+                    <!-- 04. Hỗ trợ khởi nghiệp -->
+                    <a class="mega-srv-item" href="{{ROOT}}gioi-thieu-giai-phap.html?giai-phap=04#section-solutions">
+                      <span class="mega-srv-item__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                          <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2" />
+                          <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11" />
+                        </svg>
+                      </span>
+                      <span class="mega-srv-item__body">
+                        <span class="mega-srv-item__top">
+                          <span class="mega-srv-item__num">04</span>
+                          <strong class="mega-srv-item__title">Hỗ trợ khởi nghiệp</strong>
+                          <svg class="mega-srv-item__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.1" aria-hidden="true">
+                            <path d="M5 12h14" />
+                            <path d="m12 5 7 7-7 7" />
+                          </svg>
+                        </span>
+                        <span class="mega-srv-item__desc">Hỗ trợ startup, ươm tạo và phát triển mô hình kinh
+                          doanh.</span>
+                      </span>
+                    </a>
+
+                    <!-- 05. Đào tạo & Tập huấn -->
+                    <a class="mega-srv-item" href="{{ROOT}}gioi-thieu-giai-phap.html?giai-phap=08#section-solutions">
+                      <span class="mega-srv-item__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                          <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                        </svg>
+                      </span>
+                      <span class="mega-srv-item__body">
+                        <span class="mega-srv-item__top">
+                          <span class="mega-srv-item__num">05</span>
+                          <strong class="mega-srv-item__title">Đào tạo &amp; Tập huấn</strong>
+                          <svg class="mega-srv-item__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.1" aria-hidden="true">
+                            <path d="M5 12h14" />
+                            <path d="m12 5 7 7-7 7" />
+                          </svg>
+                        </span>
+                        <span class="mega-srv-item__desc">Đào tạo công nghệ, quản trị và đổi mới sáng tạo.</span>
+                      </span>
+                    </a>
+
+                    <!-- 06. Không gian & Hạ tầng -->
+                    <a class="mega-srv-item" href="{{ROOT}}about.html#khong-gian-casic">
+                      <span class="mega-srv-item__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                          <path d="M3 21h18" />
+                          <path d="M5 21V7l8-4v18" />
+                          <path d="M19 21V11l-6-4" />
+                        </svg>
+                      </span>
+                      <span class="mega-srv-item__body">
+                        <span class="mega-srv-item__top">
+                          <span class="mega-srv-item__num">06</span>
+                          <strong class="mega-srv-item__title">Không gian &amp; Hạ tầng</strong>
+                          <svg class="mega-srv-item__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.1" aria-hidden="true">
+                            <path d="M5 12h14" />
+                            <path d="m12 5 7 7-7 7" />
+                          </svg>
+                        </span>
+                        <span class="mega-srv-item__desc">Giới thiệu không gian làm việc, hội thảo và trưng bày công
+                          nghệ.</span>
+                      </span>
+                    </a>
+                  </div>
+
+                  <!-- Support Footer Bar -->
+                  <div class="mega-services__support">
+                    <div class="mega-services__support-copy">
+                      <span class="mega-services__support-dot" aria-hidden="true"></span>
+                      <span><strong>CASIC Service Support</strong> — Kết nối chuyên viên để chọn dịch vụ &amp; nguồn
+                        lực phù hợp.</span>
+                    </div>
+                    <a class="mega-services__support-link" href="{{ROOT}}contact.html#contact-form"
+                      data-contact-anchor="#contact-form">
+                      <span>Liên hệ tư vấn</span>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                      </svg>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <!-- 5. TIN TỨC -->
+          <li class="primary-nav__item">
+            <a class="primary-nav__link" href="{{ROOT}}tin-tuc.html" data-nav="news">Tin tức</a>
+          </li>
+
+          <!-- 6. GIẢI PHÁP (Giới thiệu giải pháp & Tư vấn giải pháp) -->
+          <li class="primary-nav__item" data-dropdown>
+            <a class="primary-nav__link" href="{{ROOT}}gioi-thieu-giai-phap.html" data-nav="solutions"
+              aria-expanded="false" aria-haspopup="true">
+              <span>Giải pháp</span>
+              <svg class="primary-nav__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </a>
+            <div class="dropdown-menu dropdown-menu--solutions">
+              <div class="dropdown-menu__panel">
+                <a class="dropdown-link dropdown-link--icon" href="{{ROOT}}gioi-thieu-giai-phap.html"
+                  data-solutions-subpage="gioi-thieu">
+                  <span class="dropdown-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="1.9">
+                      <rect x="4" y="4" width="16" height="16" rx="2" />
+                      <rect x="9" y="9" width="6" height="6" />
+                    </svg></span>
+                  <span class="dropdown-link__content"><strong>Giới thiệu giải pháp</strong><span>Tổng quan giải pháp
+                      KH&amp;CN, chuyển đổi số &amp; ĐMST</span></span>
+                </a>
+                <a class="dropdown-link dropdown-link--icon" href="{{ROOT}}tu-van-giai-phap.html"
+                  data-consulting-subpage="tu-van">
+                  <span class="dropdown-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="1.9">
+                      <path
+                        d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                    </svg></span>
+                  <span class="dropdown-link__content"><strong>Tư vấn giải pháp</strong><span>Kết nối chuyên gia tư vấn
+                      giải pháp phù hợp doanh nghiệp</span></span>
+                </a>
+              </div>
+            </div>
+          </li>
+
+          <!-- 7. LIÊN HỆ -->
+          <li class="primary-nav__item">
+            <a class="primary-nav__link" href="{{ROOT}}contact.html" data-nav="contact">Liên hệ</a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Button ĐẶT LỊCH LÀM VIỆC + CHUÔNG THÔNG BÁO + HAMBURGER -->
+      <div class="header__actions">
+        <a class="btn header__cta header__cta-schedule" href="{{ROOT}}dat-lich.html" data-nav="booking">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          <span>Đặt lịch làm việc</span>
+        </a>
+
+        <div class="notif-wrap" id="notifWrap">
+          <button type="button" class="notif-btn" id="notifToggle"
+            aria-label="Thông báo (5 chưa đọc)" aria-expanded="false" aria-haspopup="true" aria-controls="notifPanel">
+            <svg class="notif-btn__svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            </svg>
+            <span class="notif-ping" id="notifPing" aria-hidden="true"></span>
+            <span class="notif-badge" id="notifBadge">5</span>
+            <span class="notif-tooltip" role="tooltip">Thông báo</span>
+          </button>
+
+          <div class="notif-panel" id="notifPanel" role="region" aria-label="Trung tâm thông báo CASIC">
+            <div class="notif-panel__head">
+              <div class="notif-panel__title-group">
+                <span class="notif-panel__title">Thông báo</span>
+                <span class="notif-head-badge" id="notifHeadCount">5 mới</span>
+              </div>
+              <button type="button" class="notif-panel__mark" id="notifMarkAll">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 6 7 17l-5-5" />
+                  <path d="m22 10-7.5 7.5L13 16" />
+                </svg>
+                <span>Đánh dấu đã đọc</span>
+              </button>
+            </div>
+
+            <div class="notif-panel__tabs" role="group" aria-label="Lọc nhanh thông báo">
+              <button type="button" class="notif-tab is-active" data-notif-filter="all" aria-pressed="true">
+                <span>Tất cả</span>
+              </button>
+              <button type="button" class="notif-tab" data-notif-filter="unread" aria-pressed="false">
+                <span>Chưa đọc</span>
+                <span class="notif-tab__count">5</span>
+              </button>
+            </div>
+
+            <div class="notif-panel__list" id="notifList" aria-live="polite"></div>
+
+            <div class="notif-panel__foot">
+              <a class="notif-panel__booking-btn" id="notifMyBookings" href="{{ROOT}}lich-cua-toi.html">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+                <span>Lịch hẹn của tôi</span>
+              </a>
+              <a class="notif-panel__all-btn" id="notifViewAll" href="{{ROOT}}thong-bao.html">
+                <span>Xem tất cả thông báo</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="hamburger-btn" id="openMobileMenu" aria-label="Mở menu điều hướng"
+          aria-expanded="false" aria-controls="mobileDrawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Navigation Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+<aside class="mobile-drawer" id="mobileDrawer" aria-label="Menu di động">
+  <div class="mobile-drawer__head">
+    <img class="mobile-drawer__logo" src="{{ROOT}}image/logo-casic.png" alt="CASIC Logo">
+    <button type="button" class="icon-btn" id="closeMobileMenu" aria-label="Đóng menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    </button>
+  </div>
+  <div class="mobile-drawer__body">
+    <div class="m-acc__item">
+      <a class="m-acc__direct" href="{{ROOT}}index.html" data-mobile-nav="home" data-home-anchor="#top">Trang chủ</a>
+    </div>
+    <div class="m-acc__item" data-mobile-group="about">
+      <button type="button" class="m-acc__trigger" data-mobile-nav="about" aria-expanded="false">
+        Giới thiệu
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      <div class="m-acc__panel">
+        <a class="m-acc__sublink" href="{{ROOT}}gioithieu/ve-casic.html" data-mobile-subpage="ve-casic">Về
+          CASIC</a>
+        <a class="m-acc__sublink" href="{{ROOT}}gioithieu/su-menh-tam-nhin.html"
+          data-mobile-subpage="su-menh-tam-nhin">Sứ mệnh – Tầm nhìn</a>
+        <a class="m-acc__sublink" href="{{ROOT}}gioithieu/lich-su-phat-trien.html"
+          data-mobile-subpage="lich-su-phat-trien">Lịch sử phát triển</a>
+        <a class="m-acc__sublink" href="{{ROOT}}gioithieu/chuc-nang-nhiem-vu.html"
+          data-mobile-subpage="chuc-nang-nhiem-vu">Chức năng – Nhiệm vụ</a>
+        <a class="m-acc__sublink" href="{{ROOT}}gioithieu/doi-ngu-nhan-su.html"
+          data-mobile-subpage="doi-ngu-nhan-su">Đội ngũ nhân sự</a>
+      </div>
+    </div>
+    <div class="m-acc__item">
+      <a class="m-acc__direct" href="{{ROOT}}he-sinh-thai.html" data-mobile-nav="ecosystem">Hệ sinh thái</a>
+    </div>
+    <div class="m-acc__item" data-mobile-group="services">
+      <button type="button" class="m-acc__trigger" data-mobile-nav="services" aria-expanded="false">
+        Dịch vụ
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      <div class="m-acc__panel">
+        <a class="m-acc__sublink" href="{{ROOT}}tu-van-giai-phap.html" data-mobile-consulting-subpage="tu-van">01. Tư
+          vấn giải pháp</a>
+        <a class="m-acc__sublink" href="{{ROOT}}gioi-thieu-giai-phap.html?giai-phap=05#section-solutions">02. Kết nối
+          chuyên gia</a>
+        <a class="m-acc__sublink" href="{{ROOT}}gioi-thieu-giai-phap.html?giai-phap=03#section-solutions">03. Chuyển
+          giao công nghệ</a>
+        <a class="m-acc__sublink" href="{{ROOT}}gioi-thieu-giai-phap.html?giai-phap=04#section-solutions">04. Hỗ trợ
+          khởi nghiệp</a>
+        <a class="m-acc__sublink" href="{{ROOT}}gioi-thieu-giai-phap.html?giai-phap=08#section-solutions">05. Đào tạo
+          &amp; Tập huấn</a>
+        <a class="m-acc__sublink" href="{{ROOT}}about.html#khong-gian-casic">06. Không gian &amp; Hạ tầng</a>
+        <a class="m-acc__sublink" href="{{ROOT}}gioi-thieu-giai-phap.html">Khám phá tất cả dịch vụ →</a>
+      </div>
+    </div>
+    <div class="m-acc__item">
+      <a class="m-acc__direct" href="{{ROOT}}tin-tuc.html" data-mobile-nav="news">Tin tức</a>
+    </div>
+    <div class="m-acc__item" data-mobile-group="solutions">
+      <button type="button" class="m-acc__trigger" data-mobile-nav="solutions" aria-expanded="false">
+        Giải pháp
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      <div class="m-acc__panel">
+        <a class="m-acc__sublink" href="{{ROOT}}gioi-thieu-giai-phap.html"
+          data-mobile-solutions-subpage="gioi-thieu">Giới thiệu giải pháp</a>
+        <a class="m-acc__sublink" href="{{ROOT}}tu-van-giai-phap.html"
+          data-mobile-consulting-subpage="tu-van">Tư vấn giải pháp</a>
+      </div>
+    </div>
+    <div class="m-acc__item">
+      <a class="m-acc__direct" href="{{ROOT}}contact.html" data-mobile-nav="contact">Liên hệ</a>
+    </div>
+    <div class="m-acc__item">
+      <a class="m-acc__direct" href="{{ROOT}}dat-lich.html" data-mobile-nav="booking">Đặt lịch làm
+        việc</a>
+    </div>
+    <div class="m-acc__item">
+      <a class="m-acc__direct" href="{{ROOT}}lich-cua-toi.html" data-mobile-nav="my-bookings">Lịch hẹn của tôi</a>
+    </div>
+  </div>
+  <div class="mobile-drawer__foot">
+    <a class="btn header__cta-schedule" href="{{ROOT}}dat-lich.html">Đặt
+      lịch làm việc</a>
+    <div class="mobile-drawer__contact">
+      <span>Hotline: 02923 824 031</span>
+      <span>casic@cantho.gov.vn</span>
+    </div>
+  </div>
+</aside>

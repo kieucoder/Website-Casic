@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chi tiết thông báo — CASIC.VN | Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ</title>
+  <meta name="description"
+    content="Chi tiết thông báo chính thức từ Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC).">
+  <link rel="icon" type="image/png" href="image/V2 Logo CASIC Final - Den Than.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/components.css?v=20261125h">
+  <link rel="stylesheet" href="css/notifications.css?v=20261126a">
+  <link rel="stylesheet" href="css/event-register-modal.css?v=20261126a">
+</head>
+
+<body id="top" data-page="notifications">
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+  <!-- Shared Header Component -->
+  <div id="header-placeholder"></div>
+
+  <main id="main-content" class="ntf-page">
+    <!-- Top Breadcrumb Bar & Back Button -->
+    <div class="ntf-detail-topbar">
+      <div class="container ntf-detail-topbar__inner">
+        <nav class="ntf-detail-crumb" aria-label="Breadcrumb">
+          <a href="index.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>
+            <span>Trang chủ</span>
+          </a>
+          <span aria-hidden="true">/</span>
+          <a href="thong-bao.html">Trung tâm thông báo</a>
+          <span aria-hidden="true">/</span>
+          <a id="ntfDetailCatCrumb" href="thong-bao.html">Danh mục</a>
+          <span aria-hidden="true">/</span>
+          <span class="ntf-detail-crumb__curr" id="ntfDetailTitleCrumb" aria-current="page">Chi tiết thông báo</span>
+        </nav>
+
+        <a class="ntf-back-pill" href="thong-bao.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M19 12H5" />
+            <path d="m12 19-7-7 7-7" />
+          </svg>
+          <span>Quay lại danh sách thông báo</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Main Detail Container (Populated dynamically by js/notification-detail.js) -->
+    <div class="container">
+      <article class="ntf-detail-wrap" id="ntfDetailArticle" aria-live="polite"></article>
+    </div>
+
+    <!-- Related Notifications Section -->
+    <section class="ntf-related-band" aria-labelledby="ntfRelatedHeading">
+      <div class="container">
+        <div class="ntf-section-head">
+          <div>
+            <span class="ntf-section-eyebrow">THÔNG TIN LIÊN QUAN</span>
+            <h2 class="ntf-section-title" id="ntfRelatedHeading">Các thông báo liên quan</h2>
+          </div>
+          <a class="link-more" href="thong-bao.html">
+            <span>Xem toàn bộ Trung tâm thông báo</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </a>
+        </div>
+
+        <div class="ntf-grid" id="ntfRelatedGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="ntf-toast" id="ntfToast" role="status" aria-live="polite"></div>
+
+  <!-- Shared Footer Component -->
+  <div id="footer-placeholder"></div>
+
+  <script src="js/notifications-data.js?v=20261126a"></script>
+  <script src="js/notifications-header.js?v=20261125b"></script>
+  <script src="js/components.js?v=20261126a"></script>
+  <script src="js/main.js?v=20261125b"></script>
+  <script src="js/notification-detail.js?v=20261126a"></script>
+</body>
+
+</html>

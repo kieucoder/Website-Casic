@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tin tức &amp; Sự kiện — CASIC.VN | Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ</title>
+  <meta name="description"
+    content="Hero News Spotlight – Cập nhật những hoạt động, sự kiện, công nghệ và dấu ấn đổi mới sáng tạo trong hệ sinh thái CASIC TP. Cần Thơ.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:title" content="Tin tức &amp; Sự kiện — CASIC.VN">
+  <meta property="og:description"
+    content="Cập nhật những hoạt động, sự kiện và dấu ấn đổi mới sáng tạo trong hệ sinh thái CASIC.">
+  <meta property="og:image" content="image/news/featured/f5-10.jpg">
+
+  <link rel="icon" type="image/png" href="image/V2 Logo CASIC Final - Den Than.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Shared CASIC Design System + Hero News Spotlight Styles -->
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/components.css?v=20261125h">
+  <link rel="stylesheet" href="css/news.css?v=20261126a">
+  <link rel="stylesheet" href="css/event-register-modal.css?v=20261126a">
+</head>
+
+<body id="top" data-page="news">
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+  <!-- Shared Header Component (components/header.html via js/components.js?v=20261126a) -->
+  <div id="header-placeholder"></div>
+
+  <main id="main-content" class="news-portal-main">
+
+    <!-- ====================================================================
+         SECTION 1 — PAGE HERO / BANNER
+         Light Warm-Gold Architectural Banner (Synchronized with CASIC System)
+         ==================================================================== -->
+    <section class="news-hero" aria-labelledby="newsHeroTitle">
+      <img class="news-hero__bg" src="image/media/event-featured.jpg"
+        alt="Không gian triển lãm công nghệ và đổi mới sáng tạo trong hệ sinh thái CASIC" fetchpriority="high">
+      <div class="news-hero__overlay" aria-hidden="true"></div>
+      <svg class="news-hero__grid-decor" viewBox="0 0 1440 380" preserveAspectRatio="none" fill="none"
+        aria-hidden="true">
+        <path d="M-40 315 C260 225, 560 335, 900 185 C1130 85, 1310 130, 1490 50" stroke="#F2A938" stroke-opacity="0.34"
+          stroke-width="1.5" />
+        <path d="M-40 260 C310 175, 620 275, 970 130 C1190 42, 1350 92, 1490 22" stroke="#333B50" stroke-opacity="0.08"
+          stroke-width="1.15" stroke-dasharray="6 6" />
+        <circle cx="900" cy="185" r="5" fill="#F2A938" fill-opacity="0.65" />
+        <circle cx="900" cy="185" r="13" stroke="#F2A938" stroke-opacity="0.28" stroke-width="1.2" />
+        <circle cx="560" cy="262" r="3.5" fill="#E09624" fill-opacity="0.55" />
+      </svg>
+
+      <div class="container news-hero__inner">
+        <div class="news-hero__copy news-hero-enter">
+          <nav class="news-breadcrumb" aria-label="Điều hướng đường dẫn">
+            <a href="index.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg>
+              <span>Trang chủ</span>
+            </a>
+            <span class="news-breadcrumb__sep" aria-hidden="true">/</span>
+            <span class="news-breadcrumb__current" aria-current="page">Tin tức &amp; Sự kiện</span>
+          </nav>
+
+          <div class="news-hero__eyebrow">
+            <span class="news-hero__eyebrow-dot" aria-hidden="true"></span>
+            <span>CASIC Newsroom • Hero News Spotlight</span>
+          </div>
+
+          <h1 class="news-hero__title" id="newsHeroTitle">TIN TỨC &amp; <span>SỰ KIỆN</span></h1>
+          <p class="news-hero__subtitle">
+            Cập nhật những hoạt động, sự kiện và dấu ấn đổi mới sáng tạo trong hệ sinh thái CASIC.
+          </p>
+        </div>
+
+        <aside class="news-hero__stats news-hero-enter news-hero-enter--delay"
+          aria-label="Thống kê dữ liệu tin tức thực tế">
+          <div class="news-hero__stat">
+            <strong id="newsHeroTotal">34</strong>
+            <span>Bài viết thực tế</span>
+          </div>
+          <div class="news-hero__stat">
+            <strong id="newsHeroCatCount">06</strong>
+            <span>Nhóm chuyên mục</span>
+          </div>
+          <div class="news-hero__stat">
+            <strong id="newsHeroLatest">23/11/2026</strong>
+            <span>Cập nhật mới nhất</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 2 — HERO NEWS SPOTLIGHT (CENTERPIECE: 65% Featured + 35% Editorial Stack)
+         Tiêu điểm CASIC — TIN TỨC NỔI BẬT
+         ==================================================================== -->
+    <section class="news-spotlight-section" id="newsFeaturedSection" aria-labelledby="featuredHeading">
+      <div class="container">
+        <header class="news-section-head reveal">
+          <div>
+            <span class="news-kicker">
+              <span class="news-kicker__bar" aria-hidden="true"></span>
+              Tiêu điểm CASIC
+            </span>
+            <h2 class="news-section-head__title" id="featuredHeading">TIN TỨC NỔI BẬT</h2>
+          </div>
+          <p class="news-section-head__meta">
+            Nổi bật tin tức, lan tỏa giá trị đổi mới sáng tạo tại TP. Cần Thơ &amp; vùng ĐBSCL
+          </p>
+        </header>
+
+        <!-- Populated dynamically by js/news.js with 1 Main Featured (65%) + 3 Editorial Stack (35%) -->
+        <div class="spotlight-grid reveal" id="newsFeaturedContainer"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 3 — NEWS CATEGORY FILTER (Horizontal Modern Navigation + Search)
+         6 Categories: Tất cả tin tức | Hoạt động CASIC | Tin công nghệ |
+         Đổi mới sáng tạo | Sự kiện | Hợp tác & Đối tác
+         ==================================================================== -->
+    <section class="news-filter-section" id="newsControlsSection" aria-label="Bộ lọc chuyên mục và tìm kiếm tin tức">
+      <div class="container">
+        <div class="news-filter-shell reveal">
+          <!-- Primary Horizontal Category Navigation -->
+          <div class="news-filter-shell__nav-row">
+            <nav class="news-cat-nav" id="newsCategoryTabs" role="tablist"
+              aria-label="Danh mục tin tức và sự kiện CASIC"></nav>
+          </div>
+
+          <!-- Secondary Compact Search, Time & Reset Bar -->
+          <div class="news-filter-shell__tools">
+            <div class="news-search">
+              <svg class="news-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.35-4.35" />
+              </svg>
+              <input type="search" id="newsSearchInput" class="news-search__input"
+                placeholder="Tìm kiếm theo tiêu đề, sự kiện, chủ đề công nghệ..."
+                aria-label="Tìm kiếm tin tức, sự kiện theo tiêu đề hoặc nội dung" autocomplete="off">
+              <button type="button" id="newsSearchClear" class="news-search__clear" aria-label="Xóa từ khóa tìm kiếm"
+                hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="news-select-wrap">
+              <svg class="news-select-wrap__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <path d="M16 2v4M8 2v4M3 10h18" />
+              </svg>
+              <select id="newsTimeFilter" class="news-select" aria-label="Lọc theo thời gian">
+                <option value="all">Tất cả thời gian</option>
+              </select>
+            </div>
+
+            <button type="button" id="newsResetBtn" class="news-reset-btn" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span>Đặt lại</span>
+            </button>
+          </div>
+
+          <div class="news-toolbar__status">
+            <div id="newsResultStatus" role="status" aria-live="polite">Đang tải danh sách bài viết...</div>
+            <div class="news-active-chips" id="newsActiveChips"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 4 & 6 — NEWS GRID / LATEST NEWS (3-Col Desktop) + PAGINATION
+         ==================================================================== -->
+    <section class="news-listing-section" id="newsListingSection" aria-labelledby="newsListingHeading">
+      <div class="container">
+        <header class="news-section-head reveal">
+          <div>
+            <span class="news-kicker news-kicker--cyan">
+              <span class="news-kicker__bar" aria-hidden="true"></span>
+              Dòng tin mới cập nhật
+            </span>
+            <h2 class="news-section-head__title" id="newsListingHeading">TIN TỨC MỚI NHẤT</h2>
+          </div>
+          <span class="news-section-head__meta" id="newsListingMeta">Sắp xếp mới nhất</span>
+        </header>
+
+        <div class="news-portal-grid" id="newsPortalGrid" aria-live="polite"></div>
+
+        <!-- SECTION 6 — PAGINATION -->
+        <nav class="news-pagination" id="newsPagination" aria-label="Phân trang danh sách tin tức và sự kiện"></nav>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 5 — EVENTS SPOTLIGHT (Dedicated Featured Events Showcase)
+         100% Authentic Verified CASIC Events (Zero Fabricated Dates or Names)
+         ==================================================================== -->
+    <section class="news-events-section" id="newsEventsSpotlight" aria-labelledby="eventsSpotlightHeading">
+      <div class="container">
+        <header class="news-section-head reveal">
+          <div>
+            <span class="news-kicker news-kicker--cyan">
+              <span class="news-kicker__bar" aria-hidden="true"></span>
+              Events Spotlight • Chương trình &amp; Hội thảo
+            </span>
+            <h2 class="news-section-head__title" id="eventsSpotlightHeading">SỰ KIỆN NỔI BẬT &amp; ĐANG TRIỂN KHAI</h2>
+          </div>
+          <a class="news-events-head-link" href="contact.html?topic=H%E1%BB%A3p%20t%C3%A1c%20v%C3%A0%20k%E1%BA%BFt%20n%E1%BB%91i#contact-form">
+            <span>Đăng ký phối hợp tổ chức sự kiện</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </a>
+        </header>
+
+        <div class="events-spotlight-grid reveal">
+          <!-- Primary Featured Event Banner (~60%) -->
+          <article class="event-hero-card">
+            <a class="event-hero-card__media"
+              href="tintuc/chi-tiet/mekong-innotech-2026-khong-gian-hoi-tu-cong-nghe-sang-tao-can-tho.html"
+              aria-label="Triển lãm Công nghệ sáng tạo Mekong Innotech 2026">
+              <img src="image/news/articles/f1.png"
+                alt="Banner chính thức Triển lãm Công nghệ sáng tạo Mekong Innotech 2026 tại TP. Cần Thơ"
+                loading="lazy">
+              <span class="event-hero-card__pill">SỰ KIỆN TIÊU ĐIỂM 2026</span>
+            </a>
+
+            <div class="event-hero-card__body">
+              <div class="event-meta-chips">
+                <span class="event-meta-chip">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <path d="M16 2v4M8 2v4M3 10h18" />
+                  </svg>
+                  <span>22/11 – 25/11/2026 (04 ngày sự kiện)</span>
+                </span>
+                <span class="event-meta-chip">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  <span>Công viên Sông Hậu, P. Cái Khế, TP. Cần Thơ</span>
+                </span>
+              </div>
+
+              <h3 class="event-hero-card__title">
+                <a href="tintuc/chi-tiet/mekong-innotech-2026-khong-gian-hoi-tu-cong-nghe-sang-tao-can-tho.html">
+                  Mekong Innotech 2026: Không gian hội tụ công nghệ sáng tạo tại TP. Cần Thơ
+                </a>
+              </h3>
+
+              <p class="event-hero-card__desc">
+                Quy tụ khoảng 50 đơn vị tiêu biểu với chủ đề “Khát vọng công nghệ Việt”, trình diễn AI hiện thân, công
+                nghệ nông nghiệp xanh, thực tế ảo 360° và kết nối cung – cầu công nghệ vùng ĐBSCL.
+              </p>
+
+              <div class="event-hero-card__actions">
+                <a class="news-btn news-btn--primary"
+                  href="tintuc/chi-tiet/mekong-innotech-2026-khong-gian-hoi-tu-cong-nghe-sang-tao-can-tho.html">
+                  <span>XEM CHI TIẾT</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </a>
+                <button type="button" class="news-btn news-btn--outline"
+                  data-event-register
+                  data-event-slug="mekong-innotech-2026"
+                  data-event-category="Sự kiện &amp; hoạt động"
+                  data-event-title="Mekong Innotech 2026: Không gian hội tụ công nghệ sáng tạo tại TP. Cần Thơ"
+                  data-event-time="22 – 25/11/2026"
+                  data-event-location="Công viên Sông Hậu, P. Cái Khế, TP. Cần Thơ"
+                  data-event-organizer="Sở KH&amp;CN TP. Cần Thơ • CASIC">
+                  <span>ĐĂNG KÝ THAM GIA</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2 Secondary Highlight Events Stack (~40%) -->
+          <div class="event-side-stack">
+            <!-- Secondary Event 01 -->
+            <article class="event-mini-card">
+              <a class="event-mini-card__media"
+                href="tintuc/chi-tiet/chuong-trinh-dao-tao-thuc-day-thuong-mai-hoa-tai-san-tri-tue-va-ket-qua-nghien-cuu.html"
+                aria-label="Chương trình đào tạo thúc đẩy thương mại hóa tài sản trí tuệ và kết quả nghiên cứu">
+                <img src="image/news/articles/ctdt-dn-shtt-hocvien1.jpg"
+                  alt="Học viên trao đổi tại Chương trình đào tạo thúc đẩy thương mại hóa tài sản trí tuệ và kết quả nghiên cứu"
+                  loading="lazy">
+                <span class="event-mini-card__date-badge">
+                  <strong>15–16</strong>
+                  <span>TH 10</span>
+                </span>
+              </a>
+
+              <div class="event-mini-card__body">
+                <div class="event-mini-card__meta">
+                  <span class="event-mini-card__tag">Đào tạo chuyên sâu</span>
+                  <span class="event-mini-card__time">08:00 • 15 &amp; 16/10/2026</span>
+                </div>
+                <h3 class="event-mini-card__title">
+                  <a
+                    href="tintuc/chi-tiet/chuong-trinh-dao-tao-thuc-day-thuong-mai-hoa-tai-san-tri-tue-va-ket-qua-nghien-cuu.html">
+                    Chương trình đào tạo thúc đẩy thương mại hóa tài sản trí tuệ và kết quả nghiên cứu
+                  </a>
+                </h3>
+                <p class="event-mini-card__loc">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  <span>CĐ Nghề Sóc Trăng &amp; ĐH Kỹ thuật – Công nghệ Cần Thơ</span>
+                </p>
+                <div class="event-mini-card__foot">
+                  <a class="news-read-link"
+                    href="tintuc/chi-tiet/chuong-trinh-dao-tao-thuc-day-thuong-mai-hoa-tai-san-tri-tue-va-ket-qua-nghien-cuu.html">
+                    <span>Xem chi tiết</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                      <path d="M5 12h14" />
+                      <path d="m12 5 7 7-7 7" />
+                    </svg>
+                  </a>
+                  <button type="button" class="event-mini-card__reg"
+                    style="background:none;border:0;padding:0;cursor:pointer;"
+                    data-event-register
+                    data-event-slug="dao-tao-thuong-mai-hoa-tai-san-tri-tue-2026"
+                    data-event-category="Đào tạo chuyên sâu"
+                    data-event-title="Chương trình đào tạo thúc đẩy thương mại hóa tài sản trí tuệ và kết quả nghiên cứu"
+                    data-event-time="08:00 • 15 &amp; 16/10/2026"
+                    data-event-location="CĐ Nghề Sóc Trăng &amp; ĐH Kỹ thuật – Công nghệ Cần Thơ"
+                    data-event-organizer="Sở KH&amp;CN TP. Cần Thơ • CASIC">
+                    Đăng ký tham gia
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Secondary Event 02 -->
+            <article class="event-mini-card">
+              <a class="event-mini-card__media"
+                href="tintuc/chi-tiet/sap-dien-ra-hoi-thao-khoa-hoc-nang-cao-chi-so-doi-moi-sang-tao-pii.html"
+                aria-label="Hội thảo khoa học Giải pháp thúc đẩy nâng cao Chỉ số đổi mới sáng tạo PII">
+                <img src="image/news/articles/270726-ht-pii-tc.jpg"
+                  alt="Toàn cảnh Hội thảo khoa học Giải pháp thúc đẩy nâng cao Chỉ số đổi mới sáng tạo PII TP. Cần Thơ"
+                  loading="lazy">
+                <span class="event-mini-card__date-badge">
+                  <strong>27</strong>
+                  <span>TH 07</span>
+                </span>
+              </a>
+
+              <div class="event-mini-card__body">
+                <div class="event-mini-card__meta">
+                  <span class="event-mini-card__tag">Hội thảo khoa học</span>
+                  <span class="event-mini-card__time">Chiều 27/07/2026</span>
+                </div>
+                <h3 class="event-mini-card__title">
+                  <a href="tintuc/chi-tiet/sap-dien-ra-hoi-thao-khoa-hoc-nang-cao-chi-so-doi-moi-sang-tao-pii.html">
+                    Hội thảo khoa học: Giải pháp thúc đẩy nâng cao Chỉ số đổi mới sáng tạo (PII) TP. Cần Thơ
+                  </a>
+                </h3>
+                <p class="event-mini-card__loc">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  <span>Charmant Suites Cần Thơ, 45 Ngô Quyền, P. Ninh Kiều</span>
+                </p>
+                <div class="event-mini-card__foot">
+                  <a class="news-read-link"
+                    href="tintuc/chi-tiet/sap-dien-ra-hoi-thao-khoa-hoc-nang-cao-chi-so-doi-moi-sang-tao-pii.html">
+                    <span>Xem chi tiết</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                      <path d="M5 12h14" />
+                      <path d="m12 5 7 7-7 7" />
+                    </svg>
+                  </a>
+                  <button type="button" class="event-mini-card__reg"
+                    style="background:none;border:0;padding:0;cursor:pointer;"
+                    data-event-register
+                    data-event-slug="hoi-thao-khoa-hoc-chi-so-pii-2026"
+                    data-event-category="Hội thảo khoa học"
+                    data-event-title="Hội thảo khoa học: Giải pháp thúc đẩy nâng cao Chỉ số đổi mới sáng tạo (PII) TP. Cần Thơ"
+                    data-event-time="Chiều 27/07/2026"
+                    data-event-location="Charmant Suites Cần Thơ, 45 Ngô Quyền, P. Ninh Kiều"
+                    data-event-organizer="Sở KH&amp;CN TP. Cần Thơ • CASIC">
+                    Đăng ký tham gia
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CTA KẾT NỐI CASIC
+         ==================================================================== -->
+    <section class="news-cta-section" aria-labelledby="newsCtaHeading">
+      <div class="container">
+        <div class="news-cta-box reveal">
+          <div class="news-cta-box__content">
+            <span class="section-eyebrow section-eyebrow--light">Kết nối &amp; Đồng hành</span>
+            <h2 class="news-cta-box__title" id="newsCtaHeading">CÙNG CASIC KẾT NỐI VÀ KIẾN TẠO TƯƠNG LAI ĐỔI MỚI SÁNG
+              TẠO</h2>
+            <p class="news-cta-box__desc">
+              Kết nối viện – trường, chuyên gia, startup và doanh nghiệp để chuyển hóa tri thức khoa học công nghệ thành
+              giá trị tăng trưởng bền vững cho TP. Cần Thơ và vùng Đồng bằng sông Cửu Long.
+            </p>
+          </div>
+          <div class="news-cta-box__actions">
+            <a class="btn btn--champagne btn--lg" href="index.html#section-ecosystem">
+              <span>Khám phá hệ sinh thái</span>
+              <svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </a>
+            <a class="btn btn--outline-gold btn--lg" href="contact.html">
+              <span>Liên hệ với CASIC</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Shared Footer Component (components/footer.html via js/components.js?v=20261126a) -->
+  <div id="footer-placeholder"></div>
+
+  <script src="js/routes.js?v=20261124d"></script>
+  <script src="js/news-data.js?v=20261124d"></script>
+  <script src="js/news.js?v=20261125c"></script>
+  <script src="js/main.js?v=20261125b"></script>
+  <script src="js/components.js?v=20261126a"></script>
+</body>
+
+</html>

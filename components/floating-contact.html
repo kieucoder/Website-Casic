@@ -1,0 +1,41 @@
+<!-- ======================================================================
+     CASIC.VN — SHARED FLOATING CONTACT BUTTONS (components/floating-contact.html)
+     Component dùng chung toàn hệ thống (Zalo + Hotline Điện thoại)
+     Được nạp tự động qua js/components.js trên tất cả các trang (trừ trang lỗi/quản trị).
+     ====================================================================== -->
+<aside class="floating-contact" id="floatingContact" aria-label="Kênh liên hệ nhanh CASIC">
+  <!-- 1. Nút Zalo (Phía trên) -->
+  <a class="fc-btn fc-btn--zalo" id="fcZaloBtn" href="{{ROOT}}contact.html#contact-form"
+    aria-label="Chat với CASIC qua Zalo" data-fc-zalo>
+    <span class="fc-btn__pulse" aria-hidden="true"></span>
+    <span class="fc-btn__icon" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" role="img">
+        <path
+          d="M24 6C13.507 6 5 13.52 5 22.78c0 5.28 2.765 9.99 7.09 13.065-.228 2.185-1.158 4.492-2.29 5.955-.272.351.028.86.462.784 3.215-.56 6.45-1.71 8.63-3.046A21.5 21.5 0 0 0 24 39.56c10.493 0 19-7.52 19-16.78S34.493 6 24 6Z"
+          fill="#FFFFFF" />
+        <text x="24" y="27.2" text-anchor="middle" fill="#0068FF"
+          font-family="'Be Vietnam Pro', 'Inter', Arial, sans-serif" font-size="13" font-weight="800"
+          letter-spacing="-0.4">Zalo</text>
+      </svg>
+    </span>
+    <span class="fc-tooltip" role="tooltip">
+      <strong>Chat với CASIC qua Zalo</strong>
+    </span>
+  </a>
+
+  <!-- 2. Nút Điện thoại Hotline (Phía dưới) -->
+  <a class="fc-btn fc-btn--phone" id="fcPhoneBtn" href="tel:02923824031"
+    aria-label="Gọi hotline CASIC 02923 824 031" data-fc-phone>
+    <span class="fc-btn__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path
+          d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+      </svg>
+    </span>
+    <span class="fc-tooltip" role="tooltip">
+      <strong>Gọi hotline CASIC</strong>
+      <span>02923 824 031</span>
+    </span>
+  </a>
+</aside>

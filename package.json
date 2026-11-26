@@ -1,0 +1,13 @@
+{
+  "name": "casic-website-booking",
+  "version": "1.0.0",
+  "description": "Website CASIC.VN & Hệ thống Đặt lịch làm việc (Work Appointment Booking) với SQLite và SMTP Email",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "reminder": "node server/reminder-worker.js --once"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

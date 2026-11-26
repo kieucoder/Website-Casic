@@ -1,0 +1,1286 @@
+/* ==========================================================================
+   CASIC.VN — 8-Section Homepage Layout
+   Modern Institutional • Soft Golden Identity (#FFF8E8 / #F4D98B) + Navy (#0B2A4A)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   SECTION 2: HERO BANNER (White + Soft Cream + Deep Navy Depth)
+   -------------------------------------------------------------------------- */
+.hero {
+  position: relative;
+  background-color: var(--color-white);
+  overflow: hidden;
+  padding-block: clamp(3rem, 5.5vw, 4.75rem) clamp(3.5rem, 6vw, 5.25rem);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Soft Cream Curved Backdrop + Subtle Navy Corner Architecture */
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 44%;
+  background: linear-gradient(155deg, var(--color-cream) 0%, #FDF3D7 100%);
+  border-bottom-left-radius: 96px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero__decor-navy {
+  position: absolute;
+  top: -70px;
+  right: -70px;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background-color: var(--color-navy);
+  opacity: 0.94;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero__decor-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: radial-gradient(rgba(21, 101, 192, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(120deg, rgba(0, 0, 0, 0.55) 0%, transparent 62%);
+  pointer-events: none;
+}
+
+.hero__grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.04fr);
+  gap: clamp(2rem, 4.5vw, 4rem);
+  align-items: center;
+}
+
+.hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.42rem 0.95rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-cream);
+  border: 1px solid var(--color-border-warm);
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-navy);
+  letter-spacing: 0.04em;
+  margin-bottom: 1.3rem;
+}
+
+.hero__eyebrow-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-teal);
+}
+
+.hero__headline {
+  font-size: var(--text-hero);
+  font-weight: 800;
+  color: var(--color-navy);
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  margin-bottom: 1.25rem;
+}
+
+.hero__headline span {
+  display: block;
+}
+
+.hero__headline .hero__headline-blue {
+  color: var(--color-navy);
+  position: relative;
+  display: inline-block;
+  margin-top: 0.14em;
+  transition: color var(--duration-fast);
+}
+
+.hero__headline .hero__headline-blue:hover {
+  color: var(--color-gold-logo);
+}
+
+.hero__headline .hero__headline-blue::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.08em;
+  height: 0.22em;
+  background-color: var(--color-champagne);
+  opacity: 0.58;
+  z-index: -1;
+  border-radius: 4px;
+}
+
+.hero__desc {
+  font-size: clamp(0.98rem, 1.15vw, 1.08rem);
+  color: var(--color-muted);
+  line-height: 1.72;
+  max-width: 560px;
+  margin-bottom: 2rem;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-bottom: 2.25rem;
+}
+
+/* Subtle Institutional Pillars Strip under Hero CTA (No Fake Stats) */
+.hero__pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.hero__pillar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.hero__pillar strong {
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.hero__pillar span {
+  font-size: 0.77rem;
+  color: var(--color-muted);
+  line-height: 1.4;
+}
+
+/* Right Hero Visual Stage */
+.hero__visual {
+  position: relative;
+}
+
+.hero__frame-accent {
+  position: absolute;
+  top: 16px;
+  right: -14px;
+  bottom: -14px;
+  left: 20px;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-navy);
+  z-index: 0;
+}
+
+.hero__frame {
+  position: relative;
+  z-index: 2;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  aspect-ratio: 16 / 11;
+  background-color: var(--color-navy);
+  border: 3px solid var(--color-white);
+  box-shadow: var(--shadow-lg);
+}
+
+.hero__slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 600ms var(--ease-out), visibility 600ms;
+}
+
+.hero__slide.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.hero__slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero__caption {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 3;
+  background: rgba(11, 42, 74, 0.88);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(244, 217, 139, 0.42);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.05rem;
+  color: var(--color-white);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.hero__caption-text strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.86rem;
+  color: var(--color-white);
+}
+
+.hero__caption-text span {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.hero__dots {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.hero__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.35);
+  transition: width var(--duration-base), background-color var(--duration-base);
+}
+
+.hero__dot.is-active {
+  width: 24px;
+  background-color: var(--color-champagne);
+}
+
+/* --------------------------------------------------------------------------
+   SECTION 3: VỀ CHÚNG TÔI – GIỚI THIỆU CASIC & CASIC QUA NHỮNG CON SỐ
+   -------------------------------------------------------------------------- */
+.about-section {
+  background-color: var(--color-cream);
+  border-bottom: 1px solid var(--color-border-warm);
+  overflow: hidden;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.06fr);
+  gap: clamp(2rem, 4.5vw, 4.25rem);
+  align-items: center;
+}
+
+.about-media {
+  position: relative;
+  width: 100%;
+}
+
+.about-media__stage {
+  position: relative;
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 4px solid var(--color-white);
+  box-shadow: 0 20px 46px rgba(11, 42, 74, 0.12);
+  background-color: var(--color-navy);
+}
+
+.about-media__frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 6 / 5;
+  overflow: hidden;
+  background-color: var(--color-navy);
+}
+
+.about-slide {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-slide.is-prev {
+  opacity: 1;
+  z-index: 1;
+}
+
+.about-slide.is-active {
+  opacity: 1;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+.about-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1);
+  will-change: transform;
+}
+
+.about-slide.is-active img {
+  animation: aboutKenBurns 5.2s ease-out forwards;
+}
+
+.about-media__stage:hover .about-slide.is-active img {
+  animation-play-state: paused;
+}
+
+@keyframes aboutKenBurns {
+  0% {
+    transform: scale(1);
+  }
+
+  100% {
+    transform: scale(1.055);
+  }
+}
+
+.about-media__nav {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(11, 42, 74, 0.7);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: var(--color-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--duration-fast), background-color var(--duration-fast), border-color var(--duration-fast), color var(--duration-fast);
+}
+
+.about-media__nav svg {
+  width: 18px;
+  height: 18px;
+}
+
+.about-media__nav--prev {
+  left: 0.85rem;
+}
+
+.about-media__nav--next {
+  right: 0.85rem;
+}
+
+.about-media__frame:hover .about-media__nav,
+.about-media__frame:focus-within .about-media__nav {
+  opacity: 1;
+}
+
+.about-media__nav:hover {
+  background-color: var(--color-gold-logo);
+  border-color: var(--color-gold-logo);
+  color: var(--color-navy);
+}
+
+.about-media__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.22);
+  z-index: 4;
+}
+
+.about-media__progress-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #f4d98b 0%, #f59e0b 100%);
+}
+
+.about-media__progress-fill.is-running {
+  animation: aboutSlideProgress 4.6s linear forwards;
+}
+
+.about-media__stage:hover .about-media__progress-fill.is-running {
+  animation-play-state: paused;
+}
+
+@keyframes aboutSlideProgress {
+  from {
+    width: 0%;
+  }
+
+  to {
+    width: 100%;
+  }
+}
+
+@media (max-width: 960px) {
+  .about-media__frame {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (hover: none) {
+  .about-media__nav {
+    opacity: 0.88;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .about-slide,
+  .about-slide.is-active img,
+  .about-media__progress-fill.is-running {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.about-eyebrow {
+  margin-bottom: 0.6rem;
+}
+
+.about-title {
+  margin-bottom: 1rem;
+}
+
+.about-lead {
+  font-size: 1.02rem;
+  color: var(--color-text);
+  line-height: 1.74;
+  margin-bottom: 1.45rem;
+}
+
+.about-pillars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.75rem;
+}
+
+.about-pillar-card {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border-warm);
+  border-radius: var(--radius-md);
+  padding: 1.05rem 1.15rem;
+  transition: border-color var(--duration-fast), box-shadow var(--duration-fast), transform var(--duration-fast);
+}
+
+.about-pillar-card:hover {
+  border-color: var(--color-champagne-hover);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-2px);
+}
+
+.about-pillar-card h3 {
+  font-size: 0.93rem;
+  font-weight: 700;
+  color: var(--color-navy);
+  margin-bottom: 0.35rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: color var(--duration-fast);
+}
+
+.about-pillar-card:hover h3 {
+  color: var(--color-gold-logo);
+}
+
+.about-pillar-card h3::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--color-champagne-deep);
+  flex-shrink: 0;
+}
+
+.about-pillar-card p {
+  font-size: 0.845rem;
+  color: var(--color-muted);
+  line-height: 1.58;
+}
+
+.about-cta-wrap {
+  display: flex;
+  align-items: center;
+}
+
+/* Entrance animations for Section Về chúng tôi */
+.about-anim {
+  opacity: 0;
+  transition:
+    opacity 620ms var(--ease-out) var(--stagger, 0ms),
+    transform 620ms var(--ease-out) var(--stagger, 0ms);
+}
+
+.about-anim--fade {
+  transform: translateY(8px);
+}
+
+.about-anim--slide {
+  transform: translateY(20px);
+}
+
+.about-anim--media {
+  transform: scale(0.975) translateY(14px);
+}
+
+.about-grid.is-visible .about-anim {
+  opacity: 1;
+  transform: none;
+}
+
+/* --------------------------------------------------------------------------
+   COMPACT INLINE STATS INSIDE "VỀ CHÚNG TÔI" (Inspired by casic.vn)
+   -------------------------------------------------------------------------- */
+.about-stats-inline {
+  margin-bottom: 1.65rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border-warm);
+}
+
+.about-stats-inline__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1.25rem 3rem;
+}
+
+.stat-inline-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  position: relative;
+}
+
+.stat-inline-item__value {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-size: clamp(1.85rem, 2.8vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--color-navy);
+  font-variant-numeric: tabular-nums;
+  min-width: 4ch;
+  white-space: nowrap;
+}
+
+.stat-inline-item__label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-muted);
+  line-height: 1.35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-anim {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   SECTION 4: LĨNH VỰC HOẠT ĐỘNG (6 Cards — Champagne Hover Border)
+   -------------------------------------------------------------------------- */
+.fields-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.field-card {
+  background-color: var(--color-white);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 1.85rem 1.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out);
+}
+
+.field-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-champagne);
+}
+
+.field-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.field-card__icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
+  background-color: var(--color-blue-soft);
+  color: var(--color-navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--duration-base), color var(--duration-base);
+}
+
+.field-card:hover .field-card__icon {
+  background-color: var(--color-cream);
+  color: var(--color-gold-logo);
+}
+
+.field-card__icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.field-card__num {
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.field-card__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.field-card__desc {
+  font-size: 0.89rem;
+  color: var(--color-muted);
+  line-height: 1.65;
+  flex: 1;
+}
+
+/* --------------------------------------------------------------------------
+   SECTION 5: HỆ SINH THÁI ĐỔI MỚI SÁNG TẠO (Deep Navy + Champagne + Teal)
+   -------------------------------------------------------------------------- */
+.ecosystem-section {
+  position: relative;
+  background-color: var(--color-navy);
+  color: var(--color-white);
+  overflow: hidden;
+}
+
+.ecosystem-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 88% 14%, rgba(244, 217, 139, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 12% 88%, rgba(43, 168, 154, 0.16) 0%, transparent 42%);
+  pointer-events: none;
+}
+
+.ecosystem-section>.container {
+  position: relative;
+  z-index: 2;
+}
+
+/* Interactive 6-Actor Connection Matrix */
+.eco-network {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  gap: 2rem;
+  align-items: center;
+  margin-bottom: 3rem;
+}
+
+.eco-diagram-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(244, 217, 139, 0.25);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+}
+
+.eco-svg {
+  width: 100%;
+  height: auto;
+  max-height: 310px;
+}
+
+.eco-svg-node {
+  cursor: pointer;
+}
+
+.eco-svg-node circle.node-bg {
+  fill: rgba(255, 255, 255, 0.08);
+  stroke: rgba(244, 217, 139, 0.45);
+  stroke-width: 1.5;
+  transition: fill var(--duration-fast), stroke var(--duration-fast);
+}
+
+.eco-svg-node.is-active circle.node-bg,
+.eco-svg-node:hover circle.node-bg {
+  fill: rgba(244, 217, 139, 0.22);
+  stroke: var(--color-champagne);
+  stroke-width: 2;
+}
+
+.eco-actors-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.eco-actor {
+  text-align: left;
+  padding: 1.05rem 1.15rem;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--color-white);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  transition: background-color var(--duration-fast), border-color var(--duration-fast), transform var(--duration-fast);
+}
+
+.eco-actor:hover,
+.eco-actor.is-active {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: var(--color-champagne);
+  transform: translateY(-2px);
+}
+
+.eco-actor__head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.eco-actor__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-teal);
+  flex-shrink: 0;
+}
+
+.eco-actor.is-active .eco-actor__dot {
+  background-color: var(--color-champagne);
+}
+
+.eco-actor strong {
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+  color: var(--color-white);
+}
+
+.eco-actor span {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.76);
+  line-height: 1.5;
+}
+
+/* 3 Consistent Ecosystem Spaces Gallery Cards */
+.eco-spaces-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.eco-spaces-head h3 {
+  color: var(--color-white);
+  font-size: 1.2rem;
+}
+
+.eco-spaces-head p {
+  font-size: 0.86rem;
+  color: rgba(255, 255, 255, 0.75);
+  margin-top: 0.25rem;
+}
+
+.eco-spaces-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.35rem;
+}
+
+.eco-space-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--duration-base), border-color var(--duration-base);
+}
+
+.eco-space-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-champagne);
+}
+
+.eco-space-card__media {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+
+.eco-space-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 550ms var(--ease-out);
+}
+
+.eco-space-card:hover .eco-space-card__media img {
+  transform: scale(1.05);
+}
+
+.eco-space-card__body {
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+.eco-space-card__body h4 {
+  color: var(--color-white);
+  font-size: 1.02rem;
+}
+
+.eco-space-card__body p {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.78);
+  line-height: 1.55;
+}
+
+.eco-space-card__addr {
+  margin-top: auto;
+  padding-top: 0.55rem;
+  font-size: 0.77rem;
+  color: var(--color-champagne);
+}
+
+.eco-hubs-note {
+  margin-top: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.9rem 1.2rem;
+  border-radius: var(--radius-sm);
+  background: rgba(43, 168, 154, 0.12);
+  border: 1px solid rgba(43, 168, 154, 0.34);
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* --------------------------------------------------------------------------
+   SECTION 6: TIN TỨC – SỰ KIỆN (6 Uniform Cards 3x2 + 9 Icon Filter Pills)
+   -------------------------------------------------------------------------- */
+.news-header {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+  margin-bottom: 2.25rem;
+}
+
+.news-header__top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.news-count-badge {
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  padding: 0.38rem 0.85rem;
+}
+
+.filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-family: var(--font-heading);
+  font-size: 0.81rem;
+  font-weight: 600;
+  min-height: 38px;
+  padding: 0.45rem 0.92rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+  color: var(--color-text);
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color var(--duration-fast),
+    background-color var(--duration-fast),
+    color var(--duration-fast),
+    box-shadow var(--duration-fast),
+    transform var(--duration-fast);
+}
+
+.filter-tab svg {
+  width: 15px;
+  height: 15px;
+  color: var(--color-muted);
+  flex-shrink: 0;
+  transition: color var(--duration-fast);
+}
+
+.filter-tab:hover {
+  border-color: var(--color-champagne-hover);
+  color: var(--color-navy);
+  background-color: var(--color-cream);
+  transform: translateY(-1px);
+}
+
+.filter-tab:hover svg {
+  color: var(--color-champagne-deep);
+}
+
+.filter-tab.is-active {
+  background-color: var(--color-cream);
+  border-color: #E2B84A;
+  color: #9A6B08;
+  box-shadow: 0 4px 12px rgba(244, 217, 139, 0.35);
+}
+
+.filter-tab.is-active svg {
+  color: #B77F0A;
+}
+
+.news-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.news-card {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base), border-color var(--duration-base);
+}
+
+.news-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-champagne);
+}
+
+.news-card.is-hidden {
+  display: none;
+}
+
+.news-card__media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 11px;
+  overflow: hidden;
+  background-color: var(--color-navy);
+  margin-bottom: 1rem;
+}
+
+.news-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 550ms var(--ease-out);
+}
+
+.news-card:hover .news-card__media img {
+  transform: scale(1.05);
+}
+
+.news-card__badge {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.95);
+  color: #B47B0A;
+  border: 1px solid rgba(244, 217, 139, 0.85);
+  font-family: var(--font-heading);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.28rem 0.7rem;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 4px 10px rgba(11, 42, 74, 0.12);
+}
+
+.news-card__body {
+  padding: 0.1rem 0.35rem 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  flex: 1;
+}
+
+.news-card__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-navy);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.news-card__desc {
+  font-size: 0.84rem;
+  color: var(--color-muted);
+  line-height: 1.58;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.news-card__meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  margin-top: auto;
+  padding-top: 0.45rem;
+}
+
+.news-card__meta-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.news-card__meta-list svg {
+  width: 15px;
+  height: 15px;
+  color: #D4A024;
+  flex-shrink: 0;
+}
+
+.news-card__action {
+  padding-top: 0.75rem;
+  display: flex;
+  justify-content: center;
+}
+
+.btn-news-detail {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 148px;
+  min-height: 38px;
+  padding: 0.5rem 1.35rem;
+  border-radius: 9px;
+  border: 1.5px solid #EBC96E;
+  background-color: var(--color-white);
+  color: #B47B0A;
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: background-color var(--duration-fast), color var(--duration-fast), border-color var(--duration-fast), transform var(--duration-fast);
+}
+
+.btn-news-detail:hover {
+  background-color: var(--color-champagne);
+  border-color: var(--color-champagne-hover);
+  color: var(--color-navy);
+  transform: translateY(-1px);
+}
+
+.news-footer-cta {
+  margin-top: 2.25rem;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   SECTION 7: KẾT NỐI – HỢP TÁC (Navy #0B2A4A + Champagne Buttons #F4D98B)
+   -------------------------------------------------------------------------- */
+.cta-section {
+  background-color: var(--color-white);
+  padding-block: clamp(3.5rem, 5.5vw, 5rem);
+}
+
+.cta-box {
+  position: relative;
+  background-color: var(--color-navy);
+  border-radius: var(--radius-xl);
+  padding: clamp(2.5rem, 5vw, 4rem) clamp(1.5rem, 4vw, 3.5rem);
+  text-align: center;
+  color: var(--color-white);
+  overflow: hidden;
+  border: 1px solid rgba(244, 217, 139, 0.35);
+  box-shadow: var(--shadow-lg);
+}
+
+.cta-box::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 180px;
+  height: 4px;
+  background-color: var(--color-champagne);
+  border-radius: 0 0 4px 4px;
+}
+
+.cta-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 85% 20%, rgba(244, 217, 139, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 15% 85%, rgba(43, 168, 154, 0.16) 0%, transparent 45%);
+  pointer-events: none;
+}
+
+.cta-box__inner {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.cta-box__title {
+  font-size: clamp(1.65rem, 3vw, 2.4rem);
+  font-weight: 800;
+  color: var(--color-white);
+  margin-block: 0.75rem 0.9rem;
+}
+
+.cta-box__desc {
+  font-size: 1.02rem;
+  color: rgba(255, 255, 255, 0.84);
+  line-height: 1.7;
+  margin-bottom: 2rem;
+}
+
+.cta-box__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.9rem;
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVE BREAKPOINTS (1440 / 1366 / 1280 / 768 / 430 / 390 / 375)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1080px) {
+
+  .hero__grid,
+  .about-grid,
+  .eco-network {
+    grid-template-columns: 1fr;
+  }
+
+  .hero::before {
+    width: 100%;
+    height: 36%;
+    top: auto;
+    border-bottom-left-radius: 0;
+    border-top-left-radius: 48px;
+  }
+
+  .hero__decor-navy {
+    display: none;
+  }
+
+  .fields-grid,
+  .eco-spaces-grid,
+  .news-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .section-header--split {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hero__pillars,
+  .about-pillars,
+  .fields-grid,
+  .eco-actors-grid,
+  .eco-spaces-grid,
+  .news-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero__actions .btn,
+  .cta-box__actions .btn {
+    width: 100%;
+  }
+
+  .hero__frame-accent {
+    display: none;
+  }
+
+  .about-media__float {
+    position: static;
+    border-radius: 0 0 14px 14px;
+    border-left-width: 4px;
+    box-shadow: none;
+  }
+
+  .about-stats-inline__list {
+    gap: 1rem 2.25rem;
+  }
+}
+
+@media (max-width: 430px) {
+  .hero__eyebrow {
+    font-size: 0.68rem;
+    padding: 0.36rem 0.78rem;
+  }
+
+  .hero__headline {
+    font-size: 1.85rem;
+  }
+
+  .hero__caption {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

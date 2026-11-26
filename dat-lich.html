@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đặt lịch làm việc — CASIC.VN | Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ</title>
+  <meta name="description"
+    content="Đặt lịch làm việc cùng chuyên viên CASIC TP. Cần Thơ theo quy trình 3 bước nhanh gọn: chọn nội dung, chọn ngày giờ và điền thông tin liên hệ.">
+  <link rel="icon" type="image/png" href="image/V2 Logo CASIC Final - Den Than.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/components.css?v=20261126b">
+  <link rel="stylesheet" href="css/booking.css?v=20261126g">
+</head>
+
+<body id="top" data-page="booking">
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+  <!-- Thành phần Header dùng chung của website -->
+  <div id="header-placeholder"></div>
+
+  <main id="main-content" class="bk-page">
+    <div class="bk-canvas">
+      <!-- Đầu trang -->
+      <div class="bk-head">
+        <div>
+          <span class="bk-eyebrow">ĐẶT LỊCH LÀM VIỆC</span>
+          <h1 class="bk-title" id="bkPageTitle">Hẹn gặp chuyên viên CASIC</h1>
+          <p class="bk-subtitle" id="bkPageSubtitle">
+            Chọn nội dung, ngày giờ và để lại thông tin. CASIC sẽ xác nhận lịch của bạn.
+          </p>
+        </div>
+
+        <div class="bk-head-actions">
+          <a class="bk-link-pill" href="lich-cua-toi.html">Lịch hẹn của tôi</a>
+        </div>
+      </div>
+
+      <!-- Thông báo chế độ đổi lịch hoặc cảnh báo hệ thống -->
+      <div class="bk-banner" id="bkTopBanner" role="status" aria-live="polite" hidden></div>
+
+      <!-- Thanh tiến trình 3 bước -->
+      <ol class="bk-steps" id="bkStepNav" aria-label="Tiến trình đặt lịch 3 bước">
+        <li class="bk-step is-active" data-step-item="1">
+          <button type="button" class="bk-step__btn" data-step-jump="1" aria-current="step">
+            <span class="bk-step__num" aria-hidden="true">1</span>
+            <span class="bk-step__label">Nội dung</span>
+          </button>
+        </li>
+        <li class="bk-step" data-step-item="2">
+          <button type="button" class="bk-step__btn" data-step-jump="2" disabled>
+            <span class="bk-step__num" aria-hidden="true">2</span>
+            <span class="bk-step__label">Ngày giờ</span>
+          </button>
+        </li>
+        <li class="bk-step" data-step-item="3">
+          <button type="button" class="bk-step__btn" data-step-jump="3" disabled>
+            <span class="bk-step__num" aria-hidden="true">3</span>
+            <span class="bk-step__label">Thông tin</span>
+          </button>
+        </li>
+      </ol>
+
+      <!-- Bố cục 2 cột: Thẻ form chính bên trái + Thẻ tóm tắt nền navy bên phải -->
+      <div class="bk-split" id="bkMainLayout">
+        <section class="bk-card" aria-label="Biểu mẫu đặt lịch làm việc">
+          <!-- ==================== BƯỚC 1: NỘI DUNG ==================== -->
+          <div class="bk-pane is-active" id="bkPane1" data-pane="1">
+            <h2 class="bk-card-title">Bạn muốn trao đổi về nội dung gì?</h2>
+
+            <div class="bk-field">
+              <label class="bk-label" for="bkTopicSelect">
+                Chủ đề <span class="bk-req" aria-hidden="true">*</span>
+              </label>
+              <select class="bk-select" id="bkTopicSelect" name="topic" aria-required="true" aria-describedby="errTopic">
+                <option value="">-- Chọn chủ đề cần trao đổi --</option>
+              </select>
+              <p class="bk-error" id="errTopic" role="alert"></p>
+            </div>
+
+            <div class="bk-field">
+              <span class="bk-label" id="bkModeLabel">
+                Hình thức làm việc <span class="bk-req" aria-hidden="true">*</span>
+              </span>
+              <div class="bk-mode-group" role="group" aria-labelledby="bkModeLabel" aria-describedby="errMode">
+                <button type="button" class="bk-choice-pill" id="bkModeDirect" data-mode-choice="direct"
+                  aria-pressed="false">
+                  Trực tiếp tại CASIC
+                </button>
+                <button type="button" class="bk-choice-pill" id="bkModeOnline" data-mode-choice="online"
+                  aria-pressed="false">
+                  Trực tuyến
+                </button>
+              </div>
+              <div class="bk-mode-note" id="bkModeLocationNote" hidden></div>
+              <p class="bk-error" id="errMode" role="alert"></p>
+            </div>
+
+            <div class="bk-foot bk-foot--end">
+              <button type="button" class="bk-btn bk-btn--primary" id="bkStep1Next">Tiếp tục</button>
+            </div>
+          </div>
+
+          <!-- ==================== BƯỚC 2: NGÀY GIỜ ==================== -->
+          <div class="bk-pane" id="bkPane2" data-pane="2">
+            <h2 class="bk-card-title">Chọn ngày và khung giờ phù hợp</h2>
+            <p class="bk-card-desc">
+              CASIC làm việc từ Thứ hai đến Thứ sáu (nghỉ Thứ bảy, Chủ nhật). Đặt trước tối đa 30 ngày và cách hiện tại tối thiểu 4 giờ.
+            </p>
+
+            <div class="bk-datetime-grid">
+              <!-- Lịch tháng động (tuần bắt đầu từ Thứ hai) -->
+              <div class="bk-cal" aria-label="Chọn ngày làm việc">
+                <div class="bk-cal__head">
+                  <span class="bk-cal__month" id="bkCalMonthTitle">Tháng -- / ----</span>
+                  <div class="bk-cal__nav">
+                    <button type="button" class="bk-cal__nav-btn" id="bkCalPrev" aria-label="Tháng trước">‹</button>
+                    <button type="button" class="bk-cal__nav-btn" id="bkCalNext" aria-label="Tháng sau">›</button>
+                  </div>
+                </div>
+
+                <div class="bk-cal__dows" aria-hidden="true">
+                  <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+                </div>
+
+                <div class="bk-cal__days" id="bkCalGrid" role="grid" aria-label="Các ngày trong tháng"></div>
+
+                <div class="bk-cal__legend" aria-hidden="true">
+                  <span class="bk-legend-item">
+                    <span class="bk-legend-swatch bk-legend-swatch--selected"></span>Đang chọn
+                  </span>
+                  <span class="bk-legend-item">
+                    <span class="bk-legend-swatch bk-legend-swatch--full"></span>Kín lịch
+                  </span>
+                  <span class="bk-legend-item">
+                    <span class="bk-legend-swatch bk-legend-swatch--off"></span>Không khả dụng
+                  </span>
+                </div>
+              </div>
+
+              <!-- Khung giờ mỗi buổi 1 tiếng -->
+              <div class="bk-slots-box" aria-label="Chọn khung giờ làm việc">
+                <div class="bk-slots-head" id="bkSelectedDateHeading">Vui lòng chọn ngày</div>
+                <div class="bk-slots-sub" id="bkSelectedDateSub">
+                  Khung giờ gạch ngang đã có người đặt hoặc đang bị khóa trong vòng 4 giờ tới.
+                </div>
+
+                <div class="bk-session">
+                  <div class="bk-session__title">Buổi sáng</div>
+                  <div class="bk-slots-grid" id="bkMorningGrid"></div>
+                </div>
+
+                <div class="bk-session">
+                  <div class="bk-session__title">Buổi chiều</div>
+                  <div class="bk-slots-grid" id="bkAfternoonGrid"></div>
+                </div>
+              </div>
+            </div>
+
+            <p class="bk-error" id="errDateTime" role="alert" style="margin-top: 14px;"></p>
+
+            <div class="bk-foot">
+              <button type="button" class="bk-btn bk-btn--outline" id="bkStep2Back">Quay lại</button>
+              <button type="button" class="bk-btn bk-btn--primary" id="bkStep2Next">Tiếp tục</button>
+            </div>
+          </div>
+
+          <!-- ==================== BƯỚC 3: THÔNG TIN LIÊN HỆ ==================== -->
+          <div class="bk-pane" id="bkPane3" data-pane="3">
+            <h2 class="bk-card-title">Để lại thông tin liên hệ</h2>
+
+            <form id="bkContactForm" novalidate>
+              <div class="bk-form-grid">
+                <div class="bk-field bk-field--full">
+                  <label class="bk-label" for="bkFullName">
+                    Họ và tên <span class="bk-req" aria-hidden="true">*</span>
+                  </label>
+                  <input class="bk-input" type="text" id="bkFullName" name="name" autocomplete="name"
+                    placeholder="Nhập họ và tên của bạn" aria-required="true" aria-describedby="errFullName">
+                  <p class="bk-error" id="errFullName" role="alert"></p>
+                </div>
+
+                <div class="bk-field">
+                  <label class="bk-label" for="bkPhone">
+                    Số điện thoại <span class="bk-req" aria-hidden="true">*</span>
+                  </label>
+                  <input class="bk-input" type="tel" id="bkPhone" name="phone" autocomplete="tel"
+                    placeholder="Ví dụ: 0912 345 678" aria-required="true" aria-describedby="errPhone">
+                  <p class="bk-error" id="errPhone" role="alert"></p>
+                </div>
+
+                <div class="bk-field">
+                  <label class="bk-label" for="bkEmail">
+                    Email <span class="bk-req" aria-hidden="true">*</span>
+                  </label>
+                  <input class="bk-input" type="email" id="bkEmail" name="email" autocomplete="email"
+                    placeholder="ban@email.com" aria-required="true" aria-describedby="errEmail">
+                  <p class="bk-error" id="errEmail" role="alert"></p>
+                </div>
+
+                <div class="bk-field bk-field--full">
+                  <label class="bk-label" for="bkUnit">
+                    Đơn vị <span class="bk-opt">(không bắt buộc)</span>
+                  </label>
+                  <input class="bk-input" type="text" id="bkUnit" name="unit" autocomplete="organization"
+                    placeholder="Tên doanh nghiệp, cơ quan, trường hoặc tổ chức">
+                </div>
+
+                <div class="bk-field bk-field--full">
+                  <label class="bk-label" for="bkNote">
+                    Nội dung cần trao đổi <span class="bk-opt">(không bắt buộc)</span>
+                  </label>
+                  <textarea class="bk-textarea" id="bkNote" name="note"
+                    placeholder="Mô tả ngắn gọn vấn đề bạn muốn trao đổi cùng chuyên viên CASIC..."></textarea>
+                </div>
+              </div>
+
+              <p class="bk-error" id="errFormGeneral" role="alert" style="margin-top: 12px;"></p>
+
+              <div class="bk-foot">
+                <button type="button" class="bk-btn bk-btn--outline" id="bkStep3Back">Quay lại</button>
+                <button type="submit" class="bk-btn bk-btn--primary" id="bkSubmitBtn">Xác nhận đặt lịch</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- ==================== MÀN HÌNH THÀNH CÔNG ==================== -->
+          <div class="bk-success" id="bkSuccessView" hidden aria-live="polite">
+            <div class="bk-success__icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+
+            <span class="bk-badge bk-badge--pending" id="bkSuccessStatus">Chờ xác nhận</span>
+            <h2 class="bk-success__title" id="bkSuccessHeading">Đã gửi yêu cầu đặt lịch</h2>
+            <p class="bk-success__text" id="bkSuccessMessage"></p>
+            <div class="bk-success__code" id="bkSuccessCode"></div>
+
+            <div class="bk-success__details" id="bkSuccessDetails"></div>
+
+            <div class="bk-success__actions">
+              <a class="bk-btn bk-btn--primary" href="lich-cua-toi.html">Xem lịch hẹn của tôi</a>
+              <button type="button" class="bk-btn bk-btn--outline" id="bkBookAnotherBtn">Đặt thêm lịch khác</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- THẺ TÓM TẮT NỀN NAVY BÊN PHẢI ("Lịch hẹn của bạn") -->
+        <aside class="bk-summary" aria-label="Lịch hẹn của bạn">
+          <h2 class="bk-summary__title">Lịch hẹn của bạn</h2>
+          <dl class="bk-summary__list">
+            <div class="bk-summary__item">
+              <dt class="bk-summary__label">CHỦ ĐỀ</dt>
+              <dd class="bk-summary__value is-empty" id="sumTopic">Chưa chọn</dd>
+            </div>
+            <div class="bk-summary__item">
+              <dt class="bk-summary__label">HÌNH THỨC</dt>
+              <dd class="bk-summary__value is-empty" id="sumMode">Chưa chọn</dd>
+            </div>
+            <div class="bk-summary__item">
+              <dt class="bk-summary__label">THỜI GIAN</dt>
+              <dd class="bk-summary__value is-empty" id="sumTime">Chưa chọn</dd>
+            </div>
+            <div class="bk-summary__item">
+              <dt class="bk-summary__label">ĐỊA ĐIỂM</dt>
+              <dd class="bk-summary__value is-empty" id="sumLocation">Chưa chọn</dd>
+            </div>
+          </dl>
+          <p class="bk-summary__policy">
+            Bạn có thể đổi hoặc hủy lịch trước giờ hẹn tối thiểu 4 giờ.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Thành phần Footer dùng chung của website -->
+  <div id="footer-placeholder"></div>
+
+  <script src="js/components.js?v=20261126b"></script>
+  <script src="js/main.js?v=20261125h"></script>
+  <script src="js/booking-config.js?v=20261126f"></script>
+  <script src="js/booking-store.js?v=20261126f"></script>
+  <script src="js/booking.js?v=20261126f"></script>
+</body>
+
+</html>

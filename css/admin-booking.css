@@ -1,0 +1,1271 @@
+/* ==========================================================================
+   CASIC.VN — Admin Work Appointment Management Styles (css/admin-booking.css)
+   Corporate Technology, Modern, Premium — Navy / Tech Blue / Cyan / White
+   ========================================================================== */
+
+:root {
+  --adm-navy: #0a1f3d;
+  --adm-navy-2: #122c52;
+  --adm-blue: #0b63ce;
+  --adm-blue-hover: #084da3;
+  --adm-cyan: #06b6d4;
+  --adm-cyan-soft: #ecfeff;
+  --adm-surface: #ffffff;
+  --adm-bg: #f4f7fb;
+  --adm-border: #dce5f2;
+  --adm-border-soft: #e9eff7;
+  --adm-ink: #0f172a;
+  --adm-muted: #55647c;
+  --adm-ok: #059669;
+  --adm-ok-bg: #ecfdf5;
+  --adm-warn: #d97706;
+  --adm-warn-bg: #fffbeb;
+  --adm-danger: #dc2626;
+  --adm-danger-bg: #fef2f2;
+  --adm-purple: #6d28d9;
+  --adm-purple-bg: #f5f3ff;
+  --adm-radius: 14px;
+  --adm-shadow: 0 10px 28px rgba(10, 31, 61, 0.06);
+}
+
+.adm-page {
+  background: var(--adm-bg);
+  min-height: calc(100vh - 160px);
+  color: var(--adm-ink);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  padding-bottom: 72px;
+}
+
+/* ---------------- HERO HEADER STRIP ---------------- */
+.adm-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(128deg, #071730 0%, #0d2b57 55%, #0c4d80 100%);
+  color: #ffffff;
+  padding: 28px 0 36px;
+}
+
+.adm-hero__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(6, 182, 212, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(6, 182, 212, 0.08) 1px, transparent 1px);
+  background-size: 36px 36px;
+  pointer-events: none;
+}
+
+.adm-hero__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.adm-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 12px;
+}
+
+.adm-crumb a {
+  color: #ffffff;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.adm-crumb a:hover {
+  color: #67e8f9;
+}
+
+.adm-crumb__curr {
+  color: #67e8f9;
+  font-weight: 600;
+}
+
+.adm-hero__title {
+  margin: 0 0 6px;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.adm-hero__title span {
+  color: #38bdf8;
+}
+
+.adm-hero__sub {
+  margin: 0;
+  color: rgba(226, 238, 255, 0.84);
+  font-size: 14.5px;
+  max-width: 660px;
+  line-height: 1.55;
+}
+
+.adm-hero__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.adm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+  white-space: nowrap;
+}
+
+.adm-btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.adm-btn--primary {
+  background: linear-gradient(135deg, #0b63ce, #0891b2);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(11, 99, 206, 0.25);
+}
+
+.adm-btn--primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(11, 99, 206, 0.34);
+}
+
+.adm-btn--ghost-light {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.adm-btn--ghost-light:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.adm-btn--outline {
+  background: #ffffff;
+  color: var(--adm-navy);
+  border-color: var(--adm-border);
+}
+
+.adm-btn--outline:hover:not(:disabled) {
+  border-color: var(--adm-blue);
+  color: var(--adm-blue);
+  background: #f8fbff;
+}
+
+.adm-btn--ok {
+  background: #059669;
+  color: #ffffff;
+}
+
+.adm-btn--ok:hover:not(:disabled) {
+  background: #047857;
+}
+
+.adm-btn--warn {
+  background: #d97706;
+  color: #ffffff;
+}
+
+.adm-btn--warn:hover:not(:disabled) {
+  background: #b45309;
+}
+
+.adm-btn--danger {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.adm-btn--danger:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.adm-btn--sm {
+  padding: 7px 12px;
+  font-size: 12.5px;
+  border-radius: 8px;
+}
+
+/* ---------------- AUTH GATE ---------------- */
+.adm-auth-wrap {
+  padding: 48px 0;
+}
+
+.adm-auth-card {
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: 18px;
+  padding: 32px;
+  box-shadow: var(--adm-shadow);
+}
+
+.adm-auth-card__icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(11, 99, 206, 0.12), rgba(6, 182, 212, 0.16));
+  color: var(--adm-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.adm-auth-card h2 {
+  margin: 0 0 8px;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--adm-navy);
+}
+
+.adm-auth-card p {
+  margin: 0 0 20px;
+  color: var(--adm-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.adm-auth-hint {
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: #0c4a6e;
+  line-height: 1.55;
+}
+
+.adm-auth-hint code {
+  background: rgba(12, 74, 110, 0.1);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 600;
+}
+
+/* ---------------- MAIN WORKSPACE ---------------- */
+.adm-main {
+  padding-top: 24px;
+}
+
+.adm-toast {
+  display: none;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  border: 1px solid transparent;
+}
+
+.adm-toast.is-show {
+  display: flex;
+}
+
+.adm-toast--ok {
+  background: var(--adm-ok-bg);
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+.adm-toast--warn {
+  background: var(--adm-warn-bg);
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.adm-toast--err {
+  background: var(--adm-danger-bg);
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.adm-toast--info {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+
+/* SMTP + Ops Bar */
+.adm-ops-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 14px rgba(10, 31, 61, 0.04);
+}
+
+.adm-smtp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.adm-smtp-pill--ok {
+  background: var(--adm-ok-bg);
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.adm-smtp-pill--warn {
+  background: var(--adm-warn-bg);
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.adm-smtp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.adm-ops-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* 5 KPI Cards */
+.adm-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.adm-kpi {
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+  padding: 18px 18px 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  position: relative;
+  overflow: hidden;
+  font-family: inherit;
+}
+
+.adm-kpi::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--kpi-accent, var(--adm-blue));
+}
+
+.adm-kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--adm-shadow);
+  border-color: var(--kpi-accent, var(--adm-blue));
+}
+
+.adm-kpi__label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--adm-muted);
+  margin-bottom: 8px;
+}
+
+.adm-kpi__val {
+  display: block;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--adm-navy);
+  line-height: 1.1;
+}
+
+.adm-kpi__meta {
+  display: block;
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--adm-muted);
+}
+
+.adm-kpi--total { --kpi-accent: #0b63ce; }
+.adm-kpi--pending { --kpi-accent: #d97706; }
+.adm-kpi--confirmed { --kpi-accent: #059669; }
+.adm-kpi--completed { --kpi-accent: #0891b2; }
+.adm-kpi--cancelled { --kpi-accent: #dc2626; }
+
+/* Navigation Tabs */
+.adm-tabs {
+  display: inline-flex;
+  gap: 6px;
+  background: #e8eff8;
+  padding: 5px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.adm-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: var(--adm-navy-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.adm-tab.is-active {
+  background: #ffffff;
+  color: var(--adm-blue);
+  box-shadow: 0 4px 12px rgba(10, 31, 61, 0.08);
+}
+
+.adm-panel {
+  display: none;
+}
+
+.adm-panel.is-active {
+  display: block;
+}
+
+/* Card Shell */
+.adm-card {
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: 16px;
+  box-shadow: var(--adm-shadow);
+  overflow: hidden;
+}
+
+.adm-card__head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--adm-border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.adm-card__title {
+  margin: 0;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--adm-navy);
+}
+
+/* Filters */
+.adm-filters {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--adm-border-soft);
+  background: #f9fbfe;
+  display: grid;
+  grid-template-columns: 1.8fr repeat(4, minmax(135px, 1fr)) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.adm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.adm-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--adm-muted);
+}
+
+.adm-input,
+.adm-select,
+.adm-textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--adm-border);
+  border-radius: 9px;
+  background: #ffffff;
+  color: var(--adm-ink);
+  font-size: 13.5px;
+  font-family: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  box-sizing: border-box;
+}
+
+.adm-input:focus,
+.adm-select:focus,
+.adm-textarea:focus {
+  outline: none;
+  border-color: var(--adm-blue);
+  box-shadow: 0 0 0 3px rgba(11, 99, 206, 0.12);
+}
+
+.adm-textarea {
+  min-height: 78px;
+  resize: vertical;
+}
+
+/* Appointments Table */
+.adm-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 960px;
+}
+
+.adm-table th {
+  text-align: left;
+  padding: 12px 14px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--adm-muted);
+  background: #f4f7fc;
+  border-bottom: 1px solid var(--adm-border);
+  white-space: nowrap;
+}
+
+.adm-table td {
+  padding: 13px 14px;
+  font-size: 13.5px;
+  border-bottom: 1px solid var(--adm-border-soft);
+  vertical-align: top;
+}
+
+.adm-table tbody tr {
+  transition: background 0.14s ease;
+}
+
+.adm-table tbody tr:hover {
+  background: #f8fbff;
+}
+
+.adm-code {
+  display: inline-block;
+  font-family: 'Be Vietnam Pro', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--adm-blue);
+}
+
+.adm-mode-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.adm-mode-tag--inperson {
+  background: #eef6ff;
+  color: #1d4ed8;
+}
+
+.adm-mode-tag--online {
+  background: #ecfeff;
+  color: #0e7490;
+}
+
+.adm-cell-main {
+  font-weight: 600;
+  color: var(--adm-ink);
+  line-height: 1.4;
+}
+
+.adm-cell-sub {
+  font-size: 12px;
+  color: var(--adm-muted);
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+/* Status Badges */
+.adm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.adm-badge--PENDING {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.adm-badge--CONFIRMED {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.adm-badge--RESCHEDULE_PROPOSED {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.adm-badge--COMPLETED {
+  background: #cffafe;
+  color: #155e75;
+}
+
+.adm-badge--REJECTED,
+.adm-badge--CANCELLED {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.adm-empty {
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--adm-muted);
+  font-size: 14px;
+}
+
+/* ---------------- CALENDAR VIEWS (DAY / WEEK / MONTH) ---------------- */
+.adm-cal-toolbar {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--adm-border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.adm-cal-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-cal-period {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--adm-navy);
+  min-width: 190px;
+  text-align: center;
+}
+
+.adm-cal-views {
+  display: inline-flex;
+  background: #eef3fa;
+  padding: 4px;
+  border-radius: 10px;
+  gap: 4px;
+}
+
+.adm-cal-view-btn {
+  border: none;
+  background: transparent;
+  color: var(--adm-muted);
+  padding: 6px 14px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.adm-cal-view-btn.is-active {
+  background: #ffffff;
+  color: var(--adm-blue);
+  box-shadow: 0 2px 6px rgba(10, 31, 61, 0.08);
+}
+
+.adm-cal-body {
+  padding: 16px 20px 22px;
+}
+
+/* Month grid */
+.adm-month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1px solid var(--adm-border);
+  border-left: 1px solid var(--adm-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.adm-month-dow {
+  background: #f4f7fc;
+  padding: 10px 8px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--adm-muted);
+  border-right: 1px solid var(--adm-border);
+  border-bottom: 1px solid var(--adm-border);
+}
+
+.adm-month-cell {
+  min-height: 112px;
+  background: #ffffff;
+  border-right: 1px solid var(--adm-border);
+  border-bottom: 1px solid var(--adm-border);
+  padding: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.adm-month-cell.is-other {
+  background: #f8fafd;
+  color: #94a3b8;
+}
+
+.adm-month-cell.is-today {
+  background: #f0f9ff;
+}
+
+.adm-month-cell__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.adm-month-cell.is-today .adm-month-cell__num {
+  background: var(--adm-blue);
+  color: #ffffff;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.adm-cal-pill {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-left: 3px solid var(--adm-blue);
+  background: #eef6ff;
+  color: #0f172a;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-family: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.adm-cal-pill:hover {
+  filter: brightness(0.95);
+}
+
+.adm-cal-pill--PENDING { background: #fffbeb; border-left-color: #d97706; }
+.adm-cal-pill--CONFIRMED { background: #ecfdf5; border-left-color: #059669; }
+.adm-cal-pill--RESCHEDULE_PROPOSED { background: #f5f3ff; border-left-color: #7c3aed; }
+.adm-cal-pill--COMPLETED { background: #ecfeff; border-left-color: #0891b2; }
+.adm-cal-pill--CANCELLED,
+.adm-cal-pill--REJECTED { background: #fef2f2; border-left-color: #dc2626; text-decoration: line-through; opacity: 0.78; }
+
+/* Week view */
+.adm-week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(140px, 1fr));
+  gap: 10px;
+  overflow-x: auto;
+}
+
+.adm-week-col {
+  background: #f9fbfe;
+  border: 1px solid var(--adm-border);
+  border-radius: 12px;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+}
+
+.adm-week-col.is-today {
+  border-color: var(--adm-blue);
+  background: #f3f9ff;
+}
+
+.adm-week-col__head {
+  padding: 10px;
+  border-bottom: 1px solid var(--adm-border-soft);
+  text-align: center;
+}
+
+.adm-week-col__dow {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--adm-muted);
+  text-transform: uppercase;
+}
+
+.adm-week-col__date {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--adm-navy);
+}
+
+.adm-week-col__body {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.adm-cal-card {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--adm-border);
+  border-left: 4px solid var(--adm-blue);
+  background: #ffffff;
+  border-radius: 9px;
+  padding: 8px 9px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.adm-cal-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(10, 31, 61, 0.08);
+}
+
+.adm-cal-card--PENDING { border-left-color: #d97706; }
+.adm-cal-card--CONFIRMED { border-left-color: #059669; }
+.adm-cal-card--RESCHEDULE_PROPOSED { border-left-color: #7c3aed; }
+.adm-cal-card--COMPLETED { border-left-color: #0891b2; }
+.adm-cal-card--CANCELLED,
+.adm-cal-card--REJECTED { border-left-color: #dc2626; opacity: 0.78; }
+
+.adm-cal-card__time {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--adm-blue);
+}
+
+.adm-cal-card__name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--adm-ink);
+  margin-top: 2px;
+}
+
+.adm-cal-card__meta {
+  font-size: 11.5px;
+  color: var(--adm-muted);
+  margin-top: 2px;
+}
+
+/* Day view */
+.adm-day-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.adm-day-row {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 14px;
+  align-items: stretch;
+  padding: 12px 14px;
+  background: #f9fbfe;
+  border: 1px solid var(--adm-border);
+  border-radius: 12px;
+}
+
+.adm-day-row__time {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--adm-navy);
+  display: flex;
+  align-items: center;
+}
+
+/* ---------------- SETTINGS TAB ---------------- */
+.adm-settings-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 20px;
+}
+
+.adm-settings-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.adm-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.adm-weekday-checks {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.adm-check-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--adm-border);
+  background: #f8fafd;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.adm-holiday-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.adm-holiday-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.adm-holiday-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.adm-holiday-chip button {
+  border: none;
+  background: transparent;
+  color: #dc2626;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.adm-env-code {
+  background: #0a1f3d;
+  color: #e2f1ff;
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.65;
+  overflow-x: auto;
+  margin: 0;
+}
+
+/* ---------------- DETAIL & ACTION MODAL ---------------- */
+.adm-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(7, 23, 48, 0.62);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow-y: auto;
+}
+
+.adm-modal-backdrop.is-open {
+  display: flex;
+}
+
+.adm-modal {
+  width: 100%;
+  max-width: 1020px;
+  max-height: 92vh;
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid #d7e2f1;
+  box-shadow: 0 24px 64px rgba(7, 23, 48, 0.34);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #0f172a;
+}
+
+.adm-modal__head {
+  padding: 16px 22px;
+  background: linear-gradient(120deg, #0a1f3d, #0d3669);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.adm-modal__title {
+  margin: 0;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.adm-modal__close {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.adm-modal__close:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.adm-modal__body {
+  padding: 20px 22px 24px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 20px;
+}
+
+.adm-section-box {
+  border: 1px solid var(--adm-border);
+  border-radius: 14px;
+  padding: 16px;
+  background: #fbfdff;
+  margin-bottom: 14px;
+}
+
+.adm-section-box h4 {
+  margin: 0 0 12px;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--adm-navy);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.adm-kv-list {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 8px 12px;
+  font-size: 13.5px;
+}
+
+.adm-kv-k {
+  color: var(--adm-muted);
+  font-weight: 600;
+}
+
+.adm-kv-v {
+  color: var(--adm-ink);
+  word-break: break-word;
+}
+
+.adm-email-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.adm-email-log__item {
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--adm-border-soft);
+  background: #ffffff;
+  font-size: 12.5px;
+}
+
+.adm-email-log__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.adm-mail-st {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.adm-mail-st--SENT { background: #d1fae5; color: #065f46; }
+.adm-mail-st--NOT_CONFIGURED { background: #fef3c7; color: #92400e; }
+.adm-mail-st--FAILED { background: #fee2e2; color: #991b1b; }
+
+.adm-action-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.adm-action-tab {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--adm-border);
+  background: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--adm-navy);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.adm-action-tab.is-active {
+  background: var(--adm-navy);
+  color: #ffffff;
+  border-color: var(--adm-navy);
+}
+
+.adm-action-pane {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.adm-action-pane.is-active {
+  display: flex;
+}
+
+.adm-modal-feedback {
+  display: none;
+  padding: 11px 13px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.adm-modal-feedback.is-show {
+  display: block;
+}
+
+/* ---------------- RESPONSIVE ---------------- */
+@media (max-width: 1120px) {
+  .adm-kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .adm-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .adm-settings-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 820px) {
+  .adm-modal__body {
+    grid-template-columns: 1fr;
+  }
+  .adm-month-grid {
+    min-width: 680px;
+  }
+  .adm-cal-body {
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .adm-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .adm-filters {
+    grid-template-columns: 1fr;
+  }
+  .adm-form-row {
+    grid-template-columns: 1fr;
+  }
+  .adm-day-row {
+    grid-template-columns: 1fr;
+  }
+  .adm-kv-list {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

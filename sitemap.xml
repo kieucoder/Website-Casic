@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- [TODO: Cập nhật domain chính thức tại các thẻ <loc> bên dưới nếu triển khai sang domain khác https://casic.vn] -->
+
+  <!-- Các trang chính -->
+  <url><loc>https://casic.vn/</loc><priority>1.0</priority></url>
+  <url><loc>https://casic.vn/about.html</loc><priority>0.9</priority></url>
+  <url><loc>https://casic.vn/contact.html</loc><priority>0.9</priority></url>
+  <url><loc>https://casic.vn/tin-tuc.html</loc><priority>0.9</priority></url>
+  <url><loc>https://casic.vn/gioi-thieu-giai-phap.html</loc><priority>0.9</priority></url>
+  <url><loc>https://casic.vn/tu-van-giai-phap.html</loc><priority>0.9</priority></url>
+  <url><loc>https://casic.vn/he-sinh-thai.html</loc><priority>0.9</priority></url>
+
+  <!-- Các trang con mục Giới thiệu (gioithieu/) -->
+  <url><loc>https://casic.vn/gioithieu/chuc-nang-nhiem-vu.html</loc><priority>0.9</priority></url>
+  <url><loc>https://casic.vn/gioithieu/doi-ngu-nhan-su.html</loc><priority>0.9</priority></url>
+  <url><loc>https://casic.vn/gioithieu/lich-su-phat-trien.html</loc><priority>0.9</priority></url>
+  <url><loc>https://casic.vn/gioithieu/su-menh-tam-nhin.html</loc><priority>0.9</priority></url>
+  <url><loc>https://casic.vn/gioithieu/ve-casic.html</loc><priority>0.9</priority></url>
+
+  <!-- 34 bài viết chi tiết Tin tức & Sự kiện (tintuc/chi-tiet/) -->
+  <url><loc>https://casic.vn/tintuc/chi-tiet/tech-showcase-dua-cong-nghe-tu-phong-thi-nghiem-den-doanh-nghiep.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/ai-hien-than-do-bo-mekong-innotech-2026-ben-bo-song-hau.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/khong-gian-trien-lam-mekong-innotech-2026-thu-hut-khach-tham-quan.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/mekong-innotech-2026-diem-hen-cong-nghe-hat-gao-xanh-viet-nam.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/mekong-innotech-2026-khong-gian-hoi-tu-cong-nghe-sang-tao-can-tho.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/can-tho-tiep-nhan-phong-thi-nghiem-luong-tu-ao-vqlab-cong-nghe-tuong-lai.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/can-tho-tiep-nhan-phong-thi-nghiem-luong-tu-ao-vqlab-dao-tao-nghien-cuu.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/doanh-nghiep-trung-tam-dong-luc-phat-trien-thi-truong-khcn-can-tho.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/can-tho-tang-cuong-ket-noi-cung-cau-cong-nghe-phat-trien-ben-vung.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/nen-tang-dua-can-tho-tro-thanh-trung-tam-thi-truong-khoa-hoc-cong-nghe.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/khoi-thong-dong-chay-thuong-mai-hoa-phat-trien-thi-truong-khcn-can-tho.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/dong-hanh-cung-doanh-nghiep-xac-lap-bao-ve-khai-thac-tai-san-tri-tue.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/nang-cao-nang-luc-quan-ly-khai-thac-tai-san-tri-tue-doanh-nghiep-can-tho.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/chuong-trinh-dao-tao-thuc-day-thuong-mai-hoa-tai-san-tri-tue-va-ket-qua-nghien-cuu.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/sap-dien-ra-chuong-trinh-dao-tao-quan-ly-khai-thac-tai-san-tri-tue.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/can-tho-thuc-day-trien-khai-7-noi-dung-hop-tac-voi-tap-doan-ct-group.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/can-tho-ky-ket-hop-tac-chien-luoc-voi-ct-group-thuc-day-khcn-dmst-cds.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/giai-phap-thuc-day-nang-cao-chi-so-doi-moi-sang-tao-pii-can-tho.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/sap-dien-ra-hoi-thao-khoa-hoc-nang-cao-chi-so-doi-moi-sang-tao-pii.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/can-tho-ra-mat-mang-luoi-mentors-coaches-khoi-nghiep-sang-tao-xanh.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/can-tho-nang-cao-nang-luc-can-bo-co-so-hien-thuc-hoa-nghi-quyet-57.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/can-tho-cong-bo-thanh-lap-hoi-dong-tu-van-he-sinh-thai-dmst-va-tieu-chi-cong-nhan.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/chinh-thuc-giao-tru-so-tinh-uy-hau-giang-cu-cho-casic-can-tho.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/hoan-thien-nang-chat-khong-gian-casic-services-hub.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/hoan-thien-khong-gian-trung-bay-casic-local-hub-217-tran-binh-trong.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/mo-hinh-trung-tam-khoi-nghiep-va-dmst-tp-can-tho-thuc-day-lien-ket-he-sinh-thai.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/mo-rong-khong-gian-sang-tao-phat-trien-mo-hinh-trung-tam-dmst-can-tho.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/thong-cao-bao-chi-hoi-thao-khoa-hoc-mo-hinh-trung-tam-dmst-can-tho.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/ban-giao-tru-so-tinh-uy-hau-giang-cu-cho-so-khoa-hoc-va-cong-nghe-can-tho.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/phan-dau-den-ngay-15-6-ra-mat-mo-hinh-trung-tam-dmst-tp-can-tho.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/can-tho-lap-quy-phat-trien-khoa-hoc-cong-nghe-va-doi-moi-sang-tao.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/khai-mac-hoi-thao-khoa-hoc-phat-trien-he-sinh-thai-dmst-khoi-nghiep-can-tho.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/nhieu-y-kien-dong-gop-phat-trien-he-sinh-thai-dmst-khoi-nghiep-tp-can-tho.html</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/tintuc/chi-tiet/sap-dien-ra-hoi-thao-phat-trien-he-sinh-thai-dmst-khoi-nghiep-vung-dbscl.html</loc><priority>0.8</priority></url>
+
+  <!-- Các tuyến mở rộng theo quy hoạch hệ thống -->
+  <url><loc>https://casic.vn/dich-vu/tai-san-tri-tue</loc><priority>0.9</priority></url>
+  <url><loc>https://casic.vn/dich-vu/truy-xuat-nguon-goc</loc><priority>0.9</priority></url>
+  <url><loc>https://casic.vn/dich-vu/dao-tao</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/dich-vu/to-chuc-su-kien</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/dich-vu/thuong-mai-hoa</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/dich-vu/chuyen-doi-so</loc><priority>0.9</priority></url>
+  <url><loc>https://casic.vn/dich-vu/gui-yeu-cau</loc><priority>0.9</priority></url>
+  <url><loc>https://casic.vn/khoi-nghiep</loc><priority>0.9</priority></url>
+  <url><loc>https://casic.vn/khoi-nghiep/uom-tao-tang-toc</loc><priority>0.9</priority></url>
+  <url><loc>https://casic.vn/khoi-nghiep/cuoc-thi</loc><priority>0.8</priority></url>
+  <url><loc>https://casic.vn/khoi-nghiep/dang-ky-dong-hanh</loc><priority>0.9</priority></url>
+  <url><loc>https://casic.vn/dao-tao-su-kien</loc><priority>0.9</priority></url>
+  <url><loc>https://casic.vn/thu-vien-so</loc><priority>0.9</priority></url>
+  <url><loc>https://casic.vn/du-lieu/chi-so-pii</loc><priority>0.9</priority></url>
+  <url><loc>https://casic.vn/du-lieu/ban-do-he-sinh-thai</loc><priority>0.9</priority></url>
+  <url><loc>https://casic.vn/dat-lich-tu-van</loc><priority>0.8</priority></url>
+</urlset>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lịch hẹn của tôi — CASIC.VN | Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ</title>
+  <meta name="description"
+    content="Theo dõi danh sách lịch hẹn sắp tới và đã qua cùng chuyên viên CASIC TP. Cần Thơ; đổi lịch hoặc hủy lịch nhanh chóng trước giờ hẹn tối thiểu 4 giờ.">
+  <link rel="icon" type="image/png" href="image/V2 Logo CASIC Final - Den Than.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/components.css?v=20261126b">
+  <link rel="stylesheet" href="css/booking.css?v=20261126g">
+</head>
+
+<body id="top" data-page="my-bookings">
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+  <!-- Thành phần Header dùng chung của website -->
+  <div id="header-placeholder"></div>
+
+  <main id="main-content" class="bk-page">
+    <div class="bk-canvas bk-canvas--mine">
+      <!-- Đầu trang -->
+      <div class="bk-head">
+        <div>
+          <span class="bk-eyebrow">TÀI KHOẢN CỦA BẠN</span>
+          <h1 class="bk-title">Lịch hẹn của tôi</h1>
+        </div>
+
+        <div class="bk-head-actions">
+          <a class="bk-btn bk-btn--primary" href="dat-lich.html">Đặt lịch mới</a>
+        </div>
+      </div>
+
+      <!-- Thông báo trạng thái sau khi hủy/cập nhật -->
+      <div class="bk-banner bk-banner--info" id="myStatusBanner" role="status" aria-live="polite" hidden></div>
+
+      <!-- Hai tab lọc Sắp tới / Đã qua dùng nút có aria-pressed -->
+      <div class="bk-tabs" role="group" aria-label="Phân loại lịch hẹn">
+        <button type="button" class="bk-tab" id="myTabUpcoming" data-tab="upcoming" aria-pressed="true">
+          <span>Sắp tới</span>
+          <span class="bk-tab__count" id="myUpcomingCount">(0)</span>
+        </button>
+        <button type="button" class="bk-tab" id="myTabPast" data-tab="past" aria-pressed="false">
+          <span>Đã qua</span>
+          <span class="bk-tab__count" id="myPastCount">(0)</span>
+        </button>
+      </div>
+
+      <!-- Danh sách thẻ lịch hẹn -->
+      <section class="bk-mine-list" id="myBookingsList" aria-label="Danh sách lịch hẹn" aria-live="polite"></section>
+
+      <!-- Ghi chú quy định cuối trang -->
+      <p class="bk-footnote">
+        Bạn có thể đổi hoặc hủy lịch trước giờ hẹn tối thiểu 4 giờ.
+      </p>
+    </div>
+  </main>
+
+  <!-- Thành phần Footer dùng chung của website -->
+  <div id="footer-placeholder"></div>
+
+  <script src="js/components.js?v=20261126b"></script>
+  <script src="js/main.js?v=20261125h"></script>
+  <script src="js/booking-config.js?v=20261126f"></script>
+  <script src="js/booking-store.js?v=20261126f"></script>
+  <script src="js/my-bookings.js?v=20261126f"></script>
+</body>
+
+</html>

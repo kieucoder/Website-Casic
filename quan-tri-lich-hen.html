@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản trị Lịch làm việc — CASIC.VN | Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ</title>
+  <meta name="description"
+    content="Hệ thống quản trị lịch hẹn làm việc, phê duyệt, phân công cán bộ, lịch biểu ngày/tuần/tháng và cấu hình thông báo email tự động CASIC.">
+  <link rel="icon" type="image/png" href="image/V2 Logo CASIC Final - Den Than.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/components.css?v=20261125h">
+  <link rel="stylesheet" href="css/admin-booking.css?v=20261126b">
+</head>
+
+<body id="top" data-page="booking" data-hide-floating-contact>
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+  <!-- Shared Header Component -->
+  <div id="header-placeholder"></div>
+
+  <main id="main-content" class="adm-page">
+    <!-- HERO HEADER -->
+    <section class="adm-hero" aria-labelledby="admHeroTitle">
+      <div class="adm-hero__grid" aria-hidden="true"></div>
+      <div class="container adm-hero__inner">
+        <div>
+          <nav class="adm-crumb" aria-label="Điều hướng đường dẫn">
+            <a href="index.html">Trang chủ</a>
+            <span>/</span>
+            <a href="dat-lich.html">Đặt lịch làm việc</a>
+            <span>/</span>
+            <span class="adm-crumb__curr" aria-current="page">Quản trị lịch hẹn</span>
+          </nav>
+          <h1 class="adm-hero__title" id="admHeroTitle">QUẢN TRỊ <span>LỊCH LÀM VIỆC CASIC</span></h1>
+          <p class="adm-hero__sub">
+            Theo dõi thống kê lịch hẹn thời gian thực, xác nhận hoặc đề xuất đổi lịch, phân công cán bộ phụ trách và vận
+            hành email thông báo – nhắc lịch 24h tự động.
+          </p>
+        </div>
+
+        <div class="adm-hero__actions">
+          <a class="adm-btn adm-btn--ghost-light" href="dat-lich.html">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <span>Trang đặt lịch khách hàng</span>
+          </a>
+          <button type="button" class="adm-btn adm-btn--ghost-light" id="admLogoutBtn" style="display:none;">
+            Đăng xuất quản trị
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUTHENTICATION GATE -->
+    <section class="adm-auth-wrap" id="admAuthSection">
+      <div class="container">
+        <div class="adm-auth-card">
+          <div class="adm-auth-card__icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </div>
+          <h2>Xác thực Cổng Quản trị Lịch hẹn</h2>
+          <p>Nhập mã truy cập quản trị viên để kết nối cơ sở dữ liệu lịch hẹn SQLite và bảng điều khiển điều phối CASIC.</p>
+
+          <form id="admLoginForm">
+            <div class="adm-field" style="margin-bottom:14px;">
+              <label for="admAccessKey">Mã truy cập quản trị (Admin Access Key)</label>
+              <input class="adm-input" type="password" id="admAccessKey" name="accessKey"
+                placeholder="Nhập mã truy cập quản trị..." autocomplete="current-password" required>
+            </div>
+            <div id="admLoginError" style="color:#dc2626;font-size:13px;margin-bottom:12px;display:none;"></div>
+            <button type="submit" class="adm-btn adm-btn--primary" id="admLoginSubmit" style="width:100%;">
+              Đăng nhập hệ thống quản trị
+            </button>
+          </form>
+
+          <div class="adm-auth-hint">
+            <strong>Lưu ý triển khai:</strong> Mã truy cập được đọc từ biến môi trường <code>ADMIN_ACCESS_KEY</code> trong tệp <code>.env</code>
+            (giá trị mặc định môi trường thử nghiệm cục bộ: <code>CASIC-ADMIN-2026</code>). Đảm bảo máy chủ Node.js đang chạy bằng lệnh <code>npm start</code>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN ADMIN WORKSPACE -->
+    <section class="adm-main" id="admWorkspace" style="display:none;">
+      <div class="container">
+        <div class="adm-toast" id="admToast" role="status" aria-live="polite"></div>
+
+        <!-- Operational Bar -->
+        <div class="adm-ops-bar">
+          <div id="admSmtpBadge" class="adm-smtp-pill adm-smtp-pill--warn">
+            <span class="adm-smtp-dot"></span>
+            <span>Đang kiểm tra trạng thái SMTP...</span>
+          </div>
+          <div class="adm-ops-actions">
+            <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" id="admRunReminderBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span>Chạy nhắc lịch 24h</span>
+            </button>
+            <button type="button" class="adm-btn adm-btn--primary adm-btn--sm" id="admRefreshBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10" />
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+              </svg>
+              <span>Làm mới dữ liệu</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 KPI CARDS -->
+        <div class="adm-kpi-grid" role="region" aria-label="Thống kê tổng quan lịch hẹn">
+          <button type="button" class="adm-kpi adm-kpi--total" data-kpi-filter="ALL">
+            <span class="adm-kpi__label">Tổng số lịch hẹn</span>
+            <span class="adm-kpi__val" id="kpiTotal">0</span>
+            <span class="adm-kpi__meta">Toàn bộ hệ thống SQLite</span>
+          </button>
+          <button type="button" class="adm-kpi adm-kpi--pending" data-kpi-filter="PENDING">
+            <span class="adm-kpi__label">Chờ xác nhận</span>
+            <span class="adm-kpi__val" id="kpiPending">0</span>
+            <span class="adm-kpi__meta">Cần rà soát &amp; phản hồi</span>
+          </button>
+          <button type="button" class="adm-kpi adm-kpi--confirmed" data-kpi-filter="CONFIRMED">
+            <span class="adm-kpi__label">Đã xác nhận</span>
+            <span class="adm-kpi__val" id="kpiConfirmed">0</span>
+            <span class="adm-kpi__meta">Sẵn sàng tiếp đón / nhắc 24h</span>
+          </button>
+          <button type="button" class="adm-kpi adm-kpi--completed" data-kpi-filter="COMPLETED">
+            <span class="adm-kpi__label">Đã hoàn thành</span>
+            <span class="adm-kpi__val" id="kpiCompleted">0</span>
+            <span class="adm-kpi__meta">Đã hoàn tất làm việc</span>
+          </button>
+          <button type="button" class="adm-kpi adm-kpi--cancelled" data-kpi-filter="CANCELLED">
+            <span class="adm-kpi__label">Đã hủy / Từ chối</span>
+            <span class="adm-kpi__val" id="kpiCancelled">0</span>
+            <span class="adm-kpi__meta" id="kpiCancelledSub">Hủy &amp; Từ chối</span>
+          </button>
+        </div>
+
+        <!-- WORKSPACE TABS -->
+        <div class="adm-tabs" role="tablist" aria-label="Phân hệ quản trị lịch hẹn">
+          <button type="button" class="adm-tab is-active" role="tab" aria-selected="true" data-adm-tab="list">
+            Danh sách lịch hẹn
+          </button>
+          <button type="button" class="adm-tab" role="tab" aria-selected="false" data-adm-tab="calendar">
+            Lịch làm việc (Ngày / Tuần / Tháng)
+          </button>
+          <button type="button" class="adm-tab" role="tab" aria-selected="false" data-adm-tab="settings">
+            Cấu hình lịch &amp; Email SMTP
+          </button>
+        </div>
+
+        <!-- TAB 1: APPOINTMENTS LIST -->
+        <div class="adm-panel is-active" id="admPanelList" role="tabpanel">
+          <div class="adm-card">
+            <div class="adm-card__head">
+              <h2 class="adm-card__title">Danh sách yêu cầu &amp; lịch hẹn làm việc</h2>
+              <span id="admListCount" style="font-size:13px;color:#55647c;font-weight:600;">0 lịch hẹn</span>
+            </div>
+
+            <div class="adm-filters">
+              <div class="adm-field">
+                <label for="fltSearch">Tìm kiếm nhanh</label>
+                <input class="adm-input" type="search" id="fltSearch"
+                  placeholder="Mã CASIC-..., tên khách, email, SĐT, đơn vị...">
+              </div>
+              <div class="adm-field">
+                <label for="fltStatus">Trạng thái</label>
+                <select class="adm-select" id="fltStatus">
+                  <option value="ALL">Tất cả trạng thái</option>
+                  <option value="PENDING">Chờ xác nhận</option>
+                  <option value="CONFIRMED">Đã xác nhận</option>
+                  <option value="RESCHEDULE_PROPOSED">Đề xuất đổi lịch</option>
+                  <option value="COMPLETED">Đã hoàn thành</option>
+                  <option value="REJECTED">Đã từ chối</option>
+                  <option value="CANCELLED">Đã hủy</option>
+                </select>
+              </div>
+              <div class="adm-field">
+                <label for="fltService">Dịch vụ</label>
+                <select class="adm-select" id="fltService">
+                  <option value="ALL">Tất cả 06 dịch vụ</option>
+                </select>
+              </div>
+              <div class="adm-field">
+                <label for="fltLocation">Cơ sở CASIC</label>
+                <select class="adm-select" id="fltLocation">
+                  <option value="ALL">Tất cả 05 cơ sở</option>
+                </select>
+              </div>
+              <div class="adm-field">
+                <label for="fltStaff">Nhân viên phụ trách</label>
+                <select class="adm-select" id="fltStaff">
+                  <option value="ALL">Tất cả cán bộ</option>
+                </select>
+              </div>
+              <button type="button" class="adm-btn adm-btn--outline" id="fltResetBtn">Xóa lọc</button>
+            </div>
+
+            <div class="adm-table-wrap">
+              <table class="adm-table" aria-label="Bảng danh sách lịch làm việc">
+                <thead>
+                  <tr>
+                    <th>Mã lịch</th>
+                    <th>Khách hàng</th>
+                    <th>Dịch vụ</th>
+                    <th>Cơ sở</th>
+                    <th>Ngày giờ</th>
+                    <th>Trạng thái</th>
+                    <th>Nhân viên phụ trách</th>
+                  </tr>
+                </thead>
+                <tbody id="admTableBody">
+                  <tr>
+                    <td colspan="7" class="adm-empty">Đang tải danh sách lịch hẹn...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: CALENDAR VIEW (DAY / WEEK / MONTH) -->
+        <div class="adm-panel" id="admPanelCalendar" role="tabpanel">
+          <div class="adm-card">
+            <div class="adm-cal-toolbar">
+              <div class="adm-cal-nav">
+                <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" id="calPrevBtn">← Trước</button>
+                <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" id="calTodayBtn">Hôm nay</button>
+                <button type="button" class="adm-btn adm-btn--outline adm-btn--sm" id="calNextBtn">Sau →</button>
+                <div class="adm-cal-period" id="calPeriodLabel">Tháng 11 / 2026</div>
+              </div>
+
+              <div class="adm-cal-views" role="group" aria-label="Chế độ xem lịch">
+                <button type="button" class="adm-cal-view-btn" data-cal-view="day">Ngày</button>
+                <button type="button" class="adm-cal-view-btn" data-cal-view="week">Tuần</button>
+                <button type="button" class="adm-cal-view-btn is-active" data-cal-view="month">Tháng</button>
+              </div>
+            </div>
+
+            <div class="adm-cal-body" id="admCalBody"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: SCHEDULE SETTINGS & SMTP STATUS -->
+        <div class="adm-panel" id="admPanelSettings" role="tabpanel">
+          <div class="adm-settings-grid">
+            <!-- Working Hours & Holidays -->
+            <div class="adm-card">
+              <div class="adm-card__head">
+                <h2 class="adm-card__title">Cấu hình khung giờ &amp; ngày nghỉ CASIC</h2>
+              </div>
+              <form class="adm-settings-body" id="admSettingsForm">
+                <div class="adm-form-row">
+                  <div class="adm-field">
+                    <label for="cfgMorningStart">Bắt đầu buổi sáng</label>
+                    <input class="adm-input" type="time" id="cfgMorningStart" value="07:30" required>
+                  </div>
+                  <div class="adm-field">
+                    <label for="cfgMorningEnd">Kết thúc buổi sáng</label>
+                    <input class="adm-input" type="time" id="cfgMorningEnd" value="11:00" required>
+                  </div>
+                </div>
+
+                <div class="adm-form-row">
+                  <div class="adm-field">
+                    <label for="cfgAfternoonStart">Bắt đầu buổi chiều</label>
+                    <input class="adm-input" type="time" id="cfgAfternoonStart" value="13:30" required>
+                  </div>
+                  <div class="adm-field">
+                    <label for="cfgAfternoonEnd">Kết thúc buổi chiều</label>
+                    <input class="adm-input" type="time" id="cfgAfternoonEnd" value="17:00" required>
+                  </div>
+                </div>
+
+                <div class="adm-field">
+                  <label for="cfgSlotDuration">Thời lượng mỗi khung giờ (phút)</label>
+                  <select class="adm-select" id="cfgSlotDuration">
+                    <option value="15">15 phút</option>
+                    <option value="30" selected>30 phút (Chuẩn CASIC)</option>
+                    <option value="45">45 phút</option>
+                    <option value="60">60 phút</option>
+                  </select>
+                </div>
+
+                <div class="adm-field">
+                  <label>Ngày nghỉ định kỳ trong tuần</label>
+                  <div class="adm-weekday-checks" id="cfgClosedWeekdays">
+                    <label class="adm-check-chip"><input type="checkbox" value="1"> Thứ 2</label>
+                    <label class="adm-check-chip"><input type="checkbox" value="2"> Thứ 3</label>
+                    <label class="adm-check-chip"><input type="checkbox" value="3"> Thứ 4</label>
+                    <label class="adm-check-chip"><input type="checkbox" value="4"> Thứ 5</label>
+                    <label class="adm-check-chip"><input type="checkbox" value="5"> Thứ 6</label>
+                    <label class="adm-check-chip"><input type="checkbox" value="6"> Thứ 7</label>
+                    <label class="adm-check-chip"><input type="checkbox" value="0"> Chủ nhật</label>
+                  </div>
+                </div>
+
+                <div class="adm-field">
+                  <label for="cfgHolidayInput">Danh sách ngày lễ / ngày đóng lịch đặc biệt</label>
+                  <div class="adm-holiday-input-row">
+                    <input class="adm-input" type="date" id="cfgHolidayInput">
+                    <button type="button" class="adm-btn adm-btn--outline" id="cfgAddHolidayBtn">+ Thêm ngày lễ</button>
+                  </div>
+                  <div class="adm-holiday-chips" id="cfgHolidayList" style="margin-top:8px;"></div>
+                </div>
+
+                <div>
+                  <button type="submit" class="adm-btn adm-btn--primary" id="cfgSaveBtn">
+                    Lưu cấu hình lịch làm việc
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- SMTP Status & Setup Guide -->
+            <div class="adm-card">
+              <div class="adm-card__head">
+                <h2 class="adm-card__title">Cấu hình Email SMTP &amp; Nhắc lịch 24h</h2>
+              </div>
+              <div class="adm-settings-body">
+                <div id="cfgSmtpDetail"></div>
+
+                <div class="adm-field">
+                  <label>Hướng dẫn biến môi trường (.env)</label>
+                  <pre class="adm-env-code">SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your-sender@cantho.gov.vn
+SMTP_PASS=your-app-password
+MAIL_FROM="CASIC Cần Thơ &lt;your-sender@cantho.gov.vn&gt;"
+CASIC_NOTIFICATION_EMAIL=casic@cantho.gov.vn
+ADMIN_ACCESS_KEY=CASIC-ADMIN-2026</pre>
+                </div>
+
+                <p style="margin:0;font-size:13px;color:#55647c;line-height:1.6;">
+                  Hệ thống tự động kiểm tra lịch hẹn <strong>Đã xác nhận (CONFIRMED)</strong> sắp diễn ra trong vòng 24 giờ mỗi 5 phút
+                  (hoặc chạy thủ công bằng lệnh <code>npm run reminder</code> / nút bên dưới) và không bao giờ gửi trùng hoặc gửi cho lịch đã hủy.
+                </p>
+
+                <div>
+                  <button type="button" class="adm-btn adm-btn--outline" id="cfgRunReminderBtn">
+                    Chạy kiểm tra &amp; gửi nhắc lịch 24h ngay
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DETAIL & ACTION MODAL -->
+  <div class="adm-modal-backdrop" id="admModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="admModalTitle">
+    <div class="adm-modal">
+      <div class="adm-modal__head">
+        <h3 class="adm-modal__title" id="admModalTitle">Chi tiết lịch hẹn</h3>
+        <button type="button" class="adm-modal__close" id="admModalClose" aria-label="Đóng cửa sổ">×</button>
+      </div>
+      <div class="adm-modal__body" id="admModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Shared Footer Component -->
+  <div id="footer-placeholder"></div>
+
+  <script src="js/components.js?v=20261126a"></script>
+  <script src="js/main.js?v=20261125h"></script>
+  <script src="js/admin-booking.js?v=20261126a"></script>
+</body>
+
+</html>

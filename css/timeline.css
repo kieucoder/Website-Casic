@@ -1,0 +1,695 @@
+/* ==========================================================================
+   CASIC.VN — Interactive Scroll-Driven Vertical Timeline Module
+   Dedicated stylesheet for Section 5: Hành trình hình thành & phát triển
+   ========================================================================== */
+
+.timeline-section {
+  background: linear-gradient(180deg, var(--color-cream) 0%, #FFFFFF 22%, #F7F9FC 100%);
+  border-top: 1px solid var(--color-border-warm);
+  border-bottom: 1px solid var(--color-border);
+  overflow-x: clip;
+}
+
+/* Sticky Year Quick-Jump Navigation Pill Bar */
+.tl-nav-wrap {
+  position: sticky;
+  top: calc(var(--header-height-compact) + 12px);
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 2.75rem;
+  pointer-events: none;
+}
+
+.tl-nav {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  padding: 0.38rem 0.48rem;
+  box-shadow: 0 10px 28px rgba(11, 42, 74, 0.09);
+}
+
+.tl-nav__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-muted);
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--radius-pill);
+  transition: background-color var(--duration-fast), color var(--duration-fast), box-shadow var(--duration-fast);
+  white-space: nowrap;
+}
+
+.tl-nav__btn:hover {
+  color: var(--color-navy);
+  background-color: var(--color-cream);
+}
+
+.tl-nav__btn.is-active {
+  background-color: var(--color-navy);
+  color: var(--color-champagne);
+  box-shadow: 0 4px 12px rgba(11, 42, 74, 0.18);
+}
+
+.tl-nav__btn--key.is-active {
+  background-color: #F59E0B;
+  color: var(--color-navy);
+}
+
+.tl-nav__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+  opacity: 0.75;
+}
+
+/* Main Vertical Timeline Spine Container */
+.vtl {
+  position: relative;
+  max-width: 1140px;
+  margin-inline: auto;
+  padding-block: 1rem 2rem;
+}
+
+/* Central Vertical Track + Scroll-Driven Fill Line */
+.vtl__spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  border-radius: 4px;
+  background-color: #DCE4EF;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.vtl__spine-fill {
+  width: 100%;
+  height: 0%;
+  background: linear-gradient(180deg, #F59E0B 0%, #1565C0 52%, #2BA89A 100%);
+  border-radius: 4px;
+  transition: height 120ms linear;
+  will-change: height;
+}
+
+/* Alternating Timeline Rows */
+.vtl__list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.5rem, 5vw, 4.25rem);
+  position: relative;
+  z-index: 2;
+}
+
+.vtl__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr);
+  align-items: start;
+  gap: 0 1.25rem;
+  position: relative;
+}
+
+/* Odd items: Year/Visual Left, Card Right. Even items: Card Left, Year/Visual Right */
+.vtl__item:nth-child(odd) .vtl__side-meta {
+  grid-column: 1;
+  grid-row: 1;
+  text-align: right;
+  padding-right: 0.75rem;
+}
+
+.vtl__item:nth-child(odd) .vtl__node-col {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.vtl__item:nth-child(odd) .vtl__card {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.vtl__item:nth-child(even) .vtl__card {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.vtl__item:nth-child(even) .vtl__node-col {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.vtl__item:nth-child(even) .vtl__side-meta {
+  grid-column: 3;
+  grid-row: 1;
+  text-align: left;
+  padding-left: 0.75rem;
+}
+
+/* Center Node Column */
+.vtl__node-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 1.35rem;
+}
+
+.vtl__node {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-color: var(--color-white);
+  border: 4px solid #CBD5E1;
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.9);
+  position: relative;
+  transition:
+    border-color 320ms var(--ease-out),
+    background-color 320ms var(--ease-out),
+    box-shadow 320ms var(--ease-out),
+    transform 320ms var(--ease-out);
+}
+
+.vtl__item.is-passed .vtl__node {
+  border-color: var(--color-blue);
+  background-color: var(--color-white);
+}
+
+.vtl__item.is-active .vtl__node {
+  border-color: #F59E0B;
+  background-color: #F59E0B;
+  transform: scale(1.22);
+  box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.24), 0 0 0 13px rgba(245, 158, 11, 0.08);
+}
+
+.vtl__item--landmark.is-active .vtl__node {
+  border-color: var(--color-navy);
+  background-color: #F59E0B;
+  transform: scale(1.32);
+}
+
+/* Opposite-Side Large Year Display */
+.vtl__side-meta {
+  padding-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.vtl__item:nth-child(odd) .vtl__side-meta {
+  align-items: flex-end;
+}
+
+.vtl__item:nth-child(even) .vtl__side-meta {
+  align-items: flex-start;
+}
+
+.vtl__stage-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-heading);
+  font-size: 0.73rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-teal-dark);
+}
+
+.vtl__year {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  color: #94A3B8;
+  transition: color 360ms var(--ease-out), transform 360ms var(--ease-out);
+}
+
+.vtl__item.is-passed .vtl__year {
+  color: var(--color-navy);
+}
+
+.vtl__item.is-active .vtl__year {
+  color: var(--color-navy);
+  transform: scale(1.03);
+}
+
+.vtl__item:hover .vtl__year,
+.vtl__year:hover {
+  color: var(--color-gold-logo);
+}
+
+.vtl__item--landmark .vtl__year {
+  color: var(--color-navy);
+}
+
+.vtl__item--landmark.is-active .vtl__year {
+  color: #D97706;
+}
+
+.vtl__date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-cream);
+  border: 1px solid #EBC96E;
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.vtl__date-pill--landmark {
+  background-color: #F59E0B;
+  border-color: #D97706;
+  color: var(--color-navy);
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.28);
+}
+
+.vtl__date-pill--future {
+  background-color: var(--color-teal-soft);
+  border-color: rgba(43, 168, 154, 0.45);
+  color: var(--color-teal-dark);
+}
+
+/* Milestone Content Card */
+.vtl__card {
+  background-color: var(--color-white);
+  border: 1.5px solid var(--color-border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition:
+    opacity 580ms var(--ease-out),
+    transform 580ms var(--ease-out),
+    border-color 320ms var(--ease-out),
+    box-shadow 320ms var(--ease-out);
+}
+
+/* Progressive enhancement: only start hidden when JS enables scroll-reveal */
+.js-tl-ready .vtl__item:not(.is-revealed) .vtl__card {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+.js-tl-ready .vtl__item:not(.is-revealed) .vtl__side-meta {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.vtl__side-meta {
+  transition: opacity 540ms var(--ease-out), transform 540ms var(--ease-out);
+}
+
+.vtl__item.is-active .vtl__card {
+  border-color: var(--color-champagne-hover);
+  box-shadow: 0 18px 42px rgba(11, 42, 74, 0.11);
+}
+
+/* Highlighted Landmark Card for 25/06/2025 */
+.vtl__item--landmark .vtl__card {
+  border: 2px solid #F59E0B;
+  box-shadow: 0 20px 48px rgba(11, 42, 74, 0.14);
+}
+
+.vtl__landmark-banner {
+  background: linear-gradient(105deg, var(--color-navy) 0%, #123D6E 100%);
+  padding: 0.9rem 1.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  border-bottom: 3px solid #F59E0B;
+}
+
+.vtl__landmark-logo {
+  background-color: var(--color-white);
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.vtl__landmark-logo img {
+  height: 24px;
+  width: auto;
+}
+
+.vtl__landmark-tag {
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #FCD34D;
+}
+
+/* Card Media with Smooth Image Reveal */
+.vtl__media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-color: var(--color-navy);
+}
+
+.vtl__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms var(--ease-out), opacity 600ms var(--ease-out);
+}
+
+.js-tl-ready .vtl__item:not(.is-revealed) .vtl__media img {
+  transform: scale(1.08);
+  opacity: 0.75;
+}
+
+.vtl__item.is-revealed .vtl__media img {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.vtl__card:hover .vtl__media img {
+  transform: scale(1.04);
+}
+
+.vtl__media-badge {
+  position: absolute;
+  left: 0.9rem;
+  bottom: 0.85rem;
+  background: rgba(11, 42, 74, 0.86);
+  backdrop-filter: blur(6px);
+  color: var(--color-white);
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(244, 217, 139, 0.5);
+}
+
+.vtl__body {
+  padding: 1.45rem 1.6rem 1.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.vtl__mobile-year {
+  display: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.vtl__title {
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: var(--color-navy);
+  line-height: 1.32;
+}
+
+.vtl__desc {
+  font-size: 0.92rem;
+  color: var(--color-text);
+  line-height: 1.68;
+}
+
+/* Expanding Stage-Specific Detail Panel (Reveals smoothly when active/revealed) */
+.vtl__expand {
+  margin-top: 0.35rem;
+  padding-top: 0.9rem;
+  border-top: 1px dashed var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.vtl__doc-ref {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.85rem;
+  border-radius: 10px;
+  background-color: var(--color-cream);
+  border: 1px solid var(--color-border-warm);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-navy);
+  width: fit-content;
+}
+
+.vtl__doc-ref svg {
+  width: 15px;
+  height: 15px;
+  color: #D97706;
+  flex-shrink: 0;
+}
+
+.vtl__points {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.vtl__points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+
+.vtl__points li::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-teal);
+  margin-top: 0.48rem;
+  flex-shrink: 0;
+}
+
+.vtl__points--dated li {
+  gap: 0.65rem;
+  align-items: baseline;
+  color: var(--color-text);
+  font-size: 0.875rem;
+  line-height: 1.56;
+}
+
+.vtl__points--dated li::before {
+  display: none;
+}
+
+.vtl__year-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 58px;
+  padding: 0.16rem 0.52rem;
+  border-radius: 6px;
+  background-color: rgba(11, 42, 74, 0.08);
+  border: 1px solid rgba(11, 42, 74, 0.16);
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--color-navy);
+  letter-spacing: 0.02em;
+}
+
+.vtl__year-tag--amber {
+  background-color: rgba(245, 158, 11, 0.18);
+  border-color: rgba(245, 158, 11, 0.5);
+  color: #B45309;
+}
+
+.vtl__identity-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.7rem;
+  padding: 0.68rem 0.9rem;
+  border-radius: 10px;
+  background-color: var(--color-cream);
+  border: 1px solid #EBC96E;
+  font-family: var(--font-heading);
+  font-size: 0.77rem;
+  color: var(--color-navy);
+  line-height: 1.45;
+}
+
+.vtl__identity-bar strong {
+  color: #B45309;
+  font-weight: 800;
+}
+
+.vtl__identity-sep {
+  color: #D97706;
+}
+
+/* Milestone 4 (2026): 5 Hubs Mini Showcase Grid inside card */
+.vtl__hub-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.vtl__hub-thumb {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  text-align: center;
+}
+
+.vtl__hub-thumb img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+}
+
+.vtl__hub-thumb span {
+  font-family: var(--font-heading);
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--color-navy);
+  line-height: 1.25;
+}
+
+/* Milestone 5 (Future): Network Graphic Banner inside card */
+.vtl__future-graphic {
+  background: linear-gradient(135deg, var(--color-navy) 0%, #103A66 100%);
+  padding: 1.25rem 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--color-white);
+}
+
+.vtl__future-graphic svg {
+  width: 100%;
+  max-height: 140px;
+}
+
+.vtl__future-note {
+  font-size: 0.77rem;
+  color: var(--color-teal-dark);
+  background-color: var(--color-teal-soft);
+  padding: 0.55rem 0.85rem;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVE TIMELINE (Tablet <= 980px & Mobile <= 768px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 980px) {
+  .vtl__spine {
+    left: 20px;
+    transform: none;
+  }
+
+  .vtl__item,
+  .vtl__item:nth-child(odd),
+  .vtl__item:nth-child(even) {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 0 0.9rem;
+  }
+
+  .vtl__side-meta {
+    display: none;
+  }
+
+  .vtl__item:nth-child(odd) .vtl__node-col,
+  .vtl__item:nth-child(even) .vtl__node-col {
+    grid-column: 1;
+    grid-row: 1;
+    padding-top: 1.15rem;
+  }
+
+  .vtl__item:nth-child(odd) .vtl__card,
+  .vtl__item:nth-child(even) .vtl__card {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .vtl__mobile-year {
+    display: flex;
+  }
+
+  .vtl__mobile-year strong {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--color-navy);
+    transition: color var(--duration-fast);
+  }
+
+  .vtl__card:hover .vtl__mobile-year strong {
+    color: var(--color-gold-logo);
+  }
+
+  .vtl__item--landmark .vtl__mobile-year strong {
+    color: #D97706;
+  }
+}
+
+@media (max-width: 640px) {
+  .tl-nav-wrap {
+    top: calc(var(--header-height-compact) + 6px);
+    margin-bottom: 1.85rem;
+  }
+
+  .tl-nav {
+    border-radius: 14px;
+    padding: 0.35rem;
+  }
+
+  .tl-nav__btn {
+    font-size: 0.72rem;
+    padding: 0.38rem 0.7rem;
+  }
+
+  .vtl__body {
+    padding: 1.15rem 1.15rem 1.35rem;
+  }
+
+  .vtl__hub-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-tl-ready .vtl__item:not(.is-revealed) .vtl__card,
+  .js-tl-ready .vtl__item:not(.is-revealed) .vtl__side-meta,
+  .js-tl-ready .vtl__item:not(.is-revealed) .vtl__media img {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .vtl__spine-fill {
+    height: 100% !important;
+    transition: none !important;
+  }
+}

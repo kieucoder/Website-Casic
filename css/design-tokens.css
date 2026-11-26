@@ -1,0 +1,332 @@
+/* ==========================================================================
+   CASIC.VN — Design System & Tokens (Soft Golden + Deep Navy Institutional)
+   Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ
+   ========================================================================== */
+
+:root {
+  /* Core Palette (Section 3 Specification) */
+  --color-white: #FFFFFF;          /* Màu nền chính */
+  --color-bg-alt: #F7F9FC;         /* Màu nền phụ */
+  --color-cream: #FFF8E8;          /* Vàng kem: Section giới thiệu, nhấn mạnh, nền trang trí */
+  --color-champagne: #F4D98B;      /* Vàng champagne: Nút CTA, icon, đường viền, điểm nhấn */
+  --color-champagne-hover: #EBC96E;/* Vàng champagne hover ấm áp */
+  --color-champagne-deep: #9A7418; /* Sắc vàng đậm tinh tế cho chữ/icon nhỏ trên nền sáng */
+  --color-gold-logo: #F59E0B;      /* Vàng cam đồng bộ logo CASIC khi hover */
+
+  --color-navy: #0B2A4A;           /* Xanh navy: Hero, Hệ sinh thái, CTA, Footer */
+  --color-navy-900: #081F38;
+  --color-navy-800: #113861;
+
+  --color-blue: #1565C0;           /* Xanh công nghệ: Tiêu đề, liên kết, icon công nghệ */
+  --color-blue-hover: #0E4E99;
+  --color-blue-soft: rgba(21, 101, 192, 0.08);
+
+  --color-teal: #2BA89A;           /* Xanh ngọc: Phát triển bền vững & Hệ sinh thái */
+  --color-teal-dark: #1E7E73;      /* Tương phản >= 4.9:1 trên nền trắng */
+  --color-teal-soft: rgba(43, 168, 154, 0.11);
+
+  --color-text: #1F2937;           /* Màu chữ chính */
+  --color-muted: #64748B;          /* Màu chữ phụ */
+  --color-border: #E2E8F0;
+  --color-border-warm: #EFE3C2;
+
+  /* Typography */
+  --font-heading: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --text-hero: clamp(2rem, 3.8vw, 3.15rem);
+
+  /* Layout & Spacing (Max 1280px, Section spacing 72–100px desktop) */
+  --container-max: 1280px;
+  --container-padding: clamp(1rem, 2.5vw, 2rem);
+  --header-height: 82px;
+  --header-height-compact: 68px;
+  --section-py: clamp(4.25rem, 6.5vw, 5.75rem); /* 68px -> 92px */
+
+  /* Radii (12–18px cards) */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  /* Soft Architectural Shadows */
+  --shadow-xs: 0 1px 3px rgba(11, 42, 74, 0.05);
+  --shadow-sm: 0 4px 16px rgba(11, 42, 74, 0.06);
+  --shadow-md: 0 12px 30px rgba(11, 42, 74, 0.09);
+  --shadow-lg: 0 20px 48px rgba(11, 42, 74, 0.13);
+  --shadow-gold: 0 8px 24px rgba(244, 217, 139, 0.36);
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 180ms;
+  --duration-base: 280ms;
+
+  /* Z-index */
+  --z-sticky: 900;
+  --z-dropdown: 940;
+  --z-backdrop: 1000;
+  --z-drawer: 1010;
+  --z-modal: 1100;
+}
+
+/* ==========================================================================
+   Reset & Base
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.68;
+  color: var(--color-text);
+  background-color: var(--color-white);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+img,
+picture,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  font-family: var(--font-heading);
+  color: var(--color-navy);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: fixed;
+  top: -120px;
+  left: 16px;
+  z-index: 2000;
+  background: var(--color-navy);
+  color: var(--color-white);
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  transition: top var(--duration-fast) var(--ease-out);
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--container-padding);
+}
+
+/* ==========================================================================
+   Shared Section Styles
+   ========================================================================== */
+.section {
+  position: relative;
+  padding-block: var(--section-py);
+  background-color: var(--color-white);
+}
+
+.section--alt {
+  background-color: var(--color-bg-alt);
+}
+
+.section--cream {
+  background-color: var(--color-cream);
+}
+
+.section--navy {
+  background-color: var(--color-navy);
+  color: var(--color-white);
+}
+
+.section-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-bottom: clamp(2.25rem, 3.8vw, 3.25rem);
+}
+
+.section-header--split {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.section-header--center {
+  align-items: center;
+  text-align: center;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-navy);
+  transition: color var(--duration-fast);
+}
+
+.section-eyebrow:hover {
+  color: var(--color-gold-logo);
+}
+
+.section-eyebrow::before {
+  content: '';
+  width: 24px;
+  height: 2.5px;
+  border-radius: 2px;
+  background-color: var(--color-champagne);
+}
+
+.section-header--center .section-eyebrow::before {
+  display: none;
+}
+
+.section-eyebrow--teal {
+  color: var(--color-teal-dark);
+}
+
+.section-eyebrow--light {
+  color: var(--color-champagne);
+}
+
+.section-title {
+  font-size: clamp(1.6rem, 2.65vw, 2.25rem);
+  font-weight: 800;
+  color: var(--color-navy);
+  line-height: 1.22;
+}
+
+.section-title--blue {
+  color: var(--color-navy);
+  transition: color var(--duration-fast);
+}
+
+.section-title--blue:hover {
+  color: var(--color-gold-logo);
+}
+
+.section-title--light {
+  color: var(--color-white);
+}
+
+.section-desc {
+  font-size: var(--text-base);
+  color: var(--color-muted);
+  max-width: 650px;
+  line-height: 1.7;
+}
+
+.section-desc--light {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* Subtle Scroll Reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 550ms var(--ease-out), transform 550ms var(--ease-out);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
