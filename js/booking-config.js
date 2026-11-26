@@ -29,7 +29,7 @@
       {
         id: 'direct',
         label: 'Trực tiếp tại CASIC',
-        locationText: 'Số 29 Cách Mạng Tháng Tám, P. Ninh Kiều, TP. Cần Thơ'
+        locationText: '118/3 Trần Phú, P.Cái Khế, Tp. Cần Thơ'
       },
       {
         id: 'online',
@@ -39,7 +39,7 @@
     ],
 
     // Địa chỉ tiếp đón trực tiếp & ghi chú trực tuyến
-    directAddress: 'Số 29 Cách Mạng Tháng Tám, P. Ninh Kiều, TP. Cần Thơ',
+    directAddress: '118/3 Trần Phú, P.Cái Khế, Tp. Cần Thơ',
     onlineLocationNote: 'Đường dẫn họp sẽ gửi qua email',
 
     // Khung giờ làm việc mỗi buổi 1 tiếng (chia 2 buổi Sáng & Chiều)
