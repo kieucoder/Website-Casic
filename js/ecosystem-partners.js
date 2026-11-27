@@ -1,16 +1,16 @@
 /* ============================================================================
    CASIC.VN — Unified Ecosystem & Partners Interactive Controller
-   Category-Based Ecosystem Showcase (6 Groups + 15 Authentic Partner Logos)
+   Category-Based Ecosystem Showcase (6 Groups + 28 Authentic Partner Logos)
    - Zero fabricated partners, zero fabricated logos, zero fake URLs
    - Smooth category switching without reload or layout shift
-   - Built-in "Xem thêm" pagination when a group has > 10 partners
+   - Built-in "Xem thêm" pagination when a group has > 15 partners
    - Partner detail modal with verified official website links
    ============================================================================ */
 
 (function () {
   'use strict';
 
-  const PAGE_SIZE = 10;
+  const PAGE_SIZE = 15;
 
   /* 6 Official Ecosystem Partner Categories (with Lucide-style icons) */
   const CATEGORIES = [
@@ -112,8 +112,19 @@
     }
   ];
 
-  /* 15 Authentic Partner Logos from image/partners/*.jpg (Zero fabricated logos or URLs) */
+  /* 28 Authentic Partner Logos from image/partners/* (Zero fabricated logos or URLs) */
   const PARTNERS = [
+    /* 01 — CƠ QUAN QUẢN LÝ NHÀ NƯỚC */
+    {
+      id: 'ubnd-can-tho',
+      category: 'gov',
+      name: 'Ủy ban nhân dân Thành phố Cần Thơ',
+      shortName: 'UBND TP. Cần Thơ',
+      logo: 'image/partners/ubnd-can-tho.webp',
+      role: 'Cơ quan hành chính nhà nước cao nhất tại địa phương, định hướng chiến lược phát triển kinh tế – xã hội, khoa học công nghệ và đổi mới sáng tạo TP. Cần Thơ.',
+      collaboration: 'Chỉ đạo, ban hành cơ chế chính sách và hỗ trợ nguồn lực xây dựng TP. Cần Thơ trở thành trung tâm khởi nghiệp, khoa học công nghệ và đổi mới sáng tạo vùng ĐBSCL.',
+      website: 'https://cantho.gov.vn/'
+    },
     {
       id: 'sati',
       category: 'gov',
@@ -123,6 +134,18 @@
       role: 'Cơ quan thuộc Bộ Khoa học và Công nghệ về ứng dụng, chuyển giao công nghệ và thúc đẩy đổi mới sáng tạo.',
       collaboration: 'Phối hợp kết nối cung – cầu công nghệ, triển khai các chương trình đổi mới sáng tạo và phát triển thị trường KH&CN tại vùng ĐBSCL.',
       website: 'https://sati.gov.vn/'
+    },
+
+    /* 02 — VIỆN NGHIÊN CỨU */
+    {
+      id: 'vien-lua-dbscl',
+      category: 'institute',
+      name: 'Viện Lúa Đồng bằng sông Cửu Long (CLRRI)',
+      shortName: 'Viện Lúa ĐBSCL (CLRRI)',
+      logo: 'image/partners/vien-lua-dbscl.png',
+      role: 'Đơn vị nghiên cứu khoa học nông nghiệp đầu ngành (thành lập năm 1977) về chọn tạo giống lúa, canh tác bền vững và thích ứng biến đổi khí hậu tại ĐBSCL.',
+      collaboration: 'Phối hợp nghiên cứu ứng dụng nông nghiệp công nghệ cao, chuyển giao tiến bộ kỹ thuật và thương mại hóa kết quả nghiên cứu cùng hệ sinh thái CASIC.',
+      website: 'https://clrri.org/'
     },
     {
       id: 'hic',
@@ -134,6 +157,8 @@
       collaboration: 'Phối hợp chia sẻ tri thức chuyên môn, hỗ trợ kết nối nghiên cứu ứng dụng và lan tỏa hoạt động đổi mới sáng tạo.',
       website: null
     },
+
+    /* 03 — TRƯỜNG ĐẠI HỌC */
     {
       id: 'tvu',
       category: 'university',
@@ -175,6 +200,16 @@
       website: 'https://nctu.edu.vn/'
     },
     {
+      id: 'benh-vien-dnc',
+      category: 'university',
+      name: 'Bệnh viện Đại học Nam Cần Thơ (DNC Medical Center)',
+      shortName: 'Bệnh viện ĐH Nam Cần Thơ',
+      logo: 'image/partners/benh-vien-dnc.png',
+      role: 'Bệnh viện thực hành trực thuộc Trường Đại học Nam Cần Thơ, chuyên đào tạo y khoa, nghiên cứu lâm sàng và ứng dụng công nghệ y tế hiện đại.',
+      collaboration: 'Kết nối ứng dụng khoa học công nghệ trong y tế, chuyển đổi số chăm sóc sức khỏe và phối hợp hoạt động đào tạo chuyên môn tại TP. Cần Thơ.',
+      website: 'https://benhviendhnct.com.vn/'
+    },
+    {
       id: 'hcmute',
       category: 'university',
       name: 'Trường Đại học Sư phạm Kỹ thuật TP.HCM (HCMUTE)',
@@ -184,6 +219,8 @@
       collaboration: 'Liên kết chuyên gia kỹ thuật, chuyển giao tri thức công nghệ cao và kết nối mạng lưới học thuật liên vùng TP.HCM – Cần Thơ.',
       website: 'https://hcmute.edu.vn/'
     },
+
+    /* 04 — DOANH NGHIỆP */
     {
       id: 'vnpt',
       category: 'business',
@@ -215,6 +252,66 @@
       website: 'https://www.mobifone.vn/'
     },
     {
+      id: 'ct-group',
+      category: 'business',
+      name: 'Tập đoàn CT Group',
+      shortName: 'CT Group',
+      logo: 'image/partners/ct-group.png',
+      role: 'Tập đoàn công nghệ cao và đổi mới sáng tạo đa ngành phát triển các công nghệ lõi như AI, dữ liệu số, UAV, bán dẫn, công nghệ sinh học và năng lượng xanh.',
+      collaboration: 'Đối tác chiến lược đồng hành cùng TP. Cần Thơ và CASIC thúc đẩy khoa học công nghệ, đổi mới sáng tạo, chuyển đổi số và phát triển các ngành công nghệ mới.',
+      website: 'https://ctgroupvietnam.com/'
+    },
+    {
+      id: 'festo',
+      category: 'business',
+      name: 'Festo Việt Nam — Tự động hóa & Giáo dục kỹ thuật',
+      shortName: 'Festo',
+      logo: 'image/partners/festo.png',
+      role: 'Tập đoàn hàng đầu thế giới trong lĩnh vực công nghệ tự động hóa công nghiệp, khí nén và hệ thống đào tạo kỹ thuật (Festo Didactic).',
+      collaboration: 'Kết nối giải pháp tự động hóa thông minh, phòng thực hành công nghệ cao và nâng cao năng lực đào tạo kỹ thuật công nghiệp 4.0.',
+      website: 'https://www.festo.com/vn/vi/'
+    },
+    {
+      id: 'konica-minolta',
+      category: 'business',
+      name: 'Konica Minolta Việt Nam',
+      shortName: 'Konica Minolta',
+      logo: 'image/partners/konica-minolta.webp',
+      role: 'Tập đoàn công nghệ toàn cầu cung cấp giải pháp số hóa quy trình làm việc, thiết bị in ấn công nghiệp và giải pháp chuyển đổi số doanh nghiệp.',
+      collaboration: 'Đồng hành giới thiệu giải pháp số hóa tài liệu, văn phòng thông minh và tối ưu vận hành số cho cơ quan, tổ chức và doanh nghiệp.',
+      website: 'https://www.konicaminolta.vn/'
+    },
+    {
+      id: 'ipptech',
+      category: 'business',
+      name: 'IPPTech — Công ty TNHH Công nghệ và Giáo dục IPP',
+      shortName: 'IPPTech (IPPG)',
+      logo: 'image/partners/ipptech.png',
+      role: 'Thành viên Tập đoàn Liên Thái Bình Dương (IPPG), chuyên triển khai hệ sinh thái giáo dục Trí tuệ nhân tạo (AI), Robotics và phòng học thông minh STEM AI Lab.',
+      collaboration: 'Phối hợp triển khai giải pháp đào tạo AI & Robotics, phát triển không gian trải nghiệm STEM và kết nối công nghệ giáo dục tại TP. Cần Thơ.',
+      website: 'https://ubtechvietnam.edu.vn/'
+    },
+    {
+      id: 'd2-software',
+      category: 'business',
+      name: 'Công ty TNHH Công nghệ Phần mềm D2',
+      shortName: 'Công ty Phần mềm D2',
+      logo: 'image/partners/d2-software.png',
+      role: 'Doanh nghiệp công nghệ phần mềm tại TP. Cần Thơ, cung cấp phần mềm quản lý, hệ thống kiểm soát thông minh, RFID và giải pháp chuyển đổi số.',
+      collaboration: 'Đồng hành phát triển giải pháp phần mềm quản trị, chuyển đổi số cho cơ quan, trường học và doanh nghiệp khu vực ĐBSCL.',
+      website: 'https://d2.com.vn/'
+    },
+    {
+      id: 'gao-ong-cua',
+      category: 'business',
+      name: 'Gạo Ông Cua (DNTN Hồ Quang Trí)',
+      shortName: 'Gạo Ông Cua (ST25)',
+      logo: 'image/partners/gao-ong-cua.png',
+      role: 'Doanh nghiệp nông nghiệp khoa học tiêu biểu vùng ĐBSCL, chủ sở hữu thương hiệu Gạo Ông Cua ST25 nổi tiếng quốc tế.',
+      collaboration: 'Lan tỏa mô hình ứng dụng khoa học công nghệ, bảo hộ tài sản trí tuệ và nâng tầm thương hiệu nông sản đặc sản vùng Đồng bằng sông Cửu Long.',
+      website: 'https://gaoongcua.vn/'
+    },
+    {
       id: 'maxhub',
       category: 'business',
       name: 'MAXHUB — Giải pháp hội nghị & hiển thị thông minh',
@@ -234,6 +331,8 @@
       collaboration: 'Phối hợp hoạt động đào tạo, tập huấn tiêu chuẩn an toàn và kết nối dịch vụ kỹ thuật cho cộng đồng doanh nghiệp.',
       website: null
     },
+
+    /* 05 — CHUYÊN GIA & NHÀ KHOA HỌC */
     {
       id: 'investip',
       category: 'experts',
@@ -243,6 +342,48 @@
       role: 'Công ty Cổ phần Sở hữu công nghiệp INVESTIP (thành lập năm 1988) — Tổ chức đại diện và tư vấn sở hữu trí tuệ uy tín tại Việt Nam.',
       collaboration: 'Đồng hành cùng CASIC tư vấn xác lập, bảo hộ và khai thác tài sản trí tuệ, sáng chế, nhãn hiệu cho nhà khoa học và doanh nghiệp.',
       website: 'https://investip.vn/'
+    },
+
+    /* 06 — STARTUP & NHÀ ĐẦU TƯ */
+    {
+      id: 'hygie-panacee',
+      category: 'startup',
+      name: 'Công ty TNHH MTV Hygie & Panacee',
+      shortName: 'Hygie & Panacee',
+      logo: 'image/partners/hygie-panacee.webp',
+      role: 'Doanh nghiệp khởi nghiệp đổi mới sáng tạo tiêu biểu tại TP. Cần Thơ, nghiên cứu và sản xuất các dòng dược trà hòa tan từ nông sản, thảo dược Việt.',
+      collaboration: 'Đồng hành trong mạng lưới startup đổi mới sáng tạo Cần Thơ, chia sẻ kinh nghiệm thương mại hóa sản phẩm nông nghiệp công nghệ cao và kết nối thị trường.',
+      website: 'https://duoclieumientay.com/'
+    },
+    {
+      id: 'ong-nha-trong',
+      category: 'startup',
+      name: 'Mật ong Ong Nhà Trọng',
+      shortName: 'Ong Nhà Trọng',
+      logo: 'image/partners/ong-nha-trong.webp',
+      role: 'Dự án khởi nghiệp đổi mới sáng tạo tiêu biểu TP. Cần Thơ, phát triển chuỗi sản phẩm mật ong nguyên chất theo mùa hoa và chế phẩm tự nhiên từ ong.',
+      collaboration: 'Tham gia cộng đồng khởi nghiệp CASIC, ứng dụng tiêu chuẩn truy xuất nguồn gốc, phát triển thương hiệu và mở rộng kênh thương mại hóa.',
+      website: 'https://ongnhatrong.vn/'
+    },
+    {
+      id: 'vr360',
+      category: 'startup',
+      name: 'VR360 — Công ty CP Giải pháp Chuyển đổi số',
+      shortName: 'VR360',
+      logo: 'image/partners/vr360.png',
+      role: 'Doanh nghiệp công nghệ cung cấp giải pháp chuyển đổi số bằng thực tế ảo (VR), thực tế tăng cường (AR), không gian 360 độ, 3D và Digital Twin.',
+      collaboration: 'Kết nối ứng dụng công nghệ thực tế ảo VR/AR vào triển lãm số, xúc tiến thương mại, du lịch thông minh và trình diễn công nghệ cùng CASIC.',
+      website: 'https://vr360.com.vn/'
+    },
+    {
+      id: 'mita-drone',
+      category: 'startup',
+      name: 'MITA — Giải pháp Máy bay nông nghiệp (MITA Drone)',
+      shortName: 'MITA Drone Nông nghiệp',
+      logo: 'image/partners/mita-drone.jpg',
+      role: 'Đơn vị cung cấp giải pháp thiết bị bay không người lái (Drone nông nghiệp) phục vụ canh tác chính xác, phun xịt và gieo sạ thông minh.',
+      collaboration: 'Đồng hành trình diễn công nghệ nông nghiệp thông minh, chuyển giao ứng dụng cơ giới hóa không người lái cho nông dân và hợp tác xã vùng ĐBSCL.',
+      website: 'https://mitadrone.vn/'
     },
     {
       id: 'digiit',

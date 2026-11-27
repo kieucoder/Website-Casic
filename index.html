@@ -18,112 +18,302 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" href="css/design-tokens.css">
+    <link rel="stylesheet" href="css/design-tokens.css?v=20261127e">
     <link rel="stylesheet" href="css/components.css?v=20261125h">
-    <link rel="stylesheet" href="css/homepage.css?v=20261125a">
-    <link rel="stylesheet" href="css/ecosystem-partners.css?v=20261125c">
+    <link rel="stylesheet" href="css/homepage.css?v=20261127h">
+    <link rel="stylesheet" href="css/ecosystem-partners.css?v=20261126c">
 </head>
 
 <body id="top" data-page="home">
     <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
 
-    <!-- Shared Header Component (components/header.html via js/components.js?v=20261126a) -->
+    <!-- Shared Header Component (components/header.html via js/components.js?v=20261127a) -->
     <div id="header-placeholder"></div>
 
     <main id="main-content">
 
         <!-- ====================================================================
-         SECTION 2: HERO BANNER (Trắng + Vàng kem + Mảng Xanh Navy)
+         SECTION 2: BANNER ĐỘNG TRANG CHỦ CASIC (HeroV2 — Architectural Gold Motion)
          ==================================================================== -->
-        <section class="hero" aria-label="Banner giới thiệu CASIC">
-            <div class="hero__decor-navy" aria-hidden="true"></div>
-            <div class="hero__decor-lines" aria-hidden="true"></div>
+        <section class="hero-v2" id="heroV2" aria-label="Banner giới thiệu Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ">
+            <!-- Drifting Luminous Light Blobs & Slow Rotating Sunburst Rays -->
+            <div class="hero-v2__blob hero-v2__blob--left" aria-hidden="true"></div>
+            <div class="hero-v2__blob hero-v2__blob--right" aria-hidden="true"></div>
+            <div class="hero-v2__rays" aria-hidden="true"></div>
 
-            <div class="container hero__grid">
-                <!-- Left: Institutional Hero Copy -->
-                <div>
-                    <div class="hero__eyebrow">
-                        <span class="hero__eyebrow-dot" aria-hidden="true"></span>
-                        <span>Sở Khoa học và Công nghệ TP. Cần Thơ • CASIC</span>
+            <!-- Layered Architectural Golden SVG Backdrop -->
+            <svg class="hero-v2__arch-svg" viewBox="0 0 760 700" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+                <defs>
+                    <linearGradient id="hv2Band1" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#FFF3D3" />
+                        <stop offset="0.5" stop-color="#F6C564" />
+                        <stop offset="1" stop-color="#D98A12" />
+                    </linearGradient>
+                    <linearGradient id="hv2Band2" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0" stop-color="#FFE8B0" />
+                        <stop offset="1" stop-color="#E59A1E" />
+                    </linearGradient>
+                    <linearGradient id="hv2Band3" x1="0" y1="1" x2="1" y2="0">
+                        <stop offset="0" stop-color="#B8710D" />
+                        <stop offset="1" stop-color="#F4BC55" />
+                    </linearGradient>
+                    <linearGradient id="hv2Glass" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#FFF9E8" stop-opacity="0.95" />
+                        <stop offset="1" stop-color="#E9C887" stop-opacity="0.75" />
+                    </linearGradient>
+                </defs>
+                <!-- Floating Glass Tower with Golden Architectural Grid -->
+                <g class="hero-v2__svg-tower">
+                    <path d="M470 120 L740 70 L740 560 L470 620 Z" fill="url(#hv2Glass)" />
+                    <g stroke="#B9852C" stroke-opacity="0.55" stroke-width="1.5" fill="none">
+                        <path d="M530 108V610M590 97V597M650 86V586M710 75V575" />
+                        <path d="M470 220L740 170M470 320L740 270M470 420L740 370M470 520L740 470" />
+                    </g>
+                    <path d="M470 120 L740 70" stroke="#FFFFFF" stroke-width="3" stroke-opacity="0.9" />
+                </g>
+                <!-- Curved Golden Architectural Ribbons -->
+                <g class="hero-v2__svg-bands">
+                    <path d="M120 330 C 300 300, 520 250, 760 200 L760 262 C 520 322, 300 372, 90 400 Z" fill="url(#hv2Band1)" />
+                    <path d="M60 430 C 260 400, 500 340, 760 290 L760 360 C 500 420, 260 480, 30 508 Z" fill="url(#hv2Band2)" opacity="0.95" />
+                </g>
+                <!-- Deep Amber Horizon Base & Self-Drawing Highlight Arc -->
+                <g class="hero-v2__svg-base">
+                    <path d="M-20 560 C 200 520, 460 450, 760 390 L760 700 L-20 700 Z" fill="url(#hv2Band3)" />
+                    <path class="hero-v2__svg-drawline" d="M-20 600 C 220 570, 470 510, 760 450" stroke="#FFF4D6" stroke-width="3" fill="none" stroke-opacity="0.8" stroke-dasharray="520" />
+                    <path d="M-20 640 C 240 620, 480 570, 760 520" stroke="#FFF4D6" stroke-width="2" fill="none" stroke-opacity="0.6" />
+                </g>
+            </svg>
+
+            <!-- 10 Rising Warm Luminous Sparks -->
+            <div class="hero-v2__sparks" aria-hidden="true">
+                <span class="hero-v2__spark" style="left:8%;bottom:8%;width:6px;height:6px;animation-duration:7s;animation-delay:0s;"></span>
+                <span class="hero-v2__spark" style="left:22%;bottom:4%;width:4px;height:4px;animation-duration:9s;animation-delay:2s;"></span>
+                <span class="hero-v2__spark" style="left:38%;bottom:10%;width:5px;height:5px;animation-duration:8s;animation-delay:1s;"></span>
+                <span class="hero-v2__spark" style="left:52%;bottom:2%;width:7px;height:7px;animation-duration:10s;animation-delay:3.5s;"></span>
+                <span class="hero-v2__spark" style="left:63%;bottom:12%;width:4px;height:4px;animation-duration:7.5s;animation-delay:0.5s;"></span>
+                <span class="hero-v2__spark" style="left:74%;bottom:6%;width:6px;height:6px;animation-duration:9s;animation-delay:4s;"></span>
+                <span class="hero-v2__spark" style="left:84%;bottom:14%;width:5px;height:5px;animation-duration:8.5s;animation-delay:2.5s;"></span>
+                <span class="hero-v2__spark" style="left:92%;bottom:3%;width:4px;height:4px;animation-duration:11s;animation-delay:1.5s;"></span>
+                <span class="hero-v2__spark" style="left:45%;bottom:18%;width:4px;height:4px;animation-duration:9.5s;animation-delay:5s;"></span>
+                <span class="hero-v2__spark" style="left:15%;bottom:16%;width:5px;height:5px;animation-duration:10s;animation-delay:6s;"></span>
+            </div>
+
+            <div class="container hero-v2__inner">
+                <!-- ===== LEFT COLUMN: EDITORIAL TYPOGRAPHY & CTAs ===== -->
+                <div class="hero-v2__left">
+                    <div class="hero-v2__kicker hero-v2__fade" style="animation-delay:0.05s;">
+                        <span class="hero-v2__kicker-diamond" aria-hidden="true"></span>
+                        <span>TRUNG TÂM KHỞI NGHIỆP &amp; ĐỔI MỚI SÁNG TẠO TP. CẦN THƠ</span>
                     </div>
 
-                    <h1 class="hero__headline">
-                        <span>KIẾN TẠO TRI THỨC</span>
-                        <span class="hero__headline-blue">KẾT NỐI TƯƠNG LAI</span>
+                    <h1 class="hero-v2__title">
+                        <span class="hero-v2__title-mask">
+                            <span class="hero-v2__rise" style="animation-delay:0.15s;">Khởi nghiệp</span>
+                        </span>
+                        <span class="hero-v2__title-mask">
+                            <span class="hero-v2__shimmer">Đổi mới</span>
+                        </span>
+                        <span class="hero-v2__title-mask">
+                            <span class="hero-v2__rise" style="animation-delay:0.45s;">Sáng tạo</span>
+                        </span>
                     </h1>
 
-                    <p class="hero__desc">
-                        Thúc đẩy nghiên cứu, ứng dụng khoa học công nghệ và đổi mới sáng tạo, đồng hành cùng sự phát
-                        triển bền vững của thành phố Cần Thơ và vùng Đồng bằng sông Cửu Long.
+                    <p class="hero-v2__desc hero-v2__fade" style="animation-delay:0.7s;">
+                        CASIC là đầu mối kết nối khoa học công nghệ, sở hữu trí tuệ, chuyên gia và doanh nghiệp —
+                        thúc đẩy hệ sinh thái đổi mới sáng tạo vùng Đồng bằng sông Cửu Long bứt phá bền vững.
                     </p>
 
-                    <div class="hero__actions">
-                        <a class="btn btn--navy btn--lg" href="#section-about">
+                    <div class="hero-v2__actions hero-v2__fade" style="animation-delay:0.85s;">
+                        <a class="hero-v2__cta" href="#section-about">
                             <span>Khám phá CASIC</span>
-                            <svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2.2">
-                                <path d="M5 12h14" />
-                                <path d="m12 5 7 7-7 7" />
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 12h14M13 6l6 6-6 6" />
                             </svg>
                         </a>
-                        <a class="btn btn--champagne btn--lg" href="#section-cta">
-                            <span>Kết nối hợp tác</span>
+                        <a class="hero-v2__ghost" href="dat-lich.html">
+                            <span>Đặt lịch làm việc</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 12h14M13 6l6 6-6 6" />
+                            </svg>
                         </a>
                     </div>
 
-                    <div class="hero__pillars">
-                        <div class="hero__pillar">
-                            <strong>Hạt nhân vùng ĐBSCL</strong>
-                            <span>Điều phối hệ sinh thái KH&amp;CN</span>
-                        </div>
-                        <div class="hero__pillar">
-                            <strong>Mô hình liên kết 3 Nhà</strong>
-                            <span>Nhà nước – Khoa học – Doanh nghiệp</span>
-                        </div>
-                        <div class="hero__pillar">
-                            <strong>Từ Tầm Nhìn Đến Giá Trị</strong>
-                            <span>Hạ tầng 5 không gian CASIC Hubs</span>
-                        </div>
+                    <div class="hero-v2__sig hero-v2__fade" style="animation-delay:1s;">
+                        <span class="hero-v2__sig-bar" aria-hidden="true"></span>
+                        <span>FROM VISION TO VALUE</span>
+                        <span class="hero-v2__sig-dot" aria-hidden="true">·</span>
+                        <span>ĐỒNG BẰNG SÔNG CỬU LONG</span>
                     </div>
                 </div>
 
-                <!-- Right: Clean High-Resolution Visual Stage -->
-                <div class="hero__visual" id="heroVisual">
-                    <div class="hero__frame-accent" aria-hidden="true"></div>
-                    <div class="hero__frame">
-                        <div class="hero__slide is-active">
-                            <img src="image/media/hero-1.jpg"
-                                alt="Chuyên gia và kỹ sư làm việc trong không gian nghiên cứu và đổi mới sáng tạo tại TP. Cần Thơ"
-                                fetchpriority="high">
-                        </div>
-                        <div class="hero__slide">
-                            <img src="image/media/hub-complex.jpg"
-                                alt="Không gian phòng thí nghiệm công nghệ thông minh và chế tạo mẫu tại CASIC Complex Hub"
-                                loading="lazy">
-                        </div>
-                        <div class="hero__slide">
-                            <img src="image/media/hero-3.jpg"
-                                alt="Diễn đàn khoa học công nghệ và kết nối hệ sinh thái đổi mới sáng tạo vùng ĐBSCL"
-                                loading="lazy">
+                <!-- ===== RIGHT STAGE: ORBIT + METRIC CARDS + INTERACTIVE 4-TAB DOCK ===== -->
+                <div class="hero-v2__stage">
+                    <!-- Rotating Ecosystem Orbit with 4 Counter-Rotating Upright Icon Badges -->
+                    <div class="hero-v2__orbit" aria-hidden="true">
+                        <span class="hero-v2__orbit-pos" style="left:50%;top:0%;">
+                            <span class="hero-v2__orbit-counter">
+                                <span class="hero-v2__orbit-badge">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+                                    </svg>
+                                </span>
+                            </span>
+                        </span>
+                        <span class="hero-v2__orbit-pos" style="left:100%;top:50%;">
+                            <span class="hero-v2__orbit-counter">
+                                <span class="hero-v2__orbit-badge">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M5 20V11M12 20V5M19 20v-7" />
+                                    </svg>
+                                </span>
+                            </span>
+                        </span>
+                        <span class="hero-v2__orbit-pos" style="left:50%;top:100%;">
+                            <span class="hero-v2__orbit-counter">
+                                <span class="hero-v2__orbit-badge">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16" />
+                                    </svg>
+                                </span>
+                            </span>
+                        </span>
+                        <span class="hero-v2__orbit-pos" style="left:0%;top:50%;">
+                            <span class="hero-v2__orbit-counter">
+                                <span class="hero-v2__orbit-badge">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" />
+                                    </svg>
+                                </span>
+                            </span>
+                        </span>
+                    </div>
+
+                    <!-- Floating Metric Card 08 -->
+                    <div class="hero-v2__metric-float hero-v2__metric-float--08">
+                        <a class="hero-v2__metric hero-v2__fade" href="gioi-thieu-giai-phap.html" style="animation-delay:1.1s;">
+                            <span class="hero-v2__metric-num" data-hero-count="8" data-hero-pad="2">08</span>
+                            <span class="hero-v2__metric-text">
+                                <strong>Giải pháp ĐMST</strong>
+                                <span>SHTT · Chuyển đổi số · Thương mại hóa</span>
+                            </span>
+                        </a>
+                    </div>
+
+                    <!-- Floating Metric Card 28+ -->
+                    <div class="hero-v2__metric-float hero-v2__metric-float--28">
+                        <a class="hero-v2__metric hero-v2__fade" href="#section-ecosystem" style="animation-delay:1.25s;">
+                            <span class="hero-v2__metric-num hero-v2__metric-num--navy">
+                                <span data-hero-count="28">28</span>+
+                            </span>
+                            <span class="hero-v2__metric-text">
+                                <strong>Đối tác hệ sinh thái</strong>
+                                <span>Viện – Trường · Doanh nghiệp · Quỹ đầu tư</span>
+                            </span>
+                        </a>
+                    </div>
+
+                    <!-- Interactive Frosted 4-Tab Ecosystem Dock with 4-Segment Progress -->
+                    <div class="hero-v2__dock hero-v2__fade" id="heroV2Dock" style="animation-delay:1.4s;">
+                        <div class="hero-v2__dock-head">
+                            <span class="hero-v2__dock-brand">
+                                <span class="hero-v2__dock-pulse" aria-hidden="true"></span>
+                                <span>HỆ SINH THÁI KẾT NỐI CASIC</span>
+                            </span>
+                            <span class="hero-v2__dock-tag">CẦN THƠ · <span data-hero-count="39">39</span>+ NĂM</span>
                         </div>
 
-                        <div class="hero__caption">
-                            <div class="hero__caption-text">
-                                <strong id="heroCapTitle">Không gian Nghiên cứu &amp; Đổi mới sáng tạo</strong>
-                                <span id="heroCapSub">Kết nối chuyên gia, công nghệ và doanh nghiệp TP. Cần Thơ</span>
-                            </div>
-                            <div class="hero__dots" role="tablist" aria-label="Chuyển ảnh minh họa">
-                                <button type="button" class="hero__dot is-active" role="tab" aria-selected="true"
-                                    aria-label="Ảnh 1"></button>
-                                <button type="button" class="hero__dot" role="tab" aria-selected="false"
-                                    aria-label="Ảnh 2"></button>
-                                <button type="button" class="hero__dot" role="tab" aria-selected="false"
-                                    aria-label="Ảnh 3"></button>
-                            </div>
+                        <div class="hero-v2__tabs" role="tablist" aria-label="Hệ sinh thái kết nối CASIC">
+                            <button class="hero-v2__tab is-active" type="button" role="tab" aria-selected="true"
+                                data-tab-label="Chuyên gia"
+                                data-tab-desc="Kết nối viện – trường và mạng lưới chuyên gia tư vấn công nghệ, sở hữu trí tuệ cho doanh nghiệp.">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+                                </svg>
+                                <span>Chuyên gia</span>
+                            </button>
+
+                            <button class="hero-v2__tab" type="button" role="tab" aria-selected="false"
+                                data-tab-label="Khởi nghiệp"
+                                data-tab-desc="Ươm tạo, kết nối mentor và nguồn vốn cho startup vùng Đồng bằng sông Cửu Long.">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M5 20V11M12 20V5M19 20v-7" />
+                                </svg>
+                                <span>Khởi nghiệp</span>
+                            </button>
+
+                            <button class="hero-v2__tab" type="button" role="tab" aria-selected="false"
+                                data-tab-label="Doanh nghiệp"
+                                data-tab-desc="Đồng hành doanh nghiệp ứng dụng công nghệ, bảo hộ thương hiệu và mở rộng thị trường.">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16" />
+                                </svg>
+                                <span>Doanh nghiệp</span>
+                            </button>
+
+                            <button class="hero-v2__tab" type="button" role="tab" aria-selected="false"
+                                data-tab-label="Giải pháp"
+                                data-tab-desc="Giải pháp đổi mới sáng tạo: sở hữu trí tuệ, chuyển đổi số và thương mại hóa công nghệ.">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" />
+                                </svg>
+                                <span>Giải pháp</span>
+                            </button>
                         </div>
+
+                        <p class="hero-v2__dock-desc" id="heroV2DockDesc" aria-live="polite">
+                            <strong>Chuyên gia: </strong>Kết nối viện – trường và mạng lưới chuyên gia tư vấn công nghệ, sở hữu trí tuệ cho doanh nghiệp.
+                        </p>
+
+                        <div class="hero-v2__segs" id="heroV2Segs" aria-hidden="true">
+                            <span class="hero-v2__seg is-active"><span class="hero-v2__seg-fill"></span></span>
+                            <span class="hero-v2__seg"><span class="hero-v2__seg-fill"></span></span>
+                            <span class="hero-v2__seg"><span class="hero-v2__seg-fill"></span></span>
+                            <span class="hero-v2__seg"><span class="hero-v2__seg-fill"></span></span>
+                        </div>
+                    </div>
+
+                    <!-- Floating Bottom-Right Journey Pill -->
+                    <a class="hero-v2__journey" href="#section-about">
+                        <span>Khám phá hành trình <span data-hero-count="39">39</span> năm</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 5v14M6 13l6 6 6-6" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Full-Width Bottom Navy Ticker Strip -->
+            <div class="hero-v2__ticker" role="marquee" aria-label="Thông điệp thương hiệu CASIC">
+                <div class="hero-v2__ticker-track">
+                    <div class="hero-v2__ticker-group">
+                        <span>◆ KẾT NỐI KHOA HỌC CÔNG NGHỆ</span>
+                        <span>◆ SỞ HỮU TRÍ TUỆ</span>
+                        <span>◆ CHUYÊN GIA &amp; DOANH NGHIỆP</span>
+                        <span>◆ KHỞI NGHIỆP ĐỔI MỚI SÁNG TẠO</span>
+                        <span>◆ FROM VISION TO VALUE</span>
+                        <span>◆ ĐỒNG BẰNG SÔNG CỬU LONG</span>
+                    </div>
+                    <div class="hero-v2__ticker-group" aria-hidden="true">
+                        <span>◆ KẾT NỐI KHOA HỌC CÔNG NGHỆ</span>
+                        <span>◆ SỞ HỮU TRÍ TUỆ</span>
+                        <span>◆ CHUYÊN GIA &amp; DOANH NGHIỆP</span>
+                        <span>◆ KHỞI NGHIỆP ĐỔI MỚI SÁNG TẠO</span>
+                        <span>◆ FROM VISION TO VALUE</span>
+                        <span>◆ ĐỒNG BẰNG SÔNG CỬU LONG</span>
                     </div>
                 </div>
             </div>
@@ -260,40 +450,35 @@
         </section>
 
         <!-- ====================================================================
-         SECTION 4: LĨNH VỰC HOẠT ĐỘNG (6 Cards — Hover Border Vàng Champagne)
+         SECTION 4: LĨNH VỰC HOẠT ĐỘNG (8 Cards / 2 Hàng — Đồng bộ Giới thiệu giải pháp)
          ==================================================================== -->
         <section class="section" id="section-fields">
             <div class="container">
                 <div class="section-header section-header--center reveal">
                     <span class="section-eyebrow">Năng lực cốt lõi</span>
                     <h2 class="section-title">LĨNH VỰC HOẠT ĐỘNG</h2>
-                    <p class="section-desc">Sáu trụ cột hoạt động chuyên môn gắn kết chặt chẽ giữa nghiên cứu khoa học,
-                        ứng dụng công nghệ và nâng cao năng lực cạnh tranh cho doanh nghiệp địa phương.</p>
+                    <p class="section-desc">Tám lĩnh vực giải pháp chuyên môn gắn kết chặt chẽ giữa nghiên cứu khoa học,
+                        ứng dụng công nghệ và nâng cao năng lực cạnh tranh cho doanh nghiệp, tổ chức tại TP. Cần Thơ và
+                        vùng ĐBSCL.</p>
                 </div>
 
                 <div class="fields-grid reveal">
-                    <!-- 1. Nghiên cứu khoa học -->
+                    <!-- 01. Tư vấn và phát triển tài sản trí tuệ -->
                     <article class="field-card">
                         <div class="field-card__head">
                             <div class="field-card__icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"
                                     stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M6 18h8" />
-                                    <path d="M3 22h18" />
-                                    <path d="M14 22a7 7 0 1 0 0-14h-1" />
-                                    <path d="M9 14h2" />
-                                    <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" />
-                                    <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" />
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                    <path d="m9 12 2 2 4-4" />
                                 </svg>
                             </div>
                             <span class="field-card__num">01</span>
                         </div>
-                        <h3 class="field-card__title">Nghiên cứu khoa học</h3>
-                        <p class="field-card__desc">Phối hợp triển khai các nhiệm vụ nghiên cứu khoa học ứng dụng, giải
-                            quyết các bài toán thực tiễn về nông nghiệp thông minh, môi trường và công nghệ vùng ĐBSCL.
-                        </p>
-                        <a class="link-more" href="#/linh-vuc/nghien-cuu-khoa-hoc"
-                            data-route="/linh-vuc/nghien-cuu-khoa-hoc">
+                        <h3 class="field-card__title">Tư vấn và phát triển tài sản trí tuệ</h3>
+                        <p class="field-card__desc">Tư vấn đăng ký, gia hạn và bảo hộ nhãn hiệu, kiểu dáng công nghiệp,
+                            sáng chế/giải pháp hữu ích, quyền tác giả và quản trị tài sản trí tuệ bền vững.</p>
+                        <a class="link-more" href="gioi-thieu-giai-phap.html?giai-phap=01#section-solutions">
                             <span>Tìm hiểu thêm</span>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                                 <path d="M5 12h14" />
@@ -302,24 +487,24 @@
                         </a>
                     </article>
 
-                    <!-- 2. Ứng dụng và chuyển giao công nghệ -->
+                    <!-- 02. Thiết kế đồ họa và nhận diện thương hiệu -->
                     <article class="field-card">
                         <div class="field-card__head">
                             <div class="field-card__icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"
                                     stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="3" />
-                                    <path
-                                        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+                                    <path d="M12 19l7-7 3 3-7 7-3-3z" />
+                                    <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+                                    <path d="M2 2l7.586 7.586" />
+                                    <circle cx="11" cy="11" r="2" />
                                 </svg>
                             </div>
                             <span class="field-card__num">02</span>
                         </div>
-                        <h3 class="field-card__title">Ứng dụng và chuyển giao công nghệ</h3>
-                        <p class="field-card__desc">Kết nối cung – cầu thiết bị, quy trình kỹ thuật và thương mại hóa
-                            kết quả nghiên cứu từ các viện, trường đại học vào dây chuyền sản xuất của doanh nghiệp.</p>
-                        <a class="link-more" href="#/linh-vuc/ung-dung-chuyen-giao"
-                            data-route="/linh-vuc/ung-dung-chuyen-giao">
+                        <h3 class="field-card__title">Thiết kế đồ họa và nhận diện thương hiệu</h3>
+                        <p class="field-card__desc">Thiết kế logo, bao bì, nhận diện thương hiệu; xây dựng website, giao
+                            diện UI/UX, phần mềm quản lý và giải pháp công nghệ thông tin theo yêu cầu.</p>
+                        <a class="link-more" href="gioi-thieu-giai-phap.html?giai-phap=02#section-solutions">
                             <span>Tìm hiểu thêm</span>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                                 <path d="M5 12h14" />
@@ -328,24 +513,22 @@
                         </a>
                     </article>
 
-                    <!-- 3. Đổi mới sáng tạo -->
+                    <!-- 03. Truyền thông đa phương tiện -->
                     <article class="field-card">
                         <div class="field-card__head">
                             <div class="field-card__icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"
                                     stroke-linecap="round" stroke-linejoin="round">
-                                    <path
-                                        d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
-                                    <path d="M9 18h6" />
-                                    <path d="M10 22h4" />
+                                    <rect width="18" height="14" x="3" y="5" rx="2" />
+                                    <polygon points="10 9 15 12 10 15 10 9" />
                                 </svg>
                             </div>
                             <span class="field-card__num">03</span>
                         </div>
-                        <h3 class="field-card__title">Đổi mới sáng tạo</h3>
-                        <p class="field-card__desc">Vận hành các chương trình ươm tạo, không gian thử nghiệm sản phẩm
-                            mẫu, cuộc thi sáng tạo và hỗ trợ dự án khởi nghiệp tiếp cận nguồn lực phát triển.</p>
-                        <a class="link-more" href="#/linh-vuc/doi-moi-sang-tao" data-route="/linh-vuc/doi-moi-sang-tao">
+                        <h3 class="field-card__title">Truyền thông đa phương tiện</h3>
+                        <p class="field-card__desc">Sản xuất video, hình ảnh, podcast, ấn phẩm truyền thông; triển khai
+                            truyền thông số đa nền tảng, tối ưu SEO và thiết kế giải pháp số doanh nghiệp.</p>
+                        <a class="link-more" href="gioi-thieu-giai-phap.html?giai-phap=03#section-solutions">
                             <span>Tìm hiểu thêm</span>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                                 <path d="M5 12h14" />
@@ -354,7 +537,7 @@
                         </a>
                     </article>
 
-                    <!-- 4. Chuyển đổi số -->
+                    <!-- 04. Chuyển đổi số và giải pháp phần mềm -->
                     <article class="field-card">
                         <div class="field-card__head">
                             <div class="field-card__icon" aria-hidden="true">
@@ -367,10 +550,10 @@
                             </div>
                             <span class="field-card__num">04</span>
                         </div>
-                        <h3 class="field-card__title">Chuyển đổi số</h3>
-                        <p class="field-card__desc">Tư vấn lộ trình số hóa, xây dựng nền tảng dữ liệu, giải pháp công
-                            nghệ thông tin, IoT và ứng dụng trí tuệ nhân tạo nâng cao hiệu quả vận hành tổ chức.</p>
-                        <a class="link-more" href="#/linh-vuc/chuyen-doi-so" data-route="/linh-vuc/chuyen-doi-so">
+                        <h3 class="field-card__title">Chuyển đổi số và giải pháp phần mềm</h3>
+                        <p class="field-card__desc">Chỉnh lý tài liệu theo quy chuẩn, scan số hóa đa khổ A5–A0, nhập
+                            liệu chuyển đổi cơ sở dữ liệu số và biên tập, định dạng báo cáo khoa học.</p>
+                        <a class="link-more" href="gioi-thieu-giai-phap.html?giai-phap=04#section-solutions">
                             <span>Tìm hiểu thêm</span>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                                 <path d="M5 12h14" />
@@ -379,32 +562,7 @@
                         </a>
                     </article>
 
-                    <!-- 5. Tư vấn và hỗ trợ doanh nghiệp -->
-                    <article class="field-card">
-                        <div class="field-card__head">
-                            <div class="field-card__icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                                    <path d="m9 12 2 2 4-4" />
-                                </svg>
-                            </div>
-                            <span class="field-card__num">05</span>
-                        </div>
-                        <h3 class="field-card__title">Tư vấn và hỗ trợ doanh nghiệp</h3>
-                        <p class="field-card__desc">Cung cấp dịch vụ bảo hộ tài sản trí tuệ, thiết lập hệ thống tem truy
-                            xuất nguồn gốc, chuẩn hóa sản phẩm OCOP và tư vấn chiến lược thương mại hóa.</p>
-                        <a class="link-more" href="#/linh-vuc/tu-van-doanh-nghiep"
-                            data-route="/linh-vuc/tu-van-doanh-nghiep">
-                            <span>Tìm hiểu thêm</span>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                                <path d="M5 12h14" />
-                                <path d="m12 5 7 7-7 7" />
-                            </svg>
-                        </a>
-                    </article>
-
-                    <!-- 6. Phát triển nguồn nhân lực KH&CN -->
+                    <!-- 05. Đào tạo và nâng cao năng lực -->
                     <article class="field-card">
                         <div class="field-card__head">
                             <div class="field-card__icon" aria-hidden="true">
@@ -414,13 +572,100 @@
                                     <path d="M6 12v5c3 3 9 3 12 0v-5" />
                                 </svg>
                             </div>
+                            <span class="field-card__num">05</span>
+                        </div>
+                        <h3 class="field-card__title">Đào tạo và nâng cao năng lực</h3>
+                        <p class="field-card__desc">Đào tạo nghiệp vụ an toàn bức xạ, an toàn lao động; bồi dưỡng kỹ
+                            năng ứng dụng chuyển đổi số cấp chứng nhận và đào tạo trọn gói theo yêu cầu.</p>
+                        <a class="link-more" href="gioi-thieu-giai-phap.html?giai-phap=05#section-solutions">
+                            <span>Tìm hiểu thêm</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <path d="M5 12h14" />
+                                <path d="m12 5 7 7-7 7" />
+                            </svg>
+                        </a>
+                    </article>
+
+                    <!-- 06. Tổ chức sự kiện và hội thảo chuyên đề -->
+                    <article class="field-card">
+                        <div class="field-card__head">
+                            <div class="field-card__icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                                    <line x1="16" y1="2" x2="16" y2="6" />
+                                    <line x1="8" y1="2" x2="8" y2="6" />
+                                    <line x1="3" y1="10" x2="21" y2="10" />
+                                    <path d="m9 16 2 2 4-4" />
+                                </svg>
+                            </div>
                             <span class="field-card__num">06</span>
                         </div>
-                        <h3 class="field-card__title">Phát triển nguồn nhân lực KH&amp;CN</h3>
-                        <p class="field-card__desc">Tổ chức các khóa đào tạo chuyên môn, tập huấn kỹ năng quản trị đổi
-                            mới sáng tạo, huấn luyện cố vấn khởi nghiệp và hội thảo chuyển giao tri thức.</p>
-                        <a class="link-more" href="#/linh-vuc/phat-trien-nhan-luc"
-                            data-route="/linh-vuc/phat-trien-nhan-luc">
+                        <h3 class="field-card__title">Tổ chức sự kiện và hội thảo chuyên đề</h3>
+                        <p class="field-card__desc">Tổ chức trọn gói hội nghị, hội thảo, tọa đàm; thiết kế, thi công
+                            gian hàng hội chợ triển lãm và vận hành sự kiện trực tuyến – kết hợp.</p>
+                        <a class="link-more" href="gioi-thieu-giai-phap.html?giai-phap=06#section-solutions">
+                            <span>Tìm hiểu thêm</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <path d="M5 12h14" />
+                                <path d="m12 5 7 7-7 7" />
+                            </svg>
+                        </a>
+                    </article>
+
+                    <!-- 07. Truy xuất nguồn gốc & kết nối cung cầu -->
+                    <article class="field-card">
+                        <div class="field-card__head">
+                            <div class="field-card__icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <rect width="5" height="5" x="3" y="3" rx="1" />
+                                    <rect width="5" height="5" x="16" y="3" rx="1" />
+                                    <rect width="5" height="5" x="3" y="16" rx="1" />
+                                    <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+                                    <path d="M21 21v.01" />
+                                    <path d="M12 7v3a2 2 0 0 1-2 2H7" />
+                                    <path d="M3 12h.01" />
+                                    <path d="M12 3h.01" />
+                                    <path d="M12 16v.01" />
+                                    <path d="M16 12h1" />
+                                    <path d="M21 12v.01" />
+                                    <path d="M12 21v-1" />
+                                </svg>
+                            </div>
+                            <span class="field-card__num">07</span>
+                        </div>
+                        <h3 class="field-card__title">Truy xuất nguồn gốc &amp; kết nối cung cầu</h3>
+                        <p class="field-card__desc">Tư vấn đăng ký mã số mã vạch, triển khai QR Code/tem chống hàng giả
+                            minh bạch thông tin sản phẩm và hỗ trợ hồ sơ, đào tạo VietGAP, HACCP.</p>
+                        <a class="link-more" href="gioi-thieu-giai-phap.html?giai-phap=07#section-solutions">
+                            <span>Tìm hiểu thêm</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <path d="M5 12h14" />
+                                <path d="m12 5 7 7-7 7" />
+                            </svg>
+                        </a>
+                    </article>
+
+                    <!-- 08. Thương mại hóa sản phẩm -->
+                    <article class="field-card">
+                        <div class="field-card__head">
+                            <div class="field-card__icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
+                                    <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                                    <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
+                                    <path d="M2 7h20" />
+                                    <path d="M22 7v3a2 2 0 0 1-2 2v0a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12v0a2 2 0 0 1-2-2V7" />
+                                </svg>
+                            </div>
+                            <span class="field-card__num">08</span>
+                        </div>
+                        <h3 class="field-card__title">Thương mại hóa sản phẩm</h3>
+                        <p class="field-card__desc">Cung cấp nền tảng Thư viện số chia sẻ, mua bán tài liệu KH&amp;CN và
+                            thương mại hóa sản phẩm trên sàn giao dịch KH&amp;CN, sản phẩm khởi nghiệp ĐMST TP. Cần Thơ.</p>
+                        <a class="link-more" href="gioi-thieu-giai-phap.html?giai-phap=08#section-solutions">
                             <span>Tìm hiểu thêm</span>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                                 <path d="M5 12h14" />
@@ -509,7 +754,7 @@
                                         </svg>
                                     </span>
                                     <div>
-                                        <strong id="epTotalPartnersMetric">15 Đối tác</strong>
+                                        <strong id="epTotalPartnersMetric">28 Đối tác</strong>
                                         <span>Đơn vị đồng hành</span>
                                     </div>
                                 </div>
@@ -540,9 +785,9 @@
                             </p>
                         </div>
                         <div class="ep-showcase__tools">
-                            <span class="ep-count-pill" id="epShowcaseCount"><strong>5</strong> đối tác</span>
+                            <span class="ep-count-pill" id="epShowcaseCount"><strong>6</strong> đối tác</span>
                             <button type="button" class="ep-all-btn" id="epAllToggleBtn" aria-pressed="false">
-                                Xem tất cả (15)
+                                Xem tất cả (28)
                             </button>
                         </div>
                     </div>
@@ -1005,15 +1250,15 @@
 
     </main>
 
-    <!-- Shared Footer Component (components/footer.html via js/components.js?v=20261126a) -->
+    <!-- Shared Footer Component (components/footer.html via js/components.js?v=20261127a) -->
     <div id="footer-placeholder"></div>
 
 
     <script src="js/routes.js"></script>
     <script src="js/stats-config.js"></script>
-    <script src="js/main.js?v=20261125b"></script>
-    <script src="js/components.js?v=20261126a"></script>
-    <script src="js/ecosystem-partners.js?v=20261125b"></script>
+    <script src="js/main.js?v=20261127g"></script>
+    <script src="js/components.js?v=20261127a"></script>
+    <script src="js/ecosystem-partners.js?v=20261126c"></script>
 </body>
 
 </html>

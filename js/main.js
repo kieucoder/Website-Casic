@@ -329,53 +329,94 @@
   document.addEventListener('casic:components:loaded', initShellUI);
 
   /* ------------------------------------------------------------------------
-     4. Section 2 — Hero Right Visual Gallery (Subtle 3-View Switcher)
+     4. Section 2 — HeroV2 Interactive Controller (Count-Up + 4-Segment Auto-Tab Dock)
      ------------------------------------------------------------------------ */
-  const heroVisual = document.getElementById('heroVisual');
-  const heroSlides = Array.from(document.querySelectorAll('.hero__slide'));
-  const heroDots = Array.from(document.querySelectorAll('.hero__dot'));
-  const heroCapTitle = document.getElementById('heroCapTitle');
-  const heroCapSub = document.getElementById('heroCapSub');
-  let heroIdx = 0;
-  let heroTimer = null;
+  const heroV2 = document.getElementById('heroV2');
+  const heroV2Dock = document.getElementById('heroV2Dock');
+  const heroV2DockDesc = document.getElementById('heroV2DockDesc');
+  const heroV2Segs = document.getElementById('heroV2Segs');
 
-  const heroCaptions = [
-    { title: 'Không gian Nghiên cứu & Đổi mới sáng tạo', sub: 'Kết nối chuyên gia, công nghệ và doanh nghiệp TP. Cần Thơ' },
-    { title: 'Phòng thí nghiệm AI & Chuyển đổi số', sub: 'Ứng dụng công nghệ thông minh phục vụ vùng ĐBSCL' },
-    { title: 'Diễn đàn Khoa học Công nghệ & Kết nối', sub: 'Đồng hành cùng cộng đồng khởi nghiệp và phát triển bền vững' }
-  ];
+  if (heroV2) {
+    // 4A. Cubic Ease-Out Count-Up for 08 / 28+ / 39+
+    const countNodes = Array.from(heroV2.querySelectorAll('[data-hero-count]'));
+    if (countNodes.length > 0 && !prefersReducedMotion) {
+      let step = 0;
+      const totalSteps = 40;
+      const cntTimer = window.setInterval(function () {
+        step += 1;
+        const p = Math.min(1, step / totalSteps);
+        const eased = 1 - Math.pow(1 - p, 3);
+        countNodes.forEach(function (node) {
+          const target = parseInt(node.getAttribute('data-hero-count') || '0', 10);
+          const pad = parseInt(node.getAttribute('data-hero-pad') || '0', 10);
+          const val = Math.round(target * eased);
+          node.textContent = pad > 0 ? String(val).padStart(pad, '0') : String(val);
+        });
+        if (p >= 1) window.clearInterval(cntTimer);
+      }, 40);
+    }
 
-  function setHeroSlide(index) {
-    if (!heroSlides.length) return;
-    heroIdx = (index + heroSlides.length) % heroSlides.length;
-    heroSlides.forEach((s, i) => s.classList.toggle('is-active', i === heroIdx));
-    heroDots.forEach(function (d, i) {
-      d.classList.toggle('is-active', i === heroIdx);
-      d.setAttribute('aria-selected', String(i === heroIdx));
-    });
-    if (heroCapTitle && heroCaptions[heroIdx]) heroCapTitle.textContent = heroCaptions[heroIdx].title;
-    if (heroCapSub && heroCaptions[heroIdx]) heroCapSub.textContent = heroCaptions[heroIdx].sub;
+    // 4B. Interactive Auto-Cycling 4-Tab Ecosystem Dock with 4-Segment Progress
+    if (heroV2Dock && heroV2DockDesc && heroV2Segs) {
+      const tabBtns = Array.from(heroV2Dock.querySelectorAll('.hero-v2__tab'));
+      const segEls = Array.from(heroV2Segs.querySelectorAll('.hero-v2__seg'));
+      if (tabBtns.length > 0) {
+        let activeIdx = 0;
+        let tabTimer = null;
+
+        function setHeroV2Tab(index) {
+          activeIdx = (index + tabBtns.length) % tabBtns.length;
+          tabBtns.forEach(function (btn, i) {
+            const isAct = i === activeIdx;
+            btn.classList.toggle('is-active', isAct);
+            btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+          });
+          segEls.forEach(function (seg, i) {
+            seg.classList.remove('is-done', 'is-active');
+            const fill = seg.querySelector('.hero-v2__seg-fill');
+            if (fill) {
+              fill.style.animation = 'none';
+              void fill.offsetWidth;
+              fill.style.animation = '';
+            }
+            if (i < activeIdx) seg.classList.add('is-done');
+            if (i === activeIdx) seg.classList.add('is-active');
+          });
+          const curBtn = tabBtns[activeIdx];
+          const lbl = curBtn.getAttribute('data-tab-label') || '';
+          const desc = curBtn.getAttribute('data-tab-desc') || '';
+          heroV2DockDesc.innerHTML = '';
+          const strong = document.createElement('strong');
+          strong.textContent = lbl + ': ';
+          heroV2DockDesc.appendChild(strong);
+          heroV2DockDesc.appendChild(document.createTextNode(desc));
+        }
+
+        function startHeroV2Cycle() {
+          if (prefersReducedMotion) return;
+          window.clearInterval(tabTimer);
+          tabTimer = window.setInterval(function () {
+            setHeroV2Tab(activeIdx + 1);
+          }, 4600);
+        }
+
+        tabBtns.forEach(function (btn, i) {
+          btn.addEventListener('click', function () {
+            setHeroV2Tab(i);
+            startHeroV2Cycle();
+          });
+        });
+
+        heroV2Dock.addEventListener('mouseenter', function () {
+          window.clearInterval(tabTimer);
+        });
+        heroV2Dock.addEventListener('mouseleave', startHeroV2Cycle);
+
+        setHeroV2Tab(0);
+        startHeroV2Cycle();
+      }
+    }
   }
-
-  function startHeroCycle() {
-    if (prefersReducedMotion || heroSlides.length < 2) return;
-    clearInterval(heroTimer);
-    heroTimer = setInterval(() => setHeroSlide(heroIdx + 1), 5800);
-  }
-
-  heroDots.forEach(function (dot, i) {
-    dot.addEventListener('click', function () {
-      setHeroSlide(i);
-      startHeroCycle();
-    });
-  });
-
-  if (heroVisual) {
-    heroVisual.addEventListener('mouseenter', () => clearInterval(heroTimer));
-    heroVisual.addEventListener('mouseleave', startHeroCycle);
-  }
-
-  startHeroCycle();
 
   /* ------------------------------------------------------------------------
      4B. Section 3 — Animated 5-Headquarters Showcase Slider (Full-Frame, Smooth Fade)

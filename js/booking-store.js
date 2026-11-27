@@ -402,12 +402,12 @@
     try {
       api.pushNotification({
         id: 'ntf-booking-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-        category: 'casic',
+        category: 'lich-hen',
         title: title,
         summary: summary,
-        sourceLabel: 'Lịch hẹn của bạn • CASIC',
+        sourceLabel: 'Lịch hẹn & tư vấn • CASIC',
         customUrl: 'lich-cua-toi.html',
-        image: 'image/media/about-casic.jpg',
+        image: 'image/hubs/02-casic-coworking.png',
         persist: true
       });
     } catch (_) {

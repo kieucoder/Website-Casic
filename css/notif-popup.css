@@ -1,0 +1,879 @@
+/* ==========================================================================
+   CASIC.VN — PREMIUM HEADER NOTIFICATION POPUP (css/notif-popup.css)
+   Loaded globally by js/components.js across all pages for consistent UX.
+   Brand Identity:
+   - CASIC Navy Blue: #0B2A4A (Primary actions, titles, active contrast)
+   - CASIC Orange/Gold: #F2A20F / #F2A938 (Unread accent, badges, active tab)
+   - Warm Cream: #FFFBF2 / #FAF6EE (Unread item highlight, subtle panels)
+   - Crisp White: #FFFFFF (Popup surface, read items)
+   ========================================================================== */
+
+.notif-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Mobile backdrop for bottom sheet (hidden on desktop) */
+.notif-backdrop {
+  display: none;
+}
+
+/* Header Bell Button */
+.notif-btn {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background-color: #F7F9FC;
+  border: 1px solid #E2E8F0;
+  color: #0B2A4A;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.notif-btn:hover,
+.notif-btn:focus-visible,
+.notif-wrap.is-open .notif-btn {
+  background-color: #FFF4DF;
+  border-color: #F2A20F;
+  color: #0B2A4A;
+  box-shadow: 0 4px 14px rgba(242, 162, 15, 0.22);
+  outline: none;
+}
+
+.notif-btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(242, 162, 15, 0.35);
+}
+
+.notif-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #F2A20F;
+  border: 2px solid #FFFFFF;
+  color: #0B2A4A;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.67rem;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 3px 8px rgba(180, 105, 14, 0.32);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+.notif-badge.is-pop {
+  transform: scale(1.18);
+}
+
+.notif-badge.is-hidden {
+  display: none;
+}
+
+/* ==========================================================================
+   FLOATING NOTIFICATION PANEL — STRICT FLEX COLUMN LAYOUT
+   Header & Tabs & Footer stay FIXED; ONLY .notif-panel__list scrolls!
+   ========================================================================== */
+.notif-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: min(504px, calc(100vw - 28px));
+  max-height: min(636px, calc(100vh - 96px));
+  max-height: min(636px, calc(100dvh - 96px));
+  display: flex;
+  flex-direction: column;
+  background-color: #FFFFFF;
+  border: 1px solid #E8DFD0;
+  border-top: 3.5px solid #F2A20F;
+  border-radius: 18px;
+  box-shadow:
+    0 24px 60px rgba(11, 42, 74, 0.16),
+    0 6px 20px rgba(11, 42, 74, 0.06);
+  z-index: calc(var(--z-dropdown, 940) + 30);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px) scale(0.985);
+  transform-origin: top right;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 200ms;
+}
+
+.notif-wrap.is-open .notif-panel {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+/* Subtle mobile drag handle (hidden on desktop) */
+.notif-panel__handle {
+  display: none;
+}
+
+/* A. FIXED HEADER */
+.notif-panel__head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.05rem 1.25rem 0.78rem;
+  background: linear-gradient(180deg, #FFFDF9 0%, #FFFFFF 100%);
+}
+
+.notif-panel__head-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-width: 0;
+}
+
+.notif-panel__title-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.notif-panel__title {
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: #0B2A4A;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.notif-head-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.19rem 0.62rem;
+  border-radius: 999px;
+  background-color: #FFF4DF;
+  border: 1px solid #F0CE86;
+  color: #9A5B06;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.notif-head-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #F2A20F;
+}
+
+.notif-head-badge.is-zero {
+  background-color: #F1F5F9;
+  border-color: #E2E8F0;
+  color: #64748B;
+}
+
+.notif-head-badge.is-zero::before {
+  background-color: #94A3B8;
+}
+
+.notif-panel__subtitle {
+  margin: 0;
+  font-size: 0.76rem;
+  color: #64748B;
+  line-height: 1.35;
+}
+
+.notif-panel__head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.notif-panel__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.4rem 0.68rem;
+  border-radius: 9px;
+  border: 1px solid #E8DFD0;
+  background-color: #FFFFFF;
+  color: #0B2A4A;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.73rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, opacity 160ms ease;
+}
+
+.notif-panel__mark svg {
+  width: 14px;
+  height: 14px;
+  color: #D98212;
+  flex-shrink: 0;
+}
+
+.notif-panel__mark:hover:not(:disabled),
+.notif-panel__mark:focus-visible:not(:disabled) {
+  background-color: #FFF4DF;
+  border-color: #F2A20F;
+  color: #0B2A4A;
+  outline: none;
+}
+
+.notif-panel__mark:disabled {
+  opacity: 0.45;
+  cursor: default;
+  background-color: #F8FAFC;
+  border-color: #E2E8F0;
+  color: #94A3B8;
+}
+
+.notif-panel__mark:disabled svg {
+  color: #94A3B8;
+}
+
+.notif-panel__close {
+  display: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid #E8DFD0;
+  background-color: #FAF6EE;
+  color: #0B2A4A;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.notif-panel__close svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* B. FIXED FILTER TABS BAR (Tất cả | Chưa đọc) */
+.notif-panel__tabs {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
+  padding: 0 1.25rem;
+  background-color: #FFFFFF;
+  border-bottom: 1px solid #EFE7DA;
+}
+
+.notif-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.56rem 0.1rem 0.72rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #64748B;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 170ms ease;
+}
+
+.notif-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2.5px;
+  border-radius: 3px 3px 0 0;
+  background-color: #F2A20F;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.notif-tab:hover,
+.notif-tab:focus-visible {
+  color: #0B2A4A;
+  outline: none;
+}
+
+.notif-tab.is-active {
+  color: #0B2A4A;
+}
+
+.notif-tab.is-active::after {
+  transform: scaleX(1);
+}
+
+.notif-tab__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background-color: #F1F5F9;
+  color: #475569;
+  font-size: 0.68rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.notif-tab[data-notif-filter="unread"] .notif-tab__count {
+  background-color: #FFF4DF;
+  color: #9A5B06;
+}
+
+.notif-tab.is-active .notif-tab__count {
+  background-color: #0B2A4A;
+  color: #FFFFFF;
+}
+
+.notif-tab[data-notif-filter="unread"].is-active .notif-tab__count {
+  background-color: #F2A20F;
+  color: #0B2A4A;
+}
+
+/* C. INDEPENDENT SCROLLABLE NOTIFICATION LIST */
+.notif-panel__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.35rem 0;
+  display: flex;
+  flex-direction: column;
+  background-color: #FFFFFF;
+  scrollbar-width: thin;
+  scrollbar-color: #DFD2BC transparent;
+}
+
+.notif-panel__list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.notif-panel__list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.notif-panel__list::-webkit-scrollbar-thumb {
+  background-color: #DFD2BC;
+  border-radius: 999px;
+}
+
+.notif-panel__list::-webkit-scrollbar-thumb:hover {
+  background-color: #C8B490;
+}
+
+.notif-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid #F3ECE0;
+  text-decoration: none;
+  transition: background-color 170ms ease, box-shadow 170ms ease;
+}
+
+.notif-item:last-child {
+  border-bottom: 0;
+}
+
+/* Unread vs Read hierarchy */
+.notif-item.is-unread {
+  background-color: #FFFBF2;
+  box-shadow: inset 3.5px 0 0 #F2A20F;
+}
+
+.notif-item.is-read {
+  background-color: #FFFFFF;
+}
+
+.notif-item:hover,
+.notif-item:focus-visible {
+  background-color: #FFF5E2;
+  outline: none;
+}
+
+/* Left Thumbnail / Icon */
+.notif-item__media {
+  position: relative;
+  width: 74px;
+  height: 58px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.notif-item__media--icon {
+  width: 50px;
+  height: 50px;
+}
+
+.notif-item__thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #EAE0CD;
+  background-color: #FAF6EE;
+}
+
+.notif-item__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.notif-item:hover .notif-item__thumb img {
+  transform: scale(1.05);
+}
+
+.notif-item__cat-icon {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background-color: var(--cat-bg, #FFF4DF);
+  border: 2px solid #FFFFFF;
+  color: var(--cat-color, #9A5B06);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(11, 42, 74, 0.14);
+}
+
+.notif-item__cat-icon svg {
+  width: 12px;
+  height: 12px;
+}
+
+.notif-item__cat-icon--lg {
+  position: static;
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  border: 1px solid var(--cat-border, #EED096);
+  box-shadow: none;
+}
+
+.notif-item__cat-icon--lg svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* Item Text Body */
+.notif-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.notif-item__meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
+}
+
+.notif-item__cat-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.48rem;
+  border-radius: 6px;
+  background-color: var(--cat-bg, #FFF4DF);
+  border: 1px solid var(--cat-border, #F0D39A);
+  color: var(--cat-color, #9A5B06);
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.notif-item__meta-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  flex-shrink: 0;
+}
+
+.notif-item__time {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: #64748B;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.notif-item__state {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.notif-item.is-unread .notif-item__state {
+  background-color: #F2A20F;
+  box-shadow: 0 0 0 3px rgba(242, 162, 15, 0.25);
+}
+
+.notif-item.is-read .notif-item__state {
+  display: none;
+}
+
+.notif-item__title {
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #0B2A4A;
+  line-height: 1.38;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 160ms ease;
+}
+
+.notif-item.is-read .notif-item__title {
+  font-weight: 600;
+  color: #334155;
+}
+
+.notif-item:hover .notif-item__title {
+  color: #0B2A4A;
+}
+
+.notif-item__summary {
+  font-size: 0.77rem;
+  color: #5A657A;
+  line-height: 1.48;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.notif-item.is-read .notif-item__summary {
+  color: #64748B;
+}
+
+/* Right Detail Arrow Indicator */
+.notif-item__chevron {
+  align-self: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  color: #94A3B8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 170ms ease, background-color 170ms ease, transform 170ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.notif-item__chevron svg {
+  width: 15px;
+  height: 15px;
+}
+
+.notif-item:hover .notif-item__chevron,
+.notif-item:focus-visible .notif-item__chevron {
+  color: #0B2A4A;
+  background-color: rgba(242, 162, 15, 0.18);
+  transform: translateX(2px);
+}
+
+/* Empty State inside Popup */
+.notif-empty {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.notif-empty__icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background-color: #FFF4DF;
+  border: 1px solid #F0CE86;
+  color: #9A5B06;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notif-empty__icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.notif-empty strong {
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #0B2A4A;
+}
+
+.notif-empty span {
+  font-size: 0.79rem;
+  color: #64748B;
+  max-width: 300px;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   D. MANDATORY FIXED FOOTER — ALWAYS VISIBLE OUTSIDE SCROLL AREA
+   ========================================================================== */
+.notif-panel__foot {
+  flex: 0 0 auto;
+  padding: 0.88rem 1.25rem 0.92rem;
+  background-color: #FAF6EE;
+  border-top: 1px solid #EAE0CD;
+  box-shadow: 0 -6px 18px rgba(11, 42, 74, 0.045);
+  display: flex;
+  flex-direction: column;
+  gap: 0.52rem;
+  position: relative;
+  z-index: 2;
+}
+
+/* Full-width CASIC Navy Primary CTA Button */
+.notif-panel__all-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.68rem 1.1rem;
+  border-radius: 11px;
+  background: #0B2A4A;
+  border: 1px solid #0B2A4A;
+  color: #FFFFFF;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  box-shadow: 0 6px 16px rgba(11, 42, 74, 0.18);
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+}
+
+.notif-panel__all-btn svg {
+  width: 16px;
+  height: 16px;
+  color: #F2A20F;
+  flex-shrink: 0;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.notif-panel__all-btn .notif-all-btn__arrow {
+  color: #FFFFFF;
+}
+
+.notif-panel__all-btn:hover,
+.notif-panel__all-btn:focus-visible {
+  background: #143D69;
+  border-color: #143D69;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(11, 42, 74, 0.25);
+  outline: none;
+}
+
+.notif-panel__all-btn:hover .notif-all-btn__arrow,
+.notif-panel__all-btn:focus-visible .notif-all-btn__arrow {
+  transform: translateX(3px);
+}
+
+.notif-panel__foot-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.notif-panel__foot-hint {
+  font-size: 0.71rem;
+  color: #64748B;
+  line-height: 1.35;
+}
+
+.notif-panel__booking-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.45rem;
+  border-radius: 6px;
+  background: transparent;
+  border: 0;
+  width: auto;
+  color: #0B2A4A;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.notif-panel__booking-btn svg {
+  width: 13px;
+  height: 13px;
+  color: #D98212;
+}
+
+.notif-panel__booking-btn:hover,
+.notif-panel__booking-btn:focus-visible {
+  color: #9A5B06;
+  background-color: #FFF4DF;
+  outline: none;
+}
+
+/* ==========================================================================
+   RESPONSIVE: TABLET (<= 768px) & MOBILE BOTTOM SHEET (<= 540px)
+   ========================================================================== */
+@media (max-width: 768px) {
+  .notif-panel {
+    width: min(460px, calc(100vw - 24px));
+    max-height: min(600px, calc(100dvh - 88px));
+  }
+}
+
+@media (max-width: 540px) {
+  .notif-backdrop {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    background: rgba(11, 42, 74, 0.42);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: calc(var(--z-modal, 1100) + 10);
+    transition: opacity 200ms ease, visibility 200ms ease;
+  }
+
+  .notif-wrap.is-open .notif-backdrop {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .notif-panel {
+    position: fixed;
+    top: calc(var(--header-height-compact, 68px) + 6px);
+    left: 10px;
+    right: 10px;
+    bottom: auto;
+    width: calc(100vw - 20px);
+    max-height: calc(100vh - 86px);
+    max-height: calc(100dvh - 86px);
+    border-radius: 18px;
+    transform: translateY(-8px) scale(0.985);
+    transform-origin: top center;
+    z-index: calc(var(--z-modal, 1100) + 20);
+  }
+
+  .notif-wrap.is-open .notif-panel {
+    transform: translateY(0) scale(1);
+  }
+
+  .notif-panel__handle {
+    display: none;
+  }
+
+  .notif-panel__head {
+    padding: 0.85rem 1rem 0.68rem;
+  }
+
+  .notif-panel__close {
+    display: inline-flex;
+  }
+
+  .notif-panel__mark span {
+    display: none;
+  }
+
+  .notif-panel__mark {
+    padding: 0.42rem 0.5rem;
+  }
+
+  .notif-panel__tabs {
+    padding: 0 1rem;
+    gap: 1.15rem;
+  }
+
+  .notif-item {
+    padding: 0.85rem 1rem;
+    gap: 0.72rem;
+  }
+
+  .notif-item__media {
+    width: 62px;
+    height: 50px;
+  }
+
+  .notif-item__chevron {
+    display: none;
+  }
+
+  .notif-panel__foot {
+    padding: 0.8rem 1rem 0.85rem;
+  }
+
+  .notif-panel__foot-meta {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notif-panel,
+  .notif-tab::after,
+  .notif-item__thumb img,
+  .notif-panel__all-btn,
+  .notif-badge {
+    transition: none !important;
+  }
+}

@@ -18,6 +18,99 @@ loadEnv();
 const { initDatabase } = require('./db');
 const mailer = require('./mailer');
 const { runReminderCycle } = require('./reminder-worker');
+const { buildEventIcs, computeEventStatus } = require('../js/events-data');
+
+const CSRF_SECRET = process.env.CSRF_SECRET || crypto.randomBytes(32).toString('hex');
+const RATE_LIMIT_MAP = new Map();
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_MAX_POSTS = 15;
+
+function parseCookies(req) {
+  const header = String(req.headers.cookie || '');
+  const out = {};
+  header.split(';').forEach((part) => {
+    const idx = part.indexOf('=');
+    if (idx > 0) {
+      const k = part.slice(0, idx).trim();
+      const v = part.slice(idx + 1).trim();
+      out[k] = decodeURIComponent(v);
+    }
+  });
+  return out;
+}
+
+function createCsrfToken() {
+  const nonce = crypto.randomBytes(16).toString('hex');
+  const sig = crypto.createHmac('sha256', CSRF_SECRET).update(nonce).digest('hex').slice(0, 24);
+  return `${nonce}.${sig}`;
+}
+
+function verifyCsrfToken(token) {
+  const parts = String(token || '').split('.');
+  if (parts.length !== 2) return false;
+  const expected = crypto.createHmac('sha256', CSRF_SECRET).update(parts[0]).digest('hex').slice(0, 24);
+  try {
+    return crypto.timingSafeEqual(Buffer.from(parts[1]), Buffer.from(expected));
+  } catch {
+    return false;
+  }
+}
+
+function checkRateLimit(req) {
+  const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || (req.socket && req.socket.remoteAddress) || 'local';
+  const now = Date.now();
+  const bucket = (RATE_LIMIT_MAP.get(ip) || []).filter((ts) => now - ts < RATE_WINDOW_MS);
+  if (bucket.length >= RATE_MAX_POSTS) {
+    RATE_LIMIT_MAP.set(ip, bucket);
+    return false;
+  }
+  bucket.push(now);
+  RATE_LIMIT_MAP.set(ip, bucket);
+  return true;
+}
+
+function isValidVietnamPhone(phone) {
+  const clean = String(phone || '').replace(/[\s().-]/g, '');
+  return /^(0|\+?84)(3|5|7|8|9)\d{8}$/.test(clean) || /^(0|\+?84)2\d{8,9}$/.test(clean);
+}
+
+function escMeta(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function serveTemplatedHtml(res, fileName, seo) {
+  const filePath = path.join(PROJECT_ROOT, fileName);
+  fs.readFile(filePath, 'utf8', (err, raw) => {
+    if (err) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('404 Not Found');
+      return;
+    }
+    let html = raw;
+    if (seo && seo.baseHref) {
+      html = html.replace('<head>', `<head>\n  <base href="${escMeta(seo.baseHref)}">`);
+    }
+    if (seo && seo.title) {
+      html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escMeta(seo.title)}</title>`);
+      html = html.replace(/(<meta\s+property="og:title"\s+content=")[^"]*(")/i, `$1${escMeta(seo.title)}$2`);
+    }
+    if (seo && seo.description) {
+      html = html.replace(/(<meta\s+name="description"\s+content=")[^"]*(")/i, `$1${escMeta(seo.description)}$2`);
+      html = html.replace(/(<meta\s+property="og:description"\s+content=")[^"]*(")/i, `$1${escMeta(seo.description)}$2`);
+    }
+    if (seo && seo.image) {
+      html = html.replace(/(<meta\s+property="og:image"\s+content=")[^"]*(")/i, `$1${escMeta(seo.image)}$2`);
+    }
+    if (seo && seo.dataRoot) {
+      html = html.replace(/<body([^>]*)>/i, (m, attrs) => {
+        if (/data-root=/i.test(attrs)) return m;
+        return `<body${attrs} data-root="${escMeta(seo.dataRoot)}">`;
+      });
+    }
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+    res.end(html);
+  });
+}
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
@@ -481,6 +574,150 @@ function createAppServer(options = {}) {
         return sendJson(res, 200, { ok: true, registrations: store.listEventRegistrations() });
       }
 
+      // ---------------------- EVENTS PORTAL API (Trang 1, 2, 3) ----------------------
+      if (pathname === '/api/csrf-token' && method === 'GET') {
+        const token = createCsrfToken();
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+          'Set-Cookie': `casic_csrf=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax`
+        });
+        res.end(JSON.stringify({ ok: true, csrfToken: token }));
+        return;
+      }
+
+      if (pathname === '/api/events' && method === 'GET') {
+        const featuredOnly = urlObj.searchParams.get('featured') === '1';
+        const events = store.listPortalEvents({ featuredOnly }).map((ev) =>
+          Object.assign({}, ev, { computed_status: computeEventStatus(ev) })
+        );
+        return sendJson(res, 200, { ok: true, events });
+      }
+
+      const evIcsMatch = pathname.match(/^\/api\/events\/([a-z0-9-]+)\/ics$/i);
+      if (evIcsMatch && method === 'GET') {
+        const found = store.getPortalEventBySlug(evIcsMatch[1]);
+        if (!found) return sendJson(res, 404, { ok: false, error: 'Không tìm thấy sự kiện.' });
+        const ticket = urlObj.searchParams.get('ticket') || '';
+        const ics = buildEventIcs(found.event, ticket);
+        res.writeHead(200, {
+          'Content-Type': 'text/calendar; charset=utf-8',
+          'Content-Disposition': `attachment; filename="${found.event.slug}.ics"`,
+          'Cache-Control': 'no-store'
+        });
+        res.end(ics);
+        return;
+      }
+
+      const evTicketMatch = pathname.match(/^\/api\/events\/tickets\/([A-Za-z0-9-]+)$/);
+      if (evTicketMatch && method === 'GET') {
+        const found = store.getPortalTicketByCode(evTicketMatch[1]);
+        if (!found) {
+          return sendJson(res, 404, { ok: false, error: 'Không tìm thấy vé điện tử với mã này.' });
+        }
+        return sendJson(res, 200, { ok: true, ticket: found.ticket, event: found.event });
+      }
+
+      const evRegMatch = pathname.match(/^\/api\/events\/([a-z0-9-]+)\/register$/i);
+      if (evRegMatch && method === 'POST') {
+        if (!checkRateLimit(req)) {
+          return sendJson(res, 429, {
+            ok: false,
+            error: 'Bạn gửi yêu cầu quá nhanh. Vui lòng thử lại sau vài phút.'
+          });
+        }
+        const body = await readJsonBody(req);
+        // Honeypot anti-spam trap
+        if (String(body.website_url || '').trim()) {
+          return sendJson(res, 400, { ok: false, error: 'Yêu cầu không hợp lệ.' });
+        }
+        // Verify CSRF cookie + token match
+        const cookies = parseCookies(req);
+        const sentCsrf = String(body.csrf_token || req.headers['x-csrf-token'] || '').trim();
+        const cookieCsrf = String(cookies.casic_csrf || '').trim();
+        if (!sentCsrf || !cookieCsrf || sentCsrf !== cookieCsrf || !verifyCsrfToken(sentCsrf)) {
+          return sendJson(res, 403, {
+            ok: false,
+            error: 'Phiên bảo mật (CSRF) không hợp lệ hoặc đã hết hạn. Vui lòng tải lại trang và gửi lại.'
+          });
+        }
+
+        const fieldErrors = {};
+        const fullName = String(body.full_name || '').trim();
+        const email = String(body.email || '').trim();
+        const phone = String(body.phone || '').trim();
+        const attendDays = Array.isArray(body.attend_days) ? body.attend_days.filter(Boolean) : [];
+        const consent = Boolean(body.consent);
+
+        if (!fullName || fullName.length < 2) {
+          fieldErrors.full_name = 'Vui lòng nhập họ và tên đầy đủ (tối thiểu 2 ký tự).';
+        }
+        if (!isValidEmail(email)) {
+          fieldErrors.email = 'Vui lòng nhập địa chỉ email hợp lệ (ví dụ: ban@email.com).';
+        }
+        if (!isValidVietnamPhone(phone)) {
+          fieldErrors.phone = 'Vui lòng nhập số điện thoại Việt Nam hợp lệ (10–11 số, bắt đầu bằng 0 hoặc +84).';
+        }
+        if (attendDays.length === 0) {
+          fieldErrors.attend_days = 'Vui lòng chọn ít nhất 01 ngày tham dự sự kiện.';
+        }
+        if (!consent) {
+          fieldErrors.consent = 'Vui lòng đánh dấu đồng ý để CASIC gửi vé điện tử và thông tin sự kiện.';
+        }
+
+        if (Object.keys(fieldErrors).length > 0) {
+          return sendJson(res, 422, {
+            ok: false,
+            error: Object.values(fieldErrors)[0],
+            fieldErrors
+          });
+        }
+
+        const created = store.registerForPortalEvent(evRegMatch[1], {
+          full_name: fullName,
+          email,
+          phone,
+          organization: String(body.organization || '').trim(),
+          role: String(body.role || 'Khác').trim(),
+          attend_days: attendDays,
+          note: String(body.note || '').trim(),
+          consent: true,
+          user_id: body.user_id || null
+        });
+
+        if (!created.ok) {
+          return sendJson(res, created.status || 409, created);
+        }
+
+        const [toAttendee, toCasic] = await Promise.all([
+          mailer.sendEventPortalTicketToAttendee(created.ticket, created.event),
+          mailer.sendEventPortalNoticeToCasic(created.ticket, created.event)
+        ]);
+
+        return sendJson(res, 201, {
+          ok: true,
+          ticket: created.ticket,
+          event: created.event,
+          redirectUrl: `/su-kien/${encodeURIComponent(created.event.slug)}/dang-ky/thanh-cong/${encodeURIComponent(created.ticket.ticket_code)}`,
+          emailDelivery: {
+            smtpConfigured: mailer.getSmtpConfig().configured,
+            attendee: { status: toAttendee.status, ok: toAttendee.ok, recipient: toAttendee.recipient },
+            casic: { status: toCasic.status, ok: toCasic.ok, recipient: toCasic.recipient }
+          }
+        });
+      }
+
+      const evDetailApiMatch = pathname.match(/^\/api\/events\/([a-z0-9-]+)$/i);
+      if (evDetailApiMatch && method === 'GET') {
+        const found = store.getPortalEventBySlug(evDetailApiMatch[1]);
+        if (!found) return sendJson(res, 404, { ok: false, error: 'Không tìm thấy sự kiện.' });
+        return sendJson(res, 200, {
+          ok: true,
+          event: Object.assign({}, found.event, { computed_status: computeEventStatus(found.event) }),
+          related: found.related.map((r) => Object.assign({}, r, { computed_status: computeEventStatus(r) }))
+        });
+      }
+
       // ---------------------- ADMIN MANAGEMENT API ----------------------
       if (pathname === '/api/admin/auth' && method === 'POST') {
         const body = await readJsonBody(req);
@@ -656,6 +893,36 @@ function createAppServer(options = {}) {
       // Unknown API route
       if (pathname.startsWith('/api/')) {
         return sendJson(res, 404, { ok: false, error: 'API endpoint không tồn tại.' });
+      }
+
+      // ---------------------- CLEAN SEO ROUTES FOR NEWS & EVENTS ----------------------
+      if ((pathname === '/tin-tuc' || pathname === '/tin-tuc/') && method === 'GET') {
+        return serveTemplatedHtml(res, 'tin-tuc.html', { baseHref: '/', dataRoot: '/' });
+      }
+
+      const cleanSuccessMatch = pathname.match(/^\/su-kien\/([a-z0-9-]+)\/dang-ky\/thanh-cong\/([A-Za-z0-9-]+)\/?$/i);
+      if (cleanSuccessMatch && method === 'GET') {
+        const found = store.getPortalTicketByCode(cleanSuccessMatch[2]);
+        const evTitle = found ? found.event.short_title || found.event.title : 'Sự kiện CASIC';
+        return serveTemplatedHtml(res, 'dang-ky-thanh-cong.html', {
+          baseHref: '/',
+          dataRoot: '/',
+          title: `Đăng ký thành công (${cleanSuccessMatch[2]}) — ${evTitle} | CASIC.VN`,
+          description: `Vé điện tử và mã QR check-in tham dự ${evTitle} tại Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC).`
+        });
+      }
+
+      const cleanEventMatch = pathname.match(/^\/su-kien\/([a-z0-9-]+)\/?$/i);
+      if (cleanEventMatch && method === 'GET') {
+        const found = store.getPortalEventBySlug(cleanEventMatch[1]);
+        const ev = found ? found.event : null;
+        return serveTemplatedHtml(res, 'su-kien.html', {
+          baseHref: '/',
+          dataRoot: '/',
+          title: ev ? `${ev.title} — Sự kiện CASIC.VN` : 'Chi tiết sự kiện — CASIC.VN',
+          description: ev ? ev.summary : 'Thông tin chi tiết và đăng ký tham dự sự kiện tại CASIC TP. Cần Thơ.',
+          image: ev && ev.cover_image ? ev.cover_image : 'image/news/articles/f1.png'
+        });
       }
 
       // Static Website Files

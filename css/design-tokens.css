@@ -66,6 +66,35 @@
   --shadow-lg: 0 20px 48px rgba(11, 42, 74, 0.13);
   --shadow-gold: 0 8px 24px rgba(244, 217, 139, 0.36);
 
+  /* Editorial News & Events Semantic Tokens (Mapped to Existing System Tokens First) */
+  --surface: var(--color-white);         /* #FFFFFF — Existing token wins */
+  --cream: var(--color-cream);           /* #FFF8E8 — Existing token wins */
+  --cream-2: #FFF3DC;                    /* Warm hero & gradient surface */
+  --brand: var(--color-gold-logo);       /* #F59E0B — Existing token wins */
+  --brand-text: #9A5700;                 /* AA-contrast amber text on cream/white */
+  --ink: #17140F;                        /* Primary editorial ink, dark buttons & sections */
+  --ink-soft: #262119;                   /* Subtle elevated dark surface on --ink */
+  --sand: #FDECC8;                       /* Soft warm chip/badge surface */
+  --sand-text: #6B3D00;                  /* High-contrast text on --sand */
+  --line: var(--color-border-warm);      /* #EFE3C2 — Existing token wins */
+  --line-2: #ECD9B3;                     /* Input border & dashed dividers */
+  --muted: #6F665A;                      /* Secondary editorial caption text */
+  --body: #4F483C;                       /* Editorial body text */
+  --success: #35D07F;                    /* Live status indicator "Đang triển khai" */
+  --danger: #C62828;                     /* Form validation error */
+  --danger-bg: #FEF2F2;
+  --danger-line: #FECACA;
+  --font-display: var(--font-heading);   /* Be Vietnam Pro (400–900) */
+  --radius-card-xl: 36px;
+  --radius-card-lg: 32px;
+  --radius-card-md: 24px;
+  --radius-card-sm: 18px;
+  --radius-field: 14px;
+  --shadow-warm-sm: 0 10px 28px rgba(120, 80, 10, 0.12);
+  --shadow-warm-md: 0 18px 42px rgba(120, 80, 10, 0.15);
+  --shadow-hard-brand: 10px 10px 0 var(--brand);
+  --focus-ring-brand: 0 0 0 4px rgba(245, 158, 11, 0.34);
+
   /* Transitions */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 180ms;

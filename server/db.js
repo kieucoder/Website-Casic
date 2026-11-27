@@ -17,6 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { DatabaseSync } = require('node:sqlite');
+const { SEED_EVENTS } = require('../js/events-data');
 
 const DEFAULT_DB_DIR = path.resolve(__dirname, 'data');
 const DEFAULT_DB_PATH = path.join(DEFAULT_DB_DIR, 'casic_appointments.db');
@@ -441,7 +442,115 @@ function initDatabase(customDbPath) {
 
     CREATE INDEX IF NOT EXISTS idx_evt_reg_created
       ON event_registrations (created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      slug TEXT NOT NULL UNIQUE,
+      title TEXT NOT NULL,
+      short_title TEXT DEFAULT '',
+      summary TEXT NOT NULL,
+      description TEXT DEFAULT '',
+      type TEXT NOT NULL DEFAULT 'Sự kiện',
+      mode TEXT NOT NULL DEFAULT 'offline' CHECK (mode IN ('offline', 'online', 'hybrid')),
+      start_at TEXT NOT NULL,
+      end_at TEXT NOT NULL,
+      registration_deadline TEXT DEFAULT '',
+      venue_name TEXT NOT NULL DEFAULT '',
+      venue_address TEXT DEFAULT '',
+      venue_note TEXT DEFAULT '',
+      map_url TEXT DEFAULT '',
+      capacity INTEGER DEFAULT NULL,
+      scale_label TEXT DEFAULT '',
+      scale_note TEXT DEFAULT '',
+      is_featured INTEGER NOT NULL DEFAULT 0,
+      cover_image TEXT DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('draft', 'published')),
+      organizer TEXT DEFAULT 'Sở KH&CN TP. Cần Thơ • CASIC',
+      co_organizer TEXT DEFAULT '',
+      support_phone TEXT DEFAULT '02923 824 031',
+      support_email TEXT DEFAULT 'casic@cantho.gov.vn',
+      tags_json TEXT NOT NULL DEFAULT '[]',
+      agenda_json TEXT NOT NULL DEFAULT '[]',
+      article_url TEXT DEFAULT '',
+      seed_baseline_count INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_events_featured_start
+      ON events (status, is_featured DESC, start_at ASC);
+
+    CREATE TABLE IF NOT EXISTS event_portal_registrations (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      event_id INTEGER NOT NULL,
+      user_id TEXT DEFAULT NULL,
+      full_name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      organization TEXT DEFAULT '',
+      role TEXT NOT NULL DEFAULT 'Khác',
+      attend_days_json TEXT NOT NULL DEFAULT '[]',
+      note TEXT DEFAULT '',
+      consent INTEGER NOT NULL DEFAULT 1,
+      ticket_code TEXT NOT NULL UNIQUE,
+      checked_in_at TEXT DEFAULT NULL,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
+    );
+
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_ev_portal_reg_unique_email
+      ON event_portal_registrations (event_id, lower(email));
+
+    CREATE INDEX IF NOT EXISTS idx_ev_portal_reg_event
+      ON event_portal_registrations (event_id, created_at DESC);
   `);
+
+  // Idempotent seed for verified CASIC events (preserves existing records if edited)
+  const seedEventStmt = db.prepare(`
+    INSERT OR IGNORE INTO events (
+      slug, title, short_title, summary, description, type, mode,
+      start_at, end_at, registration_deadline, venue_name, venue_address,
+      venue_note, map_url, capacity, scale_label, scale_note,
+      is_featured, cover_image, status, organizer, co_organizer,
+      support_phone, support_email, tags_json, agenda_json, article_url,
+      seed_baseline_count, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const seedNowIso = new Date().toISOString();
+  for (const ev of SEED_EVENTS) {
+    seedEventStmt.run(
+      ev.slug,
+      ev.title,
+      ev.short_title || '',
+      ev.summary || '',
+      ev.description || '',
+      ev.type || 'Sự kiện',
+      ev.mode || 'offline',
+      ev.start_at,
+      ev.end_at,
+      ev.registration_deadline || ev.end_at,
+      ev.venue_name || '',
+      ev.venue_address || '',
+      ev.venue_note || '',
+      ev.map_url || '',
+      typeof ev.capacity === 'number' ? ev.capacity : null,
+      ev.scale_label || '',
+      ev.scale_note || '',
+      ev.is_featured ? 1 : 0,
+      ev.cover_image || '',
+      ev.status || 'published',
+      ev.organizer || 'Sở KH&CN TP. Cần Thơ',
+      ev.co_organizer || '',
+      ev.support_phone || '02923 824 031',
+      ev.support_email || 'casic@cantho.gov.vn',
+      JSON.stringify(ev.tags || []),
+      JSON.stringify(ev.agenda || []),
+      ev.article_url || '',
+      typeof ev.registered_count === 'number' ? ev.registered_count : 0,
+      seedNowIso,
+      seedNowIso
+    );
+  }
 
   // Seed verified staff
   const upsertStaff = db.prepare(`
@@ -1294,6 +1403,218 @@ function initDatabase(customDbPath) {
     return db.prepare('SELECT * FROM event_registrations ORDER BY id DESC').all();
   }
 
+  /* ------------------------------------------------------------------------
+     EVENTS PORTAL (events + event_portal_registrations)
+     ------------------------------------------------------------------------ */
+  function hydrateEventRow(row) {
+    if (!row) return null;
+    const countRow = db.prepare('SELECT COUNT(*) AS cnt FROM event_portal_registrations WHERE event_id = ?').get(row.id);
+    const liveDbRegs = countRow ? Number(countRow.cnt || 0) : 0;
+    let tags = [];
+    let agenda = [];
+    try { tags = JSON.parse(row.tags_json || '[]'); } catch {}
+    try { agenda = JSON.parse(row.agenda_json || '[]'); } catch {}
+    return {
+      id: row.id,
+      slug: row.slug,
+      title: row.title,
+      short_title: row.short_title || row.title,
+      summary: row.summary,
+      description: row.description,
+      type: row.type,
+      mode: row.mode,
+      start_at: row.start_at,
+      end_at: row.end_at,
+      registration_deadline: row.registration_deadline,
+      venue_name: row.venue_name,
+      venue_address: row.venue_address,
+      venue_note: row.venue_note,
+      map_url: row.map_url,
+      capacity: row.capacity !== null && row.capacity !== undefined ? Number(row.capacity) : null,
+      registered_count: Number(row.seed_baseline_count || 0) + liveDbRegs,
+      scale_label: row.scale_label,
+      scale_note: row.scale_note,
+      is_featured: Boolean(row.is_featured),
+      cover_image: row.cover_image,
+      status: row.status,
+      organizer: row.organizer,
+      co_organizer: row.co_organizer,
+      support_phone: row.support_phone,
+      support_email: row.support_email,
+      tags,
+      agenda,
+      article_url: row.article_url
+    };
+  }
+
+  function listPortalEvents({ featuredOnly = false, includeDraft = false } = {}) {
+    const where = [];
+    if (!includeDraft) where.push("status = 'published'");
+    if (featuredOnly) where.push('is_featured = 1');
+    const sql =
+      'SELECT * FROM events' +
+      (where.length ? ' WHERE ' + where.join(' AND ') : '') +
+      ' ORDER BY is_featured DESC, start_at ASC, id ASC';
+    return db.prepare(sql).all().map(hydrateEventRow);
+  }
+
+  function getPortalEventBySlug(slug) {
+    const row = db.prepare("SELECT * FROM events WHERE slug = ? AND status = 'published'").get(String(slug || '').trim());
+    if (!row) return null;
+    const event = hydrateEventRow(row);
+    const related = db.prepare("SELECT * FROM events WHERE status = 'published' AND slug != ? ORDER BY is_featured DESC, start_at DESC LIMIT 3")
+      .all(event.slug)
+      .map(hydrateEventRow);
+    return { event, related };
+  }
+
+  function generateUnpredictableTicketCode() {
+    const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const bytes = crypto.randomBytes(8);
+      let suffix = '';
+      for (let i = 0; i < 8; i++) {
+        suffix += alphabet[bytes[i] % alphabet.length];
+      }
+      const code = `CASIC-${suffix.slice(0, 4)}-${suffix.slice(4, 8)}`;
+      const exists = db.prepare('SELECT id FROM event_portal_registrations WHERE ticket_code = ?').get(code);
+      if (!exists) return code;
+    }
+    return 'CASIC-' + crypto.randomBytes(5).toString('hex').toUpperCase();
+  }
+
+  function registerForPortalEvent(slug, payload) {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const evRow = db.prepare("SELECT * FROM events WHERE slug = ? AND status = 'published'").get(String(slug || '').trim());
+      if (!evRow) {
+        db.exec('ROLLBACK');
+        return { ok: false, status: 404, error: 'Không tìm thấy sự kiện hoặc sự kiện chưa được công bố.' };
+      }
+
+      const nowMs = Date.now();
+      const endMs = Date.parse(evRow.end_at);
+      const deadlineMs = evRow.registration_deadline ? Date.parse(evRow.registration_deadline) : endMs;
+      if (!Number.isNaN(endMs) && nowMs > endMs) {
+        db.exec('ROLLBACK');
+        return { ok: false, status: 400, error: 'Sự kiện này đã kết thúc, không thể đăng ký tham dự.' };
+      }
+      if (!Number.isNaN(deadlineMs) && nowMs > deadlineMs) {
+        db.exec('ROLLBACK');
+        return { ok: false, status: 400, error: 'Cổng đăng ký trực tuyến của sự kiện đã quá hạn.' };
+      }
+
+      const cleanEmail = String(payload.email || '').trim().toLowerCase();
+      const dup = db.prepare('SELECT id, ticket_code FROM event_portal_registrations WHERE event_id = ? AND lower(email) = ?')
+        .get(evRow.id, cleanEmail);
+      if (dup) {
+        db.exec('ROLLBACK');
+        return {
+          ok: false,
+          status: 409,
+          error: `Email ${cleanEmail} đã đăng ký tham dự sự kiện này trước đó (mã vé ${dup.ticket_code}).`,
+          fieldErrors: {
+            email: `Email này đã được đăng ký cho sự kiện này (mã vé ${dup.ticket_code}).`
+          },
+          existingTicketCode: dup.ticket_code
+        };
+      }
+
+      const countRow = db.prepare('SELECT COUNT(*) AS cnt FROM event_portal_registrations WHERE event_id = ?').get(evRow.id);
+      const currentTotal = Number(evRow.seed_baseline_count || 0) + Number((countRow && countRow.cnt) || 0);
+      if (evRow.capacity !== null && evRow.capacity !== undefined && Number(evRow.capacity) > 0 && currentTotal >= Number(evRow.capacity)) {
+        db.exec('ROLLBACK');
+        return {
+          ok: false,
+          status: 409,
+          error: `Rất tiếc, sự kiện đã đạt đủ số lượng tối đa (${evRow.capacity}/${evRow.capacity} chỗ).`
+        };
+      }
+
+      const ticketCode = generateUnpredictableTicketCode();
+      const nowIso = new Date().toISOString();
+      const attendDays = Array.isArray(payload.attend_days) ? payload.attend_days.map((d) => String(d).trim()).filter(Boolean) : [];
+
+      const info = db.prepare(`
+        INSERT INTO event_portal_registrations (
+          event_id, user_id, full_name, email, phone, organization,
+          role, attend_days_json, note, consent, ticket_code, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(
+        evRow.id,
+        payload.user_id ? String(payload.user_id).trim() : null,
+        String(payload.full_name || '').trim(),
+        String(payload.email || '').trim(),
+        String(payload.phone || '').trim(),
+        String(payload.organization || '').trim(),
+        String(payload.role || 'Khác').trim(),
+        JSON.stringify(attendDays),
+        String(payload.note || '').trim(),
+        payload.consent ? 1 : 0,
+        ticketCode,
+        nowIso
+      );
+
+      db.exec('COMMIT');
+      const regRow = db.prepare('SELECT * FROM event_portal_registrations WHERE id = ?').get(info.lastInsertRowid);
+      return {
+        ok: true,
+        ticket: {
+          id: regRow.id,
+          event_id: regRow.event_id,
+          event_slug: evRow.slug,
+          user_id: regRow.user_id,
+          full_name: regRow.full_name,
+          email: regRow.email,
+          phone: regRow.phone,
+          organization: regRow.organization,
+          role: regRow.role,
+          attend_days: attendDays,
+          note: regRow.note,
+          consent: Boolean(regRow.consent),
+          ticket_code: regRow.ticket_code,
+          checked_in_at: regRow.checked_in_at,
+          created_at: regRow.created_at
+        },
+        event: hydrateEventRow(evRow)
+      };
+    } catch (err) {
+      try { db.exec('ROLLBACK'); } catch {}
+      throw err;
+    }
+  }
+
+  function getPortalTicketByCode(ticketCode) {
+    const code = String(ticketCode || '').trim();
+    if (!code) return null;
+    const regRow = db.prepare('SELECT * FROM event_portal_registrations WHERE ticket_code = ?').get(code);
+    if (!regRow) return null;
+    const evRow = db.prepare('SELECT * FROM events WHERE id = ?').get(regRow.event_id);
+    if (!evRow) return null;
+    let attendDays = [];
+    try { attendDays = JSON.parse(regRow.attend_days_json || '[]'); } catch {}
+    return {
+      ticket: {
+        id: regRow.id,
+        event_id: regRow.event_id,
+        event_slug: evRow.slug,
+        user_id: regRow.user_id,
+        full_name: regRow.full_name,
+        email: regRow.email,
+        phone: regRow.phone,
+        organization: regRow.organization,
+        role: regRow.role,
+        attend_days: attendDays,
+        note: regRow.note,
+        consent: Boolean(regRow.consent),
+        ticket_code: regRow.ticket_code,
+        checked_in_at: regRow.checked_in_at,
+        created_at: regRow.created_at
+      },
+      event: hydrateEventRow(evRow)
+    };
+  }
+
   return {
     db,
     dbPath,
@@ -1321,7 +1642,11 @@ function initDatabase(customDbPath) {
     getDueReminders,
     markReminderSent,
     createEventRegistration,
-    listEventRegistrations
+    listEventRegistrations,
+    listPortalEvents,
+    getPortalEventBySlug,
+    registerForPortalEvent,
+    getPortalTicketByCode
   };
 }
 

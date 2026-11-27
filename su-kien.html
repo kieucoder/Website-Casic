@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chi tiết sự kiện — CASIC.VN | Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ</title>
+  <meta name="description"
+    content="Thông tin chi tiết, lịch trình chương trình và đăng ký tham dự sự kiện đổi mới sáng tạo tại Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC).">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:title" content="Chi tiết sự kiện — CASIC.VN">
+  <meta property="og:description"
+    content="Đăng ký trực tuyến và nhận vé điện tử QR check-in tham dự sự kiện tại CASIC TP. Cần Thơ.">
+  <meta property="og:image" content="image/news/articles/f1.png">
+
+  <link rel="icon" type="image/png" href="image/V2 Logo CASIC Final - Den Than.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="css/design-tokens.css?v=20261127e">
+  <link rel="stylesheet" href="css/components.css?v=20261125h">
+  <link rel="stylesheet" href="css/events-editorial.css?v=20261127i">
+</head>
+
+<body id="top" data-page="news">
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+  <!-- Shared Header Component -->
+  <div id="header-placeholder"></div>
+
+  <main id="main-content" class="ed-page">
+    <!-- Hero Section populated dynamically by js/event-detail.js -->
+    <section class="ev-hero" id="eventDetailHero" aria-labelledby="eventHeroTitle">
+      <div class="container" id="eventDetailHeroInner">
+        <p style="color: var(--muted); padding-block: 2rem;">Đang tải thông tin sự kiện...</p>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Body: Left (Intro + Timeline + Venue) | Right (Sticky Registration Form + Organizer) -->
+    <section class="ev-body-section" aria-label="Nội dung chi tiết và đăng ký sự kiện">
+      <div class="container">
+        <div class="ev-body-grid">
+          <div class="ev-main-col" id="eventMainCol"></div>
+          <aside class="ev-sidebar" id="eventSidebarCol" aria-label="Biểu mẫu đăng ký và đơn vị tổ chức"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Related Events (3 Horizontal Cards) -->
+    <section class="ev-related-section" id="eventRelatedSection" aria-labelledby="relatedEventsHeading">
+      <div class="container">
+        <div id="relatedEventsHeader"></div>
+        <div class="ev-related-grid" id="relatedEventsGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Mobile Register CTA Bar (Visible on Mobile <= 768px) -->
+  <div class="ev-mobile-bar" id="eventMobileBar" hidden>
+    <span class="ev-mobile-bar__title" id="eventMobileBarTitle">Đăng ký sự kiện CASIC</span>
+    <a class="ed-btn ed-btn--brand ed-btn--sm" href="#dang-ky" id="eventMobileBarBtn">
+      <span>Đăng ký ngay</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <path d="M12 5v14" />
+        <path d="m19 12-7 7-7-7" />
+      </svg>
+    </a>
+  </div>
+
+  <!-- Shared Footer Component -->
+  <div id="footer-placeholder"></div>
+
+  <script src="js/routes.js?v=20261124d"></script>
+  <script src="js/events-data.js?v=20261127e"></script>
+  <script src="js/casic-ui-components.js?v=20261127h"></script>
+  <script src="js/event-detail.js?v=20261127h"></script>
+  <script src="js/main.js?v=20261127d"></script>
+  <script src="js/components.js?v=20261127a"></script>
+</body>
+
+</html>

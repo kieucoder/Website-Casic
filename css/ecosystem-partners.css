@@ -789,6 +789,7 @@
   width: auto;
   height: auto;
   object-fit: contain;
+  border-radius: 6px;
   display: block;
   filter: none;
   transition: transform 280ms var(--ease-out);

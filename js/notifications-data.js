@@ -18,10 +18,10 @@
       key: 'casic',
       label: 'Thông báo từ CASIC',
       shortLabel: 'Từ CASIC',
-      color: '#252B3B',
+      color: '#0B2A4A',
       softBg: '#FFF4DF',
       border: '#EED096',
-      accent: '#A5690F',
+      accent: '#9A5B06',
       icon:
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>' +
@@ -29,8 +29,22 @@
         '</svg>'
     },
     {
+      key: 'tin-tuc',
+      label: 'Tin tức và hoạt động',
+      shortLabel: 'Tin tức',
+      color: '#0B2A4A',
+      softBg: '#F1F5F9',
+      border: '#CBD5E1',
+      accent: '#0B2A4A',
+      icon:
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>' +
+        '<path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/>' +
+        '</svg>'
+    },
+    {
       key: 'su-kien',
-      label: 'Sự kiện & hoạt động',
+      label: 'Sự kiện',
       shortLabel: 'Sự kiện',
       color: '#9A5B06',
       softBg: '#FFF3D6',
@@ -45,26 +59,10 @@
         '</svg>'
     },
     {
-      key: 'doi-tac',
-      label: 'Đối tác & hợp tác',
-      shortLabel: 'Đối tác',
-      color: '#333B50',
-      softBg: '#F4F6FA',
-      border: '#D8DEE9',
-      accent: '#333B50',
-      icon:
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>' +
-        '<circle cx="9" cy="7" r="4"/>' +
-        '<path d="M22 21v-2a4 4 0 0 0-3-3.87"/>' +
-        '<path d="M16 3.13a4 4 0 0 1 0 7.75"/>' +
-        '</svg>'
-    },
-    {
       key: 'cong-nghe',
-      label: 'Đổi mới sáng tạo & công nghệ',
+      label: 'Công nghệ và đổi mới sáng tạo',
       shortLabel: 'Công nghệ',
-      color: '#2B3448',
+      color: '#1E3A5F',
       softBg: '#FAF4E6',
       border: '#E6D3A7',
       accent: '#8B5E12',
@@ -76,36 +74,35 @@
         '</svg>'
     },
     {
-      key: 'co-so',
-      label: 'Tin tức các cơ sở',
-      shortLabel: 'Các cơ sở',
-      color: '#8C5208',
-      softBg: '#FFF8E8',
-      border: '#EED096',
-      accent: '#B5700E',
+      key: 'lich-hen',
+      label: 'Lịch hẹn và tư vấn',
+      shortLabel: 'Lịch hẹn',
+      color: '#0B2A4A',
+      softBg: '#EFF6FF',
+      border: '#BFDBFE',
+      accent: '#0B2A4A',
       icon:
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M3 21h18"/>' +
-        '<path d="M5 21V7l8-4v18"/>' +
-        '<path d="M19 21V11l-6-4"/>' +
-        '<path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/>' +
-        '</svg>'
-    },
-    {
-      key: 'thanh-tuu',
-      label: 'Thành tựu & dấu mốc',
-      shortLabel: 'Thành tựu',
-      color: '#7C4A08',
-      softBg: '#FDF3DC',
-      border: '#EBC87C',
-      accent: '#9E5E0B',
-      icon:
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<circle cx="12" cy="8" r="6"/>' +
-        '<path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>' +
+        '<rect x="3" y="4" width="18" height="18" rx="2"/>' +
+        '<line x1="16" y1="2" x2="16" y2="6"/>' +
+        '<line x1="8" y1="2" x2="8" y2="6"/>' +
+        '<line x1="3" y1="10" x2="21" y2="10"/>' +
+        '<path d="m9 16 2 2 4-4"/>' +
         '</svg>'
     }
   ];
+
+  // Backward-compatible alias mapping for legacy category keys
+  const LEGACY_CATEGORY_MAP = {
+    'doi-tac': 'tin-tuc',
+    'co-so': 'tin-tuc',
+    'thanh-tuu': 'tin-tuc'
+  };
+
+  function normalizeCategoryKey(key) {
+    if (!key) return 'casic';
+    return LEGACY_CATEGORY_MAP[key] || key;
+  }
 
   // Initial notifications curated strictly from verified publications on CASIC.VN
   // (No fabricated events or partnerships; attachment samples are explicitly labeled as UI test demos)
@@ -634,6 +631,49 @@
           isDemo: true
         }
       ]
+    },
+    {
+      id: 'ntf-13',
+      slug: 'huong-dan-dat-lich-lam-viec-va-tu-van-tai-casic',
+      category: 'lich-hen',
+      featured: false,
+      defaultUnread: false,
+      title: 'Hướng dẫn đặt lịch làm việc và tiếp nhận tư vấn chuyên môn tại CASIC',
+      summary:
+        'Tổ chức, doanh nghiệp và cá nhân có thể chủ động đăng ký lịch làm việc trực tiếp tại 118/3 Trần Phú hoặc trực tuyến qua cổng CASIC.VN để được bộ phận chuyên môn sắp xếp tiếp đón.',
+      publishedAt: '2026-10-18T08:15:00+07:00',
+      displayDate: '18/10/2026',
+      displayTime: '08:15',
+      period: 'q4-2026',
+      location: '118/3 Trần Phú, P. Cái Khế, TP. Cần Thơ & Trực tuyến',
+      sourceLabel: 'Bộ phận Tiếp nhận & Tư vấn CASIC',
+      sourceUrl: '',
+      relatedArticleUrl: 'dat-lich.html',
+      image: 'image/hubs/02-casic-coworking.png',
+      imageCaption: 'Không gian tiếp đón, trao đổi và tư vấn doanh nghiệp tại CASIC TP. Cần Thơ.',
+      content: [
+        'Nhằm nâng cao chất lượng hỗ trợ doanh nghiệp, hợp tác xã, nhà nghiên cứu và các dự án khởi nghiệp, Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC) triển khai kênh đăng ký đặt lịch làm việc trực tuyến ngay trên cổng thông tin CASIC.VN.',
+        'Quý khách có thể lựa chọn chủ đề cần trao đổi (Tư vấn khởi nghiệp, Kết nối đầu tư, Hỗ trợ công nghệ, Không gian làm việc chung…), hình thức làm việc trực tiếp tại 118/3 Trần Phú, P. Cái Khế, TP. Cần Thơ hoặc trực tuyến cùng khung giờ phù hợp trong giờ hành chính.',
+        'Mọi yêu cầu đặt lịch hoặc cần hỗ trợ gấp về tư vấn chuyên môn cũng có thể liên hệ trực tiếp qua Hotline 02923 824 031 hoặc email casic@cantho.gov.vn.'
+      ],
+      highlights: [
+        'Hỗ trợ 02 hình thức làm việc linh hoạt: Trực tiếp tại CASIC hoặc Họp trực tuyến.',
+        'Cho phép tra cứu, đổi lịch hoặc hủy lịch chủ động trước giờ hẹn tối thiểu 04 giờ.'
+      ],
+      gallery: [
+        { src: 'image/hubs/02-casic-coworking.png', caption: 'CASIC Co-working Space — 118/3 Trần Phú, P. Cái Khế, TP. Cần Thơ.' },
+        { src: 'image/hubs/01-casic-hub.jpg', caption: 'CASIC Hub — 29 Cách Mạng Tháng Tám, P. Ninh Kiều, TP. Cần Thơ.' }
+      ],
+      attachments: [
+        {
+          name: 'Dat-lich-lam-viec-CASIC.html',
+          label: 'Mở trang Đặt lịch làm việc trực tuyến CASIC',
+          type: 'WEB',
+          size: 'Cổng đặt lịch',
+          url: 'dat-lich.html',
+          isDemo: false
+        }
+      ]
     }
   ];
 
@@ -771,7 +811,8 @@
     },
 
     getCategoryMeta: function (key) {
-      return categoryMap[key] || CATEGORIES[0];
+      const norm = normalizeCategoryKey(key);
+      return categoryMap[norm] || CATEGORIES[0];
     },
 
     getAll: function () {
@@ -782,9 +823,11 @@
           return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
         })
         .map(function (item) {
+          const normCat = normalizeCategoryKey(item.category);
           return Object.assign({}, item, {
+            category: normCat,
             isRead: readSet.has(item.id),
-            categoryMeta: api.getCategoryMeta(item.category)
+            categoryMeta: api.getCategoryMeta(normCat)
           });
         });
     },
@@ -892,8 +935,7 @@
     },
 
     getUserScopeLabel: function () {
-      const uid = getActiveUserId();
-      return uid ? 'Tài khoản: ' + uid : 'Lưu cục bộ trên trình duyệt';
+      return 'Lưu trạng thái đọc cục bộ trên trình duyệt';
     },
 
     subscribe: function (cb) {

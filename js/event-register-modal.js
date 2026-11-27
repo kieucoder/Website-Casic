@@ -1,9 +1,10 @@
 /* ==========================================================================
    CASIC.VN — Floating Event Registration Popup Controller (js/event-register-modal.js)
-   - Mounts warm-cream + CASIC Navy + CASIC Gold split modal dynamically on any page
-   - Triggered globally via [data-event-register] or window.CASIC_OPEN_EVENT_REGISTER(info)
-   - Persists to SQLite backend (/api/events/register) + honest SMTP status,
-     with graceful localStorage receipt fallback if previewed statically without Node server
+   - Giao diện đăng ký nổi (nền kem ấm + CASIC Navy + Vàng cam) dùng chung toàn site
+   - Chuyển sang màn hình "Đăng ký tham gia sự kiện thành công" dạng phiếu xác nhận (Ticket Pass)
+   - Hoạt động mượt ngay trên website tĩnh (Live Server 127.0.0.1:5500 + localStorage)
+     và tự đồng bộ chuông thông báo + hỗ trợ Backend khi chạy trên cổng 3000
+   - Chống XSS: toàn bộ dữ liệu người dùng chèn bằng textContent
    ========================================================================== */
 
 (function () {
@@ -12,13 +13,7 @@
   if (window.__CASIC_EVENT_MODAL_INIT__) return;
   window.__CASIC_EVENT_MODAL_INIT__ = true;
 
-  const API_ORIGIN =
-    window.location.port === '3000'
-      ? ''
-      : window.location.protocol === 'file:' || window.location.port === '5500' || window.location.port === '5501'
-        ? 'http://127.0.0.1:3000'
-        : '';
-
+  const STORAGE_KEY = 'casic_event_registrations_local';
   const PARTICIPANT_TYPES = [
     'Doanh nghiệp / Tập đoàn',
     'Startup / Nhóm dự án khởi nghiệp',
@@ -34,6 +29,8 @@
   let overlayEl = null;
   let lastTriggerEl = null;
   let currentEvent = null;
+  let lastSavedReg = null;
+  let memoryFallbackList = [];
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -41,6 +38,15 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function formatNowTimeVN() {
+    const d = new Date();
+    const pad = function (n) { return String(n).padStart(2, '0'); };
+    return (
+      pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' • ' +
+      pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear()
+    );
   }
 
   function ensureModalMounted() {
@@ -56,143 +62,178 @@
 
     const optsHtml =
       '<option value="">-- Chọn đối tượng tham gia --</option>' +
-      PARTICIPANT_TYPES.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+      PARTICIPANT_TYPES.map(function (t) {
+        return '<option value="' + esc(t) + '">' + esc(t) + '</option>';
+      }).join('');
 
-    wrap.innerHTML = `
-      <div class="evt-modal-dialog" tabindex="-1">
-        <button type="button" class="evt-modal-close" id="evtModalClose" aria-label="Đóng biểu mẫu đăng ký">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
+    wrap.innerHTML =
+      '<div class="evt-modal-dialog" tabindex="-1">' +
+      '  <button type="button" class="evt-modal-close" id="evtModalClose" aria-label="Đóng cửa sổ">' +
+      '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">' +
+      '      <line x1="18" y1="6" x2="6" y2="18" />' +
+      '      <line x1="6" y1="6" x2="18" y2="18" />' +
+      '    </svg>' +
+      '  </button>' +
 
-        <div class="evt-modal-header">
-          <span class="evt-modal-eyebrow">ĐĂNG KÝ THAM GIA</span>
-          <h2 class="evt-modal-title" id="evtModalHeading">Giữ chỗ tham dự sự kiện</h2>
-          <p class="evt-modal-subtitle">
-            Điền thông tin bên dưới để ban tổ chức xác nhận và gửi thông tin chi tiết cho bạn.
-          </p>
-        </div>
+      // ============== GIAI ĐOẠN 1: BIỂU MẪU ĐĂNG KÝ ==============
+      '  <div id="evtFormStage">' +
+      '    <div class="evt-modal-header">' +
+      '      <span class="evt-modal-eyebrow">ĐĂNG KÝ THAM GIA</span>' +
+      '      <h2 class="evt-modal-title" id="evtModalHeading">Giữ chỗ tham dự sự kiện</h2>' +
+      '      <p class="evt-modal-subtitle">Điền thông tin bên dưới để ban tổ chức xác nhận và gửi thông tin chi tiết cho bạn.</p>' +
+      '    </div>' +
 
-        <div class="evt-modal-grid">
-          <!-- Left: Dark Navy Event Summary Card -->
-          <aside class="evt-info-card" aria-label="Thông tin sự kiện">
-            <span class="evt-info-badge" id="evtInfoBadge">Sự kiện &amp; hoạt động</span>
-            <h3 class="evt-info-title" id="evtInfoTitle">Sự kiện CASIC TP. Cần Thơ</h3>
+      '    <div class="evt-modal-grid">' +
+      '      <aside class="evt-info-card" aria-label="Thông tin sự kiện">' +
+      '        <span class="evt-info-badge" id="evtInfoBadge">Sự kiện &amp; hoạt động</span>' +
+      '        <h3 class="evt-info-title" id="evtInfoTitle">Sự kiện CASIC TP. Cần Thơ</h3>' +
+      '        <div class="evt-info-meta">' +
+      '          <div class="evt-info-row">' +
+      '            <span class="evt-info-label">THỜI GIAN</span>' +
+      '            <span class="evt-info-val" id="evtInfoTime">Theo lịch công bố</span>' +
+      '          </div>' +
+      '          <div class="evt-info-row">' +
+      '            <span class="evt-info-label">ĐỊA ĐIỂM</span>' +
+      '            <span class="evt-info-val" id="evtInfoLocation">TP. Cần Thơ</span>' +
+      '          </div>' +
+      '          <div class="evt-info-row">' +
+      '            <span class="evt-info-label">ĐƠN VỊ ĐĂNG</span>' +
+      '            <span class="evt-info-val" id="evtInfoOrganizer">Sở KH&amp;CN TP. Cần Thơ • CASIC</span>' +
+      '          </div>' +
+      '        </div>' +
+      '      </aside>' +
 
-            <div class="evt-info-meta">
-              <div class="evt-info-row">
-                <span class="evt-info-label">THỜI GIAN</span>
-                <span class="evt-info-val" id="evtInfoTime">Theo lịch công bố</span>
-              </div>
-              <div class="evt-info-row">
-                <span class="evt-info-label">ĐỊA ĐIỂM</span>
-                <span class="evt-info-val" id="evtInfoLocation">TP. Cần Thơ</span>
-              </div>
-              <div class="evt-info-row">
-                <span class="evt-info-label">ĐƠN VỊ ĐĂNG</span>
-                <span class="evt-info-val" id="evtInfoOrganizer">Sở KH&amp;CN TP. Cần Thơ • CASIC</span>
-              </div>
-            </div>
-          </aside>
+      '      <div class="evt-form-card">' +
+      '        <form class="evt-form" id="evtRegForm" novalidate>' +
+      '          <div class="evt-form-alert" id="evtFormAlert" role="alert"></div>' +
 
-          <!-- Right: White Registration Form Card -->
-          <div class="evt-form-card">
-            <form class="evt-form" id="evtRegForm" novalidate>
-              <div class="evt-form-alert" id="evtFormAlert" role="alert"></div>
+      '          <div class="evt-field">' +
+      '            <label class="evt-label" for="evtFullName">Họ và tên <span class="evt-req">*</span></label>' +
+      '            <input class="evt-input" type="text" id="evtFullName" name="full_name" placeholder="Nhập họ và tên của bạn" autocomplete="name" required>' +
+      '            <span class="evt-err" id="errEvtName"></span>' +
+      '          </div>' +
 
-              <div class="evt-field">
-                <label class="evt-label" for="evtFullName">Họ và tên <span class="evt-req">*</span></label>
-                <input class="evt-input" type="text" id="evtFullName" name="full_name"
-                  placeholder="Nhập họ và tên của bạn" autocomplete="name" required>
-                <span class="evt-err" id="errEvtName"></span>
-              </div>
+      '          <div class="evt-field">' +
+      '            <span class="evt-label" id="evtGenderLabel">Giới tính <span class="evt-req">*</span></span>' +
+      '            <div class="evt-gender-group" role="radiogroup" aria-labelledby="evtGenderLabel">' +
+      '              <label class="evt-gender-pill"><input type="radio" name="gender" value="Nam"><span>Nam</span></label>' +
+      '              <label class="evt-gender-pill"><input type="radio" name="gender" value="Nữ"><span>Nữ</span></label>' +
+      '              <label class="evt-gender-pill"><input type="radio" name="gender" value="Khác"><span>Khác</span></label>' +
+      '            </div>' +
+      '            <span class="evt-err" id="errEvtGender"></span>' +
+      '          </div>' +
 
-              <div class="evt-field">
-                <span class="evt-label" id="evtGenderLabel">Giới tính <span class="evt-req">*</span></span>
-                <div class="evt-gender-group" role="radiogroup" aria-labelledby="evtGenderLabel">
-                  <label class="evt-gender-pill">
-                    <input type="radio" name="gender" value="Nam">
-                    <span>Nam</span>
-                  </label>
-                  <label class="evt-gender-pill">
-                    <input type="radio" name="gender" value="Nữ">
-                    <span>Nữ</span>
-                  </label>
-                  <label class="evt-gender-pill">
-                    <input type="radio" name="gender" value="Khác">
-                    <span>Khác</span>
-                  </label>
-                </div>
-                <span class="evt-err" id="errEvtGender"></span>
-              </div>
+      '          <div class="evt-field-row">' +
+      '            <div class="evt-field">' +
+      '              <label class="evt-label" for="evtPhone">Số điện thoại <span class="evt-req">*</span></label>' +
+      '              <input class="evt-input" type="tel" id="evtPhone" name="phone" placeholder="09xx xxx xxx" autocomplete="tel" required>' +
+      '              <span class="evt-err" id="errEvtPhone"></span>' +
+      '            </div>' +
+      '            <div class="evt-field">' +
+      '              <label class="evt-label" for="evtEmail">Email <span class="evt-req">*</span></label>' +
+      '              <input class="evt-input" type="email" id="evtEmail" name="email" placeholder="ban@email.com" autocomplete="email" required>' +
+      '              <span class="evt-err" id="errEvtEmail"></span>' +
+      '            </div>' +
+      '          </div>' +
 
-              <div class="evt-field-row">
-                <div class="evt-field">
-                  <label class="evt-label" for="evtPhone">Số điện thoại <span class="evt-req">*</span></label>
-                  <input class="evt-input" type="tel" id="evtPhone" name="phone"
-                    placeholder="09xx xxx xxx" autocomplete="tel" required>
-                  <span class="evt-err" id="errEvtPhone"></span>
-                </div>
+      '          <div class="evt-field">' +
+      '            <label class="evt-label" for="evtParticipantType">Đối tượng tham gia <span class="evt-req">*</span></label>' +
+      '            <select class="evt-select" id="evtParticipantType" name="participant_type" required>' + optsHtml + '</select>' +
+      '            <span class="evt-err" id="errEvtType"></span>' +
+      '          </div>' +
 
-                <div class="evt-field">
-                  <label class="evt-label" for="evtEmail">Email <span class="evt-req">*</span></label>
-                  <input class="evt-input" type="email" id="evtEmail" name="email"
-                    placeholder="ban@email.com" autocomplete="email" required>
-                  <span class="evt-err" id="errEvtEmail"></span>
-                </div>
-              </div>
+      '          <div class="evt-field">' +
+      '            <label class="evt-label" for="evtOrganization">Đơn vị <span class="evt-req">*</span></label>' +
+      '            <input class="evt-input" type="text" id="evtOrganization" name="organization" placeholder="Tên cơ quan, trường, doanh nghiệp hoặc tòa soạn" autocomplete="organization" required>' +
+      '            <span class="evt-err" id="errEvtOrg"></span>' +
+      '          </div>' +
 
-              <div class="evt-field">
-                <label class="evt-label" for="evtParticipantType">Đối tượng tham gia <span class="evt-req">*</span></label>
-                <select class="evt-select" id="evtParticipantType" name="participant_type" required>
-                  ${optsHtml}
-                </select>
-                <span class="evt-err" id="errEvtType"></span>
-              </div>
+      '          <button type="submit" class="evt-submit-btn" id="evtSubmitBtn">Đăng ký tham gia</button>' +
+      '          <p class="evt-privacy-note">Thông tin của bạn chỉ dùng để ban tổ chức liên hệ và xác nhận tham dự sự kiện.</p>' +
+      '        </form>' +
+      '      </div>' +
+      '    </div>' +
+      '  </div>' +
 
-              <div class="evt-field">
-                <label class="evt-label" for="evtOrganization">Đơn vị <span class="evt-req">*</span></label>
-                <input class="evt-input" type="text" id="evtOrganization" name="organization"
-                  placeholder="Tên cơ quan, trường, doanh nghiệp hoặc tòa soạn" autocomplete="organization" required>
-                <span class="evt-err" id="errEvtOrg"></span>
-              </div>
+      // ============== GIAI ĐOẠN 2: MÀN HÌNH ĐĂNG KÝ THÀNH CÔNG ==============
+      '  <div class="evt-success-stage" id="evtSuccessStage" hidden aria-live="polite">' +
+      '    <div class="evt-success-hero">' +
+      '      <div class="evt-success-medallion" aria-hidden="true">' +
+      '        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">' +
+      '          <polyline points="20 6 9 17 4 12" />' +
+      '        </svg>' +
+      '      </div>' +
+      '      <span class="evt-success-pill"><span class="evt-success-pill-dot" aria-hidden="true"></span><span>Đã giữ chỗ thành công</span></span>' +
+      '      <h2 class="evt-success-heading" id="evtSuccessHeading" tabindex="-1">Đăng ký tham gia sự kiện thành công!</h2>' +
+      '      <p class="evt-success-lead" id="evtSuccessLead"></p>' +
+      '    </div>' +
 
-              <button type="submit" class="evt-submit-btn" id="evtSubmitBtn">Đăng ký tham gia</button>
-              <p class="evt-privacy-note">
-                Thông tin của bạn chỉ dùng để ban tổ chức liên hệ và xác nhận tham dự sự kiện.
-              </p>
-            </form>
+      '    <div class="evt-ticket" aria-label="Phiếu xác nhận đăng ký tham dự sự kiện">' +
+      '      <div class="evt-ticket__left">' +
+      '        <div class="evt-ticket__left-top">' +
+      '          <span class="evt-ticket__cat" id="evtTicketCat">Sự kiện &amp; hoạt động</span>' +
+      '          <h3 class="evt-ticket__event-title" id="evtTicketTitle"></h3>' +
+      '          <div class="evt-ticket__meta">' +
+      '            <div class="evt-ticket__meta-row">' +
+      '              <span class="evt-ticket__meta-lbl">THỜI GIAN</span>' +
+      '              <span class="evt-ticket__meta-val" id="evtTicketTime"></span>' +
+      '            </div>' +
+      '            <div class="evt-ticket__meta-row">' +
+      '              <span class="evt-ticket__meta-lbl">ĐỊA ĐIỂM</span>' +
+      '              <span class="evt-ticket__meta-val" id="evtTicketLocation"></span>' +
+      '            </div>' +
+      '            <div class="evt-ticket__meta-row">' +
+      '              <span class="evt-ticket__meta-lbl">ĐƠN VỊ TỔ CHỨC</span>' +
+      '              <span class="evt-ticket__meta-val" id="evtTicketOrg"></span>' +
+      '            </div>' +
+      '          </div>' +
+      '        </div>' +
+      '        <div class="evt-ticket__pass-footer">' +
+      '          <span>Phiếu giữ chỗ CASIC.VN</span>' +
+      '          <span id="evtTicketTimestamp"></span>' +
+      '        </div>' +
+      '      </div>' +
 
-            <!-- Success Confirmation Screen -->
-            <div class="evt-success-view" id="evtSuccessView" aria-live="polite">
-              <div class="evt-success-icon" aria-hidden="true">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-              </div>
-              <h3 class="evt-success-title">Đăng ký giữ chỗ thành công!</h3>
-              <span class="evt-success-code" id="evtSuccessCode">CASIC-EVT-2026-00001</span>
-              <div class="evt-success-summary" id="evtSuccessSummary"></div>
-              <div class="evt-success-mail" id="evtSuccessMail"></div>
-              <div class="evt-success-actions">
-                <button type="button" class="evt-btn-outline" id="evtRegisterMoreBtn">Đăng ký thêm người</button>
-                <button type="button" class="evt-submit-btn" id="evtDoneCloseBtn" style="width:auto;height:42px;padding:0 22px;margin-top:0;">Hoàn tất &amp; Đóng</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
+      '      <div class="evt-ticket__right">' +
+      '        <div class="evt-ticket__code-bar">' +
+      '          <div>' +
+      '            <span class="evt-ticket__code-lbl">MÃ GIỮ CHỖ THAM DỰ</span>' +
+      '            <span class="evt-ticket__code-val" id="evtSuccessCode">CASIC-EVT-2026-00001</span>' +
+      '          </div>' +
+      '          <button type="button" class="evt-ticket__copy-btn" id="evtCopyCodeBtn">' +
+      '            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">' +
+      '              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />' +
+      '              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />' +
+      '            </svg>' +
+      '            <span id="evtCopyBtnLabel">Sao chép</span>' +
+      '          </button>' +
+      '        </div>' +
+      '        <div class="evt-ticket__attendee-grid" id="evtSuccessSummary"></div>' +
+      '      </div>' +
+      '    </div>' +
+
+      '    <div class="evt-success-guide" id="evtSuccessGuide">' +
+      '      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">' +
+      '        <circle cx="12" cy="12" r="10" />' +
+      '        <path d="m9 12 2 2 4-4" />' +
+      '      </svg>' +
+      '      <span id="evtSuccessGuideText"></span>' +
+      '    </div>' +
+
+      '    <div class="evt-success-actions">' +
+      '      <button type="button" class="evt-btn-outline" id="evtRegisterMoreBtn">Đăng ký thêm người</button>' +
+      '      <button type="button" class="evt-submit-btn" id="evtDoneCloseBtn">Hoàn tất &amp; Đóng</button>' +
+      '    </div>' +
+      '  </div>' +
+      '</div>';
 
     document.body.appendChild(wrap);
     overlayEl = wrap;
 
-    // Close bindings
     wrap.querySelector('#evtModalClose').addEventListener('click', closeModal);
     wrap.querySelector('#evtDoneCloseBtn').addEventListener('click', closeModal);
     wrap.querySelector('#evtRegisterMoreBtn').addEventListener('click', resetFormView);
+    wrap.querySelector('#evtCopyCodeBtn').addEventListener('click', copyRegistrationCode);
     wrap.addEventListener('click', function (e) {
       if (e.target === wrap) closeModal();
     });
@@ -200,18 +241,24 @@
       if (e.key === 'Escape' && wrap.classList.contains('is-open')) closeModal();
     });
 
-    // Clear inline field error on edit
-    wrap.querySelectorAll('.evt-input, .evt-select').forEach((inp) => {
-      inp.addEventListener('input', () => {
+    wrap.querySelectorAll('.evt-input, .evt-select').forEach(function (inp) {
+      inp.addEventListener('input', function () {
         inp.classList.remove('is-invalid');
         const err = inp.closest('.evt-field') && inp.closest('.evt-field').querySelector('.evt-err');
-        if (err) { err.textContent = ''; err.classList.remove('is-show'); }
+        if (err) {
+          err.textContent = '';
+          err.classList.remove('is-show');
+        }
       });
     });
-    wrap.querySelectorAll('input[name="gender"]').forEach((r) => {
-      r.addEventListener('change', () => {
+
+    wrap.querySelectorAll('input[name="gender"]').forEach(function (r) {
+      r.addEventListener('change', function () {
         const err = wrap.querySelector('#errEvtGender');
-        if (err) { err.textContent = ''; err.classList.remove('is-show'); }
+        if (err) {
+          err.textContent = '';
+          err.classList.remove('is-show');
+        }
       });
     });
 
@@ -219,20 +266,58 @@
     return overlayEl;
   }
 
+  function copyRegistrationCode() {
+    if (!lastSavedReg || !lastSavedReg.registration_code || !overlayEl) return;
+    const code = lastSavedReg.registration_code;
+    const lbl = overlayEl.querySelector('#evtCopyBtnLabel');
+    const done = function () {
+      if (lbl) {
+        lbl.textContent = 'Đã sao chép!';
+        setTimeout(function () { lbl.textContent = 'Sao chép'; }, 2000);
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done).catch(function () {
+        fallbackCopy(code);
+        done();
+      });
+    } else {
+      fallbackCopy(code);
+      done();
+    }
+  }
+
+  function fallbackCopy(text) {
+    const tmp = document.createElement('input');
+    tmp.value = text;
+    tmp.setAttribute('readonly', '');
+    tmp.style.position = 'fixed';
+    tmp.style.opacity = '0';
+    document.body.appendChild(tmp);
+    tmp.select();
+    try { document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(tmp);
+  }
+
   function resetFormView() {
     if (!overlayEl) return;
     const form = overlayEl.querySelector('#evtRegForm');
-    const success = overlayEl.querySelector('#evtSuccessView');
+    const formStage = overlayEl.querySelector('#evtFormStage');
+    const successStage = overlayEl.querySelector('#evtSuccessStage');
     const alertBox = overlayEl.querySelector('#evtFormAlert');
+
     form.reset();
-    form.style.display = 'flex';
-    success.classList.remove('is-active');
+    formStage.hidden = false;
+    successStage.hidden = true;
     alertBox.classList.remove('is-show');
     alertBox.textContent = '';
-    overlayEl.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
-    overlayEl.querySelectorAll('.evt-err').forEach((el) => { el.textContent = ''; el.classList.remove('is-show'); });
+    overlayEl.querySelectorAll('.is-invalid').forEach(function (el) { el.classList.remove('is-invalid'); });
+    overlayEl.querySelectorAll('.evt-err').forEach(function (el) {
+      el.textContent = '';
+      el.classList.remove('is-show');
+    });
     const nameInput = overlayEl.querySelector('#evtFullName');
-    if (nameInput) setTimeout(() => nameInput.focus(), 60);
+    if (nameInput) setTimeout(function () { nameInput.focus(); }, 60);
   }
 
   function setFieldError(inputId, errId, msg) {
@@ -247,16 +332,107 @@
     }
   }
 
-  function saveLocalFallback(payload) {
-    const key = 'casic_event_registrations_local';
+  function saveLocalRegistration(payload) {
     let arr = [];
-    try { arr = JSON.parse(localStorage.getItem(key) || '[]'); } catch { arr = []; }
-    const year = new Date().getFullYear();
-    const code = `CASIC-EVT-${year}-${String(arr.length + 1).padStart(5, '0')}`;
-    const rec = Object.assign({}, payload, { registration_code: code, created_at: new Date().toISOString(), storage: 'local' });
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) arr = [];
+    } catch (_) {
+      arr = memoryFallbackList.slice();
+    }
+
+    const now = new Date();
+    const pad = function (n) { return String(n).padStart(2, '0'); };
+    const yy = String(now.getFullYear()).slice(-2);
+    const rand = String(Math.floor(1000 + Math.random() * 9000));
+    const code = 'CASIC-EVT-' + yy + pad(now.getMonth() + 1) + pad(now.getDate()) + '-' + rand;
+
+    const rec = Object.assign({}, payload, {
+      registration_code: code,
+      created_at: now.toISOString(),
+      storage: 'local'
+    });
     arr.unshift(rec);
-    try { localStorage.setItem(key, JSON.stringify(arr.slice(0, 100))); } catch {}
+    memoryFallbackList = arr.slice(0, 100);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryFallbackList));
+    } catch (_) {}
     return rec;
+  }
+
+  function pushEventBellNotification(reg) {
+    const api = window.CASIC_NOTIFICATIONS_API;
+    if (!api || typeof api.pushNotification !== 'function') return;
+    try {
+      api.pushNotification({
+        id: 'ntf-evt-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        category: 'su-kien',
+        title: 'Đăng ký sự kiện thành công (' + reg.registration_code + ')',
+        summary: reg.event_title + ' • Người tham dự: ' + reg.full_name + '.',
+        sourceLabel: 'Đăng ký sự kiện • CASIC',
+        image: 'image/news/featured/f5-10.jpg',
+        persist: true
+      });
+    } catch (_) {}
+  }
+
+  function renderSuccessView(savedReg, guideText) {
+    lastSavedReg = savedReg;
+    overlayEl.querySelector('#evtFormStage').hidden = true;
+    overlayEl.querySelector('#evtSuccessStage').hidden = false;
+
+    overlayEl.querySelector('#evtSuccessLead').textContent =
+      'Cảm ơn ' +
+      savedReg.full_name +
+      ' đã đăng ký giữ chỗ. Thông tin chi tiết và hướng dẫn tham dự sẽ được gửi tới email ' +
+      savedReg.email +
+      '.';
+
+    overlayEl.querySelector('#evtTicketCat').textContent = savedReg.event_category || 'Sự kiện & hoạt động';
+    overlayEl.querySelector('#evtTicketTitle').textContent = savedReg.event_title || 'Sự kiện CASIC TP. Cần Thơ';
+    overlayEl.querySelector('#evtTicketTime').textContent = savedReg.event_time || 'Theo lịch công bố';
+    overlayEl.querySelector('#evtTicketLocation').textContent = savedReg.event_location || 'TP. Cần Thơ';
+    overlayEl.querySelector('#evtTicketOrg').textContent = savedReg.event_organizer || 'Sở KH&CN TP. Cần Thơ • CASIC';
+    overlayEl.querySelector('#evtTicketTimestamp').textContent = formatNowTimeVN();
+    overlayEl.querySelector('#evtSuccessCode').textContent = savedReg.registration_code;
+    overlayEl.querySelector('#evtCopyBtnLabel').textContent = 'Sao chép';
+
+    // Dựng thông tin người tham dự bằng createElement + textContent (chống XSS tuyệt đối)
+    const grid = overlayEl.querySelector('#evtSuccessSummary');
+    grid.textContent = '';
+    const fields = [
+      { label: 'Họ và tên', value: savedReg.full_name, full: false },
+      { label: 'Giới tính', value: savedReg.gender, full: false },
+      { label: 'Số điện thoại', value: savedReg.phone, full: false },
+      { label: 'Email', value: savedReg.email, full: false },
+      { label: 'Đối tượng tham gia', value: savedReg.participant_type, full: true },
+      { label: 'Đơn vị công tác', value: savedReg.organization, full: true }
+    ];
+
+    fields.forEach(function (item) {
+      const box = document.createElement('div');
+      box.className = 'evt-ticket__field' + (item.full ? ' evt-ticket__field--full' : '');
+
+      const lbl = document.createElement('span');
+      lbl.className = 'evt-ticket__field-lbl';
+      lbl.textContent = item.label;
+
+      const val = document.createElement('span');
+      val.className = 'evt-ticket__field-val';
+      val.textContent = item.value;
+
+      box.appendChild(lbl);
+      box.appendChild(val);
+      grid.appendChild(box);
+    });
+
+    overlayEl.querySelector('#evtSuccessGuideText').textContent = guideText;
+
+    const dlg = overlayEl.querySelector('.evt-modal-dialog');
+    if (dlg) dlg.scrollTop = 0;
+    const heading = overlayEl.querySelector('#evtSuccessHeading');
+    if (heading) setTimeout(function () { heading.focus(); }, 60);
   }
 
   async function handleFormSubmit(e) {
@@ -264,8 +440,11 @@
     const form = e.currentTarget;
     const alertBox = overlayEl.querySelector('#evtFormAlert');
     alertBox.classList.remove('is-show');
-    overlayEl.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
-    overlayEl.querySelectorAll('.evt-err').forEach((el) => { el.textContent = ''; el.classList.remove('is-show'); });
+    overlayEl.querySelectorAll('.is-invalid').forEach(function (el) { el.classList.remove('is-invalid'); });
+    overlayEl.querySelectorAll('.evt-err').forEach(function (el) {
+      el.textContent = '';
+      el.classList.remove('is-show');
+    });
 
     const full_name = form.full_name.value.trim();
     const genderEl = form.querySelector('input[name="gender"]:checked');
@@ -312,78 +491,68 @@
       event_slug: (currentEvent && currentEvent.slug) || '',
       event_title: (currentEvent && currentEvent.title) || 'Sự kiện CASIC TP. Cần Thơ',
       event_category: (currentEvent && currentEvent.category) || 'Sự kiện & hoạt động',
-      event_time: (currentEvent && currentEvent.time) || '',
-      event_location: (currentEvent && currentEvent.location) || '',
+      event_time: (currentEvent && currentEvent.time) || 'Theo thông báo ban tổ chức',
+      event_location: (currentEvent && currentEvent.location) || 'TP. Cần Thơ',
       event_organizer: (currentEvent && currentEvent.organizer) || 'Sở KH&CN TP. Cần Thơ • CASIC',
-      full_name,
-      gender,
-      phone,
-      email,
-      participant_type,
-      organization
+      full_name: full_name,
+      gender: gender,
+      phone: phone,
+      email: email,
+      participant_type: participant_type,
+      organization: organization
     };
 
     const btn = overlayEl.querySelector('#evtSubmitBtn');
     const origText = btn.textContent;
     btn.disabled = true;
-    btn.textContent = 'Đang gửi thông tin giữ chỗ...';
+    btn.textContent = 'Đang xác nhận giữ chỗ...';
 
     let savedReg = null;
-    let mailHtml = '';
-    let mailWarn = false;
+    let guideText =
+      'Phiếu giữ chỗ của bạn đã được ghi nhận. Vui lòng lưu lại mã giữ chỗ và xuất trình tại bàn đón tiếp khi đến tham dự sự kiện.';
 
-    try {
-      const res = await fetch(API_ORIGIN + '/api/events/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || 'Không thể hoàn tất đăng ký. Vui lòng kiểm tra lại thông tin.');
+    // Chỉ gọi Backend API khi trang đang chạy trực tiếp từ máy chủ cổng 3000;
+    // khi mở qua Live Server (127.0.0.1:5500) hoặc file:// thì lưu ngay localStorage không bị trễ mạng
+    const hasBackendSameOrigin = window.location.port === '3000';
+
+    if (hasBackendSameOrigin) {
+      try {
+        const res = await fetch('/api/events/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'Không thể hoàn tất đăng ký. Vui lòng kiểm tra lại thông tin.');
+        }
+        savedReg = data.registration;
+        const ed = data.emailDelivery || {};
+        if (ed.smtpConfigured && ed.attendee && ed.attendee.status === 'SENT') {
+          guideText =
+            'Đã lưu đăng ký trên hệ thống CASIC và gửi email xác nhận kèm mã giữ chỗ tới ' +
+            email +
+            '. Vui lòng xuất trình mã khi check-in sự kiện.';
+        }
+      } catch (err) {
+        if (err && err.message && !/Failed to fetch|NetworkError|Load failed/i.test(err.message)) {
+          alertBox.textContent = err.message;
+          alertBox.classList.add('is-show');
+          btn.disabled = false;
+          btn.textContent = origText;
+          return;
+        }
+        savedReg = saveLocalRegistration(payload);
       }
-      savedReg = data.registration;
-      const ed = data.emailDelivery || {};
-      if (ed.smtpConfigured && ed.attendee && ed.attendee.status === 'SENT') {
-        mailHtml = `<strong>Đã lưu hệ thống CASIC &amp; gửi email xác nhận</strong> tới <strong>${esc(email)}</strong>.`;
-      } else if (!ed.smtpConfigured) {
-        mailWarn = true;
-        mailHtml = `<strong>Đã lưu đăng ký vào cơ sở dữ liệu CASIC.</strong> Email xác nhận tự động đang chờ quản trị viên cấu hình SMTP (<code>NOT_CONFIGURED</code>); ban tổ chức sẽ liên hệ trực tiếp qua SĐT <strong>${esc(phone)}</strong>.`;
-      } else {
-        mailWarn = true;
-        mailHtml = `<strong>Đã lưu đăng ký vào cơ sở dữ liệu CASIC.</strong> Việc gửi email tới ${esc(email)} chưa hoàn tất; ban tổ chức đã nhận đăng ký trên hệ thống.`;
-      }
-    } catch (err) {
-      // Distinguish validation/server rejection vs static preview (no Node server running)
-      if (err && err.message && !/Failed to fetch|NetworkError|Load failed/i.test(err.message)) {
-        alertBox.textContent = err.message;
-        alertBox.classList.add('is-show');
-        btn.disabled = false;
-        btn.textContent = origText;
-        return;
-      }
-      savedReg = saveLocalFallback(payload);
-      mailWarn = true;
-      mailHtml = `<strong>Đã ghi nhận phiếu đăng ký cục bộ trên trình duyệt</strong> (máy chủ backend Node.js chưa khởi chạy). Để lưu vào SQLite &amp; gửi email tự động, vui lòng khởi chạy <code>npm start</code>.`;
+    } else {
+      savedReg = saveLocalRegistration(payload);
     }
 
     btn.disabled = false;
     btn.textContent = origText;
 
-    // Render Confirmation Screen inside Right Card
-    form.style.display = 'none';
-    overlayEl.querySelector('#evtSuccessCode').textContent = savedReg.registration_code;
-    overlayEl.querySelector('#evtSuccessSummary').innerHTML = `
-      <div><span>Họ và tên</span><strong>${esc(savedReg.full_name)} (${esc(savedReg.gender)})</strong></div>
-      <div><span>Điện thoại</span><strong>${esc(savedReg.phone)}</strong></div>
-      <div><span>Email</span><strong>${esc(savedReg.email)}</strong></div>
-      <div><span>Đối tượng</span><strong>${esc(savedReg.participant_type)}</strong></div>
-      <div><span>Đơn vị</span><strong>${esc(savedReg.organization)}</strong></div>
-    `;
-    const mailBox = overlayEl.querySelector('#evtSuccessMail');
-    mailBox.className = 'evt-success-mail' + (mailWarn ? ' is-warn' : '');
-    mailBox.innerHTML = mailHtml;
-    overlayEl.querySelector('#evtSuccessView').classList.add('is-active');
+    pushEventBellNotification(savedReg);
+    renderSuccessView(savedReg, guideText);
   }
 
   function openModal(eventInfo, triggerEl) {
@@ -420,7 +589,6 @@
     }
   }
 
-  // Global click delegation for any [data-event-register] button/link across the entire website
   document.addEventListener('click', function (e) {
     const trigger = e.target.closest('[data-event-register]');
     if (!trigger) return;

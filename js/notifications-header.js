@@ -1,10 +1,13 @@
 /* ==========================================================================
    CASIC.VN — Shared Header Notification Center Widget (js/notifications-header.js)
-   - Powers Bell Icon (unread badge, pulsing red dot, subtle ring animation, tooltip)
-   - Powers Floating Dropdown Panel (Header + Unread Badge + Mark All Read +
-     All/Unread Filter Tabs + 5 Latest Items w/ Category Icon, Thumbnail, Date/Time,
-     Read/Unread State + "Xem tất cả thông báo" CTA)
-   - Synchronized automatically across all pages via window.CASIC_NOTIFICATIONS_API
+   Premium Corporate SaaS Popup:
+   - Header Bell Icon (unread badge w/ subtle pop, pulsing dot, ring animation)
+   - Fixed Header ("Thông báo" + badge + subtitle + "Đánh dấu tất cả đã đọc")
+   - Fixed Tabs ("Tất cả" & "Chưa đọc" with live counts & underline animation)
+   - Independently Scrollable List (up to 8 latest items, uniform thumbnails,
+     category pills, time, read/unread styling, detail arrow)
+   - Mandatory Fixed Footer with full-width CASIC Navy "Xem tất cả thông báo" CTA
+   - Mobile Bottom Sheet support with backdrop & close button
    ========================================================================== */
 
 (function () {
@@ -22,7 +25,11 @@
 
   let activeFilter = 'all'; // 'all' | 'unread'
   let ringTimer = null;
+  let badgePopTimer = null;
+  let lastUnreadCount = null;
   let globalEventsBound = false;
+
+  const POPUP_MAX_ITEMS = 8;
 
   function initHeaderNotificationWidget(rootPath) {
     const api = window.CASIC_NOTIFICATIONS_API;
@@ -38,7 +45,11 @@
     const pingEl = document.getElementById('notifPing');
     const headCountEl = document.getElementById('notifHeadCount');
     const markAllBtn = document.getElementById('notifMarkAll');
+    const mobileCloseBtn = document.getElementById('notifMobileClose');
+    const backdropEl = document.getElementById('notifBackdrop');
     const listEl = document.getElementById('notifList');
+    const allCountEl = document.getElementById('notifAllCount');
+    const unreadCountEl = document.getElementById('notifUnreadCount');
     const filterBtns = Array.from(notifPanel.querySelectorAll('[data-notif-filter]'));
     const viewAllLink = document.getElementById('notifViewAll');
     const myBookingsLink = document.getElementById('notifMyBookings');
@@ -48,6 +59,25 @@
     }
     if (myBookingsLink) {
       myBookingsLink.setAttribute('href', root + 'lich-cua-toi.html');
+    }
+
+    function setOpenState(open, restoreFocus) {
+      notifWrap.classList.toggle('is-open', open);
+      notifToggle.setAttribute('aria-expanded', String(open));
+      if (backdropEl) {
+        backdropEl.setAttribute('aria-hidden', String(!open));
+      }
+      // Lock background scroll only when open as mobile bottom sheet
+      if (window.innerWidth <= 540) {
+        document.body.style.overflow = open ? 'hidden' : '';
+      } else if (!open) {
+        document.body.style.overflow = '';
+      }
+      if (open) {
+        render();
+      } else if (restoreFocus) {
+        notifToggle.focus();
+      }
     }
 
     function triggerRingAnimation() {
@@ -61,20 +91,37 @@
       }, 950);
     }
 
+    function triggerBadgePop() {
+      if (!badgeEl) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      badgeEl.classList.remove('is-pop');
+      void badgeEl.offsetWidth;
+      badgeEl.classList.add('is-pop');
+      clearTimeout(badgePopTimer);
+      badgePopTimer = setTimeout(function () {
+        badgeEl.classList.remove('is-pop');
+      }, 240);
+    }
+
     function render() {
       const allItems = api.getAll();
-      const unreadCount = api.getUnreadCount();
-      const latestFive = allItems.slice(0, 5);
+      const unreadItems = allItems.filter(function (n) { return !n.isRead; });
+      const unreadCount = unreadItems.length;
       const visibleItems =
         activeFilter === 'unread'
-          ? allItems.filter(function (n) { return !n.isRead; }).slice(0, 5)
-          : latestFive;
+          ? unreadItems.slice(0, POPUP_MAX_ITEMS)
+          : allItems.slice(0, POPUP_MAX_ITEMS);
 
-      // 1. Update Header Bell Badge, Pulsing Red Dot & ARIA label
+      // 1. Update Header Bell Badge, Ping & ARIA Label
       if (badgeEl) {
         badgeEl.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
         badgeEl.classList.toggle('is-hidden', unreadCount === 0);
+        if (lastUnreadCount !== null && lastUnreadCount !== unreadCount && unreadCount > 0) {
+          triggerBadgePop();
+        }
       }
+      lastUnreadCount = unreadCount;
+
       if (pingEl) {
         pingEl.classList.toggle('is-hidden', unreadCount === 0);
       }
@@ -86,7 +133,7 @@
           : 'Thông báo (đã đọc tất cả)'
       );
 
-      // 2. Update Dropdown Header Badge & Mark-All Button
+      // 2. Update Popup Header Badge & Mark-All-Read Button
       if (headCountEl) {
         headCountEl.textContent = unreadCount > 0 ? unreadCount + ' mới' : 'Đã đọc hết';
         headCountEl.classList.toggle('is-zero', unreadCount === 0);
@@ -95,31 +142,44 @@
         markAllBtn.disabled = unreadCount === 0;
       }
 
-      // 3. Update Filter Tabs
+      // 3. Update Filter Tabs & Counts
+      if (allCountEl) allCountEl.textContent = String(allItems.length);
+      if (unreadCountEl) unreadCountEl.textContent = String(unreadCount);
+
       filterBtns.forEach(function (btn) {
         const key = btn.getAttribute('data-notif-filter');
         const active = key === activeFilter;
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-pressed', String(active));
-        if (key === 'unread') {
+        if (key === 'unread' && !unreadCountEl) {
           const cntSpan = btn.querySelector('.notif-tab__count');
           if (cntSpan) cntSpan.textContent = String(unreadCount);
         }
       });
 
-      // 4. Render 5 Latest Notifications (or clean empty state for Unread tab)
+      // 4. Render Scrollable Notification List (or Empty State)
       if (!listEl) return;
       if (visibleItems.length === 0) {
+        const isUnreadTab = activeFilter === 'unread';
         listEl.innerHTML =
           '<div class="notif-empty">' +
           '  <span class="notif-empty__icon" aria-hidden="true">' +
           '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>' +
           '  </span>' +
-          '  <strong>Bạn đã đọc tất cả thông báo</strong>' +
-          '  <span>Mọi thông báo mới nhất từ CASIC đều đã được cập nhật.</span>' +
+          '  <strong>' + (isUnreadTab ? 'Bạn đã đọc tất cả thông báo' : 'Chưa có thông báo nào') + '</strong>' +
+          '  <span>' +
+          (isUnreadTab
+            ? 'Mọi cập nhật mới nhất từ CASIC đều đã được xem.'
+            : 'Các thông báo mới nhất từ CASIC sẽ hiển thị tại đây.') +
+          '  </span>' +
           '</div>';
         return;
       }
+
+      const chevronSvg =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="m9 18 6-6-6-6"/>' +
+        '</svg>';
 
       listEl.innerHTML = visibleItems
         .map(function (item) {
@@ -127,13 +187,18 @@
           const detailUrl = item.customUrl
             ? root + item.customUrl
             : root + 'chi-tiet-thong-bao.html?id=' + encodeURIComponent(item.slug);
+          const styleVars =
+            '--cat-color:' + escapeHtml(cat.accent) +
+            ';--cat-bg:' + escapeHtml(cat.softBg) +
+            ';--cat-border:' + escapeHtml(cat.border) + ';';
+
           const mediaHtml = item.image
             ? '<span class="notif-item__media">' +
               '  <span class="notif-item__thumb"><img src="' + escapeHtml(root + item.image) + '" alt="" loading="lazy"></span>' +
-              '  <span class="notif-item__cat-icon" style="--cat-color:' + escapeHtml(cat.accent) + ';--cat-bg:' + escapeHtml(cat.softBg) + ';--cat-border:' + escapeHtml(cat.border) + ';" aria-hidden="true">' + cat.icon + '</span>' +
+              '  <span class="notif-item__cat-icon" style="' + styleVars + '" aria-hidden="true">' + cat.icon + '</span>' +
               '</span>'
             : '<span class="notif-item__media notif-item__media--icon">' +
-              '  <span class="notif-item__cat-icon notif-item__cat-icon--lg" style="--cat-color:' + escapeHtml(cat.accent) + ';--cat-bg:' + escapeHtml(cat.softBg) + ';--cat-border:' + escapeHtml(cat.border) + ';" aria-hidden="true">' + cat.icon + '</span>' +
+              '  <span class="notif-item__cat-icon notif-item__cat-icon--lg" style="' + styleVars + '" aria-hidden="true">' + cat.icon + '</span>' +
               '</span>';
 
           return (
@@ -143,7 +208,7 @@
             mediaHtml +
             '  <span class="notif-item__body">' +
             '    <span class="notif-item__meta-row">' +
-            '      <span class="notif-item__cat-tag" style="color:' + escapeHtml(cat.accent) + ';">' + escapeHtml(cat.shortLabel) + '</span>' +
+            '      <span class="notif-item__cat-tag" style="' + styleVars + '">' + escapeHtml(cat.shortLabel) + '</span>' +
             '      <span class="notif-item__meta-right">' +
             '        <span class="notif-item__time">' + escapeHtml(item.displayDate) + ' • ' + escapeHtml(item.displayTime) + '</span>' +
             '        <span class="notif-item__state" title="' + (item.isRead ? 'Đã đọc' : 'Chưa đọc') + '" aria-hidden="true"></span>' +
@@ -152,6 +217,7 @@
             '    <strong class="notif-item__title">' + escapeHtml(item.title) + '</strong>' +
             '    <span class="notif-item__summary">' + escapeHtml(item.summary) + '</span>' +
             '  </span>' +
+            '  <span class="notif-item__chevron" aria-hidden="true">' + chevronSvg + '</span>' +
             '</a>'
           );
         })
@@ -170,15 +236,28 @@
           const trig = dd.querySelector('.primary-nav__link');
           if (trig) trig.setAttribute('aria-expanded', 'false');
         });
-        notifWrap.classList.toggle('is-open', willOpen);
-        notifToggle.setAttribute('aria-expanded', String(willOpen));
-        if (willOpen) render();
+        setOpenState(willOpen, false);
       });
+
+      if (mobileCloseBtn) {
+        mobileCloseBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          setOpenState(false, true);
+        });
+      }
+
+      if (backdropEl) {
+        backdropEl.addEventListener('click', function (e) {
+          e.stopPropagation();
+          setOpenState(false, false);
+        });
+      }
 
       filterBtns.forEach(function (btn) {
         btn.addEventListener('click', function (e) {
           e.stopPropagation();
           activeFilter = btn.getAttribute('data-notif-filter') || 'all';
+          if (listEl) listEl.scrollTop = 0;
           render();
         });
       });
@@ -196,8 +275,19 @@
           if (!itemEl) return;
           const id = itemEl.getAttribute('data-notif-id');
           if (id) api.markAsRead(id);
-          notifWrap.classList.remove('is-open');
-          notifToggle.setAttribute('aria-expanded', 'false');
+          setOpenState(false, false);
+        });
+      }
+
+      if (viewAllLink) {
+        viewAllLink.addEventListener('click', function () {
+          setOpenState(false, false);
+        });
+      }
+
+      if (myBookingsLink) {
+        myBookingsLink.addEventListener('click', function () {
+          setOpenState(false, false);
         });
       }
 
@@ -222,6 +312,7 @@
         if (w && w.classList.contains('is-open') && !e.target.closest('#notifWrap')) {
           w.classList.remove('is-open');
           if (t) t.setAttribute('aria-expanded', 'false');
+          document.body.style.overflow = '';
         }
       });
       document.addEventListener('keydown', function (e) {
@@ -230,6 +321,7 @@
           const t = document.getElementById('notifToggle');
           if (w && w.classList.contains('is-open')) {
             w.classList.remove('is-open');
+            document.body.style.overflow = '';
             if (t) {
               t.setAttribute('aria-expanded', 'false');
               t.focus();

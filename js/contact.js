@@ -25,6 +25,7 @@
       const topicVal = trigger.getAttribute('data-select-topic');
       if (topicSelect && topicVal) {
         topicSelect.value = topicVal;
+        topicSelect.dispatchEvent(new Event('change', { bubbles: true }));
       }
       if (formSection) {
         e.preventDefault();
@@ -100,6 +101,9 @@
       if (!el) return;
       el.addEventListener('blur', () => validateField(id));
       el.addEventListener('input', function () {
+        if (el.classList.contains('is-invalid')) validateField(id);
+      });
+      el.addEventListener('change', function () {
         if (el.classList.contains('is-invalid')) validateField(id);
       });
     });
@@ -241,8 +245,14 @@
     selectHubByNumber(urlParams.get('hub'));
   }
 
-  /* Support deep-linking from Solutions page (?topic=...&solution=...) */
-  const requestedTopic = urlParams.get('topic');
+  /* Support deep-linking from Solutions & News pages (?topic=...&solution=...) */
+  const LEGACY_TOPIC_MAP = {
+    'Hợp tác và kết nối': 'Hợp tác phát triển',
+    'Tư vấn khoa học công nghệ': 'Tư vấn Sở hữu trí tuệ',
+    'Chuyển giao công nghệ': 'Hợp tác phát triển'
+  };
+  const requestedTopicRaw = urlParams.get('topic');
+  const requestedTopic = requestedTopicRaw ? (LEGACY_TOPIC_MAP[requestedTopicRaw] || requestedTopicRaw) : '';
   if (topicSelect && requestedTopic) {
     const hasMatch = Array.from(topicSelect.options).some(function (opt) {
       return opt.value === requestedTopic;

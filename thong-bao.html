@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Trung tâm thông báo — CASIC.VN | Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ</title>
   <meta name="description"
-    content="Trung tâm thông báo CASIC.VN — Kết nối thông tin, lan tỏa giá trị từ Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ.">
+    content="Trung tâm thông báo CASIC.VN — Theo dõi các thông tin, hoạt động và cập nhật mới nhất từ Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ.">
   <link rel="icon" type="image/png" href="image/V2 Logo CASIC Final - Den Than.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,9 +14,10 @@
     href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="css/design-tokens.css">
-  <link rel="stylesheet" href="css/components.css?v=20261125h">
-  <link rel="stylesheet" href="css/notifications.css?v=20261126a">
-  <link rel="stylesheet" href="css/event-register-modal.css?v=20261126a">
+  <link rel="stylesheet" href="css/components.css?v=20261127a">
+  <link rel="stylesheet" href="css/notif-popup.css?v=20261127a">
+  <link rel="stylesheet" href="css/notifications.css?v=20261127a">
+  <link rel="stylesheet" href="css/event-register-modal.css?v=20261126b">
 </head>
 
 <body id="top" data-page="notifications">
@@ -26,17 +27,17 @@
   <div id="header-placeholder"></div>
 
   <main id="main-content" class="ntf-page">
-    <!-- 1. HERO BANNER: TRUNG TÂM THÔNG BÁO (Warm-Gold Logo Identity Banner) -->
-    <section class="ntf-hero" aria-label="Banner Trung tâm thông báo CASIC">
+    <!-- A. HERO SECTION: TRUNG TÂM THÔNG BÁO -->
+    <section class="ntf-hero" aria-labelledby="ntfHeroTitle">
       <div class="ntf-hero__bg" aria-hidden="true"></div>
       <div class="ntf-hero__overlay" aria-hidden="true"></div>
       <svg class="ntf-hero__decor" viewBox="0 0 1440 380" preserveAspectRatio="none" fill="none" aria-hidden="true">
-        <path d="M-40 315 C260 225, 560 335, 900 185 C1130 85, 1310 130, 1490 50" stroke="#F2A938" stroke-opacity="0.34"
+        <path d="M-40 315 C260 225, 560 335, 900 185 C1130 85, 1310 130, 1490 50" stroke="#F2A20F" stroke-opacity="0.32"
           stroke-width="1.5" />
-        <path d="M-40 260 C310 175, 620 275, 970 130 C1190 42, 1350 92, 1490 22" stroke="#333B50" stroke-opacity="0.08"
+        <path d="M-40 260 C310 175, 620 275, 970 130 C1190 42, 1350 92, 1490 22" stroke="#0B2A4A" stroke-opacity="0.09"
           stroke-width="1.15" stroke-dasharray="6 6" />
-        <circle cx="900" cy="185" r="5" fill="#F2A938" fill-opacity="0.65" />
-        <circle cx="900" cy="185" r="13" stroke="#F2A938" stroke-opacity="0.28" stroke-width="1.2" />
+        <circle cx="900" cy="185" r="5" fill="#F2A20F" fill-opacity="0.65" />
+        <circle cx="900" cy="185" r="13" stroke="#F2A20F" stroke-opacity="0.28" stroke-width="1.2" />
       </svg>
 
       <div class="container ntf-hero__inner">
@@ -50,7 +51,7 @@
               <span>Trang chủ</span>
             </a>
             <span class="ntf-breadcrumb__sep" aria-hidden="true">/</span>
-            <span class="ntf-breadcrumb__curr" aria-current="page">Trung tâm thông báo</span>
+            <span class="ntf-breadcrumb__curr" aria-current="page">Thông báo</span>
           </nav>
 
           <div class="ntf-hero__eyebrow">
@@ -58,38 +59,40 @@
             <span>CASIC NOTIFICATION CENTER</span>
           </div>
 
-          <h1 class="ntf-hero__title">TRUNG TÂM <span>THÔNG BÁO</span></h1>
-          <p class="ntf-hero__subtitle">Kết nối thông tin – Lan tỏa giá trị</p>
+          <h1 class="ntf-hero__title" id="ntfHeroTitle">TRUNG TÂM <span>THÔNG BÁO</span></h1>
+          <p class="ntf-hero__subtitle">Theo dõi các thông tin, hoạt động và cập nhật mới nhất từ CASIC.</p>
           <p class="ntf-hero__desc">
-            Cập nhật kịp thời thông báo chính thức từ CASIC, lịch sự kiện – hội thảo, tiến độ hợp tác đối tác,
-            điểm nhấn công nghệ và hoạt động tại hệ thống 05 cơ sở trực thuộc tại TP. Cần Thơ.
+            Tổng hợp các thông báo chính thức từ CASIC, tin tức hoạt động, lịch sự kiện – hội thảo, tiến bộ công nghệ đổi
+            mới sáng tạo và hướng dẫn đặt lịch làm việc, tư vấn tại TP. Cần Thơ.
           </p>
         </div>
 
         <div class="ntf-hero__stats-card" aria-label="Tổng quan trạng thái thông báo">
           <div class="ntf-hero__stats-grid">
             <div class="ntf-stat-box">
-              <span class="ntf-stat-box__val" id="ntfStatTotal">12</span>
-              <span class="ntf-stat-box__lbl">Thông báo</span>
+              <span class="ntf-stat-box__val" id="ntfStatTotal">13</span>
+              <span class="ntf-stat-box__lbl">Tổng thông báo</span>
             </div>
             <div class="ntf-stat-box">
               <span class="ntf-stat-box__val ntf-stat-box__val--red" id="ntfStatUnread">5</span>
               <span class="ntf-stat-box__lbl">Chưa đọc</span>
             </div>
             <div class="ntf-stat-box">
-              <span class="ntf-stat-box__val ntf-stat-box__val--gold">06</span>
-              <span class="ntf-stat-box__lbl">Danh mục</span>
+              <span class="ntf-stat-box__val ntf-stat-box__val--gold">05</span>
+              <span class="ntf-stat-box__lbl">Phân loại</span>
             </div>
           </div>
 
           <div class="ntf-hero__actions">
             <span class="ntf-hero__scope" id="ntfScopeLabel">
               <span class="ntf-hero__scope-dot" aria-hidden="true"></span>
-              <span>Lưu cục bộ trên trình duyệt</span>
+              <span>Lưu trạng thái đọc cục bộ trên trình duyệt</span>
             </span>
             <button type="button" class="ntf-hero__mark-btn" id="ntfCenterMarkAll">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <polyline points="20 6 9 17 4 12" />
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 7 17l-5-5" />
+                <path d="m22 10-7.5 7.5L13 16" />
               </svg>
               <span>Đánh dấu tất cả đã đọc</span>
             </button>
@@ -98,81 +101,113 @@
       </div>
     </section>
 
-    <!-- 2. SEARCH & FILTER TOOLBAR -->
-    <section class="ntf-controls-section" aria-label="Tìm kiếm và lọc thông báo">
+    <!-- B. TOOLBAR: STATUS TABS, SEARCH, CATEGORY FILTER, SORT & MARK ALL READ -->
+    <section class="ntf-controls-section" aria-label="Thanh công cụ lọc và tìm kiếm thông báo">
       <div class="container">
         <div class="ntf-controls-card">
+          <!-- Row 1: Quick Status Tabs (Tất cả / Chưa đọc / Đã đọc) + Mark All Read -->
+          <div class="ntf-controls-tabs-row">
+            <div class="ntf-status-tabs" id="ntfStatusTabs" role="group" aria-label="Lọc theo trạng thái đọc">
+              <button type="button" class="ntf-status-tab is-active" data-status-tab="all" aria-pressed="true">
+                <span>Tất cả thông báo</span>
+                <span class="ntf-status-tab__count" id="ntfTabAllCount">13</span>
+              </button>
+              <button type="button" class="ntf-status-tab" data-status-tab="unread" aria-pressed="false">
+                <span class="ntf-status-tab__dot" aria-hidden="true"></span>
+                <span>Chưa đọc</span>
+                <span class="ntf-status-tab__count" id="ntfTabUnreadCount">5</span>
+              </button>
+              <button type="button" class="ntf-status-tab" data-status-tab="read" aria-pressed="false">
+                <span>Đã đọc</span>
+                <span class="ntf-status-tab__count" id="ntfTabReadCount">8</span>
+              </button>
+            </div>
+
+            <div class="ntf-controls-tabs-actions">
+              <button type="button" class="ntf-toolbar-mark-btn" id="ntfToolbarMarkAll">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 6 7 17l-5-5" />
+                  <path d="m22 10-7.5 7.5L13 16" />
+                </svg>
+                <span>Đánh dấu tất cả đã đọc</span>
+              </button>
+              <button type="button" class="ntf-reset-btn" id="ntfResetFilters" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                <span>Xóa bộ lọc</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Row 2: Search + Category Dropdown + Sort Order -->
           <div class="ntf-controls-top">
             <div class="ntf-search-box">
-              <svg class="ntf-search-box__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <svg class="ntf-search-box__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                aria-hidden="true">
                 <circle cx="11" cy="11" r="8" />
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
               </svg>
               <input type="search" class="ntf-search-input" id="ntfSearchInput"
-                placeholder="Tìm theo tiêu đề, từ khóa, cơ sở hoặc nội dung thông báo..."
-                aria-label="Tìm kiếm thông báo">
+                placeholder="Tìm kiếm thông báo theo tiêu đề, từ khóa, địa điểm..." aria-label="Tìm kiếm thông báo">
               <button type="button" class="ntf-search-clear" id="ntfSearchClear" aria-label="Xóa từ khóa tìm kiếm">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                  aria-hidden="true">
                   <line x1="18" y1="6" x2="6" y2="18" />
                   <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
               </button>
             </div>
 
-            <select class="ntf-select" id="ntfDateSelect" aria-label="Lọc theo ngày đăng">
-              <option value="all">Tất cả thời gian</option>
-              <option value="30d">30 ngày gần đây</option>
-              <option value="q4-2026">Quý IV / 2026</option>
-              <option value="q3-2026">Quý III / 2026</option>
-              <option value="q2-2026">Quý II / 2026</option>
+            <select class="ntf-select" id="ntfCategorySelect" aria-label="Lọc theo loại thông báo">
+              <option value="all">Tất cả loại thông báo</option>
+              <option value="casic">Thông báo từ CASIC</option>
+              <option value="tin-tuc">Tin tức và hoạt động</option>
+              <option value="su-kien">Sự kiện</option>
+              <option value="cong-nghe">Công nghệ và đổi mới sáng tạo</option>
+              <option value="lich-hen">Lịch hẹn và tư vấn</option>
             </select>
 
-            <select class="ntf-select" id="ntfStatusSelect" aria-label="Lọc theo trạng thái đọc">
-              <option value="all">Tất cả trạng thái</option>
-              <option value="unread">Chưa đọc</option>
-              <option value="read">Đã đọc</option>
+            <select class="ntf-select" id="ntfSortSelect" aria-label="Sắp xếp thứ tự thông báo">
+              <option value="newest">Sắp xếp: Mới nhất</option>
+              <option value="oldest">Sắp xếp: Cũ nhất</option>
             </select>
-
-            <button type="button" class="ntf-reset-btn" id="ntfResetFilters" disabled>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <path d="M3 6h18" />
-                <path d="M8 6V4h8v2" />
-                <path d="M19 6l-1 14H6L5 6" />
-              </svg>
-              <span>Xóa bộ lọc</span>
-            </button>
           </div>
 
-          <div class="ntf-cat-pills" id="ntfCatPills" role="group" aria-label="Lọc theo 06 danh mục thông báo"></div>
+          <!-- Row 3: Quick Category Pills -->
+          <div class="ntf-cat-pills" id="ntfCatPills" role="group" aria-label="Lọc nhanh theo phân loại thông báo"></div>
         </div>
 
         <div class="ntf-status-bar">
           <div id="ntfResultMeta">Hiển thị <strong>0</strong> thông báo</div>
-          <div class="ntf-demo-note" title="Sẵn sàng tích hợp REST API / Database khi triển khai Backend">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <div class="ntf-demo-note" title="Trạng thái đọc được lưu trên trình duyệt và sẵn sàng kết nối Backend">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              aria-hidden="true">
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="16" x2="12" y2="12" />
               <line x1="12" y1="8" x2="12.01" y2="8" />
             </svg>
-            <span>Dữ liệu cổng thông tin CASIC.VN • Chế độ kiểm thử cục bộ (API-ready)</span>
+            <span>Cổng thông tin CASIC.VN • Đồng bộ trạng thái đọc trên trình duyệt</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 3. FEATURED NOTIFICATION -->
+    <!-- C1. FEATURED NOTIFICATION -->
     <section class="ntf-featured-section" id="ntfFeaturedSection" aria-label="Thông báo nổi bật">
       <div class="container">
         <div id="ntfFeaturedSlot"></div>
       </div>
     </section>
 
-    <!-- 4. NOTIFICATION LIST GRID + 5. PAGINATION & LOAD MORE -->
+    <!-- C2. NOTIFICATION LIST GRID + D. PAGINATION -->
     <section class="ntf-list-section" aria-labelledby="ntfListHeading">
       <div class="container">
         <div class="ntf-section-head">
           <div>
-            <span class="ntf-section-eyebrow">DANH SÁCH CẬP NHẬT</span>
+            <span class="ntf-section-eyebrow">DANH SÁCH THÔNG BÁO</span>
             <h2 class="ntf-section-title" id="ntfListHeading">Tất cả thông báo mới nhất</h2>
           </div>
         </div>
@@ -180,14 +215,18 @@
         <div class="ntf-grid" id="ntfGrid" aria-live="polite"></div>
 
         <div class="ntf-pagination-wrap" id="ntfPaginationWrap">
-          <button type="button" class="ntf-load-more-btn" id="ntfLoadMoreBtn">
-            <span>Tải thêm thông báo</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-              <path d="M12 5v14" />
-              <path d="m19 12-7 7-7-7" />
-            </svg>
-          </button>
-          <nav class="ntf-pagination" id="ntfPagination" aria-label="Phân trang thông báo"></nav>
+          <div class="ntf-pagination-bar">
+            <div class="ntf-pagination-info" id="ntfPageRangeInfo">Hiển thị 1–6 / 13 thông báo</div>
+            <nav class="ntf-pagination" id="ntfPagination" aria-label="Phân trang thông báo"></nav>
+            <label class="ntf-page-size-wrap" for="ntfPageSizeSelect">
+              <span>Mỗi trang:</span>
+              <select class="ntf-page-size-select" id="ntfPageSizeSelect" aria-label="Số lượng thông báo mỗi trang">
+                <option value="6" selected>6</option>
+                <option value="9">9</option>
+                <option value="12">12</option>
+              </select>
+            </label>
+          </div>
         </div>
       </div>
     </section>
@@ -195,14 +234,14 @@
 
   <div class="ntf-toast" id="ntfToast" role="status" aria-live="polite"></div>
 
-  <!-- Shared Footer Component -->
+  <!-- Shared Footer Component (Untouched) -->
   <div id="footer-placeholder"></div>
 
-  <script src="js/notifications-data.js?v=20261126a"></script>
-  <script src="js/notifications-header.js?v=20261125b"></script>
-  <script src="js/components.js?v=20261126a"></script>
+  <script src="js/notifications-data.js?v=20261127a"></script>
+  <script src="js/notifications-header.js?v=20261127a"></script>
+  <script src="js/components.js?v=20261127a"></script>
   <script src="js/main.js?v=20261125b"></script>
-  <script src="js/notifications-center.js?v=20261126a"></script>
+  <script src="js/notifications-center.js?v=20261127a"></script>
 </body>
 
 </html>

@@ -24,13 +24,13 @@
   <!-- Shared Design System + Contact Page Styles -->
   <link rel="stylesheet" href="css/design-tokens.css">
   <link rel="stylesheet" href="css/components.css?v=20261125h">
-  <link rel="stylesheet" href="css/contact.css?v=20261125b">
+  <link rel="stylesheet" href="css/contact.css?v=20261127a">
 </head>
 
 <body id="top" data-page="contact">
   <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
 
-  <!-- Shared Header Component (Loaded via js/components.js?v=20261126a) -->
+  <!-- Shared Header Component (Loaded via js/components.js?v=20261127a) -->
   <div id="header-placeholder"></div>
 
   <main id="main-content">
@@ -115,7 +115,7 @@
     </section>
 
     <!-- ====================================================================
-         SECTION 3: KẾT NỐI CÙNG CASIC (4 Cards hỗ trợ)
+         SECTION 3: KẾT NỐI CÙNG CASIC (5 Cards chủ đề hỗ trợ)
          ==================================================================== -->
     <section class="section" id="section-support" aria-labelledby="supportTitle">
       <div class="container">
@@ -129,7 +129,70 @@
         </div>
 
         <div class="support-grid reveal">
-          <!-- Card 1 -->
+          <!-- Card 1: Tư vấn Sở hữu trí tuệ -->
+          <article class="support-card">
+            <div class="support-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </div>
+            <h3 class="support-card__title">TƯ VẤN SỞ HỮU TRÍ TUỆ</h3>
+            <p class="support-card__desc">Tư vấn xác lập, bảo hộ nhãn hiệu, sáng chế, kiểu dáng công nghiệp, quyền tác giả và quản trị tài sản trí tuệ.</p>
+            <a class="support-card__link" href="#contact-form" data-select-topic="Tư vấn Sở hữu trí tuệ">
+              <span>Chọn chủ đề này</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </a>
+          </article>
+
+          <!-- Card 2: Đào tạo tập huấn -->
+          <article class="support-card">
+            <div class="support-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c0 2 2.5 3 6 3s6-1 6-3v-5" />
+              </svg>
+            </div>
+            <h3 class="support-card__title">ĐÀO TẠO TẬP HUẤN</h3>
+            <p class="support-card__desc">Tổ chức đào tạo nghiệp vụ, bồi dưỡng kỹ năng, chuyển đổi số và các lớp tập huấn chuyên đề theo yêu cầu.</p>
+            <a class="support-card__link" href="#contact-form" data-select-topic="Đào tạo tập huấn">
+              <span>Chọn chủ đề này</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </a>
+          </article>
+
+          <!-- Card 3: Hỗ trợ khởi nghiệp -->
+          <article class="support-card">
+            <div class="support-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+                <path
+                  d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+                <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
+                <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+              </svg>
+            </div>
+            <h3 class="support-card__title">HỖ TRỢ KHỞI NGHIỆP</h3>
+            <p class="support-card__desc">Đồng hành cùng dự án khởi nghiệp, doanh nghiệp đổi mới sáng tạo trong ươm tạo và thương mại hóa sản phẩm.</p>
+            <a class="support-card__link" href="#contact-form" data-select-topic="Hỗ trợ khởi nghiệp">
+              <span>Chọn chủ đề này</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </a>
+          </article>
+
+          <!-- Card 4: Hợp tác phát triển -->
           <article class="support-card">
             <div class="support-card__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
@@ -142,9 +205,9 @@
                 <path d="M3 4h8" />
               </svg>
             </div>
-            <h3 class="support-card__title">HỢP TÁC VÀ KẾT NỐI</h3>
-            <p class="support-card__desc">Kết nối doanh nghiệp, tổ chức, viện nghiên cứu và các đối tác phát triển.</p>
-            <a class="support-card__link" href="#contact-form" data-select-topic="Hợp tác và kết nối">
+            <h3 class="support-card__title">HỢP TÁC PHÁT TRIỂN</h3>
+            <p class="support-card__desc">Kết nối doanh nghiệp, viện nghiên cứu, trường đại học và đối tác triển khai hợp tác, chuyển giao công nghệ.</p>
+            <a class="support-card__link" href="#contact-form" data-select-topic="Hợp tác phát triển">
               <span>Chọn chủ đề này</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <path d="M5 12h14" />
@@ -153,63 +216,21 @@
             </a>
           </article>
 
-          <!-- Card 2 -->
+          <!-- Card 5: Tổ chức sự kiện -->
           <article class="support-card">
             <div class="support-card__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
                 stroke-linejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                <path d="M8 10h8" />
-                <path d="M8 14h5" />
+                <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+                <path d="m9 16 2 2 4-4" />
               </svg>
             </div>
-            <h3 class="support-card__title">TƯ VẤN VÀ HỖ TRỢ</h3>
-            <p class="support-card__desc">Tiếp nhận nhu cầu tư vấn, hỗ trợ khoa học công nghệ và đổi mới sáng tạo.</p>
-            <a class="support-card__link" href="#contact-form" data-select-topic="Tư vấn khoa học công nghệ">
-              <span>Chọn chủ đề này</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M5 12h14" />
-                <path d="m12 5 7 7-7 7" />
-              </svg>
-            </a>
-          </article>
-
-          <!-- Card 3 -->
-          <article class="support-card">
-            <div class="support-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
-                stroke-linejoin="round">
-                <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
-                <path
-                  d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
-                <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
-                <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
-              </svg>
-            </div>
-            <h3 class="support-card__title">KHỞI NGHIỆP SÁNG TẠO</h3>
-            <p class="support-card__desc">Đồng hành cùng các dự án khởi nghiệp và doanh nghiệp đổi mới sáng tạo.</p>
-            <a class="support-card__link" href="#contact-form" data-select-topic="Hỗ trợ khởi nghiệp">
-              <span>Chọn chủ đề này</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M5 12h14" />
-                <path d="m12 5 7 7-7 7" />
-              </svg>
-            </a>
-          </article>
-
-          <!-- Card 4 -->
-          <article class="support-card">
-            <div class="support-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
-                stroke-linejoin="round">
-                <circle cx="12" cy="12" r="3" />
-                <path
-                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
-              </svg>
-            </div>
-            <h3 class="support-card__title">NGHIÊN CỨU VÀ CHUYỂN GIAO</h3>
-            <p class="support-card__desc">Kết nối nguồn lực nghiên cứu, ứng dụng và chuyển giao công nghệ.</p>
-            <a class="support-card__link" href="#contact-form" data-select-topic="Chuyển giao công nghệ">
+            <h3 class="support-card__title">TỔ CHỨC SỰ KIỆN</h3>
+            <p class="support-card__desc">Phối hợp tổ chức trọn gói hội nghị, hội thảo chuyên đề, tọa đàm, triển lãm công nghệ và sự kiện kết hợp.</p>
+            <a class="support-card__link" href="#contact-form" data-select-topic="Tổ chức sự kiện">
               <span>Chọn chủ đề này</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <path d="M5 12h14" />
@@ -345,12 +366,12 @@
                 <div class="form-field form-field--full">
                   <label class="form-label" for="contactTopic">Chủ đề liên hệ <span class="req">*</span></label>
                   <select class="form-control" id="contactTopic" name="topic" required>
-                    <option value="">-- Chọn chủ đề cần hỗ trợ --</option>
-                    <option value="Hợp tác và kết nối">Hợp tác và kết nối</option>
-                    <option value="Tư vấn khoa học công nghệ">Tư vấn khoa học công nghệ</option>
+                    <option value="">-- Chọn chủ đề liên hệ --</option>
+                    <option value="Tư vấn Sở hữu trí tuệ">Tư vấn Sở hữu trí tuệ</option>
+                    <option value="Đào tạo tập huấn">Đào tạo tập huấn</option>
                     <option value="Hỗ trợ khởi nghiệp">Hỗ trợ khởi nghiệp</option>
-                    <option value="Chuyển giao công nghệ">Chuyển giao công nghệ</option>
-                    <option value="Khác">Khác</option>
+                    <option value="Hợp tác phát triển">Hợp tác phát triển</option>
+                    <option value="Tổ chức sự kiện">Tổ chức sự kiện</option>
                   </select>
                   <span class="form-error" id="contactTopicError" role="alert"></span>
                 </div>
@@ -530,7 +551,7 @@
               học, công nghệ và đổi mới sáng tạo.
             </p>
             <div class="invite-box__actions">
-              <a class="btn btn--orange btn--lg" href="#contact-form" data-select-topic="Hợp tác và kết nối">
+              <a class="btn btn--orange btn--lg" href="#contact-form" data-select-topic="Hợp tác phát triển">
                 <span>Kết nối hợp tác</span>
                 <svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                   aria-hidden="true">
@@ -539,7 +560,7 @@
                 </svg>
               </a>
               <a class="btn btn--outline-gold btn--lg" href="#contact-form"
-                data-select-topic="Tư vấn khoa học công nghệ">
+                data-select-topic="Tư vấn Sở hữu trí tuệ">
                 <span>Gửi yêu cầu tư vấn</span>
               </a>
             </div>
@@ -555,14 +576,14 @@
 
   </main>
 
-  <!-- Shared Footer Component (Loaded via js/components.js?v=20261126a) -->
+  <!-- Shared Footer Component (Loaded via js/components.js?v=20261127a) -->
   <div id="footer-placeholder"></div>
 
 
   <script src="js/routes.js"></script>
   <script src="js/main.js?v=20261125b"></script>
-  <script src="js/components.js?v=20261126a"></script>
-  <script src="js/contact.js?v=20261125a"></script>
+  <script src="js/components.js?v=20261127a"></script>
+  <script src="js/contact.js?v=20261126b"></script>
 </body>
 
 </html>

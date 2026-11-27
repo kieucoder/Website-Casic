@@ -529,6 +529,59 @@ async function sendEventRegistrationToAttendee(reg) {
   return Object.assign(res, { recipient: reg.email, subject, preview: text });
 }
 
+async function sendEventPortalTicketToAttendee(ticket, event) {
+  const subject = `[CASIC] Vé điện tử tham dự ${event.short_title || event.title} – Mã vé ${ticket.ticket_code}`;
+  const daysText = Array.isArray(ticket.attend_days) && ticket.attend_days.length > 0
+    ? ticket.attend_days.join(', ')
+    : 'Theo lịch sự kiện';
+  const rows = [
+    ['Mã vé điện tử', ticket.ticket_code],
+    ['Sự kiện', event.title],
+    ['Địa điểm', event.venue_address || event.venue_name || 'TP. Cần Thơ'],
+    ['Người tham dự', ticket.full_name],
+    ['Vai trò', ticket.role || 'Khách mời'],
+    ['Đơn vị / Tổ chức', ticket.organization || '(Không cung cấp)'],
+    ['Ngày đã chọn', daysText]
+  ];
+  const html = wrapEmailHtml(
+    'Đăng ký thành công – Vé điện tử tham dự sự kiện',
+    'CASIC • VÉ ĐIỆN TỬ CHECK-IN',
+    `<p style="margin-top:0;">Kính chào <strong>${esc(ticket.full_name)}</strong>,</p>
+     <p>Cảm ơn bạn đã đăng ký tham gia <strong>${esc(event.title)}</strong>. Dưới đây là thông tin vé điện tử của bạn:</p>
+     ${infoTableHtml(rows)}
+     <p>Vui lòng lưu lại mã vé <strong>${esc(ticket.ticket_code)}</strong> hoặc xuất trình mã QR tại trang xác nhận khi đến khu vực đón tiếp để check-in nhanh.</p>`
+  );
+  const text = `CASIC - Vé điện tử ${ticket.ticket_code}\n` + rows.map(([k, v]) => `- ${k}: ${v}`).join('\n');
+  const res = await sendViaSmtp({ to: ticket.email, subject, text, html });
+  return Object.assign(res, { recipient: ticket.email, subject, preview: text });
+}
+
+async function sendEventPortalNoticeToCasic(ticket, event) {
+  const cfg = getSmtpConfig();
+  const subject = `[CASIC] Đăng ký sự kiện mới (${ticket.ticket_code}) – ${event.short_title || event.title}`;
+  const daysText = Array.isArray(ticket.attend_days) ? ticket.attend_days.join(', ') : '';
+  const rows = [
+    ['Mã vé', ticket.ticket_code],
+    ['Sự kiện', event.title],
+    ['Họ và tên', ticket.full_name],
+    ['Email', ticket.email],
+    ['Số điện thoại', ticket.phone],
+    ['Đơn vị', ticket.organization || '(Không cung cấp)'],
+    ['Vai trò', ticket.role || 'Khác'],
+    ['Ngày tham dự', daysText],
+    ['Ghi chú / Nhu cầu kết nối', ticket.note || '(Không có)']
+  ];
+  const html = wrapEmailHtml(
+    `Đăng ký mới: ${ticket.ticket_code}`,
+    'CASIC • QUẢN LÝ SỰ KIỆN',
+    `<p style="margin-top:0;">Hệ thống vừa cấp vé điện tử mới cho sự kiện <strong>${esc(event.title)}</strong>:</p>${infoTableHtml(rows)}`
+  );
+  const text = `Đăng ký mới ${ticket.ticket_code}:\n` + rows.map(([k, v]) => `- ${k}: ${v}`).join('\n');
+  const recipient = cfg.casicEmail || 'casic@cantho.gov.vn';
+  const res = await sendViaSmtp({ to: recipient, subject, text, html });
+  return Object.assign(res, { recipient, subject, preview: text });
+}
+
 module.exports = {
   getSmtpConfig,
   sendViaSmtp,
@@ -538,5 +591,7 @@ module.exports = {
   sendEmail4StatusChange,
   sendEmail5Reminder24h,
   sendEventRegistrationToCasic,
-  sendEventRegistrationToAttendee
+  sendEventRegistrationToAttendee,
+  sendEventPortalTicketToAttendee,
+  sendEventPortalNoticeToCasic
 };
