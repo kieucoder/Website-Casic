@@ -22,7 +22,7 @@
 
   <link rel="stylesheet" href="css/design-tokens.css">
   <link rel="stylesheet" href="css/components.css?v=20261125h">
-  <link rel="stylesheet" href="css/ecosystem.css?v=20261125e">
+  <link rel="stylesheet" href="css/ecosystem.css?v=20261130a">
 </head>
 
 <body id="top" data-page="ecosystem">
@@ -106,31 +106,127 @@
             </div>
           </div>
 
-          <!-- Right Column: Asymmetric Real Architectural Composition -->
-          <div class="eco-hero__visual eco-enter eco-enter--delay">
+          <!-- Right Column: Animated 5-Facility Showcase Slider -->
+          <div class="eco-hero__visual eco-enter eco-enter--delay" id="ecoHeroSlider"
+            aria-roledescription="carousel" aria-label="Trình chiếu hình ảnh 05 cơ sở thuộc Hệ sinh thái CASIC">
             <div class="eco-hero__frame-accent" aria-hidden="true"></div>
 
-            <figure class="eco-hero__main-media">
-              <img src="image/hubs/05-casic-complex.png"
-                alt="Toàn cảnh Khu phức hợp Khởi nghiệp và Đổi mới sáng tạo CASIC Complex Hub tại phường Vị Tân, TP. Cần Thơ"
-                width="960" height="540" loading="eager">
+            <figure class="eco-hero__main-media" id="ecoHeroStage">
+              <div class="eco-hero__slides">
+                <div class="eco-hero__slide is-active"
+                  data-hub-id="casic-complex"
+                  data-badge="CƠ SỞ 05 • P. VỊ TÂN"
+                  data-name="CASIC Complex Hub"
+                  data-sub="Khu phức hợp R&amp;D cấp vùng • P. Vị Tân"
+                  data-thumb="image/hubs/05-casic-complex.png">
+                  <img src="image/hubs/05-casic-complex.png"
+                    alt="Toàn cảnh Khu phức hợp Khởi nghiệp và Đổi mới sáng tạo CASIC Complex Hub tại phường Vị Tân, TP. Cần Thơ"
+                    width="960" height="540" loading="eager">
+                </div>
+                <div class="eco-hero__slide"
+                  data-hub-id="casic-hub"
+                  data-badge="CƠ SỞ 01 • P. NINH KIỀU"
+                  data-name="CASIC Hub"
+                  data-sub="Trung tâm điều phối hệ thống • 29 CMT8"
+                  data-thumb="image/hubs/01-casic-hub.jpg">
+                  <img src="image/hubs/01-casic-hub.jpg"
+                    alt="Mặt tiền trụ sở CASIC Hub tại số 29 Cách Mạng Tháng Tám, phường Ninh Kiều, TP. Cần Thơ"
+                    width="960" height="540" loading="eager">
+                </div>
+                <div class="eco-hero__slide"
+                  data-hub-id="casic-coworking"
+                  data-badge="CƠ SỞ 02 • P. CÁI KHẾ"
+                  data-name="CASIC Co-working Space"
+                  data-sub="Không gian làm việc chung &amp; Startup Store"
+                  data-thumb="image/hubs/02-casic-coworking.png">
+                  <img src="image/hubs/02-casic-coworking.png"
+                    alt="Toàn cảnh CASIC Co-working Space và Startup Store tại 118/3 Trần Phú, phường Cái Khế, TP. Cần Thơ"
+                    width="960" height="540" loading="lazy">
+                </div>
+                <div class="eco-hero__slide"
+                  data-hub-id="casic-services"
+                  data-badge="CƠ SỞ 03 • P. VỊ TÂN"
+                  data-name="CASIC Services Hub"
+                  data-sub="Trạm kết nối vệ tinh phía Nam • 07 Điện Biên Phủ"
+                  data-thumb="image/hubs/03-casic-services.png">
+                  <img src="image/hubs/03-casic-services.png"
+                    alt="Cơ sở CASIC Services Hub tại số 07 Điện Biên Phủ, phường Vị Tân, TP. Cần Thơ"
+                    width="960" height="540" loading="lazy">
+                </div>
+                <div class="eco-hero__slide"
+                  data-hub-id="casic-local"
+                  data-badge="CƠ SỞ 04 • P. PHÚ LỢI"
+                  data-name="CASIC Local Hub"
+                  data-sub="Cổng liên kết ĐMST Đông Nam • 217 Trần Bình Trọng"
+                  data-thumb="image/hubs/04-casic-local.png">
+                  <img src="image/hubs/04-casic-local.png"
+                    alt="Mặt tiền trụ sở CASIC Local Hub tại 217 Trần Bình Trọng, phường Phú Lợi, TP. Cần Thơ"
+                    width="960" height="540" loading="lazy">
+                </div>
+              </div>
+
+              <div class="eco-hero__scrim" aria-hidden="true"></div>
+
               <figcaption class="eco-hero__tag-top">
-                <span class="eco-hero__tag-line" aria-hidden="true"></span>
-                <span>05 CƠ SỞ • TP. CẦN THƠ</span>
+                <span class="eco-hero__tag-dot" aria-hidden="true"></span>
+                <span id="ecoHeroTagText">CƠ SỞ 05 • P. VỊ TÂN</span>
               </figcaption>
+
+              <!-- Sleek Manual Slide Controls -->
+              <div class="eco-hero__controls" role="group" aria-label="Điều hướng ảnh cơ sở">
+                <button type="button" class="eco-hero__ctrl-btn" id="ecoHeroPrev" aria-label="Ảnh cơ sở trước">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                </button>
+                <button type="button" class="eco-hero__ctrl-btn" id="ecoHeroNext" aria-label="Ảnh cơ sở tiếp theo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- 5-Segment Interactive Auto-Advance Progress Track -->
+              <div class="eco-hero__segs" id="ecoHeroSegs" role="tablist" aria-label="Chọn nhanh hình ảnh cơ sở">
+                <button type="button" class="eco-hero__seg is-active" data-slide-idx="0" role="tab"
+                  aria-selected="true" aria-label="Xem CASIC Complex Hub">
+                  <span class="eco-hero__seg-fill"></span>
+                </button>
+                <button type="button" class="eco-hero__seg" data-slide-idx="1" role="tab"
+                  aria-selected="false" aria-label="Xem CASIC Hub">
+                  <span class="eco-hero__seg-fill"></span>
+                </button>
+                <button type="button" class="eco-hero__seg" data-slide-idx="2" role="tab"
+                  aria-selected="false" aria-label="Xem CASIC Co-working Space">
+                  <span class="eco-hero__seg-fill"></span>
+                </button>
+                <button type="button" class="eco-hero__seg" data-slide-idx="3" role="tab"
+                  aria-selected="false" aria-label="Xem CASIC Services Hub">
+                  <span class="eco-hero__seg-fill"></span>
+                </button>
+                <button type="button" class="eco-hero__seg" data-slide-idx="4" role="tab"
+                  aria-selected="false" aria-label="Xem CASIC Local Hub">
+                  <span class="eco-hero__seg-fill"></span>
+                </button>
+              </div>
             </figure>
 
-            <!-- Secondary Real Facility Floating Inset -->
-            <div class="eco-hero__inset">
-              <div class="eco-hero__inset-thumb">
-                <img src="image/hubs/02-casic-coworking.png"
-                  alt="Cơ sở CASIC Co-working Space tại 118/3 Trần Phú, phường Cái Khế, TP. Cần Thơ" width="220"
-                  height="148" loading="eager">
-              </div>
-              <div class="eco-hero__inset-body">
-                <span class="eco-hero__inset-kicker">MẠNG LƯỚI HẠ TẦNG ĐỒNG BỘ</span>
-                <strong>Ninh Kiều • Cái Khế • Vị Tân • Phú Lợi</strong>
-              </div>
+            <!-- Dynamic Floating Facility Card Synced Live With Active Slide -->
+            <div class="eco-hero__inset" id="ecoHeroInset">
+              <button type="button" class="eco-hero__inset-thumb" id="ecoHeroNextThumbBtn"
+                title="Chuyển sang hình ảnh cơ sở tiếp theo" aria-label="Xem ảnh cơ sở tiếp theo">
+                <img id="ecoHeroNextThumb" src="image/hubs/01-casic-hub.jpg"
+                  alt="Ảnh xem trước cơ sở tiếp theo" width="220" height="148" loading="eager">
+                <span class="eco-hero__inset-next-pill" aria-hidden="true">Tiếp →</span>
+              </button>
+              <button type="button" class="eco-hero__inset-body" id="ecoHeroInsetJump"
+                data-hub-jump="casic-complex" aria-label="Xem chi tiết cơ sở đang hiển thị">
+                <span class="eco-hero__inset-kicker" id="ecoHeroInsetKicker">01/05 • HẠ TẦNG ĐỒNG BỘ</span>
+                <strong class="eco-hero__inset-title" id="ecoHeroInsetTitle">CASIC Complex Hub</strong>
+                <span class="eco-hero__inset-sub" id="ecoHeroInsetSub">Khu phức hợp R&amp;D cấp vùng • P. Vị Tân</span>
+              </button>
             </div>
           </div>
         </div>
@@ -684,7 +780,7 @@
   <script src="js/routes.js"></script>
   <script src="js/main.js?v=20261125b"></script>
   <script src="js/ecosystem-data.js?v=20261125a"></script>
-  <script src="js/ecosystem.js?v=20261125b"></script>
+  <script src="js/ecosystem.js?v=20261130a"></script>
 </body>
 
 </html>

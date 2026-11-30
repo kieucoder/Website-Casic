@@ -745,6 +745,176 @@
   }
 
   /* --------------------------------------------------------------------------
+     6B. Hero Banner Animated 5-Facility Slideshow (Auto-Advance + Live Inset Sync)
+     -------------------------------------------------------------------------- */
+  function initHeroSlideshow() {
+    const slider = document.getElementById('ecoHeroSlider');
+    if (!slider) return;
+    const slides = Array.from(slider.querySelectorAll('.eco-hero__slide'));
+    if (slides.length < 2) return;
+
+    const segs = Array.from(slider.querySelectorAll('.eco-hero__seg'));
+    const prevBtn = document.getElementById('ecoHeroPrev');
+    const nextBtn = document.getElementById('ecoHeroNext');
+    const nextThumbBtn = document.getElementById('ecoHeroNextThumbBtn');
+    const nextThumbImg = document.getElementById('ecoHeroNextThumb');
+    const tagText = document.getElementById('ecoHeroTagText');
+    const insetJump = document.getElementById('ecoHeroInsetJump');
+    const insetKicker = document.getElementById('ecoHeroInsetKicker');
+    const insetTitle = document.getElementById('ecoHeroInsetTitle');
+    const insetSub = document.getElementById('ecoHeroInsetSub');
+
+    const INTERVAL_MS = 4200;
+    let curIdx = 0;
+    let timerId = null;
+    let isPaused = false;
+
+    function restartAnim(el) {
+      if (!el) return;
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+    }
+
+    function goToSlide(nextIndex) {
+      const targetIdx = (nextIndex + slides.length) % slides.length;
+      const prevIdx = curIdx;
+      curIdx = targetIdx;
+
+      slides.forEach(function (slide, idx) {
+        slide.classList.remove('is-leaving');
+        if (idx === prevIdx && prevIdx !== targetIdx) {
+          slide.classList.add('is-leaving');
+          slide.classList.remove('is-active');
+        } else if (idx === targetIdx) {
+          slide.classList.add('is-active');
+          restartAnim(slide.querySelector('img'));
+        } else {
+          slide.classList.remove('is-active');
+        }
+      });
+
+      segs.forEach(function (seg, idx) {
+        seg.classList.remove('is-done', 'is-active');
+        seg.setAttribute('aria-selected', idx === targetIdx ? 'true' : 'false');
+        const fill = seg.querySelector('.eco-hero__seg-fill');
+        if (fill) {
+          fill.style.animation = 'none';
+          void fill.offsetWidth;
+          fill.style.animation = '';
+        }
+        if (idx < targetIdx) seg.classList.add('is-done');
+        if (idx === targetIdx) seg.classList.add('is-active');
+      });
+
+      const activeSlide = slides[targetIdx];
+      const upcomingSlide = slides[(targetIdx + 1) % slides.length];
+      const numLabel = String(targetIdx + 1).padStart(2, '0') + '/' + String(slides.length).padStart(2, '0');
+
+      if (tagText) tagText.textContent = activeSlide.getAttribute('data-badge') || '';
+      if (insetKicker) insetKicker.textContent = numLabel + ' • HẠ TẦNG ĐỒNG BỘ';
+      if (insetTitle) insetTitle.textContent = activeSlide.getAttribute('data-name') || '';
+      if (insetSub) insetSub.textContent = activeSlide.getAttribute('data-sub') || '';
+      if (insetJump) insetJump.setAttribute('data-hub-jump', activeSlide.getAttribute('data-hub-id') || 'casic-hub');
+
+      if (nextThumbImg && upcomingSlide) {
+        const upcomingThumb = upcomingSlide.getAttribute('data-thumb');
+        const upcomingName = upcomingSlide.getAttribute('data-name') || 'cơ sở tiếp theo';
+        if (upcomingThumb) nextThumbImg.src = upcomingThumb;
+        nextThumbImg.alt = 'Ảnh xem trước ' + upcomingName;
+        if (nextThumbBtn) {
+          nextThumbBtn.title = 'Tiếp theo: ' + upcomingName;
+        }
+      }
+    }
+
+    function stopAuto() {
+      if (timerId) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function startAuto() {
+      stopAuto();
+      if (reducedMotion || isPaused || document.hidden) return;
+      timerId = window.setInterval(function () {
+        goToSlide(curIdx + 1);
+      }, INTERVAL_MS);
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', function () {
+        goToSlide(curIdx - 1);
+        startAuto();
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () {
+        goToSlide(curIdx + 1);
+        startAuto();
+      });
+    }
+    if (nextThumbBtn) {
+      nextThumbBtn.addEventListener('click', function () {
+        goToSlide(curIdx + 1);
+        startAuto();
+      });
+    }
+    segs.forEach(function (seg) {
+      seg.addEventListener('click', function () {
+        const idx = parseInt(seg.getAttribute('data-slide-idx') || '0', 10);
+        if (!Number.isNaN(idx)) {
+          goToSlide(idx);
+          startAuto();
+        }
+      });
+    });
+
+    if (insetJump) {
+      insetJump.addEventListener('click', function () {
+        const hubId = insetJump.getAttribute('data-hub-jump');
+        if (hubId) {
+          selectHub(hubId, { scrollTo: '#section-facility-detail', resetTab: true });
+        }
+      });
+    }
+
+    slider.addEventListener('mouseenter', function () {
+      isPaused = true;
+      slider.classList.add('is-paused');
+      stopAuto();
+    });
+    slider.addEventListener('mouseleave', function () {
+      isPaused = false;
+      slider.classList.remove('is-paused');
+      startAuto();
+    });
+    slider.addEventListener('focusin', function () {
+      isPaused = true;
+      slider.classList.add('is-paused');
+      stopAuto();
+    });
+    slider.addEventListener('focusout', function (e) {
+      if (!slider.contains(e.relatedTarget)) {
+        isPaused = false;
+        slider.classList.remove('is-paused');
+        startAuto();
+      }
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        stopAuto();
+      } else {
+        startAuto();
+      }
+    });
+
+    goToSlide(0);
+    startAuto();
+  }
+
+  /* --------------------------------------------------------------------------
      7. Initial Mount + Deep-Link Support (?co-so=casic-complex or ?hub=1..5)
      -------------------------------------------------------------------------- */
   const params = new URLSearchParams(window.location.search);
@@ -758,6 +928,7 @@
 
   renderStaticMounts();
   selectHub(activeHubId, { resetTab: true, openPopup: true });
+  initHeroSlideshow();
 
   if (reqSlug || (!Number.isNaN(reqNum) && reqNum >= 1 && reqNum <= HUBS.length)) {
     setTimeout(function () {

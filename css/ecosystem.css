@@ -393,22 +393,22 @@
   font-size: 0.8rem;
 }
 
-/* Right Asymmetric Visual Frame */
+/* Right Asymmetric Animated 5-Facility Showcase Slider */
 .eco-hero__visual {
   position: relative;
-  padding-bottom: 1.35rem;
-  padding-left: 0.95rem;
+  padding-bottom: 1.95rem;
+  padding-left: 1rem;
 }
 
 .eco-hero__frame-accent {
   position: absolute;
   top: -10px;
   right: -10px;
-  width: 104px;
-  height: 104px;
+  width: 112px;
+  height: 112px;
   border-top: 3px solid var(--eco-gold);
   border-right: 3px solid var(--eco-gold);
-  border-top-right-radius: 20px;
+  border-top-right-radius: 22px;
   pointer-events: none;
   z-index: 1;
 }
@@ -417,99 +417,321 @@
   position: relative;
   margin: 0;
   width: 100%;
-  height: clamp(225px, 20.5vw, 272px);
-  border-radius: 18px;
+  height: clamp(256px, 23.5vw, 316px);
+  border-radius: 20px;
   overflow: hidden;
-  border: 1px solid var(--eco-border);
-  background-color: var(--eco-white);
-  box-shadow: var(--eco-shadow-md);
+  border: 1.5px solid var(--eco-border);
+  background-color: var(--eco-navy);
+  box-shadow: var(--eco-shadow-lg);
 }
 
-.eco-hero__main-media img {
+.eco-hero__slides {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.eco-hero__slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  z-index: 1;
+  transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+  pointer-events: none;
+}
+
+.eco-hero__slide.is-leaving {
+  opacity: 0;
+  z-index: 2;
+}
+
+.eco-hero__slide.is-active {
+  opacity: 1;
+  z-index: 3;
+}
+
+.eco-hero__slide img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 44%;
+  object-position: center 45%;
+  transform: scale(1.06);
+  will-change: transform;
+}
+
+.eco-hero__slide.is-active img {
+  animation: ecoHeroKenBurns 4.8s ease-out forwards;
+}
+
+.eco-hero__visual.is-paused .eco-hero__slide.is-active img,
+.eco-hero__visual.is-paused .eco-hero__seg.is-active .eco-hero__seg-fill {
+  animation-play-state: paused;
+}
+
+.eco-hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(24, 31, 46, 0.24) 0%,
+    transparent 32%,
+    transparent 64%,
+    rgba(24, 31, 46, 0.56) 100%
+  );
 }
 
 .eco-hero__tag-top {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 13px;
+  left: 13px;
+  z-index: 5;
   display: inline-flex;
   align-items: center;
   gap: 0.48rem;
-  padding: 0.34rem 0.76rem;
+  padding: 0.36rem 0.82rem;
   border-radius: 9999px;
-  background-color: rgba(255, 255, 255, 0.95);
-  border: 1px solid var(--eco-border);
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
   font-family: var(--font-heading);
   font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.09em;
   color: var(--eco-navy);
-  box-shadow: var(--eco-shadow-xs);
+  box-shadow: 0 6px 18px rgba(17, 29, 49, 0.16);
 }
 
-.eco-hero__tag-line {
-  width: 14px;
-  height: 2.5px;
-  border-radius: 2px;
+.eco-hero__tag-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
   background-color: var(--eco-gold);
+  box-shadow: 0 0 0 3px rgba(242, 169, 56, 0.28);
+  flex-shrink: 0;
 }
 
+.eco-hero__controls {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.eco-hero__ctrl-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background-color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--eco-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(17, 29, 49, 0.16);
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.eco-hero__ctrl-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.eco-hero__ctrl-btn:hover,
+.eco-hero__ctrl-btn:focus-visible {
+  background-color: var(--eco-navy);
+  border-color: var(--eco-navy);
+  color: var(--eco-white);
+  transform: scale(1.06);
+}
+
+/* 5-Segment Interactive Progress Bar */
+.eco-hero__segs {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 142px;
+  padding: 6px 8px;
+  border-radius: 9999px;
+  background-color: rgba(20, 27, 42, 0.48);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.eco-hero__seg {
+  position: relative;
+  flex: 1 1 0;
+  height: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.34);
+  overflow: hidden;
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.eco-hero__seg:hover {
+  background-color: rgba(255, 255, 255, 0.56);
+  transform: scaleY(1.35);
+}
+
+.eco-hero__seg-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #F8C967 0%, #F2A938 100%);
+}
+
+.eco-hero__seg.is-done .eco-hero__seg-fill {
+  width: 100%;
+}
+
+.eco-hero__seg.is-active .eco-hero__seg-fill {
+  animation: ecoHeroSegFill 4.2s linear forwards;
+}
+
+/* Dynamic Floating Facility Card Synced With Active Slide */
 .eco-hero__inset {
   position: absolute;
   left: 0;
   bottom: 0;
-  z-index: 3;
+  z-index: 6;
   display: flex;
   align-items: center;
   gap: 0.72rem;
-  padding: 0.48rem 0.95rem 0.48rem 0.48rem;
-  background-color: var(--eco-white);
+  padding: 0.5rem 0.95rem 0.5rem 0.5rem;
+  background-color: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--eco-border);
   border-left: 3.5px solid var(--eco-gold);
-  border-radius: 12px;
-  box-shadow: var(--eco-shadow-md);
-  max-width: 335px;
+  border-radius: 14px;
+  box-shadow: 0 14px 32px rgba(24, 34, 56, 0.14);
+  max-width: min(360px, calc(100% - 16px));
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.eco-hero__inset:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 36px rgba(24, 34, 56, 0.18);
 }
 
 .eco-hero__inset-thumb {
-  width: 64px;
-  height: 46px;
-  border-radius: 8px;
+  position: relative;
+  width: 72px;
+  height: 52px;
+  padding: 0;
+  border-radius: 9px;
   overflow: hidden;
   flex-shrink: 0;
   border: 1px solid var(--eco-border);
+  background-color: var(--eco-navy);
+  cursor: pointer;
 }
 
 .eco-hero__inset-thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 260ms ease, opacity 220ms ease;
+}
+
+.eco-hero__inset-thumb:hover img {
+  transform: scale(1.08);
+}
+
+.eco-hero__inset-next-pill {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 3px;
+  padding: 1px 4px;
+  border-radius: 5px;
+  background-color: rgba(20, 27, 42, 0.78);
+  color: #FFE4A8;
+  font-family: var(--font-heading);
+  font-size: 0.54rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-align: center;
+  line-height: 1.35;
 }
 
 .eco-hero__inset-body {
   display: flex;
   flex-direction: column;
-  gap: 0.12rem;
+  align-items: flex-start;
+  text-align: left;
+  gap: 0.1rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  min-width: 0;
 }
 
 .eco-hero__inset-kicker {
   font-family: var(--font-heading);
   font-size: 0.61rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.08em;
   color: var(--eco-gold-text);
 }
 
-.eco-hero__inset-body strong {
+.eco-hero__inset-title {
   font-family: var(--font-heading);
-  font-size: 0.79rem;
-  font-weight: 700;
-  line-height: 1.3;
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.25;
   color: var(--eco-navy);
+  transition: color 180ms ease;
+}
+
+.eco-hero__inset-body:hover .eco-hero__inset-title {
+  color: var(--eco-gold-text);
+}
+
+.eco-hero__inset-sub {
+  font-size: 0.71rem;
+  line-height: 1.3;
+  color: var(--eco-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 245px;
+}
+
+@keyframes ecoHeroKenBurns {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes ecoHeroSegFill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
 }
 
 @keyframes ecoFadeUp {
@@ -2750,6 +2972,17 @@
     max-width: 100%;
   }
 
+  .eco-hero__inset-sub {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .eco-hero__segs {
+    right: 12px;
+    bottom: 12px;
+    width: 126px;
+  }
+
   /* Section 2 Infographic transitions to Vertical Connected Spine on Mobile */
   .eco-hub-anchor__card {
     flex-direction: column;
@@ -2878,6 +3111,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .eco-enter,
+  .eco-hero__slide,
+  .eco-hero__slide img,
+  .eco-hero__seg-fill,
   .eco-node,
   .eco-facility-card,
   .eco-facility-card__media img,
@@ -2888,5 +3124,9 @@
   .eco-lightbox {
     animation: none !important;
     transition: none !important;
+  }
+
+  .eco-hero__slide img {
+    transform: none !important;
   }
 }
