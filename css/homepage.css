@@ -165,7 +165,7 @@
 .hero-v2__title {
   margin: 22px 0 0;
   font-family: var(--font-heading);
-  font-size: clamp(2.15rem, 3.75vw, 3.45rem);
+  font-size: clamp(1.9rem, 3.1vw, 3rem);
   line-height: 1.16;
   font-weight: 900;
   letter-spacing: -0.025em;
@@ -197,7 +197,7 @@
   padding-top: 0.24em;
   margin-top: -0.24em;
   padding-bottom: 0.08em;
-  background: linear-gradient(100deg, #D98400 0%, #F7C561 25%, #D98400 50%, #F7C561 75%, #D98400 100%);
+  background: linear-gradient(100deg, #CC7600 0%, #F2B53A 25%, #CC7600 50%, #F2B53A 75%, #CC7600 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -1642,7 +1642,7 @@
 
 @media (max-width: 1240px) {
   .hero-v2__title {
-    font-size: clamp(2.1rem, 3.6vw, 2.95rem);
+    font-size: clamp(1.85rem, 2.95vw, 2.5rem);
   }
 
   .hero-v2__metric {
@@ -1685,6 +1685,10 @@
   .hero-v2__left {
     flex: 1 1 auto;
     padding-bottom: 0;
+  }
+
+  .hero-v2__title {
+    font-size: clamp(2rem, 5.1vw, 2.9rem);
   }
 
   .hero-v2__desc {
@@ -1784,7 +1788,7 @@
 
   .hero-v2__title {
     margin-top: 18px;
-    font-size: clamp(1.58rem, 7.2vw, 2.15rem);
+    font-size: clamp(1.48rem, 6.7vw, 1.95rem);
   }
 
   .hero-v2__desc {

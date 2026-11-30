@@ -77,7 +77,7 @@
   const SPOTLIGHT_ITEMS = (function () {
     const featured = NEWS_DATA.filter(function (a) { return a.featured; });
     const rest = NEWS_DATA.filter(function (a) { return !a.featured; });
-    return featured.concat(rest).slice(0, 4);
+    return featured.concat(rest).slice(0, 6);
   })();
   const SPOTLIGHT_IDS = new Set(SPOTLIGHT_ITEMS.map(function (a) { return a.id; }));
 
@@ -235,12 +235,12 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. Section 4 — Featured News (1 Hero + 3 Trending 96px Numbered)
+     3. Section 4 — Featured News (1 Hero + 5 Trending Numbered Items)
      ------------------------------------------------------------------------ */
   function renderFeaturedNews() {
     if (!el.featuredContainer || SPOTLIGHT_ITEMS.length === 0) return;
     const main = SPOTLIGHT_ITEMS[0];
-    const side = SPOTLIGHT_ITEMS.slice(1, 4);
+    const side = SPOTLIGHT_ITEMS.slice(1, 6);
 
     const mainHtml = UI.NewsCard(main, {
       variant: 'spotlight-main',
@@ -251,7 +251,7 @@
       '<aside class="ed-trending-panel" aria-label="Tin đang chú ý">' +
       '  <div class="ed-trending-panel__head">' +
       '    <strong>TIN ĐANG CHÚ Ý</strong>' +
-      '    <span>0' + side.length + ' TIÊU ĐIỂM</span>' +
+      '    <span>' + String(side.length).padStart(2, '0') + ' TIÊU ĐIỂM</span>' +
       '  </div>' +
       '  <div class="ed-trending-list">' +
       side.map(function (item, idx) {

@@ -24,7 +24,7 @@
   <!-- Shared Design System + Contact Page Styles -->
   <link rel="stylesheet" href="css/design-tokens.css">
   <link rel="stylesheet" href="css/components.css?v=20261125h">
-  <link rel="stylesheet" href="css/contact.css?v=20261127a">
+  <link rel="stylesheet" href="css/contact.css?v=20261130a">
 </head>
 
 <body id="top" data-page="contact">
@@ -36,81 +36,104 @@
   <main id="main-content">
 
     <!-- ====================================================================
-         SECTION 2: HERO BANNER TRANG LIÊN HỆ (Gọn nhẹ 270–300px + Breadcrumb)
+         SECTION 2: HERO BANNER TRANG LIÊN HỆ (Đồng bộ chiều cao 455–470px với Hệ sinh thái & Giải pháp)
          ==================================================================== -->
     <section class="contact-hero" aria-labelledby="contactHeroTitle">
       <!-- Tech Network Pattern SVG -->
-      <svg class="contact-hero__pattern" viewBox="0 0 1440 320" preserveAspectRatio="none" fill="none"
+      <svg class="contact-hero__pattern" viewBox="0 0 1440 460" preserveAspectRatio="none" fill="none"
         aria-hidden="true">
-        <path d="M-40 280 C240 210, 480 310, 820 185 C1060 95, 1260 140, 1480 65" stroke="#F59E0B" stroke-opacity="0.22"
+        <path d="M-40 390 C240 305, 480 425, 820 270 C1060 160, 1260 210, 1480 115" stroke="#F59E0B" stroke-opacity="0.22"
           stroke-width="1.6" />
-        <path d="M-40 230 C290 165, 560 250, 890 130 C1120 50, 1300 95, 1480 35" stroke="#2BA89A" stroke-opacity="0.24"
+        <path d="M-40 330 C290 245, 560 355, 890 205 C1120 100, 1300 155, 1480 75" stroke="#2BA89A" stroke-opacity="0.24"
           stroke-width="1.2" stroke-dasharray="6 6" />
-        <circle cx="820" cy="185" r="4.5" fill="#F59E0B" fill-opacity="0.55" />
-        <circle cx="540" cy="245" r="3.5" fill="#2BA89A" fill-opacity="0.5" />
+        <circle cx="820" cy="270" r="4.5" fill="#F59E0B" fill-opacity="0.55" />
+        <circle cx="540" cy="340" r="3.5" fill="#2BA89A" fill-opacity="0.5" />
       </svg>
 
-      <div class="container contact-hero__inner">
-        <div>
-          <!-- Breadcrumb -->
-          <nav class="breadcrumb" aria-label="Điều hướng đường dẫn">
-            <a href="index.html">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                <polyline points="9 22 9 12 15 12 15 22" />
-              </svg>
-              <span>Trang chủ</span>
-            </a>
-            <span class="breadcrumb__sep" aria-hidden="true">/</span>
-            <span class="breadcrumb__current" aria-current="page">Liên hệ</span>
-          </nav>
+      <div class="container contact-hero__wrap">
+        <!-- Breadcrumb (Top-aligned identically to Ecosystem & Solutions pages) -->
+        <nav class="breadcrumb" aria-label="Điều hướng đường dẫn">
+          <a href="index.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>
+            <span>Trang chủ</span>
+          </a>
+          <span class="breadcrumb__sep" aria-hidden="true">/</span>
+          <span class="breadcrumb__current" aria-current="page">Liên hệ</span>
+        </nav>
 
-          <h1 class="contact-hero__title" id="contactHeroTitle">LIÊN HỆ CHÚNG TÔI</h1>
-          <p class="contact-hero__desc">
-            Chúng tôi luôn sẵn sàng lắng nghe, kết nối và đồng hành cùng bạn trên hành trình phát triển khoa học, công
-            nghệ và đổi mới sáng tạo.
-          </p>
+        <div class="contact-hero__inner">
+          <div class="contact-hero__copy">
+            <span class="contact-hero__pill">
+              <span class="contact-hero__pill-dot" aria-hidden="true"></span>
+              <span>CASIC CONNECT • KẾT NỐI &amp; HỖ TRỢ 05 CƠ SỞ</span>
+            </span>
 
-          <div class="contact-hero__cta">
-            <a class="btn btn--orange" href="#contact-form">
-              <span>Kết nối với CASIC</span>
-              <svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                aria-hidden="true">
-                <path d="M5 12h14" />
-                <path d="m12 5 7 7-7 7" />
-              </svg>
-            </a>
-            <a class="btn btn--outline" href="#section-locations">Xem bản đồ 5 cơ sở</a>
+            <h1 class="contact-hero__title" id="contactHeroTitle">LIÊN HỆ CHÚNG TÔI</h1>
+            <p class="contact-hero__desc">
+              Chúng tôi luôn sẵn sàng lắng nghe, kết nối và đồng hành cùng cá nhân, tổ chức và doanh nghiệp trên hành
+              trình phát triển khoa học, công nghệ và đổi mới sáng tạo tại TP. Cần Thơ &amp; vùng ĐBSCL.
+            </p>
+
+            <div class="contact-hero__cta">
+              <a class="btn btn--orange" href="#contact-form">
+                <span>Kết nối với CASIC</span>
+                <svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  aria-hidden="true">
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </a>
+              <a class="btn btn--outline" href="#section-locations">Xem bản đồ 5 cơ sở</a>
+            </div>
           </div>
-        </div>
 
-        <!-- Compact Quick Contact Highlight Card -->
-        <aside class="contact-hero__quick" aria-label="Kênh liên hệ trực tiếp">
-          <a class="contact-hero__quick-row" href="tel:02923824031">
-            <span class="contact-hero__quick-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path
-                  d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-              </svg>
-            </span>
-            <div>
-              <strong>02923 824 031</strong>
-              <span>Hotline tiếp nhận thông tin</span>
+          <!-- Quick Contact Highlight Card -->
+          <aside class="contact-hero__quick" aria-label="Kênh liên hệ trực tiếp">
+            <div class="contact-hero__quick-head">
+              <span class="contact-hero__quick-kicker">KÊNH TIẾP NHẬN CHÍNH THỨC</span>
+              <span class="contact-hero__quick-hours">T2 – T6 • 07:30 – 17:00</span>
             </div>
-          </a>
-          <a class="contact-hero__quick-row" href="mailto:casic@cantho.gov.vn">
-            <span class="contact-hero__quick-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect width="20" height="16" x="2" y="4" rx="2" />
-                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-              </svg>
-            </span>
-            <div>
-              <strong>casic@cantho.gov.vn</strong>
-              <span>Email chính thức CASIC</span>
-            </div>
-          </a>
-        </aside>
+            <a class="contact-hero__quick-row" href="tel:02923824031">
+              <span class="contact-hero__quick-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path
+                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+              </span>
+              <div>
+                <strong>02923 824 031</strong>
+                <span>Hotline tiếp nhận thông tin</span>
+              </div>
+            </a>
+            <a class="contact-hero__quick-row" href="mailto:casic@cantho.gov.vn">
+              <span class="contact-hero__quick-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+              </span>
+              <div>
+                <strong>casic@cantho.gov.vn</strong>
+                <span>Email chính thức CASIC</span>
+              </div>
+            </a>
+            <a class="contact-hero__quick-row" href="#section-locations">
+              <span class="contact-hero__quick-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+              </span>
+              <div>
+                <strong>118/3 Trần Phú, Cái Khế, Cần Thơ</strong>
+                <span>Địa chỉ tiếp nhận trực tiếp CASIC</span>
+              </div>
+            </a>
+          </aside>
+        </div>
       </div>
     </section>
 
