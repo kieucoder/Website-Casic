@@ -1,10 +1,11 @@
 /* ============================================================================
-   CASIC.VN — HỆ SINH THÁI CASIC Interactive Controller (js/ecosystem.js)
-   - Reads structured facility records from window.CASIC_ECOSYSTEM_HUBS
-   - Synchronizes Section 2 Infographic, Section 3 Cards, Section 4 Dual-Mode Map
-     + Info Popup, and Section 5 5-Hub Detail Switcher + 4 Content Tabs
-   - Supports URL deep-linking (?co-so=casic-complex | ?hub=1..5)
-   - Accessible Gallery Lightbox & Reduced-Motion Safe Smooth Scrolling
+   CASIC.VN — HỆ SINH THÁI ĐỔI MỚI SÁNG TẠO Interactive Controller (js/ecosystem.js)
+   - Reads structured 05-facility records from window.CASIC_ECOSYSTEM_HUBS
+   - Drives Animated 5-Hub Showcase Slider (autoplay with pause-on-interact,
+     manual Prev/Next, progress track, vertical 5-hub selector & touch swipe)
+   - Syncs live Facility Detail Panel, Live Google Maps Section & Marker Card
+   - Supports URL deep-linking (?co-so=<id> | ?hub=1..5)
+   - Accessible Facility Detail Modal + Real Photo Gallery Lightbox
    ============================================================================ */
 
 (function () {
@@ -14,9 +15,11 @@
   if (!HUBS.length) return;
 
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let activeHubId = HUBS[0].id;
-  let activeDetailTab = 'overview';
-  let activeMapMode = 'google';
+  const AUTOPLAY_MS = 6000;
+
+  let activeIdx = 0;
+  let autoplayTimer = null;
+  let userInteracted = false;
 
   function escapeHtml(str) {
     return String(str || '')
@@ -26,8 +29,16 @@
       .replace(/"/g, '&quot;');
   }
 
-  function getHubById(id) {
-    return HUBS.find(function (h) { return h.id === id; }) || HUBS[0];
+  function getActiveHub() {
+    return HUBS[activeIdx] || HUBS[0];
+  }
+
+  function findHubIndex(idOrNum) {
+    if (!idOrNum) return -1;
+    const raw = String(idOrNum).trim().toLowerCase();
+    return HUBS.findIndex(function (h) {
+      return h.id === raw || String(h.hubNumber) === raw || h.index === raw;
+    });
   }
 
   function smoothScrollTo(selector) {
@@ -43,160 +54,43 @@
   }
 
   /* --------------------------------------------------------------------------
-     1. Render Section 2 Infographic Nodes, Section 3 Cards, Section 4 Map Controls
-        and Section 5 Switcher Bar from Modular Data
+     1. DOM Mount References
      -------------------------------------------------------------------------- */
-  const infographicMount = document.getElementById('ecoInfographicNodes');
-  const facilitiesGrid = document.getElementById('ecoFacilitiesGrid');
+  const showcaseRoot = document.getElementById('ecoHubShowcase');
+  const slidesMount = document.getElementById('ecoShowcaseSlides');
+  const dotsMount = document.getElementById('ecoShowcaseDots');
+  const listMount = document.getElementById('ecoShowcaseList');
+  const stageBadge = document.getElementById('ecoStageBadge');
+  const stageRole = document.getElementById('ecoStageRole');
+  const stageTitle = document.getElementById('ecoStageTitle');
+  const stageAddr = document.getElementById('ecoStageAddr');
+  const showcaseCounter = document.getElementById('ecoShowcaseCounter');
+  const prevBtn = document.getElementById('ecoShowcasePrev');
+  const nextBtn = document.getElementById('ecoShowcaseNext');
+  const stageEl = document.getElementById('ecoShowcaseStage');
+
+  // Active Facility Detail Panel
+  const detailCard = document.getElementById('ecoActiveDetail');
+  const detailIndexPill = document.getElementById('ecoDetailIndexPill');
+  const detailAreaPill = document.getElementById('ecoDetailAreaPill');
+  const detailName = document.getElementById('ecoDetailName');
+  const detailAddr = document.getElementById('ecoDetailAddr');
+  const detailSummary = document.getElementById('ecoDetailSummary');
+  const detailFunctions = document.getElementById('ecoDetailFunctions');
+  const detailActivities = document.getElementById('ecoDetailActivities');
+  const detailLabs = document.getElementById('ecoDetailLabs');
+  const detailNote = document.getElementById('ecoDetailNote');
+  const detailModalBtn = document.getElementById('ecoDetailModalBtn');
+  const detailDirBtn = document.getElementById('ecoDetailDirBtn');
+  const detailBookBtn = document.getElementById('ecoDetailBookBtn');
+
+  // Section 03 — Live Map & Info Card
   const mapListMount = document.getElementById('ecoMapList');
   const mapPinbarMount = document.getElementById('ecoMapPinbar');
-  const schematicPinsMount = document.getElementById('ecoSchematicPins');
-  const switcherMount = document.getElementById('ecoHubSwitcher');
-
-  function renderStaticMounts() {
-    // Section 2: 5 Interactive Infographic Nodes
-    if (infographicMount) {
-      infographicMount.innerHTML = HUBS.map(function (hub) {
-        return (
-          '<button type="button" class="eco-node' + (hub.id === activeHubId ? ' is-active' : '') + '"' +
-          ' data-select-hub="' + hub.id + '" data-jump-target="#section-facility-detail"' +
-          ' aria-label="Xem chi tiết ' + escapeHtml(hub.name) + '">' +
-          '<span class="eco-node__top">' +
-          '<span class="eco-node__num">' + hub.index + '</span>' +
-          '<svg class="eco-node__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">' +
-          '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>' +
-          '</svg>' +
-          '</span>' +
-          '<strong class="eco-node__name">' + escapeHtml(hub.name) + '</strong>' +
-          '<span class="eco-node__role">' + escapeHtml(hub.role) + '</span>' +
-          '<span class="eco-node__area">' + escapeHtml(hub.areaTag) + '</span>' +
-          '</button>'
-        );
-      }).join('');
-    }
-
-    // Section 3: 5 Facility Discovery Cards (Complex Hub featured larger)
-    if (facilitiesGrid) {
-      facilitiesGrid.innerHTML = HUBS.map(function (hub) {
-        const featuredCls = hub.featured ? ' eco-facility-card--featured' : '';
-        const labsPreview =
-          hub.featured && Array.isArray(hub.labs)
-            ? '<div class="eco-facility-card__labs" aria-label="Định hướng phòng thí nghiệm chuyên sâu">' +
-              hub.labs.slice(0, 6).map(function (lab) {
-                return '<span class="eco-lab-chip">' + escapeHtml(lab) + '</span>';
-              }).join('') +
-              '<span class="eco-lab-chip">+4 Lab chuyên sâu</span>' +
-              '</div>'
-            : '';
-
-        return (
-          '<article class="eco-facility-card' + featuredCls + (hub.id === activeHubId ? ' is-selected' : '') + '"' +
-          ' data-card-hub="' + hub.id + '">' +
-          '<div class="eco-facility-card__media">' +
-          '<img src="' + escapeHtml(hub.cardImage) + '" alt="' + escapeHtml(hub.cardImageAlt) + '" loading="lazy">' +
-          '<span class="eco-facility-card__num">' + hub.index + ' • CASIC</span>' +
-          '<span class="eco-facility-card__area">' + escapeHtml(hub.areaTag) + '</span>' +
-          '</div>' +
-          '<div class="eco-facility-card__body">' +
-          '<span class="eco-facility-card__role">' + escapeHtml(hub.role) + '</span>' +
-          '<h3 class="eco-facility-card__title">' + escapeHtml(hub.name) + '</h3>' +
-          '<div class="eco-facility-card__addr">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
-          '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>' +
-          '</svg>' +
-          '<span>' + escapeHtml(hub.address) + '</span>' +
-          '</div>' +
-          '<p class="eco-facility-card__desc">' + escapeHtml(hub.shortDesc) + '</p>' +
-          labsPreview +
-          '<div class="eco-facility-card__foot">' +
-          '<button type="button" class="eco-card-cta" data-select-hub="' + hub.id + '" data-jump-target="#section-facility-detail">' +
-          '<span>Khám phá chi tiết</span>' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">' +
-          '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>' +
-          '</svg>' +
-          '</button>' +
-          '<button type="button" class="eco-card-map-btn" data-select-hub="' + hub.id + '" data-jump-target="#section-map" title="Xem vị trí trên bản đồ">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
-          '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>' +
-          '</svg>' +
-          '<span>Bản đồ</span>' +
-          '</button>' +
-          '</div>' +
-          '</div>' +
-          '</article>'
-        );
-      }).join('');
-    }
-
-    // Section 4 Left List: 5 Map Selectors
-    if (mapListMount) {
-      mapListMount.innerHTML = HUBS.map(function (hub) {
-        const isActive = hub.id === activeHubId;
-        return (
-          '<button type="button" class="eco-map-item' + (isActive ? ' is-active' : '') + '"' +
-          ' data-map-hub="' + hub.id + '" aria-pressed="' + String(isActive) + '">' +
-          '<span class="eco-map-item__pin" aria-hidden="true">' + hub.index + '</span>' +
-          '<span class="eco-map-item__info">' +
-          '<strong class="eco-map-item__name">' + escapeHtml(hub.name) + '</strong>' +
-          '<span class="eco-map-item__addr">' + escapeHtml(hub.address) + '</span>' +
-          '</span>' +
-          '</button>'
-        );
-      }).join('');
-    }
-
-    // Section 4 Quick Marker Pills
-    if (mapPinbarMount) {
-      mapPinbarMount.innerHTML = HUBS.map(function (hub) {
-        return (
-          '<button type="button" class="eco-pin-pill' + (hub.id === activeHubId ? ' is-active' : '') + '"' +
-          ' data-map-hub="' + hub.id + '" title="' + escapeHtml(hub.name + ' — ' + hub.address) + '">' +
-          '<span>' + hub.index + '</span>' +
-          '<span>' + escapeHtml(hub.shortName) + '</span>' +
-          '</button>'
-        );
-      }).join('');
-    }
-
-    // Section 4 Mode 2 Schematic Pins
-    if (schematicPinsMount) {
-      schematicPinsMount.innerHTML = HUBS.map(function (hub) {
-        const pos = hub.map.schematicPos || { x: 50, y: 50 };
-        return (
-          '<button type="button" class="eco-sch-pin' + (hub.id === activeHubId ? ' is-active' : '') + '"' +
-          ' data-map-hub="' + hub.id + '"' +
-          ' style="left:' + pos.x + '%; top:' + pos.y + '%;"' +
-          ' aria-label="Điểm đánh dấu ' + escapeHtml(hub.name + ' — ' + hub.address) + '">' +
-          '<span class="eco-sch-pin__dot">' + hub.index + '</span>' +
-          '<span class="eco-sch-pin__label">' + escapeHtml(hub.shortName) + '</span>' +
-          '</button>'
-        );
-      }).join('');
-    }
-
-    // Section 5 Top Switcher Bar
-    if (switcherMount) {
-      switcherMount.innerHTML = HUBS.map(function (hub) {
-        const isActive = hub.id === activeHubId;
-        return (
-          '<button type="button" class="eco-hub-tab' + (isActive ? ' is-active' : '') + '"' +
-          ' role="tab" aria-selected="' + String(isActive) + '" data-switch-hub="' + hub.id + '">' +
-          '<span class="eco-hub-tab__num">' + hub.index + '</span>' +
-          '<span class="eco-hub-tab__text">' +
-          '<strong>' + escapeHtml(hub.shortName) + '</strong>' +
-          '<span>' + escapeHtml(hub.areaTag) + '</span>' +
-          '</span>' +
-          '</button>'
-        );
-      }).join('');
-    }
-  }
-
-  /* --------------------------------------------------------------------------
-     2. Update Map + Popup (Section 4)
-     -------------------------------------------------------------------------- */
+  const coordStatusEl = document.getElementById('ecoCoordStatus');
   const mapIframe = document.getElementById('ecoMapIframe');
   const mapPopup = document.getElementById('ecoMapPopup');
+  const popupCloseBtn = document.getElementById('ecoPopupClose');
   const popupReopenBtn = document.getElementById('ecoPopupReopen');
   const popupImg = document.getElementById('ecoPopupImg');
   const popupBadge = document.getElementById('ecoPopupBadge');
@@ -205,19 +99,169 @@
   const popupAddr = document.getElementById('ecoPopupAddr');
   const popupDirBtn = document.getElementById('ecoPopupDirBtn');
   const popupDetailBtn = document.getElementById('ecoPopupDetailBtn');
-  const popupCloseBtn = document.getElementById('ecoPopupClose');
+
+  /* --------------------------------------------------------------------------
+     2. Initial Render of 5-Hub Showcase & Map Lists
+     -------------------------------------------------------------------------- */
+  function renderInitialMounts() {
+    if (slidesMount) {
+      slidesMount.innerHTML = HUBS.map(function (hub, idx) {
+        return (
+          '<div class="eco-showcase__slide' + (idx === activeIdx ? ' is-active' : '') + '" data-slide-index="' + idx + '">' +
+          '  <img src="' + escapeHtml(hub.cardImage) + '" alt="' + escapeHtml(hub.cardImageAlt) + '" width="960" height="540" loading="' + (idx === 0 ? 'eager' : 'lazy') + '">' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    if (dotsMount) {
+      dotsMount.innerHTML = HUBS.map(function (hub, idx) {
+        return (
+          '<button type="button" class="eco-progress-seg' + (idx === activeIdx ? ' is-active' : '') + '"' +
+          ' role="tab" aria-selected="' + String(idx === activeIdx) + '"' +
+          ' data-hub-idx="' + idx + '" aria-label="Xem ' + escapeHtml(hub.index + '. ' + hub.name) + '">' +
+          '  <span class="eco-progress-seg__fill"></span>' +
+          '</button>'
+        );
+      }).join('');
+    }
+
+    if (listMount) {
+      listMount.innerHTML = HUBS.map(function (hub, idx) {
+        const isActive = idx === activeIdx;
+        return (
+          '<button type="button" class="eco-hub-selector' + (isActive ? ' is-active' : '') + '"' +
+          ' role="tab" aria-selected="' + String(isActive) + '" data-hub-idx="' + idx + '">' +
+          '  <span class="eco-hub-selector__num">' + hub.index + '</span>' +
+          '  <span class="eco-hub-selector__body">' +
+          '    <strong class="eco-hub-selector__name">' + escapeHtml(hub.name.toUpperCase()) + '</strong>' +
+          '    <span class="eco-hub-selector__addr">' + escapeHtml(hub.address) + '</span>' +
+          '  </span>' +
+          '  <svg class="eco-hub-selector__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">' +
+          '    <path d="m9 18 6-6-6-6"/>' +
+          '  </svg>' +
+          '</button>'
+        );
+      }).join('');
+    }
+
+    if (mapListMount) {
+      mapListMount.innerHTML = HUBS.map(function (hub, idx) {
+        const isActive = idx === activeIdx;
+        return (
+          '<button type="button" class="eco-map-item' + (isActive ? ' is-active' : '') + '"' +
+          ' data-map-idx="' + idx + '" aria-pressed="' + String(isActive) + '">' +
+          '  <span class="eco-map-item__pin" aria-hidden="true">' + hub.index + '</span>' +
+          '  <span class="eco-map-item__info">' +
+          '    <strong class="eco-map-item__name">' + escapeHtml(hub.name) + '</strong>' +
+          '    <span class="eco-map-item__addr">' + escapeHtml(hub.address) + '</span>' +
+          '  </span>' +
+          '</button>'
+        );
+      }).join('');
+    }
+
+    if (mapPinbarMount) {
+      mapPinbarMount.innerHTML = HUBS.map(function (hub, idx) {
+        return (
+          '<button type="button" class="eco-pin-pill' + (idx === activeIdx ? ' is-active' : '') + '"' +
+          ' data-map-idx="' + idx + '" title="' + escapeHtml(hub.name + ' — ' + hub.address) + '">' +
+          '  <span>' + hub.index + '</span>' +
+          '  <span>' + escapeHtml(hub.shortName) + '</span>' +
+          '</button>'
+        );
+      }).join('');
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     3. Sync Active Hub across Showcase, Live Detail Card, and Live Map
+     -------------------------------------------------------------------------- */
+  function restartProgressAnim(seg) {
+    const fill = seg ? seg.querySelector('.eco-progress-seg__fill') : null;
+    if (!fill) return;
+    fill.style.animation = 'none';
+    void fill.offsetWidth;
+    fill.style.animation = '';
+  }
+
+  function updateDetailCard(hub) {
+    if (detailIndexPill) detailIndexPill.textContent = 'CƠ SỞ ' + hub.index + ' / 05';
+    if (detailAreaPill) detailAreaPill.textContent = hub.areaTag;
+    if (detailName) detailName.textContent = hub.index + '. ' + hub.name;
+    if (detailAddr) detailAddr.textContent = hub.address;
+    if (detailSummary) detailSummary.textContent = hub.shortDesc;
+
+    if (detailFunctions) {
+      detailFunctions.innerHTML = (hub.functions || [])
+        .map(function (item) { return '<li>' + escapeHtml(item) + '</li>'; })
+        .join('');
+    }
+
+    if (detailActivities) {
+      detailActivities.innerHTML = (hub.activities || [])
+        .map(function (item) { return '<li>' + escapeHtml(item) + '</li>'; })
+        .join('');
+    }
+
+    if (detailLabs) {
+      if (Array.isArray(hub.labs) && hub.labs.length) {
+        detailLabs.hidden = false;
+        detailLabs.innerHTML =
+          '<div class="eco-labs-box__title">Định hướng mạng lưới 10 Phòng thí nghiệm chuyên sâu</div>' +
+          '<div class="eco-labs-grid">' +
+          hub.labs.map(function (lab) { return '<span>' + escapeHtml(lab) + '</span>'; }).join('') +
+          '</div>';
+      } else {
+        detailLabs.hidden = true;
+        detailLabs.innerHTML = '';
+      }
+    }
+
+    if (detailNote) {
+      if (hub.updateNote) {
+        detailNote.hidden = false;
+        detailNote.innerHTML = '<strong>Ghi chú cập nhật:</strong> ' + escapeHtml(hub.updateNote);
+      } else {
+        detailNote.hidden = true;
+        detailNote.innerHTML = '';
+      }
+    }
+
+    if (detailDirBtn && hub.map) {
+      detailDirBtn.href = hub.map.directionsUrl;
+    }
+
+    if (detailBookBtn) {
+      if (hub.bookingSupported !== false) {
+        detailBookBtn.hidden = false;
+        detailBookBtn.href = 'dat-lich.html?service=room&hub=' + hub.hubNumber;
+      } else {
+        detailBookBtn.hidden = true;
+      }
+    }
+  }
 
   function setPopupVisible(visible) {
     if (mapPopup) mapPopup.classList.toggle('is-open', visible);
     if (popupReopenBtn) popupReopenBtn.hidden = visible;
   }
 
-  function syncMapForHub(hub, openPopup) {
+  function syncMap(hub, openPopup) {
     if (mapIframe && hub.map && hub.map.embedUrl) {
       if (mapIframe.getAttribute('src') !== hub.map.embedUrl) {
         mapIframe.setAttribute('src', hub.map.embedUrl);
       }
       mapIframe.title = 'Bản đồ Google Maps — ' + hub.name + ', ' + hub.address;
+    }
+
+    if (coordStatusEl && hub.map) {
+      const coords = hub.map.coordinates;
+      if (coords && coords.verified && coords.lat !== null && coords.lng !== null) {
+        coordStatusEl.textContent = 'Tọa độ xác thực: ' + coords.lat.toFixed(4) + ', ' + coords.lng.toFixed(4);
+      } else {
+        coordStatusEl.textContent = 'Định vị theo địa chỉ chính thức';
+      }
     }
 
     if (popupImg) {
@@ -228,15 +272,14 @@
     if (popupTitle) popupTitle.textContent = hub.name;
     if (popupRole) popupRole.textContent = hub.role;
     if (popupAddr) popupAddr.textContent = hub.address;
-    if (popupDirBtn) popupDirBtn.href = hub.map.directionsUrl;
-    if (popupDetailBtn) popupDetailBtn.setAttribute('data-active-hub', hub.id);
+    if (popupDirBtn && hub.map) popupDirBtn.href = hub.map.directionsUrl;
 
     if (openPopup !== false) {
       setPopupVisible(true);
     }
 
-    document.querySelectorAll('[data-map-hub]').forEach(function (btn) {
-      const match = btn.getAttribute('data-map-hub') === hub.id;
+    document.querySelectorAll('[data-map-idx]').forEach(function (btn) {
+      const match = parseInt(btn.getAttribute('data-map-idx'), 10) === activeIdx;
       btn.classList.toggle('is-active', match);
       if (btn.hasAttribute('aria-pressed')) {
         btn.setAttribute('aria-pressed', String(match));
@@ -244,205 +287,61 @@
     });
   }
 
-  function setMapMode(mode) {
-    activeMapMode = mode === 'schematic' ? 'schematic' : 'google';
-    const googleView = document.getElementById('ecoGoogleView');
-    const schematicView = document.getElementById('ecoSchematicView');
-    const btnGoogle = document.getElementById('ecoModeGoogle');
-    const btnSchematic = document.getElementById('ecoModeSchematic');
-
-    if (googleView) googleView.hidden = activeMapMode !== 'google';
-    if (schematicView) schematicView.hidden = activeMapMode !== 'schematic';
-    if (btnGoogle) {
-      btnGoogle.classList.toggle('is-active', activeMapMode === 'google');
-      btnGoogle.setAttribute('aria-selected', String(activeMapMode === 'google'));
-    }
-    if (btnSchematic) {
-      btnSchematic.classList.toggle('is-active', activeMapMode === 'schematic');
-      btnSchematic.setAttribute('aria-selected', String(activeMapMode === 'schematic'));
-    }
-  }
-
-  /* --------------------------------------------------------------------------
-     3. Render Section 5 Detail Stage + 4 Content Tabs
-     -------------------------------------------------------------------------- */
-  const detailStage = document.getElementById('ecoDetailStage');
-  const detailImg = document.getElementById('ecoDetailImg');
-  const detailBadge = document.getElementById('ecoDetailBadge');
-  const detailArea = document.getElementById('ecoDetailArea');
-  const detailAddressBox = document.getElementById('ecoDetailAddressBox');
-  const detailPhone = document.getElementById('ecoDetailPhone');
-  const detailEmail = document.getElementById('ecoDetailEmail');
-  const detailContactNote = document.getElementById('ecoDetailContactNote');
-  const detailBookBtn = document.getElementById('ecoDetailBookBtn');
-  const detailRole = document.getElementById('ecoDetailRole');
-  const detailName = document.getElementById('ecoDetailName');
-  const detailAddrLine = document.getElementById('ecoDetailAddrLine');
-  const tabPanel = document.getElementById('ecoTabPanel');
-  const articleLink = document.getElementById('ecoDetailArticleLink');
-  const articleText = document.getElementById('ecoDetailArticleText');
-
-  function renderDetailTabContent(hub, tabKey) {
-    if (!tabPanel) return;
-
-    if (tabKey === 'overview') {
-      const paras = (hub.overview || [])
-        .map(function (p) { return '<p>' + escapeHtml(p) + '</p>'; })
-        .join('');
-      const highlights = (hub.highlights || [])
-        .map(function (item) {
-          return (
-            '<div class="eco-highlight-box">' +
-            '<span>' + escapeHtml(item.label) + '</span>' +
-            '<strong>' + escapeHtml(item.value) + '</strong>' +
-            '</div>'
-          );
-        })
-        .join('');
-
-      tabPanel.innerHTML =
-        '<div class="eco-prose">' +
-        paras +
-        '<div class="eco-highlights-grid">' + highlights + '</div>' +
-        '</div>';
-      return;
-    }
-
-    if (tabKey === 'functions') {
-      const items = (hub.functions || [])
-        .map(function (line) { return '<li>' + escapeHtml(line) + '</li>'; })
-        .join('');
-      tabPanel.innerHTML = '<ul class="eco-bullet-list">' + items + '</ul>';
-      return;
-    }
-
-    if (tabKey === 'activities') {
-      const items = (hub.activities || [])
-        .map(function (line) { return '<li>' + escapeHtml(line) + '</li>'; })
-        .join('');
-      const labsHtml =
-        Array.isArray(hub.labs) && hub.labs.length
-          ? '<div class="eco-labs-box">' +
-            '<div class="eco-labs-box__title">Định hướng mạng lưới 10 Phòng thí nghiệm chuyên sâu</div>' +
-            '<div class="eco-labs-grid">' +
-            hub.labs.map(function (l) { return '<span>' + escapeHtml(l) + '</span>'; }).join('') +
-            '</div></div>'
-          : '';
-      const noteHtml = hub.updateNote
-        ? '<div class="eco-update-note"><strong>Ghi chú cập nhật:</strong> ' + escapeHtml(hub.updateNote) + '</div>'
-        : '';
-
-      tabPanel.innerHTML = '<ul class="eco-bullet-list">' + items + '</ul>' + labsHtml + noteHtml;
-      return;
-    }
-
-    if (tabKey === 'gallery') {
-      const photos = hub.gallery || [];
-      tabPanel.innerHTML =
-        '<div class="eco-gallery-grid">' +
-        photos.map(function (photo, idx) {
-          return (
-            '<button type="button" class="eco-gallery-item" data-lightbox-idx="' + idx + '"' +
-            ' aria-label="Phóng to hình ảnh: ' + escapeHtml(photo.caption) + '">' +
-            '<span class="eco-gallery-item__img">' +
-            '<img src="' + escapeHtml(photo.src) + '" alt="' + escapeHtml(photo.alt) + '" loading="lazy">' +
-            '</span>' +
-            '<span class="eco-gallery-item__cap">' + escapeHtml(photo.caption) + '</span>' +
-            '</button>'
-          );
-        }).join('') +
-        '</div>';
-    }
-  }
-
-  function applyDetailForHub(hub, resetTab) {
-    if (resetTab) activeDetailTab = 'overview';
-
-    if (detailImg) {
-      detailImg.src = hub.cardImage;
-      detailImg.alt = hub.cardImageAlt;
-    }
-    if (detailBadge) detailBadge.textContent = 'CƠ SỞ ' + hub.index + ' / 05';
-    if (detailArea) detailArea.textContent = hub.areaTag;
-    if (detailAddressBox) detailAddressBox.textContent = hub.address;
-    if (detailPhone && hub.contact) {
-      detailPhone.textContent = hub.contact.phone;
-      detailPhone.href = hub.contact.phoneHref;
-    }
-    if (detailEmail && hub.contact) {
-      detailEmail.textContent = hub.contact.email;
-      detailEmail.href = 'mailto:' + hub.contact.email;
-    }
-    if (detailContactNote && hub.contact) {
-      detailContactNote.textContent = hub.contact.note || '';
-    }
-    if (detailBookBtn) {
-      detailBookBtn.href = 'contact.html?hub=' + hub.hubNumber + '#contact-form';
-    }
-    if (detailRole) detailRole.textContent = hub.role;
-    if (detailName) detailName.textContent = hub.name;
-    if (detailAddrLine) detailAddrLine.textContent = hub.address;
-
-    if (articleLink) {
-      if (hub.articleUrl) {
-        articleLink.hidden = false;
-        articleLink.href = hub.articleUrl;
-        if (articleText) articleText.textContent = hub.articleLabel || 'Xem bài viết liên quan';
-      } else {
-        articleLink.hidden = true;
-      }
-    }
-
-    document.querySelectorAll('[data-detail-tab]').forEach(function (btn) {
-      const match = btn.getAttribute('data-detail-tab') === activeDetailTab;
-      btn.classList.toggle('is-active', match);
-      btn.setAttribute('aria-selected', String(match));
-    });
-
-    renderDetailTabContent(hub, activeDetailTab);
-  }
-
-  /* --------------------------------------------------------------------------
-     4. Unified Hub State Synchronizer across ALL Sections
-     -------------------------------------------------------------------------- */
-  function selectHub(hubId, options) {
+  function selectHubByIndex(nextIdx, options) {
     const opts = options || {};
-    const hub = getHubById(hubId);
-    const changed = hub.id !== activeHubId;
-    activeHubId = hub.id;
+    const normalized = ((nextIdx % HUBS.length) + HUBS.length) % HUBS.length;
+    const changed = normalized !== activeIdx;
+    activeIdx = normalized;
+    const hub = getActiveHub();
 
-    // Sync Section 2 Infographic nodes
-    document.querySelectorAll('.eco-node[data-select-hub]').forEach(function (node) {
-      node.classList.toggle('is-active', node.getAttribute('data-select-hub') === hub.id);
-    });
-
-    // Sync Section 3 Facility cards
-    document.querySelectorAll('.eco-facility-card[data-card-hub]').forEach(function (card) {
-      card.classList.toggle('is-selected', card.getAttribute('data-card-hub') === hub.id);
-    });
-
-    // Sync Section 5 Switcher tabs
-    document.querySelectorAll('.eco-hub-tab[data-switch-hub]').forEach(function (tab) {
-      const match = tab.getAttribute('data-switch-hub') === hub.id;
-      tab.classList.toggle('is-active', match);
-      tab.setAttribute('aria-selected', String(match));
-    });
-
-    // Sync Section 4 Map & Popup
-    syncMapForHub(hub, opts.openPopup !== false);
-
-    // Sync Section 5 Detail with gentle fade
-    if (changed && detailStage && !reducedMotion) {
-      detailStage.classList.add('is-switching');
-      setTimeout(function () {
-        applyDetailForHub(hub, opts.resetTab !== false);
-        requestAnimationFrame(function () {
-          detailStage.classList.remove('is-switching');
-        });
-      }, 120);
-    } else {
-      applyDetailForHub(hub, opts.resetTab === true);
+    // 1. Slides crossfade
+    if (slidesMount) {
+      slidesMount.querySelectorAll('.eco-showcase__slide').forEach(function (slide, idx) {
+        slide.classList.toggle('is-active', idx === activeIdx);
+      });
     }
+
+    // 2. Stage overlay labels
+    if (stageBadge) stageBadge.textContent = hub.index + ' / 05 • ' + hub.areaTag.split('•')[0].trim();
+    if (stageRole) stageRole.textContent = hub.role;
+    if (stageTitle) stageTitle.textContent = hub.index + '. ' + hub.name;
+    if (stageAddr) stageAddr.textContent = hub.address;
+    if (showcaseCounter) showcaseCounter.textContent = 'Cơ sở ' + hub.index + ' / 05';
+
+    // 3. Progress bars
+    if (dotsMount) {
+      dotsMount.querySelectorAll('.eco-progress-seg').forEach(function (seg, idx) {
+        const isActive = idx === activeIdx;
+        seg.classList.toggle('is-active', isActive);
+        seg.setAttribute('aria-selected', String(isActive));
+        if (isActive) restartProgressAnim(seg);
+      });
+    }
+
+    // 4. Right 5-hub selector list
+    if (listMount) {
+      listMount.querySelectorAll('.eco-hub-selector').forEach(function (btn, idx) {
+        const isActive = idx === activeIdx;
+        btn.classList.toggle('is-active', isActive);
+        btn.setAttribute('aria-selected', String(isActive));
+      });
+    }
+
+    // 5. Live Detail Card
+    if (changed && detailCard && !reducedMotion) {
+      detailCard.classList.add('is-switching');
+      setTimeout(function () {
+        updateDetailCard(hub);
+        requestAnimationFrame(function () {
+          detailCard.classList.remove('is-switching');
+        });
+      }, 110);
+    } else {
+      updateDetailCard(hub);
+    }
+
+    // 6. Map sync
+    syncMap(hub, opts.openPopup !== false);
 
     if (opts.scrollTo) {
       smoothScrollTo(opts.scrollTo);
@@ -450,7 +349,32 @@
   }
 
   /* --------------------------------------------------------------------------
-     5. Headquarters Info Popup Modal & Lightbox Modal
+     4. Autoplay Controller (Pauses cleanly on any user interaction / touch / hover)
+     -------------------------------------------------------------------------- */
+  function stopAutoplay() {
+    if (autoplayTimer) {
+      clearInterval(autoplayTimer);
+      autoplayTimer = null;
+    }
+    if (showcaseRoot) showcaseRoot.classList.add('is-paused');
+  }
+
+  function startAutoplay() {
+    if (reducedMotion || userInteracted || autoplayTimer) return;
+    if (showcaseRoot) showcaseRoot.classList.remove('is-paused');
+    autoplayTimer = setInterval(function () {
+      if (document.hidden) return;
+      selectHubByIndex(activeIdx + 1, { openPopup: false });
+    }, AUTOPLAY_MS);
+  }
+
+  function pauseForUserInteraction() {
+    userInteracted = true;
+    stopAutoplay();
+  }
+
+  /* --------------------------------------------------------------------------
+     5. Facility Full Detail Modal & Real Photo Lightbox
      -------------------------------------------------------------------------- */
   const hubModal = document.getElementById('ecoHubModal');
   const hubModalDialog = hubModal ? hubModal.querySelector('.eco-hub-modal__dialog') : null;
@@ -459,7 +383,7 @@
   const hubModalArea = document.getElementById('ecoHubModalArea');
   const hubModalRole = document.getElementById('ecoHubModalRole');
   const hubModalTitle = document.getElementById('ecoHubModalTitle');
-  const hubModalDesc = document.getElementById('ecoHubModalDesc');
+  const hubModalOverview = document.getElementById('ecoHubModalOverview');
   const hubModalAddress = document.getElementById('ecoHubModalAddress');
   const hubModalPhone = document.getElementById('ecoHubModalPhone');
   const hubModalEmail = document.getElementById('ecoHubModalEmail');
@@ -467,16 +391,20 @@
   const hubModalHighlights = document.getElementById('ecoHubModalHighlights');
   const hubModalFunctions = document.getElementById('ecoHubModalFunctions');
   const hubModalLabsWrap = document.getElementById('ecoHubModalLabsWrap');
+  const hubModalGalleryWrap = document.getElementById('ecoHubModalGalleryWrap');
+  const hubModalGallery = document.getElementById('ecoHubModalGallery');
   const hubModalBookBtn = document.getElementById('ecoHubModalBookBtn');
   const hubModalDirBtn = document.getElementById('ecoHubModalDirBtn');
-  const hubModalJumpBtn = document.getElementById('ecoHubModalJumpBtn');
-  let lastHubModalTrigger = null;
+  const hubModalArticleLink = document.getElementById('ecoHubModalArticleLink');
+  const hubModalArticleText = document.getElementById('ecoHubModalArticleText');
+  let lastModalTrigger = null;
 
-  function openHubModal(hubId, triggerEl) {
-    const hub = getHubById(hubId || activeHubId);
+  function openHubModal(triggerEl) {
+    const hub = getActiveHub();
     if (!hubModal || !hub) return;
 
-    lastHubModalTrigger = triggerEl || document.activeElement;
+    pauseForUserInteraction();
+    lastModalTrigger = triggerEl || document.activeElement;
 
     if (hubModalImg) {
       hubModalImg.src = hub.cardImage;
@@ -486,7 +414,13 @@
     if (hubModalArea) hubModalArea.textContent = hub.areaTag;
     if (hubModalRole) hubModalRole.textContent = hub.role;
     if (hubModalTitle) hubModalTitle.textContent = hub.name;
-    if (hubModalDesc) hubModalDesc.textContent = (hub.overview && hub.overview[0]) || hub.shortDesc || '';
+
+    if (hubModalOverview) {
+      hubModalOverview.innerHTML = (hub.overview || [hub.shortDesc])
+        .map(function (p) { return '<p>' + escapeHtml(p) + '</p>'; })
+        .join('');
+    }
+
     if (hubModalAddress) hubModalAddress.textContent = hub.address;
     if (hubModalPhone && hub.contact) {
       hubModalPhone.textContent = hub.contact.phone;
@@ -496,28 +430,29 @@
       hubModalEmail.textContent = hub.contact.email;
       hubModalEmail.href = 'mailto:' + hub.contact.email;
     }
-    if (hubModalNote) {
-      hubModalNote.textContent = (hub.contact && hub.contact.note) || '';
+    if (hubModalNote && hub.contact) {
+      hubModalNote.textContent = hub.contact.note || '';
     }
+
     if (hubModalHighlights) {
       hubModalHighlights.innerHTML = (hub.highlights || [])
         .map(function (item) {
           return (
             '<div class="eco-highlight-box">' +
-            '<span>' + escapeHtml(item.label) + '</span>' +
-            '<strong>' + escapeHtml(item.value) + '</strong>' +
+            '  <span>' + escapeHtml(item.label) + '</span>' +
+            '  <strong>' + escapeHtml(item.value) + '</strong>' +
             '</div>'
           );
         })
         .join('');
     }
+
     if (hubModalFunctions) {
       hubModalFunctions.innerHTML = (hub.functions || [])
-        .map(function (line) {
-          return '<li>' + escapeHtml(line) + '</li>';
-        })
+        .map(function (line) { return '<li>' + escapeHtml(line) + '</li>'; })
         .join('');
     }
+
     if (hubModalLabsWrap) {
       if (Array.isArray(hub.labs) && hub.labs.length) {
         hubModalLabsWrap.hidden = false;
@@ -532,11 +467,41 @@
         hubModalLabsWrap.innerHTML = '';
       }
     }
+
+    if (hubModalGalleryWrap && hubModalGallery) {
+      const photos = hub.gallery || [];
+      if (photos.length) {
+        hubModalGalleryWrap.hidden = false;
+        hubModalGallery.innerHTML = photos
+          .map(function (photo, idx) {
+            return (
+              '<button type="button" class="eco-gallery-item" data-lightbox-idx="' + idx + '" aria-label="Phóng to ảnh: ' + escapeHtml(photo.caption) + '">' +
+              '  <span class="eco-gallery-item__img"><img src="' + escapeHtml(photo.src) + '" alt="' + escapeHtml(photo.alt) + '" loading="lazy"></span>' +
+              '  <span class="eco-gallery-item__cap">' + escapeHtml(photo.caption) + '</span>' +
+              '</button>'
+            );
+          })
+          .join('');
+      } else {
+        hubModalGalleryWrap.hidden = true;
+        hubModalGallery.innerHTML = '';
+      }
+    }
+
     if (hubModalBookBtn) {
-      hubModalBookBtn.href = 'contact.html?hub=' + hub.hubNumber + '#contact-form';
+      hubModalBookBtn.href = 'dat-lich.html?service=room&hub=' + hub.hubNumber;
     }
     if (hubModalDirBtn && hub.map) {
       hubModalDirBtn.href = hub.map.directionsUrl;
+    }
+    if (hubModalArticleLink) {
+      if (hub.articleUrl) {
+        hubModalArticleLink.hidden = false;
+        hubModalArticleLink.href = hub.articleUrl;
+        if (hubModalArticleText) hubModalArticleText.textContent = hub.articleLabel || 'Xem bài viết liên quan';
+      } else {
+        hubModalArticleLink.hidden = true;
+      }
     }
 
     hubModal.classList.add('is-open');
@@ -547,17 +512,17 @@
       hubModalDialog.scrollTop = 0;
       setTimeout(function () {
         hubModalDialog.focus({ preventScroll: true });
-      }, 40);
+      }, 30);
     }
   }
 
-  function closeHubModal(restoreFocus) {
+  function closeHubModal() {
     if (!hubModal || !hubModal.classList.contains('is-open')) return;
     hubModal.classList.remove('is-open');
     hubModal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
-    if (restoreFocus !== false && lastHubModalTrigger && typeof lastHubModalTrigger.focus === 'function') {
-      lastHubModalTrigger.focus();
+    if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') {
+      lastModalTrigger.focus();
     }
   }
 
@@ -577,9 +542,8 @@
     if (lightboxCap) lightboxCap.textContent = photo.caption;
     lightbox.classList.add('is-open');
     lightbox.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
     if (lightboxDialog) {
-      setTimeout(function () { lightboxDialog.focus({ preventScroll: true }); }, 40);
+      setTimeout(function () { lightboxDialog.focus({ preventScroll: true }); }, 30);
     }
   }
 
@@ -587,84 +551,108 @@
     if (!lightbox || !lightbox.classList.contains('is-open')) return;
     lightbox.classList.remove('is-open');
     lightbox.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
     if (lastLightboxTrigger && typeof lastLightboxTrigger.focus === 'function') {
       lastLightboxTrigger.focus();
     }
   }
 
   /* --------------------------------------------------------------------------
-     6. Event Delegation & Keyboard Support
+     6. Event Bindings (Click, Touch Swipe, Keyboard, Scroll Reveal)
      -------------------------------------------------------------------------- */
+  if (prevBtn) {
+    prevBtn.addEventListener('click', function () {
+      pauseForUserInteraction();
+      selectHubByIndex(activeIdx - 1);
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function () {
+      pauseForUserInteraction();
+      selectHubByIndex(activeIdx + 1);
+    });
+  }
+
+  if (showcaseRoot) {
+    showcaseRoot.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-hub-idx]');
+      if (!btn) return;
+      pauseForUserInteraction();
+      const idx = parseInt(btn.getAttribute('data-hub-idx'), 10);
+      if (!Number.isNaN(idx)) selectHubByIndex(idx);
+    });
+
+    showcaseRoot.addEventListener('mouseenter', function () {
+      if (!userInteracted) stopAutoplay();
+    });
+
+    showcaseRoot.addEventListener('mouseleave', function () {
+      if (!userInteracted) startAutoplay();
+    });
+  }
+
+  // Mobile Touch Swipe Support on Showcase Stage
+  if (stageEl) {
+    let touchStartX = 0;
+    let touchStartY = 0;
+    stageEl.addEventListener('touchstart', function (e) {
+      if (!e.touches || !e.touches.length) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    stageEl.addEventListener('touchend', function (e) {
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        pauseForUserInteraction();
+        selectHubByIndex(dx < 0 ? activeIdx + 1 : activeIdx - 1);
+      }
+    }, { passive: true });
+  }
+
+  // Section 03 Map Selectors & Quick Marker Pills
   document.addEventListener('click', function (e) {
-    // Infographic node / Section 3 Card CTAs
-    const selectTrigger = e.target.closest('[data-select-hub]');
-    if (selectTrigger) {
-      e.preventDefault();
-      const id = selectTrigger.getAttribute('data-select-hub');
-      const jump = selectTrigger.getAttribute('data-jump-target');
-      selectHub(id, { scrollTo: jump, resetTab: true, openPopup: true });
+    const mapBtn = e.target.closest('[data-map-idx]');
+    if (mapBtn) {
+      pauseForUserInteraction();
+      const idx = parseInt(mapBtn.getAttribute('data-map-idx'), 10);
+      if (!Number.isNaN(idx)) selectHubByIndex(idx, { openPopup: true });
       return;
     }
 
-    // Section 4 Map selectors, Quick Pins, Schematic Pins
-    const mapTrigger = e.target.closest('[data-map-hub]');
-    if (mapTrigger) {
-      e.preventDefault();
-      selectHub(mapTrigger.getAttribute('data-map-hub'), { resetTab: false, openPopup: true });
-      return;
-    }
-
-    // Section 4 Map Mode toggle
-    const modeTrigger = e.target.closest('[data-map-mode]');
-    if (modeTrigger) {
-      e.preventDefault();
-      setMapMode(modeTrigger.getAttribute('data-map-mode'));
-      return;
-    }
-
-    // Section 5 Switcher tabs
-    const switchTab = e.target.closest('[data-switch-hub]');
-    if (switchTab) {
-      e.preventDefault();
-      selectHub(switchTab.getAttribute('data-switch-hub'), { resetTab: true, openPopup: true });
-      return;
-    }
-
-    // Section 5 Content tabs (Overview / Functions / Activities / Gallery)
-    const dtab = e.target.closest('[data-detail-tab]');
-    if (dtab) {
-      e.preventDefault();
-      activeDetailTab = dtab.getAttribute('data-detail-tab');
-      applyDetailForHub(getHubById(activeHubId), false);
-      return;
-    }
-
-    // Gallery photo click -> Lightbox
     const galleryBtn = e.target.closest('[data-lightbox-idx]');
     if (galleryBtn) {
-      e.preventDefault();
       const idx = parseInt(galleryBtn.getAttribute('data-lightbox-idx'), 10);
-      const hub = getHubById(activeHubId);
+      const hub = getActiveHub();
       if (hub.gallery && hub.gallery[idx]) {
         openLightbox(hub.gallery[idx], galleryBtn);
       }
       return;
     }
 
-    // Headquarters Modal close
     if (e.target.closest('[data-close-hub-modal]')) {
-      e.preventDefault();
       closeHubModal();
       return;
     }
 
-    // Lightbox close
     if (e.target.closest('[data-close-lightbox]')) {
-      e.preventDefault();
       closeLightbox();
     }
   });
+
+  if (detailModalBtn) {
+    detailModalBtn.addEventListener('click', function () {
+      openHubModal(detailModalBtn);
+    });
+  }
+
+  if (popupDetailBtn) {
+    popupDetailBtn.addEventListener('click', function () {
+      openHubModal(popupDetailBtn);
+    });
+  }
 
   if (popupCloseBtn) {
     popupCloseBtn.addEventListener('click', function () {
@@ -678,37 +666,7 @@
     });
   }
 
-  if (popupDetailBtn) {
-    popupDetailBtn.addEventListener('click', function () {
-      openHubModal(activeHubId, popupDetailBtn);
-    });
-  }
-
-  if (hubModalJumpBtn) {
-    hubModalJumpBtn.addEventListener('click', function () {
-      closeHubModal(false);
-      selectHub(activeHubId, { scrollTo: '#section-facility-detail', resetTab: true });
-    });
-  }
-
-  const prevHubBtn = document.getElementById('ecoPrevHubBtn');
-  const nextHubBtn = document.getElementById('ecoNextHubBtn');
-  if (prevHubBtn) {
-    prevHubBtn.addEventListener('click', function () {
-      const idx = HUBS.findIndex(function (h) { return h.id === activeHubId; });
-      const prev = HUBS[(idx - 1 + HUBS.length) % HUBS.length];
-      selectHub(prev.id, { resetTab: true });
-    });
-  }
-  if (nextHubBtn) {
-    nextHubBtn.addEventListener('click', function () {
-      const idx = HUBS.findIndex(function (h) { return h.id === activeHubId; });
-      const next = HUBS[(idx + 1) % HUBS.length];
-      selectHub(next.id, { resetTab: true });
-    });
-  }
-
-  // Smooth anchor scroll for Hero CTAs and Detail Map button
+  // Smooth anchor scrolling within page
   document.querySelectorAll('.eco-page a[href^="#"]').forEach(function (link) {
     link.addEventListener('click', function (e) {
       const href = link.getAttribute('href');
@@ -720,7 +678,7 @@
     });
   });
 
-  // Keyboard Escape for Headquarters Modal & Lightbox + Arrow navigation on 5-Hub Switcher
+  // Keyboard Escape for Modals
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       if (lightbox && lightbox.classList.contains('is-open')) {
@@ -731,208 +689,38 @@
     }
   });
 
-  if (switcherMount) {
-    switcherMount.addEventListener('keydown', function (e) {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const tabs = Array.from(switcherMount.querySelectorAll('.eco-hub-tab'));
-      const curIdx = tabs.indexOf(document.activeElement);
-      if (curIdx < 0) return;
-      e.preventDefault();
-      const nextIdx = e.key === 'ArrowRight' ? (curIdx + 1) % tabs.length : (curIdx - 1 + tabs.length) % tabs.length;
-      tabs[nextIdx].focus();
-      selectHub(tabs[nextIdx].getAttribute('data-switch-hub'), { resetTab: true });
-    });
+  // Scroll Reveal Observer
+  function initScrollReveal() {
+    const els = document.querySelectorAll('.eco-page .reveal');
+    if (!els.length) return;
+    if (!('IntersectionObserver' in window) || reducedMotion) {
+      els.forEach(function (el) { el.classList.add('is-visible'); });
+      return;
+    }
+    const observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -24px 0px' }
+    );
+    els.forEach(function (el) { observer.observe(el); });
   }
 
-  /* --------------------------------------------------------------------------
-     6B. Hero Banner Animated 5-Facility Slideshow (Auto-Advance + Live Inset Sync)
-     -------------------------------------------------------------------------- */
-  function initHeroSlideshow() {
-    const slider = document.getElementById('ecoHeroSlider');
-    if (!slider) return;
-    const slides = Array.from(slider.querySelectorAll('.eco-hero__slide'));
-    if (slides.length < 2) return;
-
-    const segs = Array.from(slider.querySelectorAll('.eco-hero__seg'));
-    const prevBtn = document.getElementById('ecoHeroPrev');
-    const nextBtn = document.getElementById('ecoHeroNext');
-    const nextThumbBtn = document.getElementById('ecoHeroNextThumbBtn');
-    const nextThumbImg = document.getElementById('ecoHeroNextThumb');
-    const tagText = document.getElementById('ecoHeroTagText');
-    const insetJump = document.getElementById('ecoHeroInsetJump');
-    const insetKicker = document.getElementById('ecoHeroInsetKicker');
-    const insetTitle = document.getElementById('ecoHeroInsetTitle');
-    const insetSub = document.getElementById('ecoHeroInsetSub');
-
-    const INTERVAL_MS = 4200;
-    let curIdx = 0;
-    let timerId = null;
-    let isPaused = false;
-
-    function restartAnim(el) {
-      if (!el) return;
-      el.style.animation = 'none';
-      void el.offsetWidth;
-      el.style.animation = '';
-    }
-
-    function goToSlide(nextIndex) {
-      const targetIdx = (nextIndex + slides.length) % slides.length;
-      const prevIdx = curIdx;
-      curIdx = targetIdx;
-
-      slides.forEach(function (slide, idx) {
-        slide.classList.remove('is-leaving');
-        if (idx === prevIdx && prevIdx !== targetIdx) {
-          slide.classList.add('is-leaving');
-          slide.classList.remove('is-active');
-        } else if (idx === targetIdx) {
-          slide.classList.add('is-active');
-          restartAnim(slide.querySelector('img'));
-        } else {
-          slide.classList.remove('is-active');
-        }
-      });
-
-      segs.forEach(function (seg, idx) {
-        seg.classList.remove('is-done', 'is-active');
-        seg.setAttribute('aria-selected', idx === targetIdx ? 'true' : 'false');
-        const fill = seg.querySelector('.eco-hero__seg-fill');
-        if (fill) {
-          fill.style.animation = 'none';
-          void fill.offsetWidth;
-          fill.style.animation = '';
-        }
-        if (idx < targetIdx) seg.classList.add('is-done');
-        if (idx === targetIdx) seg.classList.add('is-active');
-      });
-
-      const activeSlide = slides[targetIdx];
-      const upcomingSlide = slides[(targetIdx + 1) % slides.length];
-      const numLabel = String(targetIdx + 1).padStart(2, '0') + '/' + String(slides.length).padStart(2, '0');
-
-      if (tagText) tagText.textContent = activeSlide.getAttribute('data-badge') || '';
-      if (insetKicker) insetKicker.textContent = numLabel + ' • HẠ TẦNG ĐỒNG BỘ';
-      if (insetTitle) insetTitle.textContent = activeSlide.getAttribute('data-name') || '';
-      if (insetSub) insetSub.textContent = activeSlide.getAttribute('data-sub') || '';
-      if (insetJump) insetJump.setAttribute('data-hub-jump', activeSlide.getAttribute('data-hub-id') || 'casic-hub');
-
-      if (nextThumbImg && upcomingSlide) {
-        const upcomingThumb = upcomingSlide.getAttribute('data-thumb');
-        const upcomingName = upcomingSlide.getAttribute('data-name') || 'cơ sở tiếp theo';
-        if (upcomingThumb) nextThumbImg.src = upcomingThumb;
-        nextThumbImg.alt = 'Ảnh xem trước ' + upcomingName;
-        if (nextThumbBtn) {
-          nextThumbBtn.title = 'Tiếp theo: ' + upcomingName;
-        }
-      }
-    }
-
-    function stopAuto() {
-      if (timerId) {
-        window.clearInterval(timerId);
-        timerId = null;
-      }
-    }
-
-    function startAuto() {
-      stopAuto();
-      if (reducedMotion || isPaused || document.hidden) return;
-      timerId = window.setInterval(function () {
-        goToSlide(curIdx + 1);
-      }, INTERVAL_MS);
-    }
-
-    if (prevBtn) {
-      prevBtn.addEventListener('click', function () {
-        goToSlide(curIdx - 1);
-        startAuto();
-      });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener('click', function () {
-        goToSlide(curIdx + 1);
-        startAuto();
-      });
-    }
-    if (nextThumbBtn) {
-      nextThumbBtn.addEventListener('click', function () {
-        goToSlide(curIdx + 1);
-        startAuto();
-      });
-    }
-    segs.forEach(function (seg) {
-      seg.addEventListener('click', function () {
-        const idx = parseInt(seg.getAttribute('data-slide-idx') || '0', 10);
-        if (!Number.isNaN(idx)) {
-          goToSlide(idx);
-          startAuto();
-        }
-      });
-    });
-
-    if (insetJump) {
-      insetJump.addEventListener('click', function () {
-        const hubId = insetJump.getAttribute('data-hub-jump');
-        if (hubId) {
-          selectHub(hubId, { scrollTo: '#section-facility-detail', resetTab: true });
-        }
-      });
-    }
-
-    slider.addEventListener('mouseenter', function () {
-      isPaused = true;
-      slider.classList.add('is-paused');
-      stopAuto();
-    });
-    slider.addEventListener('mouseleave', function () {
-      isPaused = false;
-      slider.classList.remove('is-paused');
-      startAuto();
-    });
-    slider.addEventListener('focusin', function () {
-      isPaused = true;
-      slider.classList.add('is-paused');
-      stopAuto();
-    });
-    slider.addEventListener('focusout', function (e) {
-      if (!slider.contains(e.relatedTarget)) {
-        isPaused = false;
-        slider.classList.remove('is-paused');
-        startAuto();
-      }
-    });
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) {
-        stopAuto();
-      } else {
-        startAuto();
-      }
-    });
-
-    goToSlide(0);
-    startAuto();
+  // Deep-link support (?co-so=casic-complex | ?hub=1..5)
+  const params = new URLSearchParams(window.location.search || '');
+  const requestedHub = params.get('co-so') || params.get('hub');
+  const requestedIdx = findHubIndex(requestedHub);
+  if (requestedIdx >= 0) {
+    activeIdx = requestedIdx;
   }
 
-  /* --------------------------------------------------------------------------
-     7. Initial Mount + Deep-Link Support (?co-so=casic-complex or ?hub=1..5)
-     -------------------------------------------------------------------------- */
-  const params = new URLSearchParams(window.location.search);
-  const reqSlug = params.get('co-so');
-  const reqNum = parseInt(params.get('hub'), 10);
-  if (reqSlug && HUBS.some(function (h) { return h.id === reqSlug; })) {
-    activeHubId = reqSlug;
-  } else if (!Number.isNaN(reqNum) && reqNum >= 1 && reqNum <= HUBS.length) {
-    activeHubId = HUBS[reqNum - 1].id;
-  }
-
-  renderStaticMounts();
-  selectHub(activeHubId, { resetTab: true, openPopup: true });
-  initHeroSlideshow();
-
-  if (reqSlug || (!Number.isNaN(reqNum) && reqNum >= 1 && reqNum <= HUBS.length)) {
-    setTimeout(function () {
-      smoothScrollTo('#section-facility-detail');
-    }, 280);
-  }
+  renderInitialMounts();
+  selectHubByIndex(activeIdx, { openPopup: true });
+  initScrollReveal();
+  startAutoplay();
 })();

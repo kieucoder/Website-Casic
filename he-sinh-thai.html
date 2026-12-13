@@ -4,14 +4,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hệ sinh thái CASIC — 5 Cơ sở, Một Hệ sinh thái Kết nối | CASIC.VN</title>
+  <title>Về CASIC — 05 Không gian &amp; Mạng lưới Đối tác | CASIC.VN</title>
   <meta name="description"
-    content="CASIC Ecosystem – 5 cơ sở, một hệ sinh thái kết nối tri thức, công nghệ và đổi mới sáng tạo tại TP. Cần Thơ: CASIC Hub, CASIC Co-working Space, CASIC Services Hub, CASIC Local Hub và CASIC Complex Hub.">
-  <meta property="og:title" content="Hệ sinh thái CASIC — 5 Cơ sở, Một Hệ sinh thái Kết nối">
+    content="Hệ sinh thái Đổi mới sáng tạo CASIC: kết nối 05 cơ sở không gian hoạt động cùng mạng lưới đối tác cơ quan quản lý, viện nghiên cứu, trường đại học, doanh nghiệp, chuyên gia và startup tại TP. Cần Thơ & vùng ĐBSCL.">
+  <meta property="og:title" content="Hệ sinh thái Đổi mới sáng tạo CASIC — TP. Cần Thơ">
   <meta property="og:description"
-    content="Khám phá hệ thống 05 cơ sở trực thuộc Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC) cùng bản đồ vị trí và thông tin chi tiết từng không gian.">
+    content="Kết nối nguồn lực – Lan tỏa tri thức – Kiến tạo tương lai. Khám phá 05 không gian hoạt động và mạng lưới đối tác đổi mới sáng tạo CASIC.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="vi_VN">
+  <meta property="og:image" content="image/hubs/05-casic-complex.png">
   <link rel="icon" type="image/png" href="image/V2 Logo CASIC Final - Den Than.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,584 +21,350 @@
     href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
     rel="stylesheet">
 
+  <!-- Shared Design System + Ecosystem & Partner Gallery Styles -->
   <link rel="stylesheet" href="css/design-tokens.css">
-  <link rel="stylesheet" href="css/components.css?v=20261125h">
-  <link rel="stylesheet" href="css/ecosystem.css?v=20261130a">
+  <link rel="stylesheet" href="css/components.css?v=20261203f">
+  <link rel="stylesheet" href="css/ecosystem-partners.css?v=20261202b">
+  <link rel="stylesheet" href="css/ecosystem.css?v=20261202e">
 </head>
 
 <body id="top" data-page="ecosystem">
   <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
 
-  <!-- Shared Header Component (Hydrated by js/components.js?v=20261127a) -->
+  <!-- Shared Header Component (Hydrated by js/components.js?v=20261203f) -->
   <div id="header-placeholder"></div>
 
   <main id="main-content" class="eco-page">
 
     <!-- ======================================================================
-         SECTION 1 — COMPACT HERO BANNER (Strictly Smaller Than Homepage Hero)
-         Concept: CASIC ECOSYSTEM – 5 CƠ SỞ, MỘT HỆ SINH THÁI KẾT NỐI
+         SECTION 01 — HERO: HỆ SINH THÁI ĐỔI MỚI SÁNG TẠO CASIC
+         Compact full-bleed architectural banner with warm navy overlay
          ====================================================================== -->
-    <section class="eco-hero" id="section-hero" aria-labelledby="ecoHeroHeading">
-      <svg class="eco-hero__decor" viewBox="0 0 1440 520" fill="none" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M-40 430 C 260 365, 580 470, 940 375 C 1180 310, 1340 345, 1490 295" stroke="#F2A938"
-          stroke-opacity="0.24" stroke-width="1.35" />
-        <path d="M-40 475 C 310 420, 640 505, 1000 425 C 1225 375, 1365 405, 1490 365" stroke="#333B50"
-          stroke-opacity="0.065" stroke-width="1" stroke-dasharray="5 7" />
-        <circle cx="1325" cy="96" r="126" stroke="#F2A938" stroke-opacity="0.14" stroke-width="1.2" />
-        <circle cx="1325" cy="96" r="78" stroke="#E8E2D8" stroke-opacity="0.75" stroke-width="1"
-          stroke-dasharray="4 6" />
-      </svg>
-
-      <div class="container eco-hero__container">
-        <!-- Breadcrumb -->
-        <nav class="eco-crumb" aria-label="Điều hướng đường dẫn">
-          <ol class="eco-crumb__list">
-            <li>
-              <a href="index.html">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                  <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                  <polyline points="9 22 9 12 15 12 15 22" />
-                </svg>
-                <span>Trang chủ</span>
-              </a>
-            </li>
-            <li aria-hidden="true" class="eco-crumb__sep">/</li>
-            <li class="eco-crumb__current" aria-current="page">Hệ sinh thái</li>
-          </ol>
-        </nav>
-
-        <div class="eco-hero__grid">
-          <!-- Left Column: Editorial Headline, Value Story & Actions -->
-          <div class="eco-hero__copy eco-enter">
-            <span class="eco-eyebrow">
-              <span class="eco-eyebrow__dot" aria-hidden="true"></span>
-              CASIC ECOSYSTEM • 05 CƠ SỞ KẾT NỐI
-            </span>
-
-            <h1 class="eco-hero__title" id="ecoHeroHeading">
-              HỆ SINH THÁI <span class="eco-hero__title-accent">CASIC</span>
-            </h1>
-
-            <p class="eco-hero__lead">
-              5 cơ sở – Một hệ sinh thái kết nối tri thức, công nghệ và đổi mới sáng tạo.
-            </p>
-
-            <p class="eco-hero__desc">
-              Hệ thống 05 cơ sở chức năng thuộc Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC) liên kết
-              chặt chẽ từ trung tâm điều phối, không gian làm việc chung, trạm dịch vụ KH&amp;CN đến khu phức hợp R&amp;D
-              cấp vùng, tạo nền tảng đồng bộ phục vụ cộng đồng đổi mới sáng tạo.
-            </p>
-
-            <div class="eco-hero__actions">
-              <a class="eco-btn eco-btn--gold" href="#section-facility-detail">
-                <span>KHÁM PHÁ 5 CƠ SỞ</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                  <path d="M12 5v14" />
-                  <path d="m19 12-7 7-7-7" />
-                </svg>
-              </a>
-              <a class="eco-btn eco-btn--navy-outline" href="#section-map">
-                <span>XEM BẢN ĐỒ HỆ SINH THÁI</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
-                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                  <circle cx="12" cy="10" r="3" />
-                </svg>
-              </a>
-            </div>
-          </div>
-
-          <!-- Right Column: Animated 5-Facility Showcase Slider -->
-          <div class="eco-hero__visual eco-enter eco-enter--delay" id="ecoHeroSlider"
-            aria-roledescription="carousel" aria-label="Trình chiếu hình ảnh 05 cơ sở thuộc Hệ sinh thái CASIC">
-            <div class="eco-hero__frame-accent" aria-hidden="true"></div>
-
-            <figure class="eco-hero__main-media" id="ecoHeroStage">
-              <div class="eco-hero__slides">
-                <div class="eco-hero__slide is-active"
-                  data-hub-id="casic-complex"
-                  data-badge="CƠ SỞ 05 • P. VỊ TÂN"
-                  data-name="CASIC Complex Hub"
-                  data-sub="Khu phức hợp R&amp;D cấp vùng • P. Vị Tân"
-                  data-thumb="image/hubs/05-casic-complex.png">
-                  <img src="image/hubs/05-casic-complex.png"
-                    alt="Toàn cảnh Khu phức hợp Khởi nghiệp và Đổi mới sáng tạo CASIC Complex Hub tại phường Vị Tân, TP. Cần Thơ"
-                    width="960" height="540" loading="eager">
-                </div>
-                <div class="eco-hero__slide"
-                  data-hub-id="casic-hub"
-                  data-badge="CƠ SỞ 01 • P. NINH KIỀU"
-                  data-name="CASIC Hub"
-                  data-sub="Trung tâm điều phối hệ thống • 29 CMT8"
-                  data-thumb="image/hubs/01-casic-hub.jpg">
-                  <img src="image/hubs/01-casic-hub.jpg"
-                    alt="Mặt tiền trụ sở CASIC Hub tại số 29 Cách Mạng Tháng Tám, phường Ninh Kiều, TP. Cần Thơ"
-                    width="960" height="540" loading="eager">
-                </div>
-                <div class="eco-hero__slide"
-                  data-hub-id="casic-coworking"
-                  data-badge="CƠ SỞ 02 • P. CÁI KHẾ"
-                  data-name="CASIC Co-working Space"
-                  data-sub="Không gian làm việc chung &amp; Startup Store"
-                  data-thumb="image/hubs/02-casic-coworking.png">
-                  <img src="image/hubs/02-casic-coworking.png"
-                    alt="Toàn cảnh CASIC Co-working Space và Startup Store tại 118/3 Trần Phú, phường Cái Khế, TP. Cần Thơ"
-                    width="960" height="540" loading="lazy">
-                </div>
-                <div class="eco-hero__slide"
-                  data-hub-id="casic-services"
-                  data-badge="CƠ SỞ 03 • P. VỊ TÂN"
-                  data-name="CASIC Services Hub"
-                  data-sub="Trạm kết nối vệ tinh phía Nam • 07 Điện Biên Phủ"
-                  data-thumb="image/hubs/03-casic-services.png">
-                  <img src="image/hubs/03-casic-services.png"
-                    alt="Cơ sở CASIC Services Hub tại số 07 Điện Biên Phủ, phường Vị Tân, TP. Cần Thơ"
-                    width="960" height="540" loading="lazy">
-                </div>
-                <div class="eco-hero__slide"
-                  data-hub-id="casic-local"
-                  data-badge="CƠ SỞ 04 • P. PHÚ LỢI"
-                  data-name="CASIC Local Hub"
-                  data-sub="Cổng liên kết ĐMST Đông Nam • 217 Trần Bình Trọng"
-                  data-thumb="image/hubs/04-casic-local.png">
-                  <img src="image/hubs/04-casic-local.png"
-                    alt="Mặt tiền trụ sở CASIC Local Hub tại 217 Trần Bình Trọng, phường Phú Lợi, TP. Cần Thơ"
-                    width="960" height="540" loading="lazy">
-                </div>
-              </div>
-
-              <div class="eco-hero__scrim" aria-hidden="true"></div>
-
-              <figcaption class="eco-hero__tag-top">
-                <span class="eco-hero__tag-dot" aria-hidden="true"></span>
-                <span id="ecoHeroTagText">CƠ SỞ 05 • P. VỊ TÂN</span>
-              </figcaption>
-
-              <!-- Sleek Manual Slide Controls -->
-              <div class="eco-hero__controls" role="group" aria-label="Điều hướng ảnh cơ sở">
-                <button type="button" class="eco-hero__ctrl-btn" id="ecoHeroPrev" aria-label="Ảnh cơ sở trước">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
-                    stroke-linejoin="round" aria-hidden="true">
-                    <path d="m15 18-6-6 6-6" />
-                  </svg>
-                </button>
-                <button type="button" class="eco-hero__ctrl-btn" id="ecoHeroNext" aria-label="Ảnh cơ sở tiếp theo">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
-                    stroke-linejoin="round" aria-hidden="true">
-                    <path d="m9 18 6-6-6-6" />
-                  </svg>
-                </button>
-              </div>
-
-              <!-- 5-Segment Interactive Auto-Advance Progress Track -->
-              <div class="eco-hero__segs" id="ecoHeroSegs" role="tablist" aria-label="Chọn nhanh hình ảnh cơ sở">
-                <button type="button" class="eco-hero__seg is-active" data-slide-idx="0" role="tab"
-                  aria-selected="true" aria-label="Xem CASIC Complex Hub">
-                  <span class="eco-hero__seg-fill"></span>
-                </button>
-                <button type="button" class="eco-hero__seg" data-slide-idx="1" role="tab"
-                  aria-selected="false" aria-label="Xem CASIC Hub">
-                  <span class="eco-hero__seg-fill"></span>
-                </button>
-                <button type="button" class="eco-hero__seg" data-slide-idx="2" role="tab"
-                  aria-selected="false" aria-label="Xem CASIC Co-working Space">
-                  <span class="eco-hero__seg-fill"></span>
-                </button>
-                <button type="button" class="eco-hero__seg" data-slide-idx="3" role="tab"
-                  aria-selected="false" aria-label="Xem CASIC Services Hub">
-                  <span class="eco-hero__seg-fill"></span>
-                </button>
-                <button type="button" class="eco-hero__seg" data-slide-idx="4" role="tab"
-                  aria-selected="false" aria-label="Xem CASIC Local Hub">
-                  <span class="eco-hero__seg-fill"></span>
-                </button>
-              </div>
-            </figure>
-
-            <!-- Dynamic Floating Facility Card Synced Live With Active Slide -->
-            <div class="eco-hero__inset" id="ecoHeroInset">
-              <button type="button" class="eco-hero__inset-thumb" id="ecoHeroNextThumbBtn"
-                title="Chuyển sang hình ảnh cơ sở tiếp theo" aria-label="Xem ảnh cơ sở tiếp theo">
-                <img id="ecoHeroNextThumb" src="image/hubs/01-casic-hub.jpg"
-                  alt="Ảnh xem trước cơ sở tiếp theo" width="220" height="148" loading="eager">
-                <span class="eco-hero__inset-next-pill" aria-hidden="true">Tiếp →</span>
-              </button>
-              <button type="button" class="eco-hero__inset-body" id="ecoHeroInsetJump"
-                data-hub-jump="casic-complex" aria-label="Xem chi tiết cơ sở đang hiển thị">
-                <span class="eco-hero__inset-kicker" id="ecoHeroInsetKicker">01/05 • HẠ TẦNG ĐỒNG BỘ</span>
-                <strong class="eco-hero__inset-title" id="ecoHeroInsetTitle">CASIC Complex Hub</strong>
-                <span class="eco-hero__inset-sub" id="ecoHeroInsetSub">Khu phức hợp R&amp;D cấp vùng • P. Vị Tân</span>
-              </button>
-            </div>
-          </div>
-        </div>
+    <section class="eco-hero-banner" id="section-hero" aria-labelledby="ecoHeroHeading">
+      <div class="eco-hero-banner__bg" aria-hidden="true">
+        <img src="image/hubs/05-casic-complex.png"
+          alt="Khu phức hợp Khởi nghiệp và Đổi mới sáng tạo CASIC TP. Cần Thơ" width="1600" height="720" loading="eager">
       </div>
-    </section>
+      <div class="eco-hero-banner__scrim" aria-hidden="true"></div>
 
-    <!-- ======================================================================
-         SECTION 2 — TỔNG QUAN HỆ SINH THÁI (Modern Structured Infographic)
-         Heading: MỘT HỆ SINH THÁI – NHIỀU ĐIỂM KẾT NỐI
-         ====================================================================== -->
-    <section class="eco-section eco-section--white eco-diagram-sec" id="section-overview"
-      aria-labelledby="ecoOverviewHeading">
-      <div class="container">
-        <header class="eco-section-head eco-section-head--center reveal">
-          <span class="eco-kicker">
-            <span class="eco-kicker__bar" aria-hidden="true"></span>
-            Cấu trúc mạng lưới hạ tầng
+      <div class="container eco-hero-banner__inner">
+        <div class="eco-hero-banner__copy eco-enter">
+          <nav class="eco-crumb" aria-label="Điều hướng đường dẫn">
+            <ol class="eco-crumb__list">
+              <li>
+                <a href="index.html">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                    <polyline points="9 22 9 12 15 12 15 22" />
+                  </svg>
+                  <span>Trang chủ</span>
+                </a>
+              </li>
+              <li class="eco-crumb__sep" aria-hidden="true">/</li>
+              <li class="eco-crumb__current" aria-current="page">Về CASIC</li>
+            </ol>
+          </nav>
+
+          <span class="eco-hero-banner__eyebrow">
+            <span class="eco-eyebrow__dot" aria-hidden="true"></span>
+            <span>CASIC INNOVATION ECOSYSTEM</span>
           </span>
-          <h2 class="eco-heading" id="ecoOverviewHeading">MỘT HỆ SINH THÁI – NHIỀU ĐIỂM KẾT NỐI</h2>
-          <p class="eco-subcopy eco-subcopy--center">
-            05 cơ sở được tổ chức phân vai rõ ràng nhưng kết nối liền mạch dưới một đầu mối điều phối thống nhất. Nhấn
-            vào từng cơ sở trong sơ đồ để xem thông tin chi tiết.
+
+          <h1 class="eco-hero-banner__title" id="ecoHeroHeading">
+            VỀ <span>CASIC</span>
+          </h1>
+
+          <p class="eco-hero-banner__slogan">
+            Kết nối nguồn lực – Lan tỏa tri thức – Kiến tạo tương lai.
           </p>
-        </header>
 
-        <!-- Structured Tree / Hub-Bus Infographic (Zero cosmic orbit) -->
-        <div class="eco-infographic reveal" aria-label="Sơ đồ kết nối 05 cơ sở thuộc hệ sinh thái CASIC">
-          <!-- Central Anchor Node -->
-          <div class="eco-hub-anchor">
-            <div class="eco-hub-anchor__card">
-              <div class="eco-hub-anchor__logo">
-                <img src="image/logo-casic.png" alt="Logo CASIC — Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ"
-                  width="150" height="35">
-              </div>
-              <div class="eco-hub-anchor__body">
-                <span class="eco-hub-anchor__eyebrow">TRUNG TÂM ĐIỀU PHỐI HỆ SINH THÁI</span>
-                <h3 class="eco-hub-anchor__title">CASIC ECOSYSTEM</h3>
-                <p class="eco-hub-anchor__desc">5 cơ sở chuyên chức năng liên kết đồng bộ tại TP. Cần Thơ</p>
-              </div>
-            </div>
-            <div class="eco-hub-anchor__trunk" aria-hidden="true"></div>
-          </div>
+          <p class="eco-hero-banner__desc">
+            CASIC kết nối các cơ quan quản lý, viện nghiên cứu, trường đại học, doanh nghiệp, chuyên gia, startup và nhà
+            đầu tư nhằm thúc đẩy hoạt động khởi nghiệp, đổi mới sáng tạo và phát triển hệ sinh thái tại TP. Cần Thơ và
+            Đồng bằng sông Cửu Long.
+          </p>
 
-          <!-- Horizontal Connector Bus + 5 Interactive Facility Nodes -->
-          <div class="eco-bus-wrap">
-            <div class="eco-bus-rail" aria-hidden="true"></div>
-            <div class="eco-nodes-grid" id="ecoInfographicNodes">
-              <!-- Populated cleanly from js/ecosystem-data.js by js/ecosystem.js -->
-            </div>
+          <div class="eco-hero-banner__actions">
+            <a class="eco-btn eco-btn--gold" href="#section-spaces">
+              <span>Khám phá 05 không gian</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M12 5v14" />
+                <path d="m19 12-7 7-7-7" />
+              </svg>
+            </a>
+            <a class="eco-btn eco-btn--ghost-light" href="#section-partners">
+              <span>Mạng lưới đối tác</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </a>
           </div>
         </div>
+
+        <aside class="eco-hero-stats eco-enter eco-enter--delay" aria-label="Quy mô hệ sinh thái CASIC">
+          <div class="eco-hero-stat">
+            <strong>05</strong>
+            <span>Cơ sở không gian hoạt động</span>
+          </div>
+          <div class="eco-hero-stat">
+            <strong>06</strong>
+            <span>Nhóm đối tác</span>
+          </div>
+          <div class="eco-hero-stat">
+            <strong>28</strong>
+            <span>Đơn vị đối tác đồng hành</span>
+          </div>
+        </aside>
       </div>
     </section>
 
     <!-- ======================================================================
-         SECTION 3 — BẢN ĐỒ HỆ SINH THÁI (5 Markers + Popup + Live Google Maps)
-         Heading: KẾT NỐI 5 CƠ SỞ – KHÁM PHÁ MỘT HỆ SINH THÁI
+         SECTION 02 — HỆ THỐNG CƠ SỞ VÀ KHÔNG GIAN HOẠT ĐỘNG CASIC
+         Concept: Animated 5-Hub Showcase Slider (63% Visual Stage + 37% 5-Hub Selector)
+                  + Live Verified Facility Detail Card directly below
          ====================================================================== -->
-    <section class="eco-section eco-section--warm eco-map-sec" id="section-map" aria-labelledby="ecoMapHeading">
+    <section class="eco-section eco-section--white eco-spaces-sec" id="section-spaces"
+      aria-labelledby="ecoSpacesHeading">
       <div class="container">
         <header class="eco-section-head reveal">
-          <div>
+          <div class="eco-section-head__left">
             <span class="eco-kicker">
               <span class="eco-kicker__bar" aria-hidden="true"></span>
-              Vị trí &amp; Chỉ đường thực tế
+              <span>01 • Hệ thống hạ tầng không gian</span>
             </span>
-            <h2 class="eco-heading" id="ecoMapHeading">KẾT NỐI 5 CƠ SỞ – KHÁM PHÁ MỘT HỆ SINH THÁI</h2>
+            <h2 class="eco-heading" id="ecoSpacesHeading">
+              KHÔNG GIAN ĐỔI MỚI SÁNG TẠO <span>CASIC</span>
+            </h2>
           </div>
           <p class="eco-subcopy">
-            Chọn từng điểm đánh dấu cơ sở để xem thông tin tóm tắt, mở popup chi tiết và xem chỉ đường trực tiếp trên
-            bản đồ Google Maps theo địa chỉ chính thức.
+            Khám phá mạng lưới cơ sở và không gian hoạt động của CASIC, nơi kết nối cộng đồng khởi nghiệp, doanh nghiệp,
+            chuyên gia và các tổ chức trong hệ sinh thái đổi mới sáng tạo.
           </p>
         </header>
 
-        <div class="eco-map-shell reveal">
-          <!-- Left Panel: 5 Interactive Facility Marker Selectors -->
-          <div class="eco-map-sidebar">
-            <div class="eco-map-sidebar__head">
-              <strong>Danh sách 05 điểm cơ sở</strong>
-              <span>Nhấn để ghim bản đồ</span>
+        <!-- A. Animated 5-Hub Showcase Slider (Left 63% 16:9 Stage | Right 37% 5-Hub List) -->
+        <div class="eco-showcase reveal" id="ecoHubShowcase" aria-roledescription="carousel"
+          aria-label="Trình chiếu 05 cơ sở không gian hoạt động CASIC">
+
+          <!-- Left Column (~63%): Large 16:9 Interactive Photo Stage (No Thumbnail Row) -->
+          <div class="eco-showcase__stage-wrap">
+            <figure class="eco-showcase__stage" id="ecoShowcaseStage">
+              <div class="eco-showcase__slides" id="ecoShowcaseSlides">
+                <!-- Populated cleanly from window.CASIC_ECOSYSTEM_HUBS -->
+              </div>
+
+              <div class="eco-showcase__scrim" aria-hidden="true"></div>
+
+              <!-- Top Pill: Active Hub Index & Area + Autoplay Pause State -->
+              <div class="eco-showcase__top-bar">
+                <span class="eco-showcase__badge" id="ecoStageBadge">01 / 05 • P. Ninh Kiều</span>
+                <div class="eco-showcase__controls" role="group" aria-label="Điều khiển chuyển ảnh cơ sở">
+                  <button type="button" class="eco-stage-btn" id="ecoShowcasePrev" aria-label="Cơ sở trước">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+                      <path d="m15 18-6-6 6-6" />
+                    </svg>
+                  </button>
+                  <button type="button" class="eco-stage-btn" id="ecoShowcaseNext" aria-label="Cơ sở tiếp theo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+                      <path d="m9 18 6-6-6-6" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Bottom Overlay Caption on Photo -->
+              <figcaption class="eco-showcase__caption">
+                <span class="eco-showcase__role" id="ecoStageRole">Khu Trung tâm điều phối</span>
+                <h3 class="eco-showcase__title" id="ecoStageTitle">01. CASIC Hub</h3>
+                <p class="eco-showcase__addr">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  <span id="ecoStageAddr">29 Cách Mạng Tháng Tám, phường Ninh Kiều, TP. Cần Thơ</span>
+                </p>
+              </figcaption>
+
+              <!-- 5-Segment Progress Position Indicator -->
+              <div class="eco-showcase__progress" id="ecoShowcaseDots" role="tablist"
+                aria-label="Chỉ báo vị trí 05 cơ sở">
+                <!-- Populated by js/ecosystem.js -->
+              </div>
+            </figure>
+          </div>
+
+          <!-- Right Column (~37%): 5-Hub Interactive Selector List -->
+          <div class="eco-showcase__list-wrap">
+            <div class="eco-showcase__list-head">
+              <strong>Danh mục 05 cơ sở CASIC</strong>
+              <span id="ecoShowcaseCounter">Cơ sở 01 / 05</span>
             </div>
-            <div class="eco-map-list" id="ecoMapList" role="group" aria-label="Chọn cơ sở hiển thị trên bản đồ">
+            <div class="eco-showcase__list" id="ecoShowcaseList" role="tablist" aria-orientation="vertical"
+              aria-label="Chọn cơ sở CASIC để xem hình ảnh và thông tin">
               <!-- Populated by js/ecosystem.js -->
             </div>
           </div>
-
-          <!-- Right Panel: Interactive Dual-Mode Map Stage + Rich Popup -->
-          <div class="eco-map-stage">
-            <!-- Map Top Control Bar: Mode Switcher + 5 Quick Marker Pills -->
-            <div class="eco-map-toolbar">
-              <div class="eco-map-modes" role="tablist" aria-label="Chế độ hiển thị bản đồ">
-                <button type="button" class="eco-map-mode is-active" id="ecoModeGoogle" role="tab" aria-selected="true"
-                  data-map-mode="google">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                    <circle cx="12" cy="10" r="3" />
-                  </svg>
-                  <span>Bản đồ Google Maps</span>
-                </button>
-                <button type="button" class="eco-map-mode" id="ecoModeSchematic" role="tab" aria-selected="false"
-                  data-map-mode="schematic">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <circle cx="18" cy="5" r="3" />
-                    <circle cx="6" cy="12" r="3" />
-                    <circle cx="18" cy="19" r="3" />
-                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
-                  </svg>
-                  <span>Sơ đồ 5 điểm kết nối</span>
-                </button>
-              </div>
-
-              <div class="eco-map-pinbar" id="ecoMapPinbar" aria-label="5 điểm đánh dấu nhanh trên bản đồ">
-                <!-- Populated by js/ecosystem.js -->
-              </div>
-            </div>
-
-            <!-- Interactive Map Viewport -->
-            <div class="eco-map-viewport" id="ecoMapViewport">
-              <!-- Mode 1: Real Live Google Maps Embed (Verified official addresses) -->
-              <div class="eco-map-view is-active" id="ecoGoogleView">
-                <iframe id="ecoMapIframe" title="Bản đồ Google Maps — CASIC Hub, 29 Cách Mạng Tháng Tám, TP. Cần Thơ"
-                  src="https://maps.google.com/maps?q=29%20C%C3%A1ch%20M%E1%BA%A1ng%20Th%C3%A1ng%20T%C3%A1m%2C%20Ninh%20Ki%E1%BB%81u%2C%20C%E1%BA%A7n%20Th%C6%A1&t=&z=16&ie=UTF8&iwloc=&output=embed"
-                  loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
-                </iframe>
-              </div>
-
-              <!-- Mode 2: Interactive 5-Marker Schematic Network View -->
-              <div class="eco-map-view eco-schematic" id="ecoSchematicView" hidden>
-                <svg class="eco-schematic__svg" viewBox="0 0 800 440" fill="none" preserveAspectRatio="none"
-                  aria-hidden="true">
-                  <!-- Subtle Mekong / Urban Corridor Schematic Grid -->
-                  <path d="M-20 120 C 160 95, 320 145, 520 100 C 660 72, 740 105, 830 82" stroke="#EED096"
-                    stroke-width="2" stroke-opacity="0.55" />
-                  <path d="M-20 225 C 210 185, 390 250, 610 198 C 710 175, 765 200, 830 185" stroke="#333B50"
-                    stroke-width="1.2" stroke-opacity="0.1" stroke-dasharray="6 6" />
-                  <!-- Inter-Hub Ecosystem Connection Lines (aligned to 5 pins above popup zone) -->
-                  <line x1="160" y1="106" x2="352" y2="88" stroke="#F2A938" stroke-width="2" stroke-dasharray="5 5" />
-                  <line x1="160" y1="106" x2="192" y2="207" stroke="#333B50" stroke-width="1.6" stroke-opacity="0.28"
-                    stroke-dasharray="5 5" />
-                  <line x1="160" y1="106" x2="416" y2="189" stroke="#F2A938" stroke-width="2" stroke-dasharray="5 5" />
-                  <line x1="416" y1="189" x2="192" y2="207" stroke="#F2A938" stroke-width="2" />
-                  <line x1="416" y1="189" x2="632" y2="202" stroke="#333B50" stroke-width="1.6" stroke-opacity="0.28"
-                    stroke-dasharray="5 5" />
-                  <line x1="352" y1="88" x2="632" y2="202" stroke="#EED096" stroke-width="1.4" stroke-dasharray="4 6" />
-                </svg>
-
-                <!-- Cluster Zone Labels -->
-                <span class="eco-zone-tag" style="left:12%; top:7%;">Cụm Ninh Kiều – Cái Khế</span>
-                <span class="eco-zone-tag" style="left:16%; top:33%;">Cụm Vị Tân (Phía Nam)</span>
-                <span class="eco-zone-tag" style="left:65%; top:31%;">Cụm Phú Lợi (Đông Nam)</span>
-
-                <!-- 5 Interactive Schematic Marker Pins -->
-                <div class="eco-schematic__pins" id="ecoSchematicPins">
-                  <!-- Populated by js/ecosystem.js -->
-                </div>
-
-                <div class="eco-schematic__disclaimer">
-                  Sơ đồ phân bố cụm cơ sở mang tính trực quan — chọn tab <strong>Bản đồ Google Maps</strong> hoặc nút
-                  <strong>Chỉ đường</strong> để xem vị trí định vị địa lý chính xác.
-                </div>
-              </div>
-
-              <!-- Interactive Map Info Popup Card -->
-              <div class="eco-map-popup is-open" id="ecoMapPopup" role="dialog" aria-modal="false"
-                aria-labelledby="ecoPopupTitle">
-                <button type="button" class="eco-map-popup__close" id="ecoPopupClose"
-                  aria-label="Ẩn khung thông tin cơ sở">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                </button>
-                <div class="eco-map-popup__top">
-                  <div class="eco-map-popup__thumb">
-                    <img id="ecoPopupImg" src="image/hubs/01-casic-hub.jpg" alt="CASIC Hub">
-                  </div>
-                  <div class="eco-map-popup__meta">
-                    <span class="eco-map-popup__badge" id="ecoPopupBadge">Cơ sở 01 / 05</span>
-                    <h3 class="eco-map-popup__title" id="ecoPopupTitle">CASIC Hub</h3>
-                    <p class="eco-map-popup__role" id="ecoPopupRole">Khu Trung tâm điều phối</p>
-                  </div>
-                </div>
-                <p class="eco-map-popup__addr">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                    <circle cx="12" cy="10" r="3" />
-                  </svg>
-                  <span id="ecoPopupAddr">29 Cách Mạng Tháng Tám, phường Ninh Kiều, TP. Cần Thơ</span>
-                </p>
-                <div class="eco-map-popup__actions">
-                  <button type="button" class="eco-popup-btn eco-popup-btn--primary" id="ecoPopupDetailBtn"
-                    aria-haspopup="dialog" aria-controls="ecoHubModal">
-                    <span>Xem chi tiết</span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                      <path d="M5 12h14" />
-                      <path d="m12 5 7 7-7 7" />
-                    </svg>
-                  </button>
-                  <a class="eco-popup-btn eco-popup-btn--outline" id="ecoPopupDirBtn"
-                    href="https://www.google.com/maps/search/?api=1&query=29%20C%C3%A1ch%20M%E1%BA%A1ng%20Th%C3%A1ng%20T%C3%A1m%2C%20Ninh%20Ki%E1%BB%81u%2C%20C%E1%BA%A7n%20Th%C6%A1"
-                    target="_blank" rel="noopener noreferrer">
-                    <span>Chỉ đường</span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
-                      <polygon points="3 11 22 2 13 21 11 13 3 11" />
-                    </svg>
-                  </a>
-                </div>
-              </div>
-
-              <!-- Button to reopen popup if dismissed -->
-              <button type="button" class="eco-map-reopen" id="ecoPopupReopen" hidden>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M12 16v-4M12 8h.01" />
-                </svg>
-                <span>Hiện thông tin điểm ghim</span>
-              </button>
-            </div>
-          </div>
         </div>
-      </div>
-    </section>
 
-    <!-- ======================================================================
-         SECTION 4 — CHI TIẾT TỪNG CƠ SỞ (5-Hub Switcher + 2-Col Stage + 4 Tabs)
-         ====================================================================== -->
-    <section class="eco-section eco-section--white eco-detail-sec" id="section-facility-detail"
-      aria-labelledby="ecoDetailSectionHeading">
-      <div class="container">
-        <header class="eco-section-head reveal">
-          <div>
-            <span class="eco-kicker">
-              <span class="eco-kicker__bar" aria-hidden="true"></span>
-              Hồ sơ không gian &amp; chức năng
-            </span>
-            <h2 class="eco-heading" id="ecoDetailSectionHeading">CHI TIẾT TỪNG CƠ SỞ TRONG HỆ SINH THÁI</h2>
-          </div>
-          <p class="eco-subcopy">
-            Chuyển đổi nhanh giữa 05 cơ sở để tra cứu thông tin tổng quan, chức năng – nhiệm vụ, hoạt động thực tế và
-            thư viện hình ảnh không gian.
-          </p>
-        </header>
-
-        <!-- 5-Facility Selector Bar -->
-        <nav class="eco-hub-switcher reveal" id="ecoHubSwitcher" role="tablist"
-          aria-label="Thanh điều hướng chuyển đổi giữa 5 cơ sở CASIC">
-          <!-- Populated by js/ecosystem.js -->
-        </nav>
-
-        <!-- Two-Column Detail Showcase Card -->
-        <article class="eco-detail-stage reveal" id="ecoDetailStage" aria-live="polite">
-          <!-- Left Column: Real Architectural Image + Contact & Actions Card -->
-          <div class="eco-detail-media-col">
-            <figure class="eco-detail-photo">
-              <img id="ecoDetailImg" src="image/hubs/01-casic-hub.jpg"
-                alt="Mặt tiền trụ sở CASIC Hub tại số 29 Cách Mạng Tháng Tám, phường Ninh Kiều, TP. Cần Thơ">
-              <figcaption class="eco-detail-photo__badges">
-                <span class="eco-detail-badge eco-detail-badge--dark" id="ecoDetailBadge">CƠ SỞ 01 / 05</span>
-                <span class="eco-detail-badge eco-detail-badge--light" id="ecoDetailArea">P. Ninh Kiều • TP. Cần Thơ</span>
-              </figcaption>
-            </figure>
-
-            <div class="eco-detail-contact-card">
-              <div class="eco-detail-contact-card__head">Thông tin kết nối cơ sở</div>
-              <ul class="eco-detail-contact-list">
-                <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                    <circle cx="12" cy="10" r="3" />
-                  </svg>
-                  <span id="ecoDetailAddressBox">29 Cách Mạng Tháng Tám, phường Ninh Kiều, TP. Cần Thơ</span>
-                </li>
-                <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path
-                      d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                  </svg>
-                  <a id="ecoDetailPhone" href="tel:02923824031">02923 824 031</a>
-                </li>
-                <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <rect width="20" height="16" x="2" y="4" rx="2" />
-                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                  </svg>
-                  <a id="ecoDetailEmail" href="mailto:casic@cantho.gov.vn">casic@cantho.gov.vn</a>
-                </li>
-              </ul>
-              <p class="eco-detail-contact-note" id="ecoDetailContactNote"></p>
-
-              <div class="eco-detail-contact-actions">
-                <a class="eco-btn eco-btn--gold eco-btn--sm" id="ecoDetailBookBtn"
-                  href="contact.html?hub=1#contact-form">
-                  <span>Đặt lịch làm việc</span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                    <path d="M5 12h14" />
-                    <path d="m12 5 7 7-7 7" />
-                  </svg>
-                </a>
-                <a class="eco-btn eco-btn--navy-outline eco-btn--sm" id="ecoDetailMapBtn" href="#section-map">
-                  <span>Xem trên bản đồ</span>
-                </a>
+        <!-- B. Live Active Facility Detail Panel (Synced Automatically With Showcase) -->
+        <article class="eco-active-detail reveal" id="ecoActiveDetail" aria-live="polite">
+          <div class="eco-active-detail__head">
+            <div class="eco-active-detail__title-group">
+              <div class="eco-active-detail__pills">
+                <span class="eco-pill-navy" id="ecoDetailIndexPill">CƠ SỞ 01 / 05</span>
+                <span class="eco-pill-gold" id="ecoDetailAreaPill">P. Ninh Kiều • TP. Cần Thơ</span>
               </div>
-            </div>
-          </div>
-
-          <!-- Right Column: Header + 4 Interactive Content Tabs -->
-          <div class="eco-detail-content-col">
-            <div class="eco-detail-header">
-              <span class="eco-detail-role" id="ecoDetailRole">Khu Trung tâm điều phối</span>
-              <h3 class="eco-detail-name" id="ecoDetailName">CASIC Hub</h3>
-              <p class="eco-detail-addr-line">
+              <h3 class="eco-active-detail__name" id="ecoDetailName">CASIC Hub</h3>
+              <p class="eco-active-detail__addr">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
                   <circle cx="12" cy="10" r="3" />
                 </svg>
-                <span id="ecoDetailAddrLine">29 Cách Mạng Tháng Tám, phường Ninh Kiều, TP. Cần Thơ</span>
+                <span id="ecoDetailAddr">29 Cách Mạng Tháng Tám, phường Ninh Kiều, TP. Cần Thơ</span>
               </p>
             </div>
 
-            <!-- 4 Content Tabs -->
-            <div class="eco-detail-tabs" role="tablist" aria-label="Các mục thông tin chi tiết cơ sở">
-              <button type="button" class="eco-dtab is-active" role="tab" aria-selected="true"
-                aria-controls="ecoTabPanel" data-detail-tab="overview">Tổng quan</button>
-              <button type="button" class="eco-dtab" role="tab" aria-selected="false" aria-controls="ecoTabPanel"
-                data-detail-tab="functions">Chức năng &amp; Nhiệm vụ</button>
-              <button type="button" class="eco-dtab" role="tab" aria-selected="false" aria-controls="ecoTabPanel"
-                data-detail-tab="activities">Hoạt động &amp; Dịch vụ</button>
-              <button type="button" class="eco-dtab" role="tab" aria-selected="false" aria-controls="ecoTabPanel"
-                data-detail-tab="gallery">Hình ảnh thực tế</button>
-            </div>
-
-            <!-- Dynamic Tab Panel Content -->
-            <div class="eco-detail-panel" id="ecoTabPanel" role="tabpanel">
-              <!-- Populated by js/ecosystem.js -->
-            </div>
-
-            <!-- Footer Bar inside Detail Panel: Official Article Link + Prev/Next Hub Controls -->
-            <div class="eco-detail-footer">
-              <a class="eco-detail-article-link" id="ecoDetailArticleLink"
-                href="tintuc/chi-tiet/chinh-thuc-giao-tru-so-tinh-uy-hau-giang-cu-cho-casic-can-tho.html">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                  <polyline points="14 2 14 8 20 8" />
+            <div class="eco-active-detail__actions">
+              <button type="button" class="eco-btn eco-btn--gold eco-btn--sm" id="ecoDetailModalBtn"
+                aria-haspopup="dialog" aria-controls="ecoHubModal">
+                <span>Xem chi tiết</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
                 </svg>
-                <span id="ecoDetailArticleText">Xem bài viết liên quan</span>
+              </button>
+              <a class="eco-btn eco-btn--navy-outline eco-btn--sm" id="ecoDetailDirBtn"
+                href="https://www.google.com/maps/search/?api=1&query=29%20C%C3%A1ch%20M%E1%BA%A1ng%20Th%C3%A1ng%20T%C3%A1m%2C%20Ninh%20Ki%E1%BB%81u%2C%20C%E1%BA%A7n%20Th%C6%A1"
+                target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                  <polygon points="3 11 22 2 13 21 11 13 3 11" />
+                </svg>
+                <span>Chỉ đường</span>
               </a>
-
-              <div class="eco-detail-pager">
-                <button type="button" class="eco-pager-btn" id="ecoPrevHubBtn" aria-label="Xem cơ sở trước">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                    <path d="m15 18-6-6 6-6" />
-                  </svg>
-                  <span>Cơ sở trước</span>
-                </button>
-                <button type="button" class="eco-pager-btn" id="ecoNextHubBtn" aria-label="Xem cơ sở tiếp theo">
-                  <span>Cơ sở tiếp</span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                    <path d="m9 18 6-6-6-6" />
-                  </svg>
-                </button>
-              </div>
+              <a class="eco-btn eco-btn--warm eco-btn--sm" id="ecoDetailBookBtn" href="dat-lich.html?service=room&amp;hub=1">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+                <span>Đặt lịch sử dụng</span>
+              </a>
             </div>
           </div>
+
+          <p class="eco-active-detail__summary" id="ecoDetailSummary"></p>
+
+          <div class="eco-active-detail__cols">
+            <div class="eco-info-block">
+              <h4 class="eco-info-block__title">
+                <span class="eco-info-block__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5Z" />
+                    <path d="m2 17 10 5 10-5" />
+                    <path d="m2 12 10 5 10-5" />
+                  </svg>
+                </span>
+                <span>Chức năng &amp; Vai trò hoạt động</span>
+              </h4>
+              <ul class="eco-bullet-list" id="ecoDetailFunctions"></ul>
+            </div>
+
+            <div class="eco-info-block">
+              <h4 class="eco-info-block__title">
+                <span class="eco-info-block__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                  </svg>
+                </span>
+                <span>Tiện ích &amp; Không gian hiện có</span>
+              </h4>
+              <ul class="eco-bullet-list" id="ecoDetailActivities"></ul>
+              <div class="eco-labs-box" id="ecoDetailLabs" hidden></div>
+            </div>
+          </div>
+
+          <div class="eco-update-note" id="ecoDetailNote" hidden></div>
         </article>
       </div>
     </section>
 
     <!-- ======================================================================
-         SECTION 6 — KẾT NỐI VÀ ĐỒNG HÀNH
-         Heading: CÙNG CASIC KẾT NỐI VÀ PHÁT TRIỂN
+         SECTION 03 — ĐỐI TÁC CỦA CASIC (Đồng bộ gọn gàng với Trang chủ)
+         ====================================================================== -->
+    <section class="ep-section eco-partners-sec ep-section--home-compact" id="section-partners"
+      aria-labelledby="ecoPartnersHeading">
+      <div class="container ep-container">
+        <!-- A. HEADER GỌN 1 HÀNG ĐẦY ĐỦ CÂU CHUYỆN -->
+        <header class="ep-compact-head reveal">
+          <div class="ep-compact-head__copy">
+            <span class="ep-eyebrow">
+              <span class="ep-eyebrow__dot" aria-hidden="true"></span>
+              <span>ĐỐI TÁC CASIC</span>
+            </span>
+            <h2 class="ep-title" id="ecoPartnersHeading">
+              ĐỐI TÁC <span class="ep-title__accent">CỦA CASIC</span>
+            </h2>
+            <p class="ep-desc">
+              Kết nối cơ quan quản lý, viện – trường, doanh nghiệp và nhà đầu tư trong hệ sinh thái đổi mới sáng tạo TP.
+              Cần Thơ &amp; vùng ĐBSCL.
+            </p>
+          </div>
+
+          <div class="ep-compact-head__side">
+            <div class="ep-compact-stats" aria-label="Quy mô mạng lưới đối tác CASIC">
+              <span class="ep-compact-stat"><strong>06</strong> nhóm đối tác</span>
+            </div>
+            <a class="ep-compact-more-link" href="contact.html#contact-form">
+              <span>Đăng ký hợp tác</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </a>
+          </div>
+        </header>
+
+        <!-- B. 6 NHÓM ĐỐI TÁC DẠNG THANH TAB GỌN -->
+        <div class="ep-categories-wrap reveal">
+          <div class="ep-categories-grid" id="epCategoriesGrid" role="tablist"
+            aria-label="06 nhóm đối tác trong hệ sinh thái CASIC"></div>
+        </div>
+
+        <!-- C. KHU VỰC HIỂN THỊ LOGO ĐỐI TÁC THEO DANH MỤC -->
+        <div class="ep-showcase reveal" id="epShowcasePanel" role="tabpanel" aria-live="polite">
+          <div class="ep-showcase__head">
+            <div class="ep-showcase__meta">
+              <span class="ep-showcase__kicker" id="epShowcaseKicker">Nhóm 01 • Cơ quan quản lý nhà nước</span>
+              <h3 class="ep-showcase__title" id="epShowcaseTitle">Đối tác cơ quan quản lý nhà nước</h3>
+              <p class="ep-showcase__desc" id="epShowcaseDesc" hidden></p>
+            </div>
+            <div class="ep-showcase__tools">
+              <span class="ep-count-pill" id="epShowcaseCount"><strong>2</strong> đối tác</span>
+              <button type="button" class="ep-all-btn" id="epAllToggleBtn" aria-pressed="false">
+                Xem tất cả (28)
+              </button>
+            </div>
+          </div>
+
+          <div class="ep-logos-grid" id="epLogosGrid" data-page-size="5" data-default-category="gov"
+            data-more-label="Xem thêm đối tác"></div>
+
+          <div class="ep-showcase__more" id="epShowcaseMore" hidden>
+            <button type="button" class="ep-more-btn" id="epMoreBtn" data-action="expand">
+              <span>Xem thêm đối tác</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 05 — KẾT NỐI VÀ HỢP TÁC CÙNG CASIC
          ====================================================================== -->
     <section class="eco-cta-section" id="section-cta" aria-labelledby="ecoCtaHeading">
       <div class="container">
@@ -612,24 +379,26 @@
 
           <div class="eco-cta-box__inner">
             <div class="eco-cta-box__copy">
-              <span class="eco-cta-box__eyebrow">CASIC ECOSYSTEM • ĐỒNG HÀNH &amp; HỢP TÁC</span>
-              <h2 class="eco-cta-box__title" id="ecoCtaHeading">CÙNG CASIC KẾT NỐI VÀ PHÁT TRIỂN</h2>
+              <span class="eco-cta-box__eyebrow">CASIC ECOSYSTEM • KẾT NỐI &amp; ĐỒNG HÀNH</span>
+              <h2 class="eco-cta-box__title" id="ecoCtaHeading">
+                CÙNG CASIC KIẾN TẠO HỆ SINH THÁI ĐỔI MỚI SÁNG TẠO
+              </h2>
               <p class="eco-cta-box__desc">
-                Kết nối cùng hệ thống 05 cơ sở CASIC để tham quan không gian hoạt động, hợp tác nghiên cứu – đổi mới
-                sáng tạo và tiếp cận nguồn lực chuyên gia tại TP. Cần Thơ và vùng ĐBSCL.
+                Mỗi sự kết nối là một cơ hội mới để chia sẻ tri thức, huy động nguồn lực và thúc đẩy những ý tưởng đổi
+                mới sáng tạo phát triển.
               </p>
             </div>
 
             <div class="eco-cta-box__actions">
-              <a class="eco-btn eco-btn--gold eco-btn--lg" href="contact.html#contact-form">
-                <span>ĐẶT LỊCH LÀM VIỆC</span>
+              <a class="eco-btn eco-btn--gold eco-btn--lg" href="dat-lich.html">
+                <span>Kết nối hợp tác</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                   <path d="M5 12h14" />
                   <path d="m12 5 7 7-7 7" />
                 </svg>
               </a>
               <a class="eco-btn eco-btn--light-outline eco-btn--lg" href="contact.html">
-                <span>LIÊN HỆ VỚI CASIC</span>
+                <span>Liên hệ với CASIC</span>
               </a>
             </div>
           </div>
@@ -639,39 +408,37 @@
 
   </main>
 
-  <!-- Accessible Headquarters Information Popup Modal (Triggered by Map "Xem chi tiết") -->
+  <!-- MODAL 1: FACILITY FULL DETAIL & REAL PHOTO GALLERY -->
   <div class="eco-hub-modal" id="ecoHubModal" role="dialog" aria-modal="true" aria-labelledby="ecoHubModalTitle"
     aria-hidden="true">
     <div class="eco-hub-modal__backdrop" data-close-hub-modal></div>
     <div class="eco-hub-modal__dialog" tabindex="-1">
       <button type="button" class="eco-hub-modal__close" data-close-hub-modal
-        aria-label="Đóng thông tin trụ sở cơ sở">
+        aria-label="Đóng thông tin cơ sở">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18" />
           <line x1="6" y1="6" x2="18" y2="18" />
         </svg>
       </button>
 
-      <!-- Cover Photo & Location Badges -->
       <div class="eco-hub-modal__media">
         <img id="ecoHubModalImg" src="image/hubs/01-casic-hub.jpg" alt="">
         <div class="eco-hub-modal__media-badges">
-          <span class="eco-detail-badge eco-detail-badge--dark" id="ecoHubModalIndex">CƠ SỞ 01 / 05</span>
-          <span class="eco-detail-badge eco-detail-badge--light" id="ecoHubModalArea">P. Ninh Kiều • TP. Cần Thơ</span>
+          <span class="eco-pill-navy" id="ecoHubModalIndex">CƠ SỞ 01 / 05</span>
+          <span class="eco-pill-light" id="ecoHubModalArea">P. Ninh Kiều • TP. Cần Thơ</span>
         </div>
       </div>
 
-      <!-- Headquarters Information Body -->
       <div class="eco-hub-modal__body">
         <div class="eco-hub-modal__head">
           <span class="eco-hub-modal__role" id="ecoHubModalRole">Khu Trung tâm điều phối</span>
           <h2 class="eco-hub-modal__title" id="ecoHubModalTitle">CASIC Hub</h2>
-          <p class="eco-hub-modal__org">Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC) — Sở Khoa học và Công nghệ TP. Cần Thơ</p>
+          <p class="eco-hub-modal__org">Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC) — Sở Khoa học và
+            Công nghệ TP. Cần Thơ</p>
         </div>
 
-        <p class="eco-hub-modal__desc" id="ecoHubModalDesc"></p>
+        <div class="eco-hub-modal__overview" id="ecoHubModalOverview"></div>
 
-        <!-- Official Headquarters Contact & Address Card -->
         <div class="eco-hub-modal__info-card" aria-label="Thông tin liên hệ trụ sở">
           <div class="eco-hub-modal__info-title">THÔNG TIN TRỤ SỞ &amp; ĐẦU MỐI LIÊN HỆ</div>
           <div class="eco-hub-modal__info-grid">
@@ -683,24 +450,23 @@
                 </svg>
               </span>
               <div>
-                <span class="eco-hub-modal__info-label">Địa chỉ trụ sở</span>
+                <span class="eco-hub-modal__info-label">Địa chỉ chính thức</span>
                 <strong id="ecoHubModalAddress">29 Cách Mạng Tháng Tám, phường Ninh Kiều, TP. Cần Thơ</strong>
               </div>
             </div>
-
             <div class="eco-hub-modal__info-item">
-              <span class="eco-hub-modal__info-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <a class="eco-hub-modal__info-icon" href="tel:02923824031" title="Gọi hotline CASIC: 02923 824 031"
+                aria-label="Gọi hotline CASIC 02923 824 031">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path
                     d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                 </svg>
-              </span>
+              </a>
               <div>
                 <span class="eco-hub-modal__info-label">Hotline tiếp nhận</span>
                 <a id="ecoHubModalPhone" href="tel:02923824031">02923 824 031</a>
               </div>
             </div>
-
             <div class="eco-hub-modal__info-item">
               <span class="eco-hub-modal__info-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -717,20 +483,22 @@
           <p class="eco-hub-modal__info-note" id="ecoHubModalNote"></p>
         </div>
 
-        <!-- 3 Highlights Strip -->
         <div class="eco-hub-modal__highlights" id="ecoHubModalHighlights"></div>
 
-        <!-- Key Functions & Optional 10-Lab Chips -->
         <div class="eco-hub-modal__section">
-          <h3 class="eco-hub-modal__subhead">Chức năng &amp; Hoạt động trọng tâm tại cơ sở</h3>
-          <ul class="eco-hub-modal__list" id="ecoHubModalFunctions"></ul>
+          <h3 class="eco-hub-modal__subhead">Chức năng &amp; Hoạt động trọng tâm</h3>
+          <ul class="eco-bullet-list" id="ecoHubModalFunctions"></ul>
           <div id="ecoHubModalLabsWrap" hidden></div>
         </div>
 
-        <!-- Modal Footer Actions -->
+        <div class="eco-hub-modal__section" id="ecoHubModalGalleryWrap">
+          <h3 class="eco-hub-modal__subhead">Hình ảnh thực tế tại cơ sở</h3>
+          <div class="eco-gallery-grid" id="ecoHubModalGallery"></div>
+        </div>
+
         <div class="eco-hub-modal__actions">
-          <a class="eco-btn eco-btn--gold eco-btn--sm" id="ecoHubModalBookBtn" href="contact.html?hub=1#contact-form">
-            <span>Đặt lịch làm việc</span>
+          <a class="eco-btn eco-btn--gold eco-btn--sm" id="ecoHubModalBookBtn" href="dat-lich.html?service=room&amp;hub=1">
+            <span>Đặt lịch sử dụng</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
               <path d="M5 12h14" />
               <path d="m12 5 7 7-7 7" />
@@ -743,19 +511,15 @@
               <polygon points="3 11 22 2 13 21 11 13 3 11" />
             </svg>
           </a>
-          <button type="button" class="eco-hub-modal__jump" id="ecoHubModalJumpBtn">
-            <span>Xem hồ sơ &amp; thư viện ảnh</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
-              <path d="M12 5v14" />
-              <path d="m19 12-7 7-7-7" />
-            </svg>
-          </button>
+          <a class="eco-hub-modal__article" id="ecoHubModalArticleLink" href="#">
+            <span id="ecoHubModalArticleText">Xem bài viết liên quan</span>
+          </a>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Accessible Image Lightbox Modal for Real Facility Photos -->
+  <!-- MODAL 2: REAL FACILITY PHOTO LIGHTBOX -->
   <div class="eco-lightbox" id="ecoLightbox" role="dialog" aria-modal="true" aria-labelledby="ecoLightboxCaption"
     aria-hidden="true">
     <div class="eco-lightbox__backdrop" data-close-lightbox></div>
@@ -773,14 +537,40 @@
     </div>
   </div>
 
-  <!-- SECTION 7 — Shared Footer Component (Untouched) -->
+  <!-- MODAL 3: PARTNER DETAIL MODAL (Powered by js/ecosystem-partners.js) -->
+  <div class="ep-modal" id="epPartnerModal" role="dialog" aria-modal="true" aria-labelledby="epModalTitle"
+    aria-hidden="true">
+    <div class="ep-modal__dialog">
+      <div class="ep-modal__head">
+        <span class="ep-modal__cat" id="epModalCat">Đối tác CASIC</span>
+        <button type="button" class="ep-modal__close" data-ep-modal-close aria-label="Đóng thông tin đối tác">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="ep-modal__body">
+        <div class="ep-modal__logo-wrap">
+          <img id="epModalLogo" src="image/partners/ctut.jpg" alt="Logo đối tác CASIC">
+        </div>
+        <h3 class="ep-modal__title" id="epModalTitle">Tên đối tác</h3>
+        <p class="ep-modal__desc" id="epModalDesc"></p>
+        <div class="ep-modal__role-box" id="epModalRole"></div>
+        <div class="ep-modal__actions" id="epModalActions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Footer Component (Untouched) -->
   <div id="footer-placeholder"></div>
 
-  <script src="js/components.js?v=20261127a"></script>
-  <script src="js/routes.js"></script>
+  <script src="js/components.js?v=20261203f"></script>
+  <script src="js/routes.js?v=20261202a"></script>
   <script src="js/main.js?v=20261125b"></script>
-  <script src="js/ecosystem-data.js?v=20261125a"></script>
-  <script src="js/ecosystem.js?v=20261130a"></script>
+  <script src="js/ecosystem-data.js?v=20261202a"></script>
+  <script src="js/ecosystem.js?v=20261203b"></script>
+  <script src="js/ecosystem-partners.js?v=20261202c"></script>
 </body>
 
 </html>

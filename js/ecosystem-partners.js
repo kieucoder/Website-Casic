@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  const PAGE_SIZE = 15;
+  const PAGE_SIZE = 5;
 
   /* 6 Official Ecosystem Partner Categories (with Lucide-style icons) */
   const CATEGORIES = [
@@ -429,11 +429,17 @@
 
   if (!categoriesGrid || !logosGrid) return;
 
-  /* Default active category: 03 Trường đại học (5 logos) for rich initial 5-col display */
+  const PAGE_SIZE_DYNAMIC =
+    parseInt(logosGrid.getAttribute('data-page-size'), 10) || PAGE_SIZE;
+  const DEFAULT_SHOW_ALL = logosGrid.getAttribute('data-default-all') === 'true';
+  const CUSTOM_MORE_LABEL = (logosGrid.getAttribute('data-more-label') || '').trim();
+  const DEFAULT_CATEGORY = (logosGrid.getAttribute('data-default-category') || '').trim() || 'university';
+
+  /* Default active category: supports data-default-category (e.g. 'gov' on homepage) */
   const state = {
-    activeCategory: 'university',
-    showAll: false,
-    visibleLimit: PAGE_SIZE
+    activeCategory: DEFAULT_CATEGORY,
+    showAll: DEFAULT_SHOW_ALL,
+    visibleLimit: PAGE_SIZE_DYNAMIC
   };
 
   function escapeHtml(str) {
@@ -519,7 +525,7 @@
 
     if (state.showAll) {
       if (showcaseKicker) showcaseKicker.textContent = 'Toàn bộ mạng lưới • 06 nhóm đối tác';
-      if (showcaseTitle) showcaseTitle.textContent = 'Tất cả đối tác trong hệ sinh thái CASIC';
+      if (showcaseTitle) showcaseTitle.textContent = 'Tất cả đối tác của CASIC';
       if (showcaseDesc) {
         showcaseDesc.textContent =
           'Tổng hợp các cơ quan quản lý, viện nghiên cứu, trường đại học, doanh nghiệp, tổ chức chuyên gia và đối tác đổi mới sáng tạo đang đồng hành cùng CASIC.';
@@ -587,14 +593,15 @@
 
     logosGrid.innerHTML = cardsHtml;
 
-    // Show Load More / Collapse button cleanly when item count exceeds PAGE_SIZE
+    // Show Load More / Collapse button cleanly when item count exceeds PAGE_SIZE_DYNAMIC
     if (moreWrap && moreBtn) {
-      if (items.length > PAGE_SIZE) {
+      if (items.length > PAGE_SIZE_DYNAMIC) {
         moreWrap.hidden = false;
         const remaining = items.length - visibleItems.length;
         if (remaining > 0) {
+          const moreLabel = CUSTOM_MORE_LABEL || ('Xem thêm ' + remaining + ' đối tác');
           moreBtn.innerHTML =
-            '<span>Xem thêm ' + remaining + ' đối tác</span>' +
+            '<span>' + escapeHtml(moreLabel) + '</span>' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
           moreBtn.setAttribute('data-action', 'expand');
         } else {
@@ -670,7 +677,7 @@
     if (!state.showAll && state.activeCategory === catId) return;
     state.activeCategory = catId;
     state.showAll = false;
-    state.visibleLimit = PAGE_SIZE;
+    state.visibleLimit = PAGE_SIZE_DYNAMIC;
     syncCategoryActiveState();
     renderShowcase(true);
   });
@@ -678,7 +685,7 @@
   if (allToggleBtn) {
     allToggleBtn.addEventListener('click', function () {
       state.showAll = !state.showAll;
-      state.visibleLimit = PAGE_SIZE;
+      state.visibleLimit = PAGE_SIZE_DYNAMIC;
       syncCategoryActiveState();
       renderShowcase(true);
     });
@@ -687,10 +694,11 @@
   if (moreBtn) {
     moreBtn.addEventListener('click', function () {
       const action = moreBtn.getAttribute('data-action');
+      const items = state.showAll ? PARTNERS.slice() : getPartnersByCategory(state.activeCategory);
       if (action === 'expand') {
-        state.visibleLimit += PAGE_SIZE;
+        state.visibleLimit = items.length;
       } else {
-        state.visibleLimit = PAGE_SIZE;
+        state.visibleLimit = PAGE_SIZE_DYNAMIC;
       }
       renderShowcase(false);
     });

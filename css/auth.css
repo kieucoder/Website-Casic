@@ -1,0 +1,900 @@
+/* ============================================================================
+   CASIC.VN — MODERN INNOVATION CENTER AUTHENTICATION (css/auth.css)
+   - Powers tai-khoan.html (Unified Login & Registration Split-Screen)
+   - Brand Identity: CASIC Navy (#0B2A4A / #252B3B) + CASIC Gold (#F59E0B / #F2A938)
+     + Crisp White (#FFFFFF) + Very Light Slate Surface (#F4F7FB)
+   - Strictly scoped under .auth-page so Header, Footer and other pages stay untouched.
+   ============================================================================ */
+
+.auth-page {
+  --auth-navy: #0B2A4A;
+  --auth-navy-deep: #081F38;
+  --auth-charcoal: #252B3B;
+  --auth-gold: #F59E0B;
+  --auth-gold-warm: #F2A938;
+  --auth-gold-hover: #D97706;
+  --auth-gold-soft: #FFF8E8;
+  --auth-gold-line: #F4D98B;
+  --auth-gold-text: #9A5700;
+  --auth-bg: #F4F7FB;
+  --auth-white: #FFFFFF;
+  --auth-border: #E2E8F0;
+  --auth-input-border: #D4DCE7;
+  --auth-text: #1F2937;
+  --auth-muted: #5A6B82;
+  --auth-danger: #DC2626;
+  --auth-danger-bg: #FEF2F2;
+  --auth-danger-border: #FECACA;
+  --auth-info-bg: #EFF6FF;
+  --auth-info-border: #BFDBFE;
+  --auth-info-text: #1E3A8A;
+
+  position: relative;
+  min-height: calc(100vh - 150px);
+  padding: clamp(1.75rem, 3.6vw, 3rem) 0 clamp(2.5rem, 4.5vw, 4rem);
+  background:
+    radial-gradient(circle at 8% 12%, rgba(245, 158, 11, 0.08), transparent 36%),
+    radial-gradient(circle at 92% 88%, rgba(11, 42, 74, 0.06), transparent 40%),
+    var(--auth-bg);
+  color: var(--auth-text);
+  font-family: var(--font-body, 'Inter', 'Be Vietnam Pro', sans-serif);
+}
+
+.auth-page [hidden] {
+  display: none !important;
+}
+
+.auth-page :focus-visible {
+  outline: 2.5px solid var(--auth-gold);
+  outline-offset: 2px;
+}
+
+/* Centered Split-Screen Architectural Container (40% Brand | 60% Form) */
+.auth-shell {
+  max-width: 1140px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(340px, 41%) minmax(0, 59%);
+  background-color: var(--auth-white);
+  border-radius: 24px;
+  border: 1px solid var(--auth-border);
+  box-shadow: 0 24px 60px rgba(11, 42, 74, 0.11), 0 4px 16px rgba(11, 42, 74, 0.04);
+  overflow: hidden;
+  min-height: 680px;
+}
+
+/* ============================================================================
+   LEFT COLUMN (40%) — CASIC COMPLEX HUB BRAND SHOWCASE
+   ============================================================================ */
+.auth-brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.85rem, 3.2vw, 2.65rem);
+  background-color: var(--auth-navy);
+  color: #FFFFFF;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.auth-brand__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+}
+
+.auth-brand__bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transform: scale(1.02);
+}
+
+.auth-brand__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(
+    165deg,
+    rgba(11, 42, 74, 0.92) 0%,
+    rgba(11, 42, 74, 0.78) 45%,
+    rgba(8, 31, 56, 0.95) 100%
+  );
+}
+
+/* Subtle Tech Grid & Innovation Orbital Motif */
+.auth-brand__motif {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.auth-brand__top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.auth-brand__logo-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.58rem 1rem;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 10px 26px rgba(6, 20, 38, 0.28);
+  text-decoration: none;
+}
+
+.auth-brand__logo-pill img {
+  height: 30px;
+  width: auto;
+  display: block;
+}
+
+.auth-brand__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.34rem 0.82rem;
+  border-radius: 999px;
+  background-color: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  color: #FDE68A;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.auth-brand__kicker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--auth-gold);
+}
+
+.auth-brand__body {
+  margin: 0;
+  padding: 1.55rem 0 1.4rem;
+}
+
+.auth-brand__slogan {
+  margin: 0;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: clamp(1.5rem, 2.3vw, 1.95rem);
+  font-weight: 800;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+}
+
+.auth-brand__slogan span {
+  color: var(--auth-gold-warm);
+}
+
+.auth-brand__rule {
+  width: 52px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--auth-gold) 0%, #FDE68A 100%);
+  margin: 1rem 0;
+}
+
+.auth-brand__desc {
+  margin: 0;
+  font-size: 0.91rem;
+  line-height: 1.7;
+  color: rgba(235, 243, 252, 0.9);
+}
+
+.auth-brand__highlights {
+  list-style: none;
+  margin: 1.45rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.62rem;
+}
+
+.auth-brand__highlights li {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.62rem 0.85rem;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+  font-size: 0.83rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.auth-brand__highlights svg {
+  width: 17px;
+  height: 17px;
+  color: var(--auth-gold-warm);
+  flex-shrink: 0;
+}
+
+.auth-brand__foot {
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.77rem;
+  color: rgba(226, 236, 248, 0.82);
+}
+
+.auth-brand__landmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  font-weight: 600;
+  color: #FDE68A;
+}
+
+.auth-brand__landmark svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ============================================================================
+   RIGHT COLUMN (60%) — AUTH FORM & MODE TABS
+   ============================================================================ */
+.auth-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(1.65rem, 3.5vw, 2.75rem) clamp(1.4rem, 4vw, 3.25rem);
+  background-color: var(--auth-white);
+}
+
+.auth-main__inner {
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+/* Compact Mobile Brand Header (Shown only <= 860px) */
+.auth-mobile-brand {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 1.15rem;
+  margin-bottom: 1.15rem;
+  border-bottom: 1px solid var(--auth-border);
+}
+
+.auth-mobile-brand img {
+  height: 30px;
+  width: auto;
+}
+
+.auth-mobile-brand span {
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--auth-gold-text);
+  background-color: var(--auth-gold-soft);
+  border: 1px solid var(--auth-gold-line);
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+/* Top Utility Bar (Back link) */
+.auth-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.15rem;
+}
+
+.auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--auth-muted);
+  text-decoration: none;
+  transition: color 160ms ease, transform 160ms ease;
+}
+
+.auth-back svg {
+  width: 15px;
+  height: 15px;
+}
+
+.auth-back:hover {
+  color: var(--auth-navy);
+  transform: translateX(-2px);
+}
+
+.auth-env-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--auth-muted);
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+  background-color: var(--auth-bg);
+  border: 1px solid var(--auth-border);
+}
+
+/* Mode Switcher Tabs (Đăng nhập | Đăng ký) */
+.auth-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.38rem;
+  padding: 0.35rem;
+  border-radius: 14px;
+  background-color: var(--auth-bg);
+  border: 1px solid var(--auth-border);
+  margin-bottom: 1.65rem;
+}
+
+.auth-tab {
+  position: relative;
+  min-height: 44px;
+  padding: 0.58rem 1rem;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--auth-muted);
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+
+.auth-tab:hover:not(.is-active) {
+  color: var(--auth-navy);
+  background-color: rgba(255, 255, 255, 0.7);
+}
+
+.auth-tab.is-active {
+  background-color: var(--auth-navy);
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(11, 42, 74, 0.18);
+}
+
+.auth-tab.is-active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 2.5px;
+  border-radius: 999px;
+  background-color: var(--auth-gold);
+}
+
+/* Pane Animation */
+.auth-pane {
+  display: none;
+  animation: authPaneIn 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.auth-pane.is-active {
+  display: block;
+}
+
+@keyframes authPaneIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-head {
+  margin-bottom: 1.35rem;
+}
+
+.auth-title {
+  margin: 0;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: clamp(1.42rem, 2.2vw, 1.78rem);
+  font-weight: 800;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: var(--auth-navy);
+}
+
+.auth-subtitle {
+  margin: 0.42rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--auth-muted);
+}
+
+/* Status / Notice Banner inside Auth Form */
+.auth-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.68rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  font-size: 0.84rem;
+  line-height: 1.56;
+  margin-bottom: 1.15rem;
+}
+
+.auth-banner--info {
+  background-color: var(--auth-gold-soft);
+  border: 1px solid var(--auth-gold-line);
+  border-left: 4px solid var(--auth-gold);
+  color: var(--auth-text);
+}
+
+.auth-banner--blue {
+  background-color: var(--auth-info-bg);
+  border: 1px solid var(--auth-info-border);
+  border-left: 4px solid var(--auth-navy);
+  color: var(--auth-info-text);
+}
+
+.auth-banner--error {
+  background-color: var(--auth-danger-bg);
+  border: 1px solid var(--auth-danger-border);
+  border-left: 4px solid var(--auth-danger);
+  color: #991B1B;
+}
+
+.auth-banner svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--auth-gold-hover);
+}
+
+.auth-banner--blue svg {
+  color: var(--auth-navy);
+}
+
+.auth-banner--error svg {
+  color: var(--auth-danger);
+}
+
+/* Form Layout & Icon Inputs */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.auth-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.auth-label {
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--auth-navy);
+}
+
+.auth-req {
+  color: var(--auth-danger);
+}
+
+.auth-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-input-ico {
+  position: absolute;
+  left: 0.88rem;
+  width: 17px;
+  height: 17px;
+  color: #7B8BA1;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 160ms ease;
+}
+
+.auth-input-ico svg {
+  width: 17px;
+  height: 17px;
+}
+
+.auth-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.62rem 0.92rem 0.62rem 2.6rem;
+  border-radius: 11px;
+  border: 1.5px solid #D8E3F1;
+  background-color: #EEF4FB;
+  color: var(--auth-text);
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.91rem;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.auth-input--pw {
+  padding-right: 2.85rem;
+}
+
+.auth-input:hover {
+  border-color: #B4C6DE;
+  background-color: #E8F0FA;
+}
+
+.auth-input:focus {
+  outline: none;
+  border-color: var(--auth-navy);
+  background-color: var(--auth-white);
+  box-shadow: 0 0 0 3.5px rgba(11, 42, 74, 0.11);
+}
+
+.auth-input-wrap:focus-within .auth-input-ico {
+  color: var(--auth-navy);
+}
+
+.auth-input.is-invalid {
+  border-color: var(--auth-danger);
+  background-color: var(--auth-danger-bg);
+}
+
+.auth-input[readonly] {
+  background-color: var(--auth-bg);
+  color: var(--auth-muted);
+  cursor: not-allowed;
+}
+
+/* Password Visibility Toggle */
+.auth-pw-toggle {
+  position: absolute;
+  right: 0.48rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: #6B7B91;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.auth-pw-toggle:hover {
+  background-color: var(--auth-bg);
+  color: var(--auth-navy);
+}
+
+.auth-pw-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.auth-error {
+  min-height: 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--auth-danger);
+  line-height: 1.38;
+}
+
+.auth-error:empty {
+  display: none;
+}
+
+.auth-hint {
+  font-size: 0.75rem;
+  color: var(--auth-muted);
+  line-height: 1.4;
+}
+
+/* Options Row (Remember me + Forgot password) */
+.auth-options-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: -0.15rem;
+}
+
+.auth-check {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.56rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--auth-text);
+  cursor: pointer;
+}
+
+.auth-check input {
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  accent-color: var(--auth-navy);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.auth-check a {
+  color: var(--auth-navy);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.auth-check a:hover {
+  color: var(--auth-gold-hover);
+}
+
+.auth-text-link {
+  border: 0;
+  background: transparent;
+  padding: 0.15rem 0;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--auth-navy);
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.auth-text-link:hover {
+  color: var(--auth-gold-hover);
+  text-decoration: underline;
+}
+
+/* Forgot Password Inline Notice */
+.auth-forgot-panel {
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background-color: var(--auth-bg);
+  border: 1px solid var(--auth-border);
+  font-size: 0.83rem;
+  line-height: 1.58;
+  color: var(--auth-text);
+}
+
+.auth-forgot-panel strong {
+  color: var(--auth-navy);
+}
+
+.auth-forgot-panel a {
+  color: var(--auth-gold-text);
+  font-weight: 700;
+}
+
+/* Primary Submit Buttons */
+.auth-submit {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.78rem 1.4rem;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.auth-submit--navy {
+  background-color: var(--auth-navy);
+  border-color: var(--auth-navy);
+  color: #FFFFFF;
+  box-shadow: 0 10px 24px rgba(11, 42, 74, 0.2);
+}
+
+.auth-submit--navy:hover:not(:disabled) {
+  background-color: var(--auth-gold);
+  border-color: var(--auth-gold);
+  color: var(--auth-navy);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(245, 158, 11, 0.3);
+}
+
+.auth-submit--gold {
+  background-color: var(--auth-gold);
+  border-color: var(--auth-gold);
+  color: var(--auth-navy);
+  box-shadow: 0 10px 24px rgba(245, 158, 11, 0.28);
+}
+
+.auth-submit--gold:hover:not(:disabled) {
+  background-color: var(--auth-gold-hover);
+  border-color: var(--auth-gold-hover);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(217, 119, 6, 0.32);
+}
+
+/* Divider */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin: 0.35rem 0;
+  color: var(--auth-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: var(--auth-border);
+}
+
+/* Official Google Sign-In / Sign-Up Button */
+.auth-google-btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.65rem 1.2rem;
+  border-radius: 12px;
+  background-color: var(--auth-white);
+  border: 1.5px solid #D4DCE7;
+  color: #1F2937;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.89rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.68rem;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.auth-google-btn:hover {
+  background-color: #F8FAFC;
+  border-color: var(--auth-navy);
+  box-shadow: 0 6px 16px rgba(11, 42, 74, 0.08);
+  transform: translateY(-1px);
+}
+
+.auth-google-btn svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* Bottom Mode Switch Line */
+.auth-switch-foot {
+  margin-top: 0.55rem;
+  text-align: center;
+  font-size: 0.87rem;
+  color: var(--auth-muted);
+}
+
+.auth-switch-foot button {
+  border: 0;
+  background: transparent;
+  padding: 0.1rem 0.2rem;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--auth-navy);
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.auth-switch-foot button:hover {
+  color: var(--auth-gold-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ============================================================================
+   RESPONSIVE RULES: TABLET (<= 1024px) & MOBILE (<= 860px / 540px)
+   ============================================================================ */
+@media (max-width: 1024px) {
+  .auth-shell {
+    grid-template-columns: minmax(290px, 37%) minmax(0, 63%);
+    border-radius: 20px;
+  }
+
+  .auth-brand {
+    padding: 1.75rem 1.45rem;
+  }
+
+  .auth-brand__slogan {
+    font-size: 1.4rem;
+  }
+
+  .auth-main {
+    padding: 1.75rem 1.65rem;
+  }
+}
+
+@media (max-width: 860px) {
+  .auth-page {
+    padding: 1.25rem 0 2.5rem;
+  }
+
+  .auth-shell {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    border-radius: 18px;
+  }
+
+  /* Hide heavy desktop split column on mobile & display crisp compact brand header above form */
+  .auth-brand {
+    display: none;
+  }
+
+  .auth-mobile-brand {
+    display: flex;
+  }
+
+  .auth-main {
+    padding: 1.5rem 1.25rem 1.85rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .auth-grid-2 {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  .auth-topbar {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .auth-tab {
+    font-size: 0.85rem;
+    min-height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-pane,
+  .auth-tab,
+  .auth-submit,
+  .auth-google-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}

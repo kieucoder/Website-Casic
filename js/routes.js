@@ -8,35 +8,10 @@ window.CASIC_ROUTES = {
     title: 'Trang chủ CASIC.VN',
     description: 'Cổng thông tin Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ.'
   },
-  '/gioithieu/ve-casic.html': {
+  '/about.html': {
     group: 'Giới thiệu',
-    title: 'Về CASIC — Tổng quan Trung tâm Khởi nghiệp & ĐMST TP. Cần Thơ',
-    description: 'Giới thiệu tổng quan 39 năm phát triển, vai trò, vị thế và hệ thống 05 cơ sở của CASIC tại TP. Cần Thơ và vùng ĐBSCL.'
-  },
-  '/gioithieu/su-menh-tam-nhin.html': {
-    group: 'Giới thiệu',
-    title: 'Sứ mệnh – Tầm nhìn – Giá trị cốt lõi CASIC',
-    description: 'Sứ mệnh kết nối tri thức, tầm nhìn chiến lược giai đoạn 2031 – 2035 và hệ giá trị cốt lõi Sáng tạo – Chuyên nghiệp – Giá trị.'
-  },
-  '/gioithieu/lich-su-phat-trien.html': {
-    group: 'Giới thiệu',
-    title: 'Lịch sử hình thành và phát triển CASIC (1987 – 2035)',
-    description: 'Hành trình 4 giai đoạn và 7 cột mốc phát triển từ 1987 đến định hướng tự chủ quốc tế giai đoạn 2031 – 2035.'
-  },
-  '/gioithieu/chuc-nang-nhiem-vu.html': {
-    group: 'Giới thiệu',
-    title: 'Chức năng và nhiệm vụ CASIC',
-    description: '4 nhóm chức năng và nhiệm vụ chuyên môn trọng tâm của Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ.'
-  },
-  '/gioithieu/doi-ngu-nhan-su.html': {
-    group: 'Giới thiệu',
-    title: 'Đội ngũ nhân sự CASIC',
-    description: 'Ban Lãnh đạo, đội ngũ cán bộ chuyên môn điều phối và mạng lưới 50+ chuyên gia cố vấn đồng hành cùng hệ sinh thái.'
-  },
-  '/gioithieu/doi-ngu-chuyen-gia': {
-    group: 'Giới thiệu',
-    title: 'Đội ngũ & Chuyên gia cố vấn',
-    description: 'Mạng lưới cán bộ điều phối, nhà khoa học và chuyên gia đồng hành cùng cộng đồng nghiên cứu và doanh nghiệp.'
+    title: 'Giới thiệu CASIC — Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ',
+    description: 'Trang giới thiệu tổng thể CASIC: tổng quan 39 năm phát triển, sứ mệnh – tầm nhìn – giá trị cốt lõi, hành trình 1987–2035, chức năng – nhiệm vụ và đội ngũ nhân sự.'
   },
   '/linh-vuc/nghien-cuu-khoa-hoc': {
     group: 'Lĩnh vực hoạt động',

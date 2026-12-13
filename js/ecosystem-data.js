@@ -69,12 +69,14 @@ window.CASIC_ECOSYSTEM_HUBS = [
     articleLabel: 'Xem thông tin hệ thống 5 phân khu CASIC',
     map: {
       query: '29 Cách Mạng Tháng Tám, Ninh Kiều, Cần Thơ',
+      coordinates: { lat: null, lng: null, verified: false },
       embedUrl:
         'https://maps.google.com/maps?q=29%20C%C3%A1ch%20M%E1%BA%A1ng%20Th%C3%A1ng%20T%C3%A1m%2C%20Ninh%20Ki%E1%BB%81u%2C%20C%E1%BA%A7n%20Th%C6%A1&t=&z=16&ie=UTF8&iwloc=&output=embed',
       directionsUrl:
         'https://www.google.com/maps/search/?api=1&query=29%20C%C3%A1ch%20M%E1%BA%A1ng%20Th%C3%A1ng%20T%C3%A1m%2C%20Ninh%20Ki%E1%BB%81u%2C%20C%E1%BA%A7n%20Th%C6%A1',
       schematicPos: { x: 20, y: 24 }
-    }
+    },
+    bookingSupported: true
   },
   {
     id: 'casic-coworking',
@@ -138,12 +140,14 @@ window.CASIC_ECOSYSTEM_HUBS = [
     articleLabel: 'Xem thông tin hệ thống 5 phân khu CASIC',
     map: {
       query: '118/3 Trần Phú, Cái Khế, Cần Thơ',
+      coordinates: { lat: null, lng: null, verified: false },
       embedUrl:
         'https://maps.google.com/maps?q=118%2F3%20Tr%E1%BA%A7n%20Ph%C3%BA%2C%20C%C3%A1i%20Kh%E1%BA%BF%2C%20C%E1%BA%A7n%20Th%C6%A1&t=&z=16&ie=UTF8&iwloc=&output=embed',
       directionsUrl:
         'https://www.google.com/maps/search/?api=1&query=118%2F3%20Tr%E1%BA%A7n%20Ph%C3%BA%2C%20C%C3%A1i%20Kh%E1%BA%BF%2C%20C%E1%BA%A7n%20Th%C6%A1',
       schematicPos: { x: 44, y: 20 }
-    }
+    },
+    bookingSupported: true
   },
   {
     id: 'casic-services',
@@ -221,12 +225,14 @@ window.CASIC_ECOSYSTEM_HUBS = [
     articleLabel: 'Đọc bài giới thiệu không gian CASIC Services Hub',
     map: {
       query: '07 Điện Biên Phủ, Vị Tân, Cần Thơ',
+      coordinates: { lat: null, lng: null, verified: false },
       embedUrl:
         'https://maps.google.com/maps?q=07%20%C4%90i%E1%BB%87n%20Bi%C3%AAn%20Ph%E1%BB%A7%2C%20V%E1%BB%8B%20T%C3%A2n%2C%20C%E1%BA%A7n%20Th%C6%A1&t=&z=16&ie=UTF8&iwloc=&output=embed',
       directionsUrl:
         'https://www.google.com/maps/search/?api=1&query=07%20%C4%90i%E1%BB%87n%20Bi%C3%AAn%20Ph%E1%BB%A7%2C%20V%E1%BB%8B%20T%C3%A2n%2C%20C%E1%BA%A7n%20Th%C6%A1',
       schematicPos: { x: 24, y: 47 }
-    }
+    },
+    bookingSupported: true
   },
   {
     id: 'casic-local',
@@ -304,11 +310,13 @@ window.CASIC_ECOSYSTEM_HUBS = [
     articleLabel: 'Đọc bài giới thiệu không gian CASIC Local Hub',
     map: {
       query: '217 Trần Bình Trọng, Phú Lợi, Cần Thơ',
+      coordinates: { lat: 9.601577890484437, lng: 105.9673795740336, verified: true },
       embedUrl:
         'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3933.9267269250004!2d105.9673795740336!3d9.601577890484437!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31a05300606e98bd%3A0x25ea469b1fe433bf!2zVHJ1bmcgdMOibSBLaOG7n2kgbmdoaeG7h3AgdsOgIMSQ4buVaSBt4bubaSBzw6FuZyB04bqhbw!5e0!3m2!1svi!2s!4v1795167849085!5m2!1svi!2s',
       directionsUrl: 'https://www.google.com/maps/search/?api=1&query=9.601577890484437,105.9673795740336',
       schematicPos: { x: 79, y: 46 }
-    }
+    },
+    bookingSupported: true
   },
   {
     id: 'casic-complex',
@@ -390,11 +398,13 @@ window.CASIC_ECOSYSTEM_HUBS = [
     articleLabel: 'Đọc thông tin Quyết định 2924/QĐ-UBND về CASIC Complex Hub',
     map: {
       query: 'Đường Nguyễn Huệ, Vị Tân, Cần Thơ',
+      coordinates: { lat: null, lng: null, verified: false },
       embedUrl:
         'https://maps.google.com/maps?q=%C4%90%C6%B0%E1%BB%9Dng%20Nguy%E1%BB%85n%20Hu%E1%BB%87%2C%20V%E1%BB%8B%20T%C3%A2n%2C%20C%E1%BA%A7n%20Th%C6%A1&t=&z=16&ie=UTF8&iwloc=&output=embed',
       directionsUrl:
         'https://www.google.com/maps/search/?api=1&query=%C4%90%C6%B0%E1%BB%9Dng%20Nguy%E1%BB%85n%20Hu%E1%BB%87%2C%20V%E1%BB%8B%20T%C3%A2n%2C%20C%E1%BA%A7n%20Th%C6%A1',
       schematicPos: { x: 52, y: 43 }
-    }
+    },
+    bookingSupported: true
   }
 ];

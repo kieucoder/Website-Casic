@@ -1407,3 +1407,301 @@
     transition: none !important;
   }
 }
+
+/* ============================================================================
+   HOMEPAGE COMPACT VARIANT (.ep-section--home-compact)
+   - Scoped strictly to index.html so he-sinh-thai.html stays untouched
+   - Cuts vertical footprint by ~60% while preserving all 6 category tabs,
+     28 partner logos, "Xem thêm đối tác", and partner detail modal
+   ============================================================================ */
+.ep-section--home-compact {
+  padding-block: clamp(2.65rem, 4.4vw, 3.6rem);
+}
+
+.ep-compact-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin-bottom: 1.35rem;
+}
+
+.ep-compact-head__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.48rem;
+  max-width: 680px;
+}
+
+.ep-section--home-compact .ep-title {
+  font-size: clamp(1.6rem, 2.55vw, 2.15rem);
+}
+
+.ep-section--home-compact .ep-desc {
+  font-size: 0.91rem;
+  line-height: 1.58;
+}
+
+.ep-compact-head__side {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.ep-compact-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.48rem 0.95rem;
+  border-radius: 999px;
+  background-color: var(--ep-white);
+  border: 1px solid var(--ep-border);
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ep-muted);
+}
+
+.ep-compact-stats strong {
+  color: var(--ep-navy);
+  font-weight: 800;
+}
+
+.ep-compact-stat__sep {
+  color: var(--ep-gold);
+}
+
+.ep-compact-more-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.5rem 1.05rem;
+  border-radius: 999px;
+  background-color: var(--ep-navy);
+  border: 1.5px solid var(--ep-navy);
+  color: var(--ep-white);
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.ep-compact-more-link svg {
+  width: 15px;
+  height: 15px;
+}
+
+.ep-compact-more-link:hover {
+  background-color: var(--ep-navy-deep);
+  border-color: var(--ep-gold);
+  color: var(--ep-gold-champagne);
+  transform: translateY(-1px);
+}
+
+/* Compact 3x2 Single-Row Tab Strip */
+.ep-section--home-compact .ep-categories-wrap {
+  margin-bottom: 1rem;
+}
+
+.ep-section--home-compact .ep-categories-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.ep-section--home-compact .ep-cat-card {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.58rem 0.85rem;
+  border-radius: 12px;
+  min-height: 48px;
+}
+
+.ep-section--home-compact .ep-cat-card::before,
+.ep-section--home-compact .ep-cat-card__num,
+.ep-section--home-compact .ep-cat-card__badges,
+.ep-section--home-compact .ep-cat-card__desc,
+.ep-section--home-compact .ep-cat-card__foot {
+  display: none;
+}
+
+.ep-section--home-compact .ep-cat-card__top {
+  display: contents;
+}
+
+.ep-section--home-compact .ep-cat-card__icon {
+  order: 1;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.ep-section--home-compact .ep-cat-card__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ep-section--home-compact .ep-cat-card__title {
+  order: 2;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.25;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ep-section--home-compact .ep-cat-card__badges {
+  order: 3;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.ep-section--home-compact .ep-cat-card__count {
+  padding: 0.16rem 0.5rem;
+  font-size: 0.69rem;
+}
+
+.ep-section--home-compact .ep-cat-card:hover,
+.ep-section--home-compact .ep-cat-card.is-active {
+  transform: translateY(-1px);
+}
+
+/* Compact Showcase Panel */
+.ep-section--home-compact .ep-showcase {
+  padding: 1.15rem 1.3rem 1.2rem;
+  border-radius: 18px;
+  min-height: 0;
+}
+
+.ep-section--home-compact .ep-showcase__head {
+  align-items: center;
+  padding-bottom: 0.85rem;
+  margin-bottom: 0.95rem;
+  gap: 0.65rem 1rem;
+}
+
+.ep-section--home-compact .ep-showcase__meta {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+}
+
+.ep-section--home-compact .ep-showcase__kicker {
+  font-size: clamp(0.98rem, 1.4vw, 1.15rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--ep-gold-deep);
+}
+
+.ep-section--home-compact .ep-showcase__title,
+.ep-section--home-compact .ep-showcase__desc,
+.ep-section--home-compact .ep-count-pill {
+  display: none;
+}
+
+.ep-section--home-compact .ep-logos-grid {
+  gap: 0.85rem;
+  padding: 0.85rem;
+  border-radius: 14px;
+}
+
+.ep-section--home-compact .ep-partner-card {
+  padding: 0.78rem 0.72rem 0.75rem;
+  border-radius: 12px;
+}
+
+.ep-section--home-compact .ep-partner-card__logo-box {
+  height: 64px;
+  margin-bottom: 0.55rem;
+  padding: 0.35rem 0.45rem;
+}
+
+.ep-section--home-compact .ep-partner-card__name {
+  font-size: 0.79rem;
+  min-height: 2.2em;
+}
+
+.ep-section--home-compact .ep-partner-card__tag {
+  display: none;
+}
+
+.ep-section--home-compact .ep-showcase__more {
+  margin-top: 0.9rem;
+  padding-top: 0.85rem;
+}
+
+.ep-section--home-compact .ep-more-btn {
+  min-height: 38px;
+  padding: 0.45rem 1.2rem;
+  font-size: 0.81rem;
+}
+
+@media (max-width: 960px) {
+  .ep-section--home-compact .ep-categories-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .ep-section--home-compact {
+    padding-block: 2.25rem;
+  }
+
+  .ep-compact-head {
+    margin-bottom: 1rem;
+  }
+
+  .ep-compact-head__side {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .ep-section--home-compact .ep-categories-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 0.5rem;
+    padding-bottom: 0.25rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ep-section--home-compact .ep-categories-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ep-section--home-compact .ep-cat-card {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 0.48rem 0.78rem;
+    min-height: 42px;
+  }
+
+  .ep-section--home-compact .ep-cat-card__title {
+    flex: 0 0 auto;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .ep-section--home-compact .ep-showcase {
+    padding: 0.95rem 0.85rem;
+  }
+
+  .ep-section--home-compact .ep-logos-grid {
+    padding: 0.65rem;
+    gap: 0.65rem;
+  }
+
+  .ep-section--home-compact .ep-partner-card__logo-box {
+    height: 54px;
+  }
+}

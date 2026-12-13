@@ -12,7 +12,7 @@
     <meta property="og:title" content="CASIC.VN — Kiến tạo Tri thức, Kết nối Tương lai">
     <meta property="og:description"
         content="Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ — Trực thuộc Sở Khoa học và Công nghệ TP. Cần Thơ.">
-    <meta property="og:image" content="image/media/hero-1.jpg">
+    <meta property="og:image" content="image/hubs/05-casic-complex.png">
 
     <link rel="icon" type="image/png" href="image/V2 Logo CASIC Final - Den Than.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,15 +22,15 @@
         rel="stylesheet">
 
     <link rel="stylesheet" href="css/design-tokens.css?v=20261127e">
-    <link rel="stylesheet" href="css/components.css?v=20261125h">
+    <link rel="stylesheet" href="css/components.css?v=20261203f">
     <link rel="stylesheet" href="css/homepage.css?v=20261130d">
-    <link rel="stylesheet" href="css/ecosystem-partners.css?v=20261126c">
+    <link rel="stylesheet" href="css/ecosystem-partners.css?v=20261202b">
 </head>
 
 <body id="top" data-page="home">
     <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
 
-    <!-- Shared Header Component (components/header.html via js/components.js?v=20261127a) -->
+    <!-- Shared Header Component (components/header.html via js/components.js?v=20261203f) -->
     <div id="header-placeholder"></div>
 
     <main id="main-content">
@@ -132,7 +132,7 @@
                             </svg>
                         </a>
                         <a class="hero-v2__ghost" href="dat-lich.html">
-                            <span>Đặt lịch làm việc</span>
+                            <span>Đặt lịch</span>
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M5 12h14M13 6l6 6-6 6" />
@@ -666,97 +666,41 @@
         </section>
 
         <!-- ====================================================================
-         SECTION 5: HỆ SINH THÁI ĐỐI TÁC (Unified Category-Based Light Theme)
-         Gộp Hệ sinh thái & Đối tác thành một section thống nhất
+         SECTION 5: ĐỐI TÁC CỦA CASIC (Compact Homepage Showcase)
          ==================================================================== -->
-        <section class="ep-section" id="section-ecosystem" aria-labelledby="ecosystemPartnersTitle">
-            <!-- Subtle Geometric Warm Gold & Navy Backdrop -->
-            <svg class="ep-decor-svg" viewBox="0 0 1440 760" preserveAspectRatio="none" fill="none" aria-hidden="true">
-                <path d="M-40 160 C260 95, 580 215, 920 115 C1150 48, 1320 96, 1490 42" stroke="#F2A938"
-                    stroke-opacity="0.22" stroke-width="1.5" />
-                <path d="M-40 650 C300 580, 620 700, 980 600 C1190 542, 1340 590, 1490 535" stroke="#333B50"
-                    stroke-opacity="0.1" stroke-width="1.2" stroke-dasharray="6 6" />
-                <circle cx="920" cy="115" r="4.5" fill="#F2A938" fill-opacity="0.45" />
-                <circle cx="520" cy="645" r="4" fill="#333B50" fill-opacity="0.22" />
-            </svg>
-
+        <section class="ep-section ep-section--home-compact" id="section-ecosystem" aria-labelledby="ecosystemPartnersTitle">
             <div class="container ep-container" id="section-partners">
-                <!-- A. PHẦN HEADER – GIỚI THIỆU HỆ SINH THÁI -->
-                <header class="ep-header reveal">
-                    <div class="ep-header__copy">
+                <!-- A. HEADER GỌN 1 HÀNG -->
+                <header class="ep-compact-head reveal">
+                    <div class="ep-compact-head__copy">
                         <span class="ep-eyebrow">
                             <span class="ep-eyebrow__dot" aria-hidden="true"></span>
-                            <span>CASIC ECOSYSTEM</span>
+                            <span>ĐỐI TÁC CASIC</span>
                         </span>
                         <h2 class="ep-title" id="ecosystemPartnersTitle">
-                            HỆ SINH THÁI <span class="ep-title__accent">ĐỐI TÁC</span>
+                            ĐỐI TÁC <span class="ep-title__accent">CỦA CASIC</span>
                         </h2>
-                        <p class="ep-subtitle">Kết nối đa chiều – Hợp tác chiến lược – Phát triển bền vững.</p>
                         <p class="ep-desc">
-                            CASIC xây dựng mạng lưới hợp tác đa lĩnh vực, kết nối các cơ quan quản lý, viện nghiên cứu,
-                            trường đại học, doanh nghiệp, chuyên gia và nhà đầu tư nhằm thúc đẩy hoạt động nghiên cứu,
-                            ứng dụng công nghệ và đổi mới sáng tạo.
+                            Kết nối cơ quan quản lý, viện – trường, doanh nghiệp và nhà đầu tư trong hệ sinh thái đổi mới sáng tạo TP. Cần Thơ &amp; vùng ĐBSCL.
                         </p>
-                        <div class="ep-tagline">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
-                                aria-hidden="true">
-                                <path d="M12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2z" />
-                            </svg>
-                            <span>“Kết nối nguồn lực – Hội tụ tri thức – Kiến tạo giá trị đổi mới sáng tạo.”</span>
-                        </div>
                     </div>
 
-                    <div class="ep-visual">
-                        <div class="ep-visual__frame">
-                            <div class="ep-visual__media">
-                                <img src="image/media/startup-ecosystem.jpg"
-                                    alt="Hoạt động kết nối hợp tác khoa học công nghệ và đổi mới sáng tạo tại CASIC Cần Thơ"
-                                    loading="lazy">
-                                <div class="ep-visual__caption">
-                                    <span>CASIC Ecosystem &amp; Partners</span>
-                                    <span>Cần Thơ • ĐBSCL</span>
-                                </div>
-                            </div>
-                            <div class="ep-visual__metrics">
-                                <div class="ep-visual__metric">
-                                    <span class="ep-visual__metric-icon" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <rect x="3" y="3" width="7" height="7" rx="1.5" />
-                                            <rect x="14" y="3" width="7" height="7" rx="1.5" />
-                                            <rect x="14" y="14" width="7" height="7" rx="1.5" />
-                                            <rect x="3" y="14" width="7" height="7" rx="1.5" />
-                                        </svg>
-                                    </span>
-                                    <div>
-                                        <strong>06 Nhóm</strong>
-                                        <span>Chủ thể hệ sinh thái</span>
-                                    </div>
-                                </div>
-                                <div class="ep-visual__metric">
-                                    <span class="ep-visual__metric-icon" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                                            <circle cx="9" cy="7" r="4" />
-                                            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                                        </svg>
-                                    </span>
-                                    <div>
-                                        <strong id="epTotalPartnersMetric">28 Đối tác</strong>
-                                        <span>Đơn vị đồng hành</span>
-                                    </div>
-                                </div>
-                            </div>
+                    <div class="ep-compact-head__side">
+                        <div class="ep-compact-stats" aria-label="Quy mô mạng lưới đối tác CASIC">
+                            <span class="ep-compact-stat"><strong>06</strong> nhóm đối tác</span>
                         </div>
+                        <a class="ep-compact-more-link" href="he-sinh-thai.html#section-partners">
+                            <span>Khám phá hệ sinh thái</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                <path d="M5 12h14" />
+                                <path d="m12 5 7 7-7 7" />
+                            </svg>
+                        </a>
                     </div>
                 </header>
 
-                <!-- B. PHẦN PHÂN LOẠI ĐỐI TÁC (6 Nhóm — Grid 3x2 Interactive Tabs) -->
+                <!-- B. 6 NHÓM ĐỐI TÁC DẠNG THANH TAB GỌN -->
                 <div class="ep-categories-wrap reveal">
-                    <div class="ep-categories-label">
-                        <span class="ep-categories-label__text">Phân loại hệ sinh thái đối tác</span>
-                        <span class="ep-categories-label__hint">Chọn một nhóm để khám phá các đối tác tiêu biểu bên dưới</span>
-                    </div>
                     <div class="ep-categories-grid" id="epCategoriesGrid" role="tablist"
                         aria-label="6 nhóm đối tác trong hệ sinh thái CASIC"></div>
                 </div>
@@ -765,51 +709,24 @@
                 <div class="ep-showcase reveal" id="epShowcasePanel" role="tabpanel" aria-live="polite">
                     <div class="ep-showcase__head">
                         <div class="ep-showcase__meta">
-                            <span class="ep-showcase__kicker" id="epShowcaseKicker">Nhóm 03 • Trường đại học</span>
-                            <h3 class="ep-showcase__title" id="epShowcaseTitle">Đối tác trường đại học</h3>
-                            <p class="ep-showcase__desc" id="epShowcaseDesc">
-                                Các trường đại học trọng điểm tại TP. Cần Thơ, vùng ĐBSCL và TP. Hồ Chí Minh hợp tác cùng
-                                CASIC về đào tạo, nghiên cứu và khởi nghiệp sáng tạo.
-                            </p>
+                            <span class="ep-showcase__kicker" id="epShowcaseKicker">Nhóm 01 • Cơ quan quản lý nhà nước</span>
+                            <h3 class="ep-showcase__title" id="epShowcaseTitle">Đối tác cơ quan quản lý nhà nước</h3>
+                            <p class="ep-showcase__desc" id="epShowcaseDesc" hidden></p>
                         </div>
                         <div class="ep-showcase__tools">
-                            <span class="ep-count-pill" id="epShowcaseCount"><strong>6</strong> đối tác</span>
+                            <span class="ep-count-pill" id="epShowcaseCount"><strong>2</strong> đối tác</span>
                             <button type="button" class="ep-all-btn" id="epAllToggleBtn" aria-pressed="false">
                                 Xem tất cả (28)
                             </button>
                         </div>
                     </div>
 
-                    <div class="ep-logos-grid" id="epLogosGrid"></div>
+                    <div class="ep-logos-grid" id="epLogosGrid" data-default-category="gov" data-more-label="Xem thêm đối tác"></div>
 
                     <div class="ep-showcase__more" id="epShowcaseMore" hidden>
                         <button type="button" class="ep-more-btn" id="epMoreBtn" data-action="expand">
                             <span>Xem thêm đối tác</span>
                         </button>
-                    </div>
-                </div>
-
-                <!-- E. PHẦN CTA CUỐI SECTION -->
-                <div class="ep-cta reveal">
-                    <div class="ep-cta__copy">
-                        <span class="ep-cta__kicker">CASIC Ecosystem &amp; Partners</span>
-                        <h3 class="ep-cta__title">CÙNG CASIC KẾT NỐI VÀ PHÁT TRIỂN</h3>
-                        <p class="ep-cta__desc">
-                            Trở thành một phần trong hệ sinh thái hợp tác và đổi mới sáng tạo cùng CASIC.
-                        </p>
-                    </div>
-                    <div class="ep-cta__actions">
-                        <a class="ep-btn-primary" href="gioithieu/ve-casic.html">
-                            <span>Tìm hiểu hợp tác</span>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                                aria-hidden="true">
-                                <path d="M5 12h14" />
-                                <path d="m12 5 7 7-7 7" />
-                            </svg>
-                        </a>
-                        <a class="ep-btn-secondary" href="contact.html#contact-form">
-                            <span>Liên hệ với CASIC</span>
-                        </a>
                     </div>
                 </div>
             </div>
@@ -963,7 +880,7 @@
                     <article class="news-card" data-category="tin-tuc,su-kien,doi-moi-sang-tao">
                         <div class="news-card__media">
                             <span class="news-card__badge">TIN TỨC</span>
-                            <img src="image/media/event-featured.jpg"
+                            <img src="image/news/articles/f1.png"
                                 alt="Mekong Innotech 2026: Không gian hội tụ công nghệ sáng tạo tại Cần Thơ"
                                 loading="lazy">
                         </div>
@@ -1002,7 +919,7 @@
                     <article class="news-card" data-category="tin-tuc,khong-gian-trung-bay,doi-moi-sang-tao">
                         <div class="news-card__media">
                             <span class="news-card__badge">KHÔNG GIAN TRƯNG BÀY</span>
-                            <img src="image/media/hub-services.jpg"
+                            <img src="image/news/articles/f2-4.jpg"
                                 alt="Mekong Innotech 2026: Điểm hẹn công nghệ bứt phá chuỗi giá trị hạt gạo xanh Việt Nam"
                                 loading="lazy">
                         </div>
@@ -1041,7 +958,7 @@
                     <article class="news-card" data-category="hoi-thao,dao-tao,doi-moi-sang-tao">
                         <div class="news-card__media">
                             <span class="news-card__badge">HỘI THẢO</span>
-                            <img src="image/media/digital-library.jpg"
+                            <img src="image/news/articles/vqlab-03.png"
                                 alt="Cần Thơ tiếp nhận Phòng thí nghiệm Lượng tử ảo VQLab" loading="lazy">
                         </div>
                         <div class="news-card__body">
@@ -1079,7 +996,7 @@
                     <article class="news-card" data-category="dao-tao,su-kien,doi-moi-sang-tao">
                         <div class="news-card__media">
                             <span class="news-card__badge">ĐÀO TẠO</span>
-                            <img src="image/media/startup-ecosystem.jpg"
+                            <img src="image/news/articles/sk170726-leramat.jpg"
                                 alt="Chương trình đào tạo Huấn luyện viên Khởi nghiệp INNO-COACH" loading="lazy">
                         </div>
                         <div class="news-card__body">
@@ -1117,7 +1034,7 @@
                     <article class="news-card" data-category="ban-giao-tru-so,tin-tuc,su-kien">
                         <div class="news-card__media">
                             <span class="news-card__badge">BÀN GIAO TRỤ SỞ</span>
-                            <img src="image/media/hub-casic.jpg"
+                            <img src="image/news/articles/casic-complex-hub-02.jpg"
                                 alt="Bàn giao và đưa vào vận hành trụ sở hệ thống không gian CASIC Hubs" loading="lazy">
                         </div>
                         <div class="news-card__body">
@@ -1155,7 +1072,7 @@
                     <article class="news-card" data-category="quy-phat-trien-khcn,hoi-thao,tin-tuc">
                         <div class="news-card__media">
                             <span class="news-card__badge">QUỸ PHÁT TRIỂN KHCN</span>
-                            <img src="image/media/hub-complex.jpg"
+                            <img src="image/news/articles/3-1-quy-khcn-dmst.jpg"
                                 alt="Phát huy nguồn lực Quỹ phát triển khoa học và công nghệ TP. Cần Thơ"
                                 loading="lazy">
                         </div>
@@ -1227,7 +1144,7 @@
                                     <path d="m12 5 7 7-7 7" />
                                 </svg>
                             </a>
-                            <a class="btn btn--outline-gold btn--lg" href="contact.html#contact-form">
+                            <a class="btn btn--outline-gold btn--lg" href="dat-lich.html?service=consult">
                                 <span>Gửi yêu cầu tư vấn</span>
                             </a>
                         </div>
@@ -1238,15 +1155,15 @@
 
     </main>
 
-    <!-- Shared Footer Component (components/footer.html via js/components.js?v=20261127a) -->
+    <!-- Shared Footer Component (components/footer.html via js/components.js?v=20261203f) -->
     <div id="footer-placeholder"></div>
 
 
     <script src="js/routes.js"></script>
     <script src="js/stats-config.js"></script>
     <script src="js/main.js?v=20261127g"></script>
-    <script src="js/components.js?v=20261127a"></script>
-    <script src="js/ecosystem-partners.js?v=20261126c"></script>
+    <script src="js/components.js?v=20261203f"></script>
+    <script src="js/ecosystem-partners.js?v=20261202c"></script>
 </body>
 
 </html>

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng ký tham dự sự kiện — CASIC TP. Cần Thơ</title>
+  <meta name="description"
+    content="Đăng ký tham dự sự kiện, hội thảo và hoạt động đổi mới sáng tạo do Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC) tổ chức.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:title" content="Đăng ký tham dự sự kiện — CASIC TP. Cần Thơ">
+  <meta property="og:description"
+    content="Điền thông tin đăng ký tham dự trực tuyến và nhận mã xác nhận tham dự sự kiện tại CASIC TP. Cần Thơ.">
+
+  <link rel="icon" type="image/png" href="image/V2 Logo CASIC Final - Den Than.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Shared Design System + Dedicated Flat Event Registration Styles -->
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/components.css?v=20261203f">
+  <link rel="stylesheet" href="css/event-register-page.css?v=20261202b">
+</head>
+
+<body id="top" class="evp-page" data-page="news">
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+  <!-- Shared Header Component (Loaded via js/components.js?v=20261203f) -->
+  <div id="header-placeholder"></div>
+
+  <main id="main-content">
+    <!-- ======================================================================
+         SECTION 1 — BREADCRUMB & QUAY LẠI
+         ====================================================================== -->
+    <section class="evp-crumb-bar" aria-label="Điều hướng phân cấp">
+      <div class="container evp-crumb-bar__inner">
+        <nav class="evp-breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>
+            <span>Trang chủ</span>
+          </a>
+          <span class="evp-breadcrumb__sep" aria-hidden="true">/</span>
+          <a href="tin-tuc.html">Tin tức &amp; Sự kiện</a>
+          <span class="evp-breadcrumb__sep" aria-hidden="true">/</span>
+          <span class="evp-breadcrumb__current" aria-current="page">Đăng ký tham gia sự kiện</span>
+        </nav>
+
+        <a class="evp-back-pill" href="tin-tuc.html" id="evpBackTopBtn" data-evp-back>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M19 12H5" />
+            <path d="m12 19-7-7 7-7" />
+          </svg>
+          <span id="evpBackTopLabel">Quay lại trang trước</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 2 — TRANG ĐĂNG KÝ THAM GIA SỰ KIỆN DẠNG PHẲNG (Zero Popups)
+         ====================================================================== -->
+    <section class="evp-main" aria-labelledby="evpHeading">
+      <div class="container">
+        <!-- GIAI ĐOẠN 1: BIỂU MẪU ĐĂNG KÝ PHẲNG -->
+        <div id="evpFormStage">
+          <header class="evp-header">
+            <span class="evp-eyebrow">
+              <span class="evp-eyebrow__dot" aria-hidden="true"></span>
+              <span>ĐĂNG KÝ THAM GIA SỰ KIỆN</span>
+            </span>
+            <h1 class="evp-title" id="evpHeading">
+              Đăng ký tham dự <span>sự kiện CASIC</span>
+            </h1>
+            <p class="evp-subtitle">
+              Điền đầy đủ thông tin bên dưới để ban tổ chức xác nhận đăng ký và gửi thông tin hướng dẫn tham dự chi tiết
+              cho bạn.
+            </p>
+          </header>
+
+          <div class="evp-grid">
+            <!-- CỘT TRÁI: THÔNG TIN SỰ KIỆN -->
+            <aside class="evp-info-card" aria-label="Thông tin sự kiện đang đăng ký">
+              <div class="evp-info-card__top">
+                <span class="evp-info-badge" id="evpInfoBadge">Sự kiện &amp; hoạt động</span>
+                <h2 class="evp-info-title" id="evpInfoTitle">Sự kiện đổi mới sáng tạo CASIC TP. Cần Thơ</h2>
+              </div>
+
+              <div class="evp-info-meta">
+                <div class="evp-info-row">
+                  <span class="evp-info-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="4" width="18" height="18" rx="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                      <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                  </span>
+                  <div>
+                    <span class="evp-info-label">THỜI GIAN</span>
+                    <strong class="evp-info-val" id="evpInfoTime">Theo lịch công bố</strong>
+                  </div>
+                </div>
+
+                <div class="evp-info-row">
+                  <span class="evp-info-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                  </span>
+                  <div>
+                    <span class="evp-info-label">ĐỊA ĐIỂM</span>
+                    <strong class="evp-info-val" id="evpInfoLocation">TP. Cần Thơ</strong>
+                  </div>
+                </div>
+
+                <div class="evp-info-row">
+                  <span class="evp-info-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+                      <path d="M10 6h4" />
+                      <path d="M10 10h4" />
+                      <path d="M10 14h4" />
+                    </svg>
+                  </span>
+                  <div>
+                    <span class="evp-info-label">ĐƠN VỊ TỔ CHỨC</span>
+                    <strong class="evp-info-val" id="evpInfoOrganizer">Sở KH&amp;CN TP. Cần Thơ • CASIC</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="evp-info-foot">
+                <span class="evp-info-foot__label">Đầu mối hỗ trợ đại biểu</span>
+                <div class="evp-info-foot__links">
+                  <a href="tel:02923824031">Hotline: 02923 824 031</a>
+                  <a href="mailto:casic@cantho.gov.vn">casic@cantho.gov.vn</a>
+                </div>
+              </div>
+            </aside>
+
+            <!-- CỘT PHẢI: BIỂU MẪU ĐĂNG KÝ PHẲNG -->
+            <div class="evp-form-card">
+              <form class="evp-form" id="evpRegForm" novalidate>
+                <div class="evp-form-alert" id="evpFormAlert" role="alert" hidden></div>
+
+                <div class="evp-field">
+                  <label class="evp-label" for="evpFullName">Họ và tên <span class="evp-req">*</span></label>
+                  <input class="evp-input" type="text" id="evpFullName" name="full_name"
+                    placeholder="Nhập họ và tên của bạn" autocomplete="name" required>
+                  <span class="evp-err" id="errEvpName" role="alert"></span>
+                </div>
+
+                <div class="evp-field">
+                  <span class="evp-label" id="evpGenderLabel">Giới tính <span class="evp-req">*</span></span>
+                  <div class="evp-gender-group" role="radiogroup" aria-labelledby="evpGenderLabel">
+                    <label class="evp-gender-pill">
+                      <input type="radio" name="gender" value="Nam">
+                      <span>Nam</span>
+                    </label>
+                    <label class="evp-gender-pill">
+                      <input type="radio" name="gender" value="Nữ">
+                      <span>Nữ</span>
+                    </label>
+                    <label class="evp-gender-pill">
+                      <input type="radio" name="gender" value="Khác">
+                      <span>Khác</span>
+                    </label>
+                  </div>
+                  <span class="evp-err" id="errEvpGender" role="alert"></span>
+                </div>
+
+                <div class="evp-field-row">
+                  <div class="evp-field">
+                    <label class="evp-label" for="evpPhone">Số điện thoại <span class="evp-req">*</span></label>
+                    <input class="evp-input" type="tel" id="evpPhone" name="phone" placeholder="09xx xxx xxx"
+                      autocomplete="tel" required>
+                    <span class="evp-err" id="errEvpPhone" role="alert"></span>
+                  </div>
+
+                  <div class="evp-field">
+                    <label class="evp-label" for="evpEmail">Email <span class="evp-req">*</span></label>
+                    <input class="evp-input" type="email" id="evpEmail" name="email" placeholder="ban@email.com"
+                      autocomplete="email" required>
+                    <span class="evp-err" id="errEvpEmail" role="alert"></span>
+                  </div>
+                </div>
+
+                <div class="evp-field">
+                  <label class="evp-label" for="evpParticipantType">Đối tượng tham gia <span
+                      class="evp-req">*</span></label>
+                  <select class="evp-select" id="evpParticipantType" name="participant_type" required>
+                    <option value="">-- Chọn đối tượng tham gia --</option>
+                    <option value="Doanh nghiệp / Tập đoàn">Doanh nghiệp / Tập đoàn</option>
+                    <option value="Startup / Nhóm dự án khởi nghiệp">Startup / Nhóm dự án khởi nghiệp</option>
+                    <option value="Trường Đại học / Viện nghiên cứu">Trường Đại học / Viện nghiên cứu</option>
+                    <option value="Cơ quan quản lý nhà nước">Cơ quan quản lý nhà nước</option>
+                    <option value="Chuyên gia / Nhà khoa học / Cố vấn">Chuyên gia / Nhà khoa học / Cố vấn</option>
+                    <option value="Nhà đầu tư / Quỹ đầu tư">Nhà đầu tư / Quỹ đầu tư</option>
+                    <option value="Học sinh / Sinh viên">Học sinh / Sinh viên</option>
+                    <option value="Cơ quan báo chí / Truyền thông">Cơ quan báo chí / Truyền thông</option>
+                    <option value="Cá nhân quan tâm / Khác">Cá nhân quan tâm / Khác</option>
+                  </select>
+                  <span class="evp-err" id="errEvpType" role="alert"></span>
+                </div>
+
+                <div class="evp-field">
+                  <label class="evp-label" for="evpOrganization">Đơn vị công tác <span class="evp-req">*</span></label>
+                  <input class="evp-input" type="text" id="evpOrganization" name="organization"
+                    placeholder="Tên cơ quan, trường, doanh nghiệp hoặc tòa soạn" autocomplete="organization" required>
+                  <span class="evp-err" id="errEvpOrg" role="alert"></span>
+                </div>
+
+                <div class="evp-form-foot">
+                  <p class="evp-privacy-note">
+                    Thông tin của bạn chỉ dùng để ban tổ chức liên hệ và xác nhận tham dự sự kiện.
+                  </p>
+                  <button type="submit" class="evp-submit-btn" id="evpSubmitBtn">
+                    <span>Đăng ký tham gia sự kiện</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                      <path d="M5 12h14" />
+                      <path d="m12 5 7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- GIAI ĐOẠN 2: PHIẾU XÁC NHẬN ĐĂNG KÝ THÀNH CÔNG (Dạng phẳng trên trang) -->
+        <div class="evp-success" id="evpSuccessStage" hidden aria-live="polite">
+          <div class="evp-success__hero">
+            <div class="evp-success__medallion" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"
+                stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <span class="evp-success__pill">
+              <span class="evp-success__pill-dot" aria-hidden="true"></span>
+              <span>Đã đăng ký thành công</span>
+            </span>
+            <h2 class="evp-success__title" id="evpSuccessHeading" tabindex="-1">
+              Đăng ký tham dự sự kiện thành công!
+            </h2>
+            <p class="evp-success__lead" id="evpSuccessLead"></p>
+          </div>
+
+          <div class="evp-ticket" aria-label="Phiếu xác nhận đăng ký tham dự sự kiện">
+            <div class="evp-ticket__left">
+              <div>
+                <span class="evp-ticket__cat" id="evpTicketCat">Sự kiện &amp; hoạt động</span>
+                <h3 class="evp-ticket__title" id="evpTicketTitle"></h3>
+                <div class="evp-ticket__meta">
+                  <div class="evp-ticket__meta-row">
+                    <span>THỜI GIAN</span>
+                    <strong id="evpTicketTime"></strong>
+                  </div>
+                  <div class="evp-ticket__meta-row">
+                    <span>ĐỊA ĐIỂM</span>
+                    <strong id="evpTicketLocation"></strong>
+                  </div>
+                  <div class="evp-ticket__meta-row">
+                    <span>ĐƠN VỊ TỔ CHỨC</span>
+                    <strong id="evpTicketOrg"></strong>
+                  </div>
+                </div>
+              </div>
+              <div class="evp-ticket__foot">
+                <span>Phiếu xác nhận đăng ký CASIC.VN</span>
+                <span id="evpTicketTimestamp"></span>
+              </div>
+            </div>
+
+            <div class="evp-ticket__right">
+              <div class="evp-ticket__code-bar">
+                <div>
+                  <span class="evp-ticket__code-lbl">MÃ ĐĂNG KÝ THAM DỰ</span>
+                  <strong class="evp-ticket__code-val" id="evpSuccessCode">CASIC-EVT-26-0001</strong>
+                </div>
+                <button type="button" class="evp-copy-btn" id="evpCopyCodeBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <span id="evpCopyBtnLabel">Sao chép</span>
+                </button>
+              </div>
+              <div class="evp-ticket__attendee" id="evpSuccessSummary"></div>
+            </div>
+          </div>
+
+          <div class="evp-success__guide" role="note" aria-label="Lưu ý khi tham dự sự kiện">
+            <span class="evp-success__guide-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </span>
+            <div class="evp-success__guide-body">
+              <strong class="evp-success__guide-label">Lưu ý tham dự</strong>
+              <p class="evp-success__guide-text" id="evpSuccessGuideText"></p>
+            </div>
+          </div>
+
+          <div class="evp-success__actions">
+            <button type="button" class="evp-action-btn evp-action-btn--secondary" id="evpRegisterMoreBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <line x1="19" y1="8" x2="19" y2="14" />
+                <line x1="22" y1="11" x2="16" y2="11" />
+              </svg>
+              <span>Đăng ký thêm người</span>
+            </button>
+            <a class="evp-action-btn evp-action-btn--primary" href="tin-tuc.html" data-evp-back>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M19 12H5" />
+                <path d="m12 19-7-7 7-7" />
+              </svg>
+              <span>Quay lại trang trước</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Footer Component (Loaded via js/components.js?v=20261203f) -->
+  <div id="footer-placeholder"></div>
+
+  <script src="js/components.js?v=20261203f"></script>
+  <script src="js/routes.js?v=20261202a"></script>
+  <script src="js/main.js?v=20261125b"></script>
+  <script src="js/events-data.js?v=20261127a"></script>
+  <script src="js/notifications-data.js?v=20261127a"></script>
+  <script src="js/event-register-page.js?v=20261202b"></script>
+</body>
+
+</html>

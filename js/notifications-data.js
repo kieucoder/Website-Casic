@@ -916,7 +916,7 @@
           period: 'q4-2026',
           location: 'TP. Cần Thơ',
           sourceLabel: 'CASIC TP. Cần Thơ',
-          image: 'image/media/about-casic.jpg',
+          image: 'image/hubs/01-casic-hub.jpg',
           content: [item.summary || item.title],
           highlights: [],
           gallery: [],

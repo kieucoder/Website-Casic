@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chi tiết hồ sơ nhân sự — CASIC TP. Cần Thơ</title>
+  <meta name="description"
+    content="Chi tiết hồ sơ nhân sự Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC) — trực thuộc Sở Khoa học và Công nghệ TP. Cần Thơ.">
+  <meta property="og:type" content="profile">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:title" content="Chi tiết hồ sơ nhân sự — CASIC TP. Cần Thơ">
+  <meta property="og:description"
+    content="Thông tin chức vụ, trình độ chuyên môn, kinh nghiệm và lĩnh vực phụ trách của đội ngũ nhân sự CASIC TP. Cần Thơ.">
+
+  <link rel="icon" type="image/png" href="image/V2 Logo CASIC Final - Den Than.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Shared Design System + Staff Profile Detail Styles -->
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/components.css?v=20261203f">
+  <link rel="stylesheet" href="css/staff-detail.css?v=20261202c">
+</head>
+
+<body id="top" class="sd-page" data-page="about">
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+  <!-- Shared Header Component (Loaded via js/components.js?v=20261203f) -->
+  <div id="header-placeholder"></div>
+
+  <main id="main-content">
+    <!-- ======================================================================
+         SECTION 1 — BREADCRUMB & QUAY LẠI ĐỘI NGŨ NHÂN SỰ
+         ====================================================================== -->
+    <section class="sd-crumb-bar" aria-label="Điều hướng phân cấp">
+      <div class="container sd-crumb-bar__inner">
+        <nav class="sd-breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>
+            <span>Trang chủ</span>
+          </a>
+          <span class="sd-breadcrumb__sep" aria-hidden="true">/</span>
+          <a href="about.html">Giới thiệu</a>
+          <span class="sd-breadcrumb__sep" aria-hidden="true">/</span>
+          <a href="about.html#doi-ngu-nhan-su" data-staff-back-link>Đội ngũ nhân sự</a>
+          <span class="sd-breadcrumb__sep" aria-hidden="true">/</span>
+          <span class="sd-breadcrumb__current" id="sdBreadcrumbCurrent" aria-current="page">Chi tiết hồ sơ</span>
+        </nav>
+
+        <a class="sd-back-pill" href="about.html#doi-ngu-nhan-su" data-staff-back-link>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M19 12H5" />
+            <path d="m12 19-7-7 7-7" />
+          </svg>
+          <span>Quay lại đội ngũ nhân sự</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- PROFILE CONTENT WRAPPER -->
+    <div id="sdProfileRoot">
+      <!-- ======================================================================
+           SECTION 2 — HERO HỒ SƠ NHÂN SỰ (2-Column Executive Profile)
+           ====================================================================== -->
+      <section class="sd-hero" aria-labelledby="sdStaffName">
+        <div class="container">
+          <div class="sd-hero__grid">
+            <!-- Left Column: Large Portrait -->
+            <div class="sd-portrait-card sd-reveal is-visible">
+              <div class="sd-portrait-card__frame">
+                <img id="sdPortraitImg" src="image/staff/Doi_Ngu_1.jpg" alt="Ảnh chân dung nhân sự CASIC" width="420"
+                  height="488" loading="eager">
+              </div>
+              <div class="sd-portrait-card__meta">
+                <span class="sd-portrait-card__dept">
+                  <span class="sd-portrait-card__dept-dot" aria-hidden="true"></span>
+                  <span id="sdPortraitDept">Ban Giám đốc</span>
+                </span>
+                <span class="sd-portrait-card__tag" id="sdPortraitTag">Chính sách &amp; Chiến lược</span>
+              </div>
+            </div>
+
+            <!-- Right Column: Full Identity & Overview -->
+            <div class="sd-profile-info sd-reveal is-visible">
+              <span class="sd-eyebrow">
+                <span class="sd-eyebrow__dot" aria-hidden="true"></span>
+                <span>Chi tiết hồ sơ nhân sự</span>
+              </span>
+
+              <h1 class="sd-name" id="sdStaffName">Đang tải hồ sơ...</h1>
+              <p class="sd-role-line" id="sdStaffRole"></p>
+
+              <div class="sd-org-card" aria-label="Thông tin đơn vị công tác">
+                <div class="sd-org-row">
+                  <span class="sd-org-row__label">Đơn vị công tác:</span>
+                  <span class="sd-org-row__val" id="sdStaffUnit">Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ
+                    (CASIC)</span>
+                </div>
+                <div class="sd-org-row">
+                  <span class="sd-org-row__label">Cơ quan chủ quản:</span>
+                  <span class="sd-org-row__val">Sở Khoa học và Công nghệ TP. Cần Thơ</span>
+                </div>
+                <div class="sd-org-row">
+                  <span class="sd-org-row__label">Phòng / Chuyên môn:</span>
+                  <span class="sd-org-row__val" id="sdStaffDepartment"></span>
+                </div>
+              </div>
+
+              <p class="sd-intro" id="sdStaffIntro" hidden></p>
+
+              <div class="sd-hero__actions">
+                <a class="sd-btn sd-btn--gold" href="#thong-tin-chuyen-mon">
+                  <span>Xem thông tin chuyên môn</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path d="M12 5v14" />
+                    <path d="m19 12-7 7-7-7" />
+                  </svg>
+                </a>
+                <a class="sd-btn sd-btn--outline" href="contact.html">
+                  <span>Liên hệ công tác CASIC</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SECTION 3 — THÔNG TIN CHUYÊN MÔN (3 Distinct Content Blocks)
+           ====================================================================== -->
+      <section class="sd-section sd-section--warm" id="thong-tin-chuyen-mon" aria-labelledby="sdExpertiseHeading">
+        <div class="container">
+          <header class="sd-section-head sd-reveal">
+            <h2 class="sd-section-head__title" id="sdExpertiseHeading">
+              THÔNG TIN <span>CHUYÊN MÔN</span>
+            </h2>
+            <p class="sd-section-head__sub">
+              Thông tin chính thức về trình độ, vai trò công tác và lĩnh vực chuyên môn phụ trách tại Trung tâm Khởi
+              nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC).
+            </p>
+          </header>
+
+          <div class="sd-expertise-grid" id="sdExpertiseGrid">
+            <!-- 1. Trình độ chuyên môn (Hidden cleanly if no degree field exists in source data) -->
+            <article class="sd-info-card sd-reveal" id="sdDegreeCard">
+              <div class="sd-info-card__head">
+                <span class="sd-info-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                    <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                  </svg>
+                </span>
+                <div>
+                  <span class="sd-info-card__kicker">Học vấn &amp; Chuyên môn</span>
+                  <h3 class="sd-info-card__title">Trình độ chuyên môn</h3>
+                </div>
+              </div>
+              <p class="sd-info-card__body sd-info-card__body--highlight" id="sdDegreeValue"></p>
+            </article>
+
+            <!-- 2. Kinh nghiệm và vai trò công tác -->
+            <article class="sd-info-card sd-reveal" id="sdExpCard">
+              <div class="sd-info-card__head">
+                <span class="sd-info-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <rect x="2" y="7" width="20" height="14" rx="2" />
+                    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+                    <path d="M2 13h20" />
+                  </svg>
+                </span>
+                <div>
+                  <span class="sd-info-card__kicker">Trách nhiệm công tác</span>
+                  <h3 class="sd-info-card__title">Kinh nghiệm và vai trò công tác</h3>
+                </div>
+              </div>
+              <p class="sd-info-card__body" id="sdExpValue"></p>
+            </article>
+
+            <!-- 3. Lĩnh vực phụ trách và sở trường -->
+            <article class="sd-info-card sd-reveal" id="sdStrengthCard">
+              <div class="sd-info-card__head">
+                <span class="sd-info-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <circle cx="12" cy="12" r="6" />
+                    <circle cx="12" cy="12" r="2" />
+                  </svg>
+                </span>
+                <div>
+                  <span class="sd-info-card__kicker">Mảng chuyên sâu</span>
+                  <h3 class="sd-info-card__title">Lĩnh vực phụ trách và sở trường</h3>
+                </div>
+              </div>
+              <p class="sd-info-card__body" id="sdStrengthValue"></p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- NOT FOUND FALLBACK STATE -->
+    <section class="sd-not-found" id="sdNotFound" hidden aria-labelledby="sdNotFoundTitle">
+      <div class="container">
+        <div class="sd-not-found__card">
+          <span class="sd-not-found__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M5 20a7 7 0 0 1 14 0" />
+            </svg>
+          </span>
+          <h1 id="sdNotFoundTitle">Không tìm thấy hồ sơ nhân sự</h1>
+          <p>
+            Đường dẫn hồ sơ nhân sự không tồn tại hoặc mã định danh chưa chính xác. Vui lòng quay lại danh sách đội ngũ
+            nhân sự CASIC để chọn hồ sơ cần xem.
+          </p>
+          <a class="sd-btn sd-btn--navy" href="about.html#doi-ngu-nhan-su">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M19 12H5" />
+              <path d="m12 19-7-7 7-7" />
+            </svg>
+            <span>Quay lại danh sách đội ngũ nhân sự</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Footer Component (Loaded via js/components.js?v=20261203f) -->
+  <div id="footer-placeholder"></div>
+
+  <script src="js/routes.js?v=20261202a"></script>
+  <script src="js/main.js?v=20261125b"></script>
+  <script src="js/components.js?v=20261203f"></script>
+  <script src="js/staff-data.js?v=20261202a"></script>
+  <script src="js/staff-detail.js?v=20261202c"></script>
+</body>
+
+</html>

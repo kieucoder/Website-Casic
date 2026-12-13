@@ -1,0 +1,744 @@
+/* ============================================================================
+   CASIC.VN — DEDICATED FLAT SOLUTION DETAIL PAGE (css/solution-detail.css)
+   - Official CASIC Warm Brand Palette ONLY:
+     White (#FFFFFF), Warm Cream (#FFFAF1), Charcoal-Navy (#333B50 / #252B3B),
+     CASIC Gold (#F2A938 / #E09624 / #A5690F), Soft Gold (#FFF4DF / #EED096)
+   - Zero popups, zero overlays, zero ocean blue.
+   ============================================================================ */
+
+:root {
+  --sld-white: #FFFFFF;
+  --sld-warm: #FFFAF1;
+  --sld-navy: #333B50;
+  --sld-navy-deep: #252B3B;
+  --sld-ink: #464E63;
+  --sld-muted: #6C7488;
+  --sld-gold: #F2A938;
+  --sld-gold-hover: #E09624;
+  --sld-gold-text: #A5690F;
+  --sld-gold-soft: #FFF4DF;
+  --sld-gold-line: #EED096;
+  --sld-border: #E8E2D8;
+  --sld-shadow-sm: 0 6px 20px rgba(37, 43, 59, 0.05);
+  --sld-shadow-md: 0 14px 36px rgba(37, 43, 59, 0.08);
+  --font-heading: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.sld-page {
+  background-color: var(--sld-white);
+  color: var(--sld-ink);
+  font-family: var(--font-body);
+}
+
+/* ============================================================================
+   SECTION 1 — BREADCRUMB BAR
+   ============================================================================ */
+.sld-crumb-bar {
+  background-color: var(--sld-warm);
+  border-bottom: 1px solid var(--sld-border);
+  padding: 0.9rem 0;
+}
+
+.sld-crumb-bar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+}
+
+.sld-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--sld-muted);
+}
+
+.sld-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--sld-navy);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.sld-breadcrumb a:hover {
+  color: var(--sld-gold-text);
+}
+
+.sld-breadcrumb a svg {
+  width: 15px;
+  height: 15px;
+  color: var(--sld-gold-hover);
+}
+
+.sld-breadcrumb__sep {
+  color: #C2B8A6;
+}
+
+.sld-breadcrumb__current {
+  color: var(--sld-gold-text);
+  font-weight: 700;
+}
+
+.sld-back-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 1rem;
+  border-radius: 999px;
+  background-color: var(--sld-white);
+  border: 1.5px solid var(--sld-border);
+  color: var(--sld-navy);
+  font-family: var(--font-heading);
+  font-size: 0.81rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.sld-back-pill svg {
+  width: 15px;
+  height: 15px;
+}
+
+.sld-back-pill:hover {
+  background-color: var(--sld-gold-soft);
+  border-color: var(--sld-gold);
+  color: var(--sld-gold-text);
+  transform: translateX(-2px);
+}
+
+/* ============================================================================
+   SECTION 2 — HERO CHI TIẾT GIẢI PHÁP
+   ============================================================================ */
+.sld-hero {
+  background: linear-gradient(180deg, var(--sld-warm) 0%, var(--sld-white) 100%);
+  padding: clamp(2.25rem, 4.2vw, 3.6rem) 0 clamp(2.5rem, 4.5vw, 3.8rem);
+  border-bottom: 1px solid var(--sld-border);
+}
+
+.sld-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.96fr);
+  gap: clamp(2rem, 4.5vw, 3.8rem);
+  align-items: center;
+}
+
+.sld-hero__pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+}
+
+.sld-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.36rem 0.9rem;
+  border-radius: 999px;
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sld-pill--gold {
+  background-color: var(--sld-gold);
+  color: var(--sld-navy-deep);
+}
+
+.sld-pill--navy {
+  background-color: var(--sld-gold-soft);
+  border: 1px solid var(--sld-gold-line);
+  color: var(--sld-gold-text);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.sld-hero__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 3.1vw, 2.55rem);
+  font-weight: 800;
+  line-height: 1.24;
+  color: var(--sld-navy);
+  letter-spacing: -0.015em;
+}
+
+.sld-audience-box {
+  margin-top: 1.35rem;
+  padding: 1.05rem 1.25rem;
+  border-radius: 14px;
+  background-color: var(--sld-white);
+  border: 1px solid var(--sld-border);
+  border-left: 4px solid var(--sld-gold);
+  box-shadow: var(--sld-shadow-sm);
+}
+
+.sld-audience-box__label {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.73rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sld-gold-text);
+  margin-bottom: 0.35rem;
+}
+
+.sld-audience-box__text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.68;
+  color: var(--sld-navy);
+  text-align: justify;
+  text-align-last: left;
+}
+
+.sld-hero__actions {
+  margin-top: 1.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+/* Shared Buttons */
+.sld-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.52rem;
+  min-height: 48px;
+  padding: 0 1.45rem;
+  border-radius: 12px;
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.sld-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.sld-btn--full {
+  width: 100%;
+}
+
+.sld-btn--gold {
+  background-color: var(--sld-gold);
+  border: 1.5px solid var(--sld-gold);
+  color: var(--sld-navy-deep);
+  box-shadow: 0 8px 20px rgba(242, 169, 56, 0.25);
+}
+
+.sld-btn--gold:hover {
+  background-color: var(--sld-gold-hover);
+  border-color: var(--sld-gold-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(242, 169, 56, 0.32);
+}
+
+.sld-btn--outline {
+  background-color: var(--sld-white);
+  border: 1.5px solid rgba(51, 59, 80, 0.24);
+  color: var(--sld-navy);
+}
+
+.sld-btn--outline:hover {
+  background-color: var(--sld-gold-soft);
+  border-color: var(--sld-gold);
+  color: var(--sld-gold-text);
+  transform: translateY(-2px);
+}
+
+.sld-btn--ghost-light {
+  background-color: rgba(255, 250, 241, 0.08);
+  border: 1.5px solid rgba(255, 250, 241, 0.26);
+  color: #FFFAF1;
+}
+
+.sld-btn--ghost-light:hover {
+  background-color: rgba(242, 169, 56, 0.16);
+  border-color: var(--sld-gold);
+  color: var(--sld-gold);
+}
+
+/* Right Framed Photo */
+.sld-hero__media {
+  position: relative;
+}
+
+.sld-hero__frame-accent {
+  position: absolute;
+  inset: 14px -12px -12px 14px;
+  border-radius: 20px;
+  background-color: var(--sld-gold-soft);
+  border: 1px solid var(--sld-gold-line);
+  z-index: 0;
+}
+
+.sld-hero__photo-wrap {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--sld-border);
+  background-color: var(--sld-white);
+  box-shadow: var(--sld-shadow-md);
+  aspect-ratio: 16 / 10;
+}
+
+.sld-hero__photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sld-hero__caption {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  padding: 0.36rem 0.82rem;
+  border-radius: 999px;
+  background-color: rgba(37, 43, 59, 0.88);
+  color: #FFFAF1;
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.sld-hero__caption-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--sld-gold);
+}
+
+/* ============================================================================
+   SECTION 3 — NỘI DUNG CHI TIẾT & ĐẦU MỐI TƯ VẤN
+   ============================================================================ */
+.sld-content {
+  padding: clamp(2.75rem, 5vw, 4.4rem) 0;
+  background-color: var(--sld-white);
+}
+
+.sld-content__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 0.82fr);
+  gap: clamp(2rem, 4vw, 3.25rem);
+  align-items: start;
+}
+
+.sld-kicker {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sld-gold-text);
+  margin-bottom: 0.38rem;
+}
+
+.sld-section-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.38rem, 2.3vw, 1.85rem);
+  font-weight: 800;
+  line-height: 1.28;
+  color: var(--sld-navy);
+}
+
+.sld-deliverables__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1.5px solid var(--sld-border);
+  margin-bottom: 1.5rem;
+}
+
+.sld-count-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.36rem 0.85rem;
+  border-radius: 999px;
+  background-color: var(--sld-gold-soft);
+  border: 1px solid var(--sld-gold-line);
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--sld-gold-text);
+}
+
+.sld-items-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sld-item-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  padding: 1.25rem 1.35rem;
+  border-radius: 16px;
+  background-color: var(--sld-warm);
+  border: 1px solid var(--sld-border);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.sld-item-card:hover {
+  background-color: var(--sld-white);
+  border-color: var(--sld-gold-line);
+  box-shadow: var(--sld-shadow-sm);
+}
+
+.sld-item-card__num {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background-color: var(--sld-gold-soft);
+  border: 1px solid var(--sld-gold-line);
+  color: var(--sld-gold-text);
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.sld-item-card__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.03rem;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--sld-navy);
+}
+
+.sld-item-card__text {
+  margin: 0.45rem 0 0;
+  font-size: 0.94rem;
+  line-height: 1.72;
+  color: var(--sld-ink);
+  text-align: justify;
+  text-align-last: left;
+}
+
+/* Sticky Institutional Aside Card */
+.sld-aside {
+  position: sticky;
+  top: 100px;
+}
+
+.sld-aside-card {
+  padding: 1.75rem 1.65rem;
+  border-radius: 20px;
+  background: linear-gradient(155deg, var(--sld-navy-deep) 0%, var(--sld-navy) 100%);
+  color: #FFFAF1;
+  border-top: 4px solid var(--sld-gold);
+  box-shadow: var(--sld-shadow-md);
+}
+
+.sld-aside-card__eyebrow {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--sld-gold);
+  margin-bottom: 0.55rem;
+}
+
+.sld-aside-card__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.38;
+  color: #FFFFFF;
+}
+
+.sld-aside-card__desc {
+  margin: 0.7rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.66;
+  color: rgba(255, 250, 241, 0.8);
+}
+
+.sld-aside-channels {
+  list-style: none;
+  margin: 1.35rem 0 0;
+  padding: 1.25rem 0 0;
+  border-top: 1px solid rgba(255, 250, 241, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.sld-aside-channels li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+
+.sld-aside-channels__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: rgba(242, 169, 56, 0.14);
+  border: 1px solid rgba(242, 169, 56, 0.35);
+  color: var(--sld-gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sld-aside-channels__icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.sld-aside-channels li span:not(.sld-aside-channels__icon) {
+  display: block;
+  font-size: 0.73rem;
+  color: rgba(255, 250, 241, 0.65);
+}
+
+.sld-aside-channels li a,
+.sld-aside-channels li strong {
+  display: block;
+  margin-top: 0.12rem;
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  text-decoration: none;
+  line-height: 1.45;
+}
+
+.sld-aside-channels li a:hover {
+  color: var(--sld-gold);
+}
+
+.sld-aside-card__actions {
+  margin-top: 1.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+/* ============================================================================
+   SECTION 4 — CÁC NHÓM GIẢI PHÁP KHÁC
+   ============================================================================ */
+.sld-related {
+  padding: clamp(2.75rem, 5vw, 4rem) 0 clamp(3.25rem, 6vw, 4.75rem);
+  background-color: var(--sld-warm);
+  border-top: 1px solid var(--sld-border);
+}
+
+.sld-related__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+}
+
+.sld-related__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.sld-rel-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--sld-white);
+  border: 1px solid var(--sld-border);
+  border-radius: 16px;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.sld-rel-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--sld-gold);
+  box-shadow: var(--sld-shadow-md);
+}
+
+.sld-rel-card__media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background-color: var(--sld-warm);
+  overflow: hidden;
+}
+
+.sld-rel-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 350ms ease;
+}
+
+.sld-rel-card:hover .sld-rel-card__media img {
+  transform: scale(1.04);
+}
+
+.sld-rel-card__num {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  background-color: var(--sld-gold);
+  color: var(--sld-navy-deep);
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.sld-rel-card__body {
+  padding: 1rem 1.05rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0.4rem;
+}
+
+.sld-rel-card__cat {
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--sld-gold-text);
+}
+
+.sld-rel-card__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--sld-navy);
+}
+
+.sld-rel-card__link {
+  margin-top: auto;
+  padding-top: 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--sld-gold-text);
+}
+
+.sld-rel-card__link svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 180ms ease;
+}
+
+.sld-rel-card:hover .sld-rel-card__link svg {
+  transform: translateX(3px);
+}
+
+/* ============================================================================
+   RESPONSIVE BREAKPOINTS
+   ============================================================================ */
+@media (max-width: 1120px) {
+  .sld-related__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .sld-hero__grid,
+  .sld-content__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sld-hero__media {
+    order: -1;
+  }
+
+  .sld-hero__frame-accent {
+    inset: 10px -8px -8px 10px;
+  }
+
+  .sld-aside {
+    position: static;
+  }
+
+  .sld-related__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .sld-hero__frame-accent {
+    display: none;
+  }
+
+  .sld-hero__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sld-btn {
+    width: 100%;
+  }
+
+  .sld-item-card {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+    padding: 1.05rem;
+  }
+
+  .sld-item-card__num {
+    width: 36px;
+    height: 36px;
+    font-size: 0.82rem;
+  }
+
+  .sld-related__grid {
+    grid-template-columns: 1fr;
+  }
+}

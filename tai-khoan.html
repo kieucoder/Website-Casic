@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tài khoản CASIC — Đăng nhập &amp; Đăng ký | CASIC.VN</title>
+  <meta name="description"
+    content="Đăng nhập hoặc tạo tài khoản trên Cổng thông tin Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC) — Kết nối nguồn lực – Kiến tạo giá trị.">
+
+  <link rel="icon" type="image/png" href="image/V2 Logo CASIC Final - Den Than.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/components.css?v=20261203f">
+  <link rel="stylesheet" href="css/auth.css?v=20261203d">
+</head>
+
+<body id="top" data-page="account">
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+  <!-- Shared Header Component -->
+  <div id="header-placeholder"></div>
+
+  <main id="main-content" class="auth-page" data-auth-page>
+    <div class="container">
+      <div class="auth-shell">
+        <!-- ==================================================================
+             CỘT TRÁI (~40%): THƯƠNG HIỆU CASIC & HÌNH ẢNH CASIC COMPLEX HUB
+             ================================================================== -->
+        <aside class="auth-brand" aria-label="Thông tin thương hiệu CASIC">
+          <div class="auth-brand__bg" aria-hidden="true">
+            <img src="image/hubs/05-casic-complex.png"
+              alt="Khu phức hợp Khởi nghiệp và Đổi mới sáng tạo CASIC Complex Hub TP. Cần Thơ" width="960" height="720"
+              loading="eager">
+          </div>
+          <div class="auth-brand__scrim" aria-hidden="true"></div>
+
+          <div class="auth-brand__top">
+            <a class="auth-brand__logo-pill" href="index.html" aria-label="Về trang chủ CASIC.VN">
+              <img src="image/logo-casic.png" alt="Logo CASIC — From Vision To Value" width="142" height="30">
+            </a>
+          </div>
+
+          <div class="auth-brand__body">
+            <h2 class="auth-brand__slogan">
+              Kết nối nguồn lực kiến tạo giá trị
+            </h2>
+            <div class="auth-brand__rule" aria-hidden="true"></div>
+            <p class="auth-brand__desc">
+              <strong>Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC)</strong> — Đầu mối kết nối cộng đồng
+              khởi nghiệp, doanh nghiệp, viện nghiên cứu, trường đại học, chuyên gia và các nguồn lực đổi mới sáng tạo
+              vùng Đồng bằng sông Cửu Long.
+            </p>
+
+            <ul class="auth-brand__highlights" aria-label="Lợi ích nền tảng CASIC">
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+                  <path d="M10 6h4M10 10h4M10 14h4" />
+                </svg>
+                <span>Kết nối hệ thống 05 cơ sở không gian đổi mới sáng tạo</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+                <span>Theo dõi lịch đặt phòng, tư vấn chuyên viên và sự kiện</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 16v-4M12 8h.01" />
+                </svg>
+                <span>Đồng bộ dịch vụ KH&amp;CN, sở hữu trí tuệ và chuyển đổi số</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="auth-brand__foot">
+            <span>Sở KH&amp;CN TP. Cần Thơ</span>
+          </div>
+        </aside>
+
+        <!-- ==================================================================
+             CỘT PHẢI (~60%): KHU VỰC ĐĂNG NHẬP / ĐĂNG KÝ KHÔNG TẢI LẠI TRANG
+             ================================================================== -->
+        <section class="auth-main" aria-label="Biểu mẫu xác thực tài khoản CASIC">
+          <div class="auth-main__inner">
+            <!-- Mobile Brand Header -->
+            <div class="auth-mobile-brand">
+              <a href="index.html" aria-label="Về trang chủ CASIC">
+                <img src="image/logo-casic.png" alt="Logo CASIC" width="132" height="30">
+              </a>
+            </div>
+
+            <div class="auth-topbar">
+              <a class="auth-back" href="index.html">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M19 12H5" />
+                  <path d="m12 19-7-7 7-7" />
+                </svg>
+                <span>Về trang chủ</span>
+              </a>
+            </div>
+
+            <!-- 2-Mode Switcher Tabs -->
+            <div class="auth-tabs" role="tablist" aria-label="Chuyển đổi Đăng nhập và Đăng ký">
+              <button type="button" class="auth-tab is-active" id="tabLogin" role="tab" aria-selected="true"
+                aria-controls="paneLogin" data-auth-tab="login">
+                Đăng nhập
+              </button>
+              <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false"
+                aria-controls="paneRegister" data-auth-tab="register">
+                Đăng ký
+              </button>
+            </div>
+
+            <!-- ==============================================================
+                 CHẾ ĐỘ 1: FORM ĐĂNG NHẬP
+                 ============================================================== -->
+            <div class="auth-pane is-active" id="paneLogin" role="tabpanel" aria-labelledby="tabLogin"
+              data-auth-pane="login">
+              <header class="auth-head">
+                <h1 class="auth-title">Chào mừng bạn quay trở lại!</h1>
+                <p class="auth-subtitle">
+                  Đăng nhập tài khoản CASIC để quản lý yêu cầu đặt lịch, sự kiện và kết nối hệ sinh thái.
+                </p>
+              </header>
+
+              <div class="auth-banner auth-banner--info" id="authLoginBanner" role="status" aria-live="polite" hidden>
+              </div>
+
+              <form class="auth-form" id="formLogin" novalidate>
+                <div class="auth-field">
+                  <label class="auth-label" for="loginIdentifier">
+                    Email hoặc số điện thoại <span class="auth-req">*</span>
+                  </label>
+                  <div class="auth-input-wrap">
+                    <span class="auth-input-ico" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                      </svg>
+                    </span>
+                    <input type="text" class="auth-input" id="loginIdentifier" name="identifier"
+                      autocomplete="username" placeholder="nguoidung@congty.vn" required>
+                  </div>
+                  <span class="auth-error" id="errLoginIdentifier" role="alert"></span>
+                </div>
+
+                <div class="auth-field">
+                  <label class="auth-label" for="loginPassword">
+                    Mật khẩu <span class="auth-req">*</span>
+                  </label>
+                  <div class="auth-input-wrap">
+                    <span class="auth-input-ico" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                      </svg>
+                    </span>
+                    <input type="password" class="auth-input auth-input--pw" id="loginPassword" name="password"
+                      autocomplete="current-password" placeholder="Nhập mật khẩu của bạn" required>
+                    <button type="button" class="auth-pw-toggle" data-toggle-pw="loginPassword"
+                      aria-label="Hiện mật khẩu" aria-pressed="false"></button>
+                  </div>
+                  <span class="auth-error" id="errLoginPassword" role="alert"></span>
+                </div>
+
+                <div class="auth-options-row">
+                  <label class="auth-check" for="loginRemember">
+                    <input type="checkbox" id="loginRemember" name="remember">
+                    <span>Ghi nhớ đăng nhập</span>
+                  </label>
+
+                  <button type="button" class="auth-text-link" id="authForgotBtn" aria-expanded="false"
+                    aria-controls="authForgotPanel">
+                    Quên mật khẩu?
+                  </button>
+                </div>
+
+                <div class="auth-forgot-panel" id="authForgotPanel" hidden>
+                  <strong>Hỗ trợ khôi phục mật khẩu:</strong> Tính năng đặt lại mật khẩu tự động qua email/OTP sẽ kích
+                  hoạt khi kết nối Backend xác thực CASIC. Nếu cần hỗ trợ ngay, vui lòng liên hệ Hotline
+                  <a href="tel:02923824031">02923 824 031</a> hoặc email
+                  <a href="mailto:casic@cantho.gov.vn">casic@cantho.gov.vn</a>.
+                </div>
+
+                <button type="submit" class="auth-submit auth-submit--navy" id="btnLoginSubmit">
+                  <span>ĐĂNG NHẬP</span>
+                </button>
+
+                <div class="auth-divider"><span>Hoặc đăng nhập bằng</span></div>
+
+                <button type="button" class="auth-google-btn" id="btnGoogleLogin" data-google-action="login">
+                  <svg viewBox="0 0 48 48" aria-hidden="true">
+                    <path fill="#EA4335"
+                      d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                    <path fill="#4285F4"
+                      d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                    <path fill="#FBBC05"
+                      d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                    <path fill="#34A853"
+                      d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                  </svg>
+                  <span>Đăng nhập với Google</span>
+                </button>
+
+                <p class="auth-switch-foot">
+                  Chưa có tài khoản?
+                  <button type="button" data-switch-mode="register">Đăng ký ngay</button>
+                </p>
+              </form>
+            </div>
+
+            <!-- ==============================================================
+                 CHẾ ĐỘ 2: FORM ĐĂNG KÝ (ĐÚNG THỨ TỰ 6 TRƯỜNG)
+                 ============================================================== -->
+            <div class="auth-pane" id="paneRegister" role="tabpanel" aria-labelledby="tabRegister"
+              data-auth-pane="register">
+              <header class="auth-head">
+                <h1 class="auth-title">Tạo tài khoản CASIC</h1>
+                <p class="auth-subtitle">
+                  Đăng ký thành viên nền tảng để kết nối không gian, sự kiện và dịch vụ đổi mới sáng tạo TP. Cần Thơ.
+                </p>
+              </header>
+
+              <div class="auth-banner auth-banner--info" id="authRegisterBanner" role="status" aria-live="polite"
+                hidden></div>
+
+              <form class="auth-form" id="formRegister" novalidate>
+                <!-- 1. Họ và tên | 2. Email -->
+                <div class="auth-grid-2">
+                  <div class="auth-field">
+                    <label class="auth-label" for="regFullName">
+                      Họ và tên <span class="auth-req">*</span>
+                    </label>
+                    <div class="auth-input-wrap">
+                      <span class="auth-input-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                          <circle cx="12" cy="7" r="4" />
+                        </svg>
+                      </span>
+                      <input type="text" class="auth-input" id="regFullName" name="fullName" autocomplete="name"
+                        placeholder="Nguyễn Văn An" required>
+                    </div>
+                    <span class="auth-error" id="errRegFullName" role="alert"></span>
+                  </div>
+
+                  <div class="auth-field">
+                    <label class="auth-label" for="regEmail">
+                      Email <span class="auth-req">*</span>
+                    </label>
+                    <div class="auth-input-wrap">
+                      <span class="auth-input-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect width="20" height="16" x="2" y="4" rx="2" />
+                          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                        </svg>
+                      </span>
+                      <input type="email" class="auth-input" id="regEmail" name="email" autocomplete="email"
+                        placeholder="ten@donvi.vn" required>
+                    </div>
+                    <span class="auth-error" id="errRegEmail" role="alert"></span>
+                  </div>
+                </div>
+
+                <!-- 3. Ngày sinh | 4. Số điện thoại -->
+                <div class="auth-grid-2">
+                  <div class="auth-field">
+                    <label class="auth-label" for="regDob">
+                      Ngày sinh <span class="auth-req">*</span>
+                    </label>
+                    <div class="auth-input-wrap">
+                      <span class="auth-input-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect x="3" y="4" width="18" height="18" rx="2" />
+                          <line x1="16" y1="2" x2="16" y2="6" />
+                          <line x1="8" y1="2" x2="8" y2="6" />
+                          <line x1="3" y1="10" x2="21" y2="10" />
+                        </svg>
+                      </span>
+                      <input type="date" class="auth-input" id="regDob" name="dob" autocomplete="bday" required>
+                    </div>
+                    <span class="auth-error" id="errRegDob" role="alert"></span>
+                  </div>
+
+                  <div class="auth-field">
+                    <label class="auth-label" for="regPhone">
+                      Số điện thoại <span class="auth-req">*</span>
+                    </label>
+                    <div class="auth-input-wrap">
+                      <span class="auth-input-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path
+                            d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                        </svg>
+                      </span>
+                      <input type="tel" class="auth-input" id="regPhone" name="phone" autocomplete="tel"
+                        placeholder="0909 123 456" required>
+                    </div>
+                    <span class="auth-error" id="errRegPhone" role="alert"></span>
+                  </div>
+                </div>
+
+                <!-- 5. Mật khẩu | 6. Xác nhận mật khẩu -->
+                <div class="auth-grid-2">
+                  <div class="auth-field">
+                    <label class="auth-label" for="regPassword">
+                      Mật khẩu <span class="auth-req">*</span>
+                    </label>
+                    <div class="auth-input-wrap">
+                      <span class="auth-input-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                      </span>
+                      <input type="password" class="auth-input auth-input--pw" id="regPassword" name="password"
+                        autocomplete="new-password" placeholder="Tối thiểu 8 ký tự" required>
+                      <button type="button" class="auth-pw-toggle" data-toggle-pw="regPassword"
+                        aria-label="Hiện mật khẩu" aria-pressed="false"></button>
+                    </div>
+                    <span class="auth-error" id="errRegPassword" role="alert"></span>
+                  </div>
+
+                  <div class="auth-field">
+                    <label class="auth-label" for="regPasswordConfirm">
+                      Xác nhận mật khẩu <span class="auth-req">*</span>
+                    </label>
+                    <div class="auth-input-wrap">
+                      <span class="auth-input-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                          <path d="m9 12 2 2 4-4" />
+                        </svg>
+                      </span>
+                      <input type="password" class="auth-input auth-input--pw" id="regPasswordConfirm"
+                        name="passwordConfirm" autocomplete="new-password" placeholder="Nhập lại mật khẩu" required>
+                      <button type="button" class="auth-pw-toggle" data-toggle-pw="regPasswordConfirm"
+                        aria-label="Hiện mật khẩu xác nhận" aria-pressed="false"></button>
+                    </div>
+                    <span class="auth-error" id="errRegPasswordConfirm" role="alert"></span>
+                  </div>
+                </div>
+
+                <span class="auth-hint" style="margin-top: -0.25rem;">
+                  Mật khẩu tối thiểu 8 ký tự, nên kết hợp chữ cái và chữ số để tăng cường bảo mật.
+                </span>
+
+                <div class="auth-field">
+                  <label class="auth-check" for="regTerms">
+                    <input type="checkbox" id="regTerms" name="terms">
+                    <span>
+                      Tôi đồng ý với
+                      <a href="#/dieu-khoan-su-dung" data-route="/dieu-khoan-su-dung">Điều khoản sử dụng</a> và
+                      <a href="#/chinh-sach-bao-mat" data-route="/chinh-sach-bao-mat">Chính sách bảo mật</a> của CASIC.
+                    </span>
+                  </label>
+                  <span class="auth-error" id="errRegTerms" role="alert"></span>
+                </div>
+
+                <button type="submit" class="auth-submit auth-submit--gold" id="btnRegisterSubmit">
+                  <span>ĐĂNG KÝ TÀI KHOẢN</span>
+                </button>
+
+                <div class="auth-divider"><span>Hoặc đăng ký bằng</span></div>
+
+                <button type="button" class="auth-google-btn" id="btnGoogleRegister" data-google-action="register">
+                  <svg viewBox="0 0 48 48" aria-hidden="true">
+                    <path fill="#EA4335"
+                      d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                    <path fill="#4285F4"
+                      d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                    <path fill="#FBBC05"
+                      d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                    <path fill="#34A853"
+                      d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                  </svg>
+                  <span>Đăng ký với Google</span>
+                </button>
+
+                <p class="auth-switch-foot">
+                  Đã có tài khoản?
+                  <button type="button" data-switch-mode="login">Đăng nhập ngay</button>
+                </p>
+              </form>
+            </div>
+
+            <!-- ==============================================================
+                 BƯỚC BỔ SUNG HỒ SƠ GOOGLE (CHỜ KÍCH HOẠT KHI CÓ BACKEND + GIS)
+                 Khi đăng ký bằng Google: khóa Email & Họ tên từ Google, yêu cầu
+                 bổ sung Ngày sinh & Số điện thoại nếu còn thiếu.
+                 ============================================================== -->
+            <div class="auth-pane" id="paneGoogleComplete" data-auth-pane="google-complete" hidden>
+              <header class="auth-head">
+                <h1 class="auth-title">Hoàn tất hồ sơ Google</h1>
+                <p class="auth-subtitle">
+                  Email và họ tên được đồng bộ từ tài khoản Google. Vui lòng bổ sung ngày sinh và số điện thoại để hoàn
+                  tất tạo tài khoản CASIC.
+                </p>
+              </header>
+
+              <div class="auth-banner auth-banner--blue" id="authGoogleBanner" role="status" aria-live="polite" hidden>
+              </div>
+
+              <form class="auth-form" id="formGoogleComplete" novalidate>
+                <div class="auth-grid-2">
+                  <div class="auth-field">
+                    <label class="auth-label" for="googleFullName">Họ và tên (từ Google)</label>
+                    <div class="auth-input-wrap">
+                      <span class="auth-input-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                          <circle cx="12" cy="7" r="4" />
+                        </svg>
+                      </span>
+                      <input type="text" class="auth-input" id="googleFullName" readonly>
+                    </div>
+                  </div>
+                  <div class="auth-field">
+                    <label class="auth-label" for="googleEmail">Email (từ Google)</label>
+                    <div class="auth-input-wrap">
+                      <span class="auth-input-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect width="20" height="16" x="2" y="4" rx="2" />
+                          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                        </svg>
+                      </span>
+                      <input type="email" class="auth-input" id="googleEmail" readonly>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="auth-grid-2">
+                  <div class="auth-field">
+                    <label class="auth-label" for="googleDob">Ngày sinh <span class="auth-req">*</span></label>
+                    <div class="auth-input-wrap">
+                      <span class="auth-input-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect x="3" y="4" width="18" height="18" rx="2" />
+                          <line x1="16" y1="2" x2="16" y2="6" />
+                          <line x1="8" y1="2" x2="8" y2="6" />
+                          <line x1="3" y1="10" x2="21" y2="10" />
+                        </svg>
+                      </span>
+                      <input type="date" class="auth-input" id="googleDob" required>
+                    </div>
+                    <span class="auth-error" id="errGoogleDob" role="alert"></span>
+                  </div>
+                  <div class="auth-field">
+                    <label class="auth-label" for="googlePhone">Số điện thoại <span class="auth-req">*</span></label>
+                    <div class="auth-input-wrap">
+                      <span class="auth-input-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path
+                            d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                        </svg>
+                      </span>
+                      <input type="tel" class="auth-input" id="googlePhone" placeholder="0909 123 456" required>
+                    </div>
+                    <span class="auth-error" id="errGooglePhone" role="alert"></span>
+                  </div>
+                </div>
+
+                <button type="submit" class="auth-submit auth-submit--gold">
+                  <span>HOÀN TẤT ĐĂNG KÝ</span>
+                </button>
+                <p class="auth-switch-foot">
+                  <button type="button" data-switch-mode="login">← Quay lại Đăng nhập</button>
+                </p>
+              </form>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Shared Footer Component -->
+  <div id="footer-placeholder"></div>
+
+  <script src="js/components.js?v=20261203f"></script>
+  <script src="js/routes.js?v=20261202a"></script>
+  <script src="js/main.js?v=20261125b"></script>
+  <script src="js/auth.js?v=20261203c"></script>
+</body>
+
+</html>

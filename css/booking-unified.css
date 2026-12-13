@@ -1,0 +1,1773 @@
+/* ============================================================================
+   CASIC.VN — UNIFIED BOOKING WIZARD (css/booking-unified.css)
+   - Powers dat-lich.html (Single centralized booking page: Room + Consultation)
+   - 3-Step In-Page Wizard:
+     Step 1: Chọn dịch vụ (2 Large Signature Wave Cards)
+     Step 2: Chọn thông tin & thời gian (Dynamic Branch: Room vs Consultation)
+     Step 3: Nhập thông tin người đặt & Xác nhận yêu cầu (Shared Customer UI)
+   - Brand Identity: CASIC Navy (#0B2A4A), CASIC Gold (#F59E0B / #F2A938),
+     Clean White (#FFFFFF), Soft Sky/Cream Canvas (#F6F9FD / #FFFBF2)
+   - Strictly scoped under .bk-page so Header, Footer, Notifications stay untouched.
+   ============================================================================ */
+
+.bk-page {
+  --bk-navy: #0B2A4A;
+  --bk-navy-dark: #071D35;
+  --bk-navy-soft: #173E6B;
+  --bk-blue: #1565C0;
+  --bk-gold: #F59E0B;
+  --bk-gold-warm: #F2A938;
+  --bk-gold-hover: #D97706;
+  --bk-gold-soft: #FFF6E3;
+  --bk-gold-line: #F5D895;
+  --bk-gold-text: #9A5700;
+  --bk-white: #FFFFFF;
+  --bk-surface: #F7F9FC;
+  --bk-border: #E5EAF1;
+  --bk-input-border: #D4DCE7;
+  --bk-text: #243447;
+  --bk-muted: #5C6D82;
+  --bk-danger: #DC2626;
+  --bk-danger-bg: #FEF2F2;
+  --bk-danger-border: #FECACA;
+  --bk-info-bg: #EFF6FF;
+  --bk-info-border: #BFDBFE;
+  --bk-info-text: #1E3A8A;
+  --bk-success: #0F766E;
+  --bk-success-bg: #F0FDFA;
+  --bk-success-border: #99F6E4;
+
+  position: relative;
+  min-height: calc(100vh - 140px);
+  padding: clamp(1.2rem, 2.3vw, 1.85rem) 0 clamp(2.5rem, 4.5vw, 3.75rem);
+  background:
+    radial-gradient(ellipse 65% 45% at 50% 0%, rgba(219, 234, 254, 0.58) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(circle at 0% 0%, rgba(245, 158, 11, 0.14) 0%, transparent 28%),
+    radial-gradient(circle at 100% 100%, rgba(245, 158, 11, 0.12) 0%, transparent 30%),
+    linear-gradient(180deg, #F5F9FF 0%, #FFFFFF 46%, #FFFDF8 100%);
+  color: var(--bk-text);
+  font-family: var(--font-body, 'Inter', 'Be Vietnam Pro', sans-serif);
+  overflow-x: clip;
+  isolation: isolate;
+}
+
+.bk-page [hidden] {
+  display: none !important;
+}
+
+.bk-page :focus-visible {
+  outline: 2.5px solid var(--bk-gold);
+  outline-offset: 2px;
+}
+
+/* Decorative Atmospheric Corner Sweeps (Subtle, Non-intrusive) */
+.bk-decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.bk-decor__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.9;
+}
+
+/* ============================================================================
+   PAGE HEADER — CENTERED TITLE, GOLD BAR, SLOGAN & QUESTION
+   ============================================================================ */
+.bk-head {
+  text-align: center;
+  max-width: 780px;
+  margin: 0 auto clamp(1.15rem, 2.1vw, 1.55rem);
+}
+
+.bk-crumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-bottom: 0.55rem;
+  padding: 0.24rem 0.78rem;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--bk-border);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--bk-muted);
+}
+
+.bk-crumb a {
+  color: var(--bk-navy);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.bk-crumb a:hover {
+  color: var(--bk-gold-hover);
+}
+
+.bk-head__title {
+  margin: 0;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+  color: var(--bk-navy);
+  text-transform: uppercase;
+}
+
+.bk-head__rule {
+  width: 56px;
+  height: 3.5px;
+  border-radius: 999px;
+  margin: 0.6rem auto 0.65rem;
+  background: linear-gradient(90deg, var(--bk-gold) 0%, #FCD34D 100%);
+}
+
+.bk-head__slogan {
+  margin: 0;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: clamp(0.92rem, 1.3vw, 1.02rem);
+  font-weight: 600;
+  color: var(--bk-muted);
+}
+
+.bk-head__question {
+  margin: 0.42rem 0 0;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: clamp(1.02rem, 1.55vw, 1.18rem);
+  font-weight: 700;
+  color: var(--bk-navy);
+}
+
+.bk-head__active-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.65rem;
+  margin-top: 0.75rem;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  background-color: var(--bk-gold-soft);
+  border: 1px solid var(--bk-gold-line);
+  color: var(--bk-navy);
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+
+.bk-head__active-pill button {
+  border: 0;
+  background: transparent;
+  padding: 0.1rem 0.25rem;
+  color: var(--bk-gold-text);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* ============================================================================
+   WIZARD CANVAS — SMART ORDERING FOR STEPPER (BOTTOM ON STEP 1, TOP ON STEP 2-3)
+   ============================================================================ */
+.bk-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.25rem, 2.2vw, 1.75rem);
+}
+
+.bk-stepper-wrap {
+  order: 2;
+}
+
+.bk-stage {
+  order: 1;
+}
+
+.bk-canvas[data-active-step="2"] .bk-stepper-wrap,
+.bk-canvas[data-active-step="3"] .bk-stepper-wrap {
+  order: 1;
+}
+
+.bk-canvas[data-active-step="2"] .bk-stage,
+.bk-canvas[data-active-step="3"] .bk-stage {
+  order: 2;
+}
+
+/* ============================================================================
+   3-STEP PROGRESS BAR
+   ============================================================================ */
+.bk-stepper {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 720px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  position: relative;
+}
+
+.bk-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 0.5rem;
+}
+
+.bk-step::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: calc(-50% + 26px);
+  right: calc(50% + 26px);
+  height: 2.5px;
+  border-radius: 999px;
+  background-color: #D7E0EC;
+  transition: background-color 220ms ease;
+}
+
+.bk-step:first-child::before {
+  display: none;
+}
+
+.bk-step.is-done::before,
+.bk-step.is-active::before {
+  background-color: var(--bk-gold);
+}
+
+.bk-step__btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: default;
+  color: inherit;
+}
+
+.bk-step.is-done .bk-step__btn {
+  cursor: pointer;
+}
+
+.bk-step__num {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: #CBD5E1;
+  color: #FFFFFF;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.92rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.85);
+  transition: background-color 220ms ease, transform 220ms ease, box-shadow 220ms ease;
+}
+
+.bk-step__num svg {
+  width: 18px;
+  height: 18px;
+}
+
+.bk-step.is-active .bk-step__num {
+  background-color: var(--bk-gold);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.2), 0 8px 18px rgba(245, 158, 11, 0.34);
+  transform: scale(1.06);
+}
+
+.bk-step.is-done .bk-step__num {
+  background-color: var(--bk-navy);
+  color: var(--bk-gold-warm);
+  box-shadow: 0 0 0 5px rgba(11, 42, 74, 0.1);
+}
+
+.bk-step__label {
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--bk-muted);
+  line-height: 1.3;
+}
+
+.bk-step.is-active .bk-step__label {
+  color: var(--bk-navy);
+  font-weight: 800;
+}
+
+.bk-step.is-done .bk-step__label {
+  color: var(--bk-navy);
+}
+
+.bk-step__sub {
+  font-size: 0.74rem;
+  color: #7D8DA2;
+  margin-top: -0.25rem;
+}
+
+/* ============================================================================
+   STEP 1: 2 SIGNATURE SERVICE CARDS (MOCKUP WAVE CURVE DESIGN)
+   ============================================================================ */
+.bk-step-pane {
+  animation: bkPaneFade 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes bkPaneFade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bk-service-grid {
+  max-width: 1020px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.35rem, 2.8vw, 2.15rem);
+}
+
+.bk-service-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bk-white);
+  border-radius: 24px;
+  border: 1.5px solid var(--bk-border);
+  box-shadow: 0 20px 48px rgba(11, 42, 74, 0.08), 0 4px 14px rgba(11, 42, 74, 0.03);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease, border-color 220ms ease;
+}
+
+.bk-service-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--bk-gold-line);
+  box-shadow: 0 26px 56px rgba(11, 42, 74, 0.13), 0 0 0 3px rgba(245, 158, 11, 0.15);
+}
+
+.bk-service-card.is-selected {
+  border-color: var(--bk-gold);
+  box-shadow: 0 24px 54px rgba(11, 42, 74, 0.12), 0 0 0 3px rgba(245, 158, 11, 0.25);
+}
+
+.bk-service-card__media {
+  position: relative;
+  aspect-ratio: 16 / 8.1;
+  overflow: hidden;
+  background-color: var(--bk-navy);
+}
+
+.bk-service-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  display: block;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bk-service-card:hover .bk-service-card__media img {
+  transform: scale(1.045);
+}
+
+.bk-service-card__selected-tag {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  background-color: var(--bk-navy);
+  color: #FDE68A;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.73rem;
+  font-weight: 800;
+  box-shadow: 0 8px 18px rgba(11, 42, 74, 0.28);
+}
+
+/* Signature Golden Wave Divider Matching User Mockup */
+.bk-service-card__wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 46px;
+  display: block;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.bk-service-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 0.5rem 1.65rem 1.35rem;
+}
+
+.bk-service-card__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+
+.bk-service-card__icon {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #FFF7E5 0%, #FDECC8 100%);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  color: var(--bk-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 220ms ease, background-color 220ms ease;
+}
+
+.bk-service-card:hover .bk-service-card__icon {
+  transform: scale(1.06);
+}
+
+.bk-service-card__icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.bk-service-card__title {
+  margin: 0.1rem 0 0.42rem;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: clamp(1.2rem, 1.8vw, 1.38rem);
+  font-weight: 800;
+  color: var(--bk-navy);
+  line-height: 1.25;
+}
+
+.bk-service-card__desc {
+  margin: 0;
+  font-size: 0.91rem;
+  line-height: 1.62;
+  color: var(--bk-muted);
+}
+
+.bk-service-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin-bottom: 1.4rem;
+}
+
+.bk-service-card__chips span {
+  padding: 0.26rem 0.68rem;
+  border-radius: 999px;
+  background-color: var(--bk-surface);
+  border: 1px solid var(--bk-border);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--bk-navy-soft);
+}
+
+.bk-service-card__cta-wrap {
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+}
+
+.bk-service-card__cta {
+  width: min(100%, 270px);
+  min-height: 46px;
+  padding: 0.72rem 1.5rem;
+  border-radius: 999px;
+  border: 0;
+  background: linear-gradient(135deg, #F59E0B 0%, #F2990A 100%);
+  color: #FFFFFF;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.94rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(245, 158, 11, 0.34);
+  transition: background 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.bk-service-card:hover .bk-service-card__cta,
+.bk-service-card__cta:hover {
+  background: linear-gradient(135deg, #E58C00 0%, #D97706 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px rgba(217, 119, 6, 0.42);
+}
+
+.bk-service-card__cta svg {
+  width: 17px;
+  height: 17px;
+  transition: transform 180ms ease;
+}
+
+.bk-service-card:hover .bk-service-card__cta svg {
+  transform: translateX(3px);
+}
+
+.bk-trust-strip {
+  max-width: 960px;
+  margin: 0.5rem auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.75rem;
+  font-size: 0.82rem;
+  color: var(--bk-muted);
+}
+
+.bk-trust-strip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+
+.bk-trust-strip svg {
+  width: 16px;
+  height: 16px;
+  color: var(--bk-gold-hover);
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+   STEP 2 & STEP 3 WORKSPACE — MAIN PANEL + STICKY LIVE SUMMARY SIDEBAR
+   ============================================================================ */
+.bk-workspace {
+  max-width: 1160px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 1.65rem;
+  align-items: start;
+}
+
+.bk-panel {
+  background-color: var(--bk-white);
+  border-radius: 22px;
+  border: 1px solid var(--bk-border);
+  box-shadow: 0 18px 46px rgba(11, 42, 74, 0.07);
+  padding: clamp(1.4rem, 3vw, 2.2rem);
+}
+
+.bk-panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--bk-border);
+}
+
+.bk-panel__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bk-gold-text);
+  margin-bottom: 0.35rem;
+}
+
+.bk-panel__title {
+  margin: 0;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: clamp(1.25rem, 2vw, 1.52rem);
+  font-weight: 800;
+  color: var(--bk-navy);
+  line-height: 1.25;
+}
+
+.bk-panel__desc {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  color: var(--bk-muted);
+  line-height: 1.58;
+}
+
+/* Sub-section blocks inside wizard panel */
+.bk-block {
+  margin-bottom: 1.75rem;
+}
+
+.bk-block:last-of-type {
+  margin-bottom: 0;
+}
+
+.bk-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.bk-block__title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--bk-navy);
+}
+
+.bk-block__num {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background-color: var(--bk-gold-soft);
+  border: 1px solid var(--bk-gold-line);
+  color: var(--bk-gold-text);
+  font-size: 0.76rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bk-block__meta {
+  font-size: 0.8rem;
+  color: var(--bk-muted);
+  font-weight: 600;
+}
+
+/* ============================================================================
+   FACILITY SELECTOR (5 CASIC HUBS)
+   ============================================================================ */
+.bk-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+  gap: 0.75rem;
+}
+
+.bk-hub-card {
+  display: flex;
+  align-items: center;
+  gap: 0.78rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--bk-border);
+  background-color: var(--bk-white);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.bk-hub-card:hover {
+  border-color: #B9C8DC;
+  background-color: #FAFBFD;
+  transform: translateY(-1px);
+}
+
+.bk-hub-card.is-selected {
+  border-color: var(--bk-gold);
+  background-color: var(--bk-gold-soft);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+}
+
+.bk-hub-card__thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background-color: var(--bk-surface);
+}
+
+.bk-hub-card__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bk-hub-card__info {
+  min-width: 0;
+  flex: 1;
+}
+
+.bk-hub-card__name {
+  display: block;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--bk-navy);
+  line-height: 1.28;
+}
+
+.bk-hub-card__addr {
+  display: block;
+  margin-top: 0.18rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--bk-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ============================================================================
+   ROOM CATEGORY FILTER CHIPS & ROOM CARDS
+   ============================================================================ */
+.bk-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.9rem;
+}
+
+.bk-chip-btn {
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--bk-border);
+  background-color: var(--bk-white);
+  color: var(--bk-muted);
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.79rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.bk-chip-btn:hover {
+  border-color: var(--bk-navy);
+  color: var(--bk-navy);
+}
+
+.bk-chip-btn.is-active {
+  background-color: var(--bk-navy);
+  border-color: var(--bk-navy);
+  color: #FFFFFF;
+}
+
+.bk-room-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem;
+}
+
+.bk-room-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1.5px solid var(--bk-border);
+  background-color: var(--bk-white);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 170ms ease, box-shadow 170ms ease, transform 170ms ease;
+}
+
+.bk-room-card:hover {
+  border-color: #B4C4D8;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(11, 42, 74, 0.08);
+}
+
+.bk-room-card.is-selected {
+  border-color: var(--bk-gold);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2), 0 14px 28px rgba(11, 42, 74, 0.09);
+}
+
+.bk-room-card__media {
+  position: relative;
+  aspect-ratio: 16 / 9.2;
+  overflow: hidden;
+  background-color: var(--bk-surface);
+}
+
+.bk-room-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bk-room-card__cat {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  background-color: rgba(11, 42, 74, 0.88);
+  color: #FFFFFF;
+  font-size: 0.71rem;
+  font-weight: 700;
+}
+
+.bk-room-card__check {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-color: var(--bk-gold);
+  color: var(--bk-navy);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(11, 42, 74, 0.25);
+}
+
+.bk-room-card.is-selected .bk-room-card__check {
+  display: inline-flex;
+}
+
+.bk-room-card__check svg {
+  width: 15px;
+  height: 15px;
+}
+
+.bk-room-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 0.9rem 1rem 0.95rem;
+}
+
+.bk-room-card__name {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--bk-navy);
+  line-height: 1.3;
+}
+
+.bk-room-card__cap {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--bk-gold-text);
+  margin-bottom: 0.45rem;
+}
+
+.bk-room-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 0.75rem;
+}
+
+.bk-room-card__tags span {
+  font-size: 0.72rem;
+  padding: 0.16rem 0.5rem;
+  border-radius: 6px;
+  background-color: var(--bk-surface);
+  color: var(--bk-muted);
+  border: 1px solid var(--bk-border);
+}
+
+.bk-room-card__foot {
+  margin-top: auto;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--bk-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.bk-room-card__pick {
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.79rem;
+  font-weight: 800;
+  color: var(--bk-navy);
+}
+
+.bk-room-card.is-selected .bk-room-card__pick {
+  color: var(--bk-gold-text);
+}
+
+.bk-room-card__detail-link {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--bk-blue);
+  text-decoration: none;
+}
+
+.bk-room-card__detail-link:hover {
+  text-decoration: underline;
+}
+
+/* ============================================================================
+   CONSULTING DOMAINS, MODE TOGGLE & ADVISOR CARDS
+   ============================================================================ */
+.bk-domain-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.78rem;
+}
+
+.bk-domain-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--bk-border);
+  background-color: var(--bk-white);
+  text-align: left;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.bk-domain-card:hover {
+  border-color: #B4C4D8;
+  background-color: #FAFBFD;
+}
+
+.bk-domain-card.is-selected {
+  border-color: var(--bk-gold);
+  background-color: var(--bk-gold-soft);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+}
+
+.bk-domain-card__ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background-color: var(--bk-surface);
+  border: 1px solid var(--bk-border);
+  color: var(--bk-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bk-domain-card.is-selected .bk-domain-card__ico {
+  background-color: var(--bk-navy);
+  border-color: var(--bk-navy);
+  color: var(--bk-gold-warm);
+}
+
+.bk-domain-card__ico svg {
+  width: 18px;
+  height: 18px;
+}
+
+.bk-domain-card__title {
+  display: block;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--bk-navy);
+  line-height: 1.3;
+}
+
+.bk-domain-card__desc {
+  display: block;
+  margin-top: 0.22rem;
+  font-size: 0.77rem;
+  line-height: 1.45;
+  color: var(--bk-muted);
+}
+
+/* Consulting Format Segmented Selector */
+.bk-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.78rem;
+}
+
+.bk-mode-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.78rem;
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--bk-border);
+  background-color: var(--bk-white);
+  text-align: left;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.bk-mode-btn:hover {
+  border-color: #B4C4D8;
+}
+
+.bk-mode-btn.is-selected {
+  border-color: var(--bk-gold);
+  background-color: var(--bk-gold-soft);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+}
+
+.bk-mode-btn__ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background-color: var(--bk-surface);
+  color: var(--bk-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bk-mode-btn.is-selected .bk-mode-btn__ico {
+  background-color: var(--bk-navy);
+  color: var(--bk-gold-warm);
+}
+
+.bk-mode-btn__ico svg {
+  width: 19px;
+  height: 19px;
+}
+
+.bk-mode-btn strong {
+  display: block;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--bk-navy);
+}
+
+.bk-mode-btn span {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--bk-muted);
+  margin-top: 0.15rem;
+}
+
+/* Advisor Selector Grid */
+.bk-advisor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.bk-advisor-card {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  padding: 0.72rem 0.85rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--bk-border);
+  background-color: var(--bk-white);
+  text-align: left;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.bk-advisor-card:hover {
+  border-color: #B4C4D8;
+}
+
+.bk-advisor-card.is-selected {
+  border-color: var(--bk-gold);
+  background-color: var(--bk-gold-soft);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+}
+
+.bk-advisor-card__avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background-color: var(--bk-navy);
+  color: var(--bk-gold-warm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bk-advisor-card__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.bk-advisor-card__avatar svg {
+  width: 20px;
+  height: 20px;
+}
+
+.bk-advisor-card__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.bk-advisor-card__name {
+  display: block;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--bk-navy);
+  line-height: 1.26;
+}
+
+.bk-advisor-card__role {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--bk-muted);
+  margin-top: 0.14rem;
+}
+
+.bk-advisor-card__profile {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--bk-blue);
+  text-decoration: none;
+  margin-top: 0.18rem;
+  display: inline-block;
+}
+
+.bk-advisor-card__profile:hover {
+  text-decoration: underline;
+}
+
+/* ============================================================================
+   TIME SLOT CHIPS & FORM CONTROLS
+   ============================================================================ */
+.bk-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.bk-slot-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.14rem;
+  padding: 0.68rem 0.5rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--bk-border);
+  background-color: var(--bk-white);
+  cursor: pointer;
+  transition: all 150ms ease;
+  text-align: center;
+}
+
+.bk-slot-btn strong {
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.83rem;
+  font-weight: 800;
+  color: var(--bk-navy);
+}
+
+.bk-slot-btn span {
+  font-size: 0.72rem;
+  color: var(--bk-muted);
+}
+
+.bk-slot-btn:hover {
+  border-color: var(--bk-navy);
+}
+
+.bk-slot-btn.is-selected {
+  background-color: var(--bk-navy);
+  border-color: var(--bk-navy);
+}
+
+.bk-slot-btn.is-selected strong {
+  color: #FFFFFF;
+}
+
+.bk-slot-btn.is-selected span {
+  color: #FDE68A;
+}
+
+/* Shared Form Grid & Inputs */
+.bk-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.bk-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.36rem;
+}
+
+.bk-field--full {
+  grid-column: 1 / -1;
+}
+
+.bk-label {
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--bk-navy);
+}
+
+.bk-req {
+  color: var(--bk-danger);
+}
+
+.bk-input,
+.bk-select,
+.bk-textarea {
+  width: 100%;
+  min-height: 45px;
+  padding: 0.62rem 0.9rem;
+  border-radius: 11px;
+  border: 1.5px solid var(--bk-input-border);
+  background-color: var(--bk-white);
+  color: var(--bk-text);
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.91rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.bk-textarea {
+  min-height: 92px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.bk-input:focus,
+.bk-select:focus,
+.bk-textarea:focus {
+  outline: none;
+  border-color: var(--bk-navy);
+  box-shadow: 0 0 0 3.5px rgba(11, 42, 74, 0.11);
+}
+
+.bk-input.is-invalid,
+.bk-select.is-invalid,
+.bk-textarea.is-invalid {
+  border-color: var(--bk-danger);
+  background-color: var(--bk-danger-bg);
+}
+
+.bk-error {
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--bk-danger);
+  line-height: 1.38;
+}
+
+.bk-error:empty {
+  display: none;
+}
+
+.bk-hint {
+  font-size: 0.77rem;
+  color: var(--bk-muted);
+  line-height: 1.45;
+}
+
+.bk-check {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.86rem;
+  line-height: 1.52;
+  color: var(--bk-text);
+  cursor: pointer;
+}
+
+.bk-check input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--bk-navy);
+  flex-shrink: 0;
+}
+
+/* Inline Notice & Alert Banner */
+.bk-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.68rem;
+  padding: 0.9rem 1.05rem;
+  border-radius: 13px;
+  font-size: 0.84rem;
+  line-height: 1.58;
+  margin-top: 1.15rem;
+}
+
+.bk-notice--info {
+  background-color: var(--bk-info-bg);
+  border: 1px solid var(--bk-info-border);
+  border-left: 4px solid var(--bk-navy);
+  color: var(--bk-info-text);
+}
+
+.bk-notice--gold {
+  background-color: var(--bk-gold-soft);
+  border: 1px solid var(--bk-gold-line);
+  border-left: 4px solid var(--bk-gold);
+  color: var(--bk-text);
+}
+
+.bk-notice--error {
+  background-color: var(--bk-danger-bg);
+  border: 1px solid var(--bk-danger-border);
+  border-left: 4px solid var(--bk-danger);
+  color: #991B1B;
+}
+
+.bk-notice svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ============================================================================
+   STEP 3 EDITABLE REVIEW BOX & ACTION FOOTER
+   ============================================================================ */
+.bk-review-card {
+  border-radius: 16px;
+  border: 1px solid var(--bk-border);
+  background-color: var(--bk-surface);
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 1.45rem;
+}
+
+.bk-review-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.8rem;
+  border-bottom: 1px solid var(--bk-border);
+}
+
+.bk-review-card__head strong {
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--bk-navy);
+}
+
+.bk-review-card__edits {
+  display: inline-flex;
+  gap: 0.55rem;
+}
+
+.bk-edit-link {
+  border: 1px solid var(--bk-border);
+  background-color: var(--bk-white);
+  color: var(--bk-navy);
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.bk-edit-link:hover {
+  border-color: var(--bk-gold);
+  background-color: var(--bk-gold-soft);
+  color: var(--bk-gold-text);
+}
+
+.bk-review-dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1.25rem;
+}
+
+.bk-review-dl div {
+  min-width: 0;
+}
+
+.bk-review-dl dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--bk-muted);
+}
+
+.bk-review-dl dd {
+  margin: 0.12rem 0 0;
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: var(--bk-navy);
+  word-break: break-word;
+}
+
+/* Wizard Bottom Action Bar */
+.bk-actions {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--bk-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.bk-btn {
+  min-height: 46px;
+  padding: 0.68rem 1.45rem;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.9rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 170ms ease;
+}
+
+.bk-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.bk-btn--gold {
+  background-color: var(--bk-gold);
+  border-color: var(--bk-gold);
+  color: var(--bk-navy);
+  box-shadow: 0 10px 22px rgba(245, 158, 11, 0.28);
+}
+
+.bk-btn--gold:hover:not(:disabled) {
+  background-color: var(--bk-gold-hover);
+  border-color: var(--bk-gold-hover);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+.bk-btn--navy {
+  background-color: var(--bk-navy);
+  border-color: var(--bk-navy);
+  color: #FFFFFF;
+  box-shadow: 0 10px 22px rgba(11, 42, 74, 0.2);
+}
+
+.bk-btn--navy:hover:not(:disabled) {
+  background-color: var(--bk-gold);
+  border-color: var(--bk-gold);
+  color: var(--bk-navy);
+  transform: translateY(-1px);
+}
+
+.bk-btn--outline {
+  background-color: var(--bk-white);
+  border-color: var(--bk-input-border);
+  color: var(--bk-navy);
+}
+
+.bk-btn--outline:hover {
+  border-color: var(--bk-navy);
+  background-color: var(--bk-surface);
+}
+
+/* ============================================================================
+   RIGHT STICKY LIVE SUMMARY SIDEBAR
+   ============================================================================ */
+.bk-summary {
+  position: sticky;
+  top: 102px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.bk-summary-card {
+  background-color: var(--bk-white);
+  border-radius: 20px;
+  border: 1px solid var(--bk-border);
+  box-shadow: 0 14px 36px rgba(11, 42, 74, 0.06);
+  overflow: hidden;
+}
+
+.bk-summary-card__head {
+  padding: 1.05rem 1.25rem;
+  background: linear-gradient(135deg, var(--bk-navy) 0%, #143B66 100%);
+  color: #FFFFFF;
+}
+
+.bk-summary-card__kicker {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #FDE68A;
+  margin-bottom: 0.2rem;
+}
+
+.bk-summary-card__head h3 {
+  margin: 0;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.bk-summary-card__body {
+  padding: 1.15rem 1.25rem;
+}
+
+.bk-summary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+
+.bk-summary-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px dashed var(--bk-border);
+}
+
+.bk-summary-list li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.bk-summary-list span {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--bk-muted);
+}
+
+.bk-summary-list strong {
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: var(--bk-navy);
+  line-height: 1.4;
+}
+
+.bk-summary-list strong.is-placeholder {
+  color: #94A3B8;
+  font-weight: 500;
+  font-style: italic;
+}
+
+.bk-support-box {
+  background-color: var(--bk-white);
+  border-radius: 18px;
+  border: 1px solid var(--bk-border);
+  padding: 1.1rem 1.2rem;
+}
+
+.bk-support-box h4 {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--bk-navy);
+}
+
+.bk-support-box p {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--bk-muted);
+}
+
+.bk-support-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  font-size: 0.82rem;
+}
+
+.bk-support-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--bk-navy);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.bk-support-links a:hover {
+  color: var(--bk-gold-hover);
+}
+
+.bk-support-links svg {
+  width: 15px;
+  height: 15px;
+  color: var(--bk-gold-hover);
+}
+
+/* ============================================================================
+   FRONTEND VALIDATED RESULT BOX (HONEST — ZERO FAKE BOOKING SUCCESS)
+   ============================================================================ */
+.bk-result-box {
+  margin-top: 1.35rem;
+  padding: 1.35rem 1.4rem;
+  border-radius: 16px;
+  background-color: var(--bk-info-bg);
+  border: 1.5px solid var(--bk-info-border);
+  border-left: 5px solid var(--bk-navy);
+}
+
+.bk-result-box__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  background-color: var(--bk-navy);
+  color: #FDE68A;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 0.65rem;
+}
+
+.bk-result-box h3 {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--bk-navy);
+}
+
+.bk-result-box p {
+  margin: 0 0 0.85rem;
+  font-size: 0.87rem;
+  line-height: 1.62;
+  color: var(--bk-info-text);
+}
+
+.bk-result-box__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.9rem;
+}
+
+/* ============================================================================
+   RESPONSIVE RULES
+   ============================================================================ */
+@media (max-width: 1024px) {
+  .bk-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .bk-summary {
+    position: static;
+  }
+}
+
+@media (max-width: 820px) {
+  .bk-service-grid {
+    grid-template-columns: 1fr;
+    max-width: 560px;
+  }
+
+  .bk-room-grid,
+  .bk-domain-grid,
+  .bk-mode-grid,
+  .bk-advisor-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bk-slot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .bk-page {
+    padding: 1.4rem 0 2.75rem;
+  }
+
+  .bk-panel {
+    padding: 1.2rem 1.05rem;
+    border-radius: 18px;
+  }
+
+  .bk-service-card__body {
+    padding: 0.65rem 1.25rem 1.45rem;
+  }
+
+  .bk-service-card__icon {
+    width: 52px;
+    height: 52px;
+  }
+
+  .bk-form-grid,
+  .bk-review-dl {
+    grid-template-columns: 1fr;
+  }
+
+  .bk-step__label {
+    font-size: 0.77rem;
+  }
+
+  .bk-step__sub {
+    display: none;
+  }
+
+  .bk-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .bk-actions .bk-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bk-step-pane,
+  .bk-service-card,
+  .bk-service-card__media img,
+  .bk-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}

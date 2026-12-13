@@ -80,7 +80,7 @@ const SEED_SERVICES = [
       'Đào tạo phát triển dự án.',
       'Hoàn thiện mô hình kinh doanh.'
     ],
-    image: 'image/media/startup-ecosystem.jpg',
+    image: 'image/news/articles/sk170726-leramat.jpg',
     icon_key: 'rocket',
     default_staff_id: 'staff-03',
     sort_order: 3
@@ -110,7 +110,7 @@ const SEED_SERVICES = [
       'Xúc tiến thương mại.',
       'Phát triển thị trường.'
     ],
-    image: 'image/media/event-featured.jpg',
+    image: 'image/news/articles/hoat-dong-ket-noi-cung-cau-1.jpg',
     icon_key: 'trending',
     default_staff_id: 'staff-05',
     sort_order: 5
@@ -125,7 +125,7 @@ const SEED_SERVICES = [
       'Giải pháp chuyển đổi xanh.',
       'Phát triển bền vững.'
     ],
-    image: 'image/media/digital-library.jpg',
+    image: 'image/news/articles/h07-4.jpg',
     icon_key: 'leaf',
     default_staff_id: 'staff-06',
     sort_order: 6

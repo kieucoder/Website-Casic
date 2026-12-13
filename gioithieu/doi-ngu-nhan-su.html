@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="../css/design-tokens.css">
-  <link rel="stylesheet" href="../css/components.css?v=20261125h">
+  <link rel="stylesheet" href="../css/components.css?v=20261203f">
   <link rel="stylesheet" href="../css/about-subpages.css?v=20261126a">
 </head>
 
@@ -176,63 +176,14 @@
     <div id="casicAboutExploreMount"></div>
   </main>
 
-  <!-- Staff Profile Detail Modal -->
-  <div class="staff-modal" id="staffModal" role="dialog" aria-modal="true" aria-labelledby="staffModalName"
-    aria-hidden="true">
-    <div class="staff-modal__dialog">
-      <button type="button" class="staff-modal__close" id="staffModalClose" aria-label="Đóng hồ sơ nhân sự">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
-      </button>
-
-      <div class="staff-modal__body">
-        <div class="staff-modal__left">
-          <div class="staff-modal__avatar">
-            <img id="staffModalImg" src="../image/staff/Doi_Ngu_1.jpg" alt="Ảnh chân dung nhân sự CASIC">
-          </div>
-          <span class="staff-modal__badge" id="staffModalBadge">Ban Giám đốc</span>
-          <h3 class="staff-modal__name" id="staffModalName">Vũ Minh Hải</h3>
-          <p class="staff-modal__role" id="staffModalRole">Giám đốc CASIC</p>
-          <p class="staff-modal__unit">Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ</p>
-        </div>
-
-        <div class="staff-modal__right">
-          <div class="staff-modal__block" id="staffModalDegreeWrap">
-            <h4>Trình độ chuyên môn</h4>
-            <p id="staffModalDegree"></p>
-          </div>
-          <div class="staff-modal__block">
-            <h4>Kinh nghiệm &amp; Vai trò công tác</h4>
-            <p id="staffModalExp"></p>
-          </div>
-          <div class="staff-modal__block">
-            <h4>Lĩnh vực phụ trách &amp; Sở trường</h4>
-            <p id="staffModalStrength"></p>
-          </div>
-
-          <div class="staff-modal__foot">
-            <span class="staff-modal__counter" id="staffModalCounter">1 / 31</span>
-            <div class="staff-modal__nav">
-              <button type="button" class="staff-modal__nav-btn" id="staffModalPrev" aria-label="Nhân sự trước">←
-                Trước</button>
-              <button type="button" class="staff-modal__nav-btn" id="staffModalNext" aria-label="Nhân sự tiếp theo">Sau
-                →</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div id="footer-placeholder"></div>
 
   <script src="../js/routes.js?v=20261124c"></script>
   <script src="../js/about-shell.js?v=20261124c"></script>
   <script src="../js/main.js?v=20261125b"></script>
-  <script src="../js/staff.js?v=20261124c"></script>
-  <script src="../js/components.js?v=20261127a"></script>
+  <script src="../js/staff-data.js?v=20261202a"></script>
+  <script src="../js/staff.js?v=20261202b"></script>
+  <script src="../js/components.js?v=20261203f"></script>
 </body>
 
 </html>
