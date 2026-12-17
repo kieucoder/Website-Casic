@@ -237,6 +237,9 @@
   }
 
   function hydrateHeader(container, pageState) {
+    const notificationWrap = container.querySelector('#notifWrap');
+    if (notificationWrap) notificationWrap.hidden = true;
+
     if (pageState.navKey === 'home') {
       container.querySelectorAll('[data-home-anchor]').forEach(function (link) {
         link.setAttribute('href', link.getAttribute('data-home-anchor'));

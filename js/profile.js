@@ -177,38 +177,7 @@
     var tabButtons = Array.prototype.slice.call(document.querySelectorAll('[data-prf-tab]'));
     var tabPanes = Array.prototype.slice.call(document.querySelectorAll('[data-prf-pane]'));
 
-    // Sidebar
-    var sideAvatar = document.getElementById('prfSideAvatar');
-    var sideName = document.getElementById('prfSideName');
-    var sideUsername = document.getElementById('prfSideUsername');
-    var sideRole = document.getElementById('prfSideRole');
-    var sideStatus = document.getElementById('prfSideStatus');
     var btnSideLogout = document.getElementById('btnSideLogout');
-
-    // Overview
-    var ovAvatar = document.getElementById('prfOvAvatar');
-    var ovFullName = document.getElementById('prfOvFullName');
-    var ovRoleBadge = document.getElementById('prfOvRoleBadge');
-    var ovStatusBadge = document.getElementById('prfOvStatusBadge');
-    var ovUsername = document.getElementById('prfOvUsername');
-    var ovEmail = document.getElementById('prfOvEmail');
-    var btnOvQuickEdit = document.getElementById('btnOvQuickEdit');
-
-    var statsUserIdInline = document.getElementById('prfStatsUserIdInline');
-    var statRooms = document.getElementById('prfStatRooms');
-    var statConsults = document.getElementById('prfStatConsults');
-    var statPending = document.getElementById('prfStatPending');
-    var statConfirmed = document.getElementById('prfStatConfirmed');
-
-    var ovMetaName = document.getElementById('prfOvMetaName');
-    var ovMetaUsername = document.getElementById('prfOvMetaUsername');
-    var ovMetaEmail = document.getElementById('prfOvMetaEmail');
-    var ovMetaPhone = document.getElementById('prfOvMetaPhone');
-    var ovMetaId = document.getElementById('prfOvMetaId');
-    var ovMetaRole = document.getElementById('prfOvMetaRole');
-    var ovMetaStatus = document.getElementById('prfOvMetaStatus');
-    var ovMetaCreatedAt = document.getElementById('prfOvMetaCreatedAt');
-    var ovMetaLastLogin = document.getElementById('prfOvMetaLastLogin');
 
     // Personal Info Form
     var formProfileInfo = document.getElementById('formProfileInfo');
@@ -232,10 +201,6 @@
       gender: { input: document.getElementById('prfGender'), err: document.getElementById('errPrfGender') },
       address: { input: document.getElementById('prfAddress'), err: document.getElementById('errPrfAddress') }
     };
-
-    var readonlyId = document.getElementById('prfReadonlyId');
-    var readonlyRole = document.getElementById('prfReadonlyRole');
-    var readonlyCreatedAt = document.getElementById('prfReadonlyCreatedAt');
 
     // Security / Password Form
     var formChangePassword = document.getElementById('formChangePassword');
@@ -316,59 +281,6 @@
       return p;
     }
 
-    /* ------------------------------------------------------------------------
-       RENDER ALL SECTIONS FROM CURRENT AUTHENTICATED USER PROFILE
-       ------------------------------------------------------------------------ */
-    function renderOverviewAndSidebar(profile) {
-      var roleLabel = AUTH.ROLE_LABELS[profile.role] || 'Khách hàng';
-      var statusLabel = AUTH.STATUS_LABELS[profile.status] || 'Đang hoạt động';
-      var createdFormatted = AUTH.formatDateTimeVN(profile.created_at) || 'Chưa cập nhật';
-      var lastLoginFormatted = AUTH.formatDateTimeVN(profile.last_login_at) || 'Chưa ghi nhận';
-
-      // Sidebar
-      renderAvatarInto(sideAvatar, profile);
-      if (sideName) sideName.textContent = profile.fullName || profile.username;
-      if (sideUsername) sideUsername.textContent = '@' + profile.username;
-      if (sideRole) {
-        sideRole.textContent = roleLabel;
-        sideRole.className = 'prf-pill ' + (profile.role === 'admin' ? 'prf-pill--amber' : 'prf-pill--blue');
-      }
-      if (sideStatus) sideStatus.textContent = statusLabel;
-
-      // Overview Hero Card
-      renderAvatarInto(ovAvatar, profile);
-      if (ovFullName) ovFullName.textContent = profile.fullName || profile.username;
-      if (ovRoleBadge) {
-        ovRoleBadge.textContent = roleLabel;
-        ovRoleBadge.className = 'prf-pill ' + (profile.role === 'admin' ? 'prf-pill--amber' : 'prf-pill--blue');
-      }
-      if (ovStatusBadge) {
-        ovStatusBadge.textContent = statusLabel;
-        ovStatusBadge.className = 'prf-pill ' + (profile.status === 'ACTIVE' ? 'prf-pill--green' : 'prf-pill--red');
-      }
-      if (ovUsername) ovUsername.textContent = '@' + profile.username;
-      if (ovEmail) ovEmail.textContent = profile.email || 'Chưa cập nhật';
-
-      // Booking Statistics strictly for this User ID
-      var stats = computeUserBookingStats(profile.id);
-      if (statsUserIdInline) statsUserIdInline.textContent = profile.id;
-      if (statRooms) statRooms.textContent = String(stats.rooms);
-      if (statConsults) statConsults.textContent = String(stats.consults);
-      if (statPending) statPending.textContent = String(stats.pending);
-      if (statConfirmed) statConfirmed.textContent = String(stats.confirmed);
-
-      // Overview Metadata Grid
-      if (ovMetaName) ovMetaName.textContent = profile.fullName || 'Chưa cập nhật';
-      if (ovMetaUsername) ovMetaUsername.textContent = profile.username;
-      if (ovMetaEmail) ovMetaEmail.textContent = profile.email || 'Chưa cập nhật';
-      if (ovMetaPhone) ovMetaPhone.textContent = profile.phone || 'Chưa cập nhật';
-      if (ovMetaId) ovMetaId.textContent = profile.id;
-      if (ovMetaRole) ovMetaRole.textContent = roleLabel;
-      if (ovMetaStatus) ovMetaStatus.textContent = statusLabel;
-      if (ovMetaCreatedAt) ovMetaCreatedAt.textContent = createdFormatted;
-      if (ovMetaLastLogin) ovMetaLastLogin.textContent = lastLoginFormatted;
-    }
-
     function populateInfoForm(profile) {
       state.draftAvatar = undefined;
       renderAvatarInto(editAvatarPreview, profile);
@@ -379,10 +291,6 @@
       if (infoFields.dob.input) infoFields.dob.input.value = profile.dob || '';
       if (infoFields.gender.input) infoFields.gender.input.value = profile.gender || '';
       if (infoFields.address.input) infoFields.address.input.value = profile.address || '';
-
-      if (readonlyId) readonlyId.value = profile.id || '';
-      if (readonlyRole) readonlyRole.value = AUTH.ROLE_LABELS[profile.role] || 'Khách hàng';
-      if (readonlyCreatedAt) readonlyCreatedAt.value = AUTH.formatDateTimeVN(profile.created_at) || 'Chưa cập nhật';
 
       if (btnRemoveAvatar) {
         btnRemoveAvatar.hidden = !profile.avatar;
@@ -796,7 +704,6 @@
     function renderAll() {
       var profile = getProfileOrRedirect();
       if (!profile) return;
-      renderOverviewAndSidebar(profile);
       if (!state.editingInfo) {
         populateInfoForm(profile);
       }
@@ -807,7 +714,7 @@
        TAB SWITCHING (URL-SYNCED WITHOUT PAGE RELOAD)
        ------------------------------------------------------------------------ */
     function switchTab(tabName, opts) {
-      var next = VALID_TABS.indexOf(tabName) !== -1 ? tabName : 'overview';
+      var next = VALID_TABS.indexOf(tabName) !== -1 ? tabName : 'info';
       var options = opts || {};
       state.activeTab = next;
 
@@ -841,7 +748,7 @@
       if (options.updateUrl !== false && window.history && typeof window.history.replaceState === 'function') {
         try {
           var url = new URL(window.location.href);
-          if (next === 'overview') url.searchParams.delete('tab');
+          if (next === 'info') url.searchParams.delete('tab');
           else url.searchParams.set('tab', next);
           window.history.replaceState({ tab: next }, '', url.toString());
         } catch (_) {}
@@ -853,13 +760,6 @@
         switchTab(btn.getAttribute('data-prf-tab'), { updateUrl: true });
       });
     });
-
-    if (btnOvQuickEdit) {
-      btnOvQuickEdit.addEventListener('click', function () {
-        switchTab('info', { updateUrl: true });
-        setEditMode(true);
-      });
-    }
 
     /* ------------------------------------------------------------------------
        PERSONAL INFO VIEW / EDIT + AVATAR UPLOAD (CLIENT-SIDE CANVAS RESIZE)
@@ -1204,11 +1104,12 @@
       }
     });
 
-    // Boot initial state from URL (?tab=overview|info|security|activity)
-    var initialTab = 'overview';
+    // Boot initial state from URL; legacy overview links now open personal info.
+    var initialTab = 'info';
     try {
       var params = new URLSearchParams(window.location.search || '');
       var qTab = String(params.get('tab') || '').trim().toLowerCase();
+      if (qTab === 'overview') qTab = 'info';
       if (VALID_TABS.indexOf(qTab) !== -1) initialTab = qTab;
     } catch (_) {}
 

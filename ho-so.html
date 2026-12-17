@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hồ sơ cá nhân — Tài khoản CASIC | CASIC.VN</title>
   <meta name="description"
-    content="Quản lý thông tin cá nhân, bảo mật tài khoản, lịch sử hoạt động và thống kê đặt lịch trên Cổng thông tin Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC).">
+    content="Xem và cập nhật thông tin cá nhân trên Cổng thông tin Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC).">
 
   <link rel="icon" type="image/png" href="image/V2 Logo CASIC Final - Den Than.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -66,22 +66,8 @@
               <span class="prf-hero__kicker">CASIC ACCOUNT CENTER</span>
               <h1 class="prf-hero__title">HỒ SƠ CÁ NHÂN</h1>
               <p class="prf-hero__subtitle">
-                Quản lý thông tin tài khoản, cài đặt bảo mật và theo dõi hoạt động đặt lịch của bạn tại CASIC.
+                Xem và cập nhật thông tin cá nhân của bạn.
               </p>
-            </div>
-            <div class="prf-hero__actions">
-              <a class="prf-btn prf-btn--outline-navy" href="lich-cua-toi.html">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <rect x="3" y="4" width="18" height="18" rx="2" />
-                  <line x1="16" y1="2" x2="16" y2="6" />
-                  <line x1="8" y1="2" x2="8" y2="6" />
-                  <line x1="3" y1="10" x2="21" y2="10" />
-                </svg>
-                <span>Lịch đặt của tôi</span>
-              </a>
-              <a class="prf-btn prf-btn--accent" href="dat-lich.html">
-                <span>Đặt lịch mới</span>
-              </a>
             </div>
           </div>
         </div>
@@ -92,34 +78,9 @@
         <!-- LEFT SIDEBAR -->
         <aside class="prf-sidebar" aria-label="Điều hướng quản lý hồ sơ">
           <div class="prf-sidebar__card">
-            <div class="prf-side-user">
-              <div class="prf-avatar prf-avatar--md" id="prfSideAvatar" aria-hidden="true">NA</div>
-              <div class="prf-side-user__meta">
-                <strong class="prf-side-user__name" id="prfSideName">—</strong>
-                <span class="prf-side-user__handle" id="prfSideUsername">@—</span>
-                <div class="prf-side-user__badges">
-                  <span class="prf-pill prf-pill--blue" id="prfSideRole">Khách hàng</span>
-                  <span class="prf-status-dot" id="prfSideStatus">Hoạt động</span>
-                </div>
-              </div>
-            </div>
-
             <nav class="prf-nav" role="tablist" aria-label="Các mục quản lý hồ sơ">
-              <button type="button" class="prf-nav__item is-active" id="tabBtnOverview" role="tab"
-                aria-selected="true" aria-controls="paneOverview" data-prf-tab="overview">
-                <span class="prf-nav__ico" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="3" y="3" width="7" height="7" rx="1.5" />
-                    <rect x="14" y="3" width="7" height="7" rx="1.5" />
-                    <rect x="3" y="14" width="7" height="7" rx="1.5" />
-                    <rect x="14" y="14" width="7" height="7" rx="1.5" />
-                  </svg>
-                </span>
-                <span>Tổng quan tài khoản</span>
-              </button>
-
-              <button type="button" class="prf-nav__item" id="tabBtnInfo" role="tab"
-                aria-selected="false" aria-controls="paneInfo" data-prf-tab="info">
+              <button type="button" class="prf-nav__item is-active" id="tabBtnInfo" role="tab"
+                aria-selected="true" aria-controls="paneInfo" data-prf-tab="info">
                 <span class="prf-nav__ico" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
@@ -214,8 +175,8 @@
           <!-- ==============================================================
                TAB 1: TỔNG QUAN TÀI KHOẢN
                ============================================================== -->
-          <div class="prf-pane is-active" id="paneOverview" role="tabpanel" aria-labelledby="tabBtnOverview"
-            data-prf-pane="overview">
+          <div class="prf-pane" id="paneOverview" role="tabpanel" aria-labelledby="tabBtnOverview"
+            data-prf-pane="overview" hidden>
 
             <!-- 1A. Identity Banner Card -->
             <article class="prf-card prf-id-card">
@@ -369,7 +330,8 @@
           <!-- ==============================================================
                TAB 2: THÔNG TIN CÁ NHÂN (XEM & CHỈNH SỬA)
                ============================================================== -->
-          <div class="prf-pane" id="paneInfo" role="tabpanel" aria-labelledby="tabBtnInfo" data-prf-pane="info" hidden>
+          <div class="prf-pane is-active" id="paneInfo" role="tabpanel" aria-labelledby="tabBtnInfo"
+            data-prf-pane="info">
             <article class="prf-card">
               <div class="prf-card__head">
                 <div>
@@ -481,30 +443,6 @@
                   </button>
                 </div>
 
-                <!-- Locked System Fields (Strictly Immutable) -->
-                <div class="prf-locked-box" aria-label="Thông tin định danh hệ thống không thể chỉnh sửa">
-                  <div class="prf-locked-box__head">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <rect x="3" y="11" width="18" height="11" rx="2" />
-                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                    </svg>
-                    <span>Thông tin định danh hệ thống (chỉ đọc — không thể tự chỉnh sửa)</span>
-                  </div>
-                  <div class="prf-locked-grid">
-                    <div class="prf-locked-field">
-                      <label for="prfReadonlyId">Mã người dùng (User ID)</label>
-                      <input type="text" id="prfReadonlyId" readonly tabindex="-1">
-                    </div>
-                    <div class="prf-locked-field">
-                      <label for="prfReadonlyRole">Vai trò tài khoản</label>
-                      <input type="text" id="prfReadonlyRole" readonly tabindex="-1">
-                    </div>
-                    <div class="prf-locked-field">
-                      <label for="prfReadonlyCreatedAt">Ngày tạo tài khoản</label>
-                      <input type="text" id="prfReadonlyCreatedAt" readonly tabindex="-1">
-                    </div>
-                  </div>
-                </div>
               </form>
             </article>
           </div>

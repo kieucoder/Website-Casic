@@ -1214,6 +1214,10 @@
     }
     var rPath = headerRootPath || '';
     var session = getSession();
+    var notificationWrap = document.getElementById('notifWrap');
+    if (notificationWrap) {
+      notificationWrap.hidden = !session;
+    }
 
     // 1. Desktop Header Slot
     var acctBtn = document.querySelector('#siteHeader .header__account-cta');

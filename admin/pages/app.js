@@ -19,7 +19,7 @@
     consulting: 'consulting.html',
     events: 'events.html',
     'event-registrations': 'event-registrations.html',
-    'facilities-branches': 'facilities.html',
+    'facilities-branches': 'rooms.html',
     'facilities-rooms': 'rooms.html',
     users: 'users.html',
     'cms-home': 'cms-home.html',
@@ -87,14 +87,8 @@
     'event-registration-delete': { title: 'Xác nhận xóa đăng ký sự kiện', nav: 'events', crumbs: [{ label: 'Đăng ký tham gia', href: 'event-registrations.html' }, { label: 'Xóa' }] },
 
     // Cơ sở vật chất
-    facilities: { title: 'Danh sách Cơ sở CASIC', nav: 'facilities', crumbs: [{ label: 'Cơ sở vật chất', href: 'facilities.html' }, { label: 'Danh sách cơ sở' }] },
-    'facility-create': { title: 'Thêm mới cơ sở', nav: 'facilities', crumbs: [{ label: 'Danh sách cơ sở', href: 'facilities.html' }, { label: 'Thêm mới' }] },
-    'facility-edit': { title: 'Chỉnh sửa cơ sở', nav: 'facilities', crumbs: [{ label: 'Danh sách cơ sở', href: 'facilities.html' }, { label: 'Chỉnh sửa' }] },
-    'facility-detail': { title: 'Chi tiết cơ sở CASIC', nav: 'facilities', crumbs: [{ label: 'Danh sách cơ sở', href: 'facilities.html' }, { label: 'Chi tiết' }] },
-    'facility-delete': { title: 'Xác nhận xóa cơ sở', nav: 'facilities', crumbs: [{ label: 'Danh sách cơ sở', href: 'facilities.html' }, { label: 'Xóa' }] },
-
     // Phòng họp
-    rooms: { title: 'Quản lý Phòng & Không gian', nav: 'facilities', crumbs: [{ label: 'Cơ sở vật chất', href: 'facilities.html' }, { label: 'Quản lý phòng' }] },
+    rooms: { title: 'Quản lý Phòng & Không gian', nav: 'facilities', crumbs: [{ label: 'Cơ sở vật chất', href: 'rooms.html' }, { label: 'Quản lý phòng' }] },
     'room-create': { title: 'Thêm phòng mới', nav: 'facilities', crumbs: [{ label: 'Quản lý phòng', href: 'rooms.html' }, { label: 'Thêm mới' }] },
     'room-edit': { title: 'Chỉnh sửa phòng', nav: 'facilities', crumbs: [{ label: 'Quản lý phòng', href: 'rooms.html' }, { label: 'Chỉnh sửa' }] },
     'room-detail': { title: 'Chi tiết phòng & Lịch sử sử dụng', nav: 'facilities', crumbs: [{ label: 'Quản lý phòng', href: 'rooms.html' }, { label: 'Chi tiết' }] },

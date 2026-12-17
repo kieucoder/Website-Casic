@@ -34,7 +34,7 @@
     { section: 'VẬN HÀNH DỊCH VỤ', id: 'bookings', label: 'Quản lý đặt lịch', icon: 'bookings', route: 'bookings', href: 'bookings.html', badgeKey: 'bookingsPending' },
     { id: 'consulting', label: 'Quản lý tư vấn', icon: 'consulting', route: 'consulting', href: 'consulting.html', badgeKey: 'consultPending' },
     { id: 'events', label: 'Quản lý sự kiện', icon: 'events', route: 'events', href: 'events.html' },
-    { section: 'TÀI NGUYÊN & CỘNG ĐỒNG', id: 'facilities', label: 'Quản lý cơ sở vật chất', icon: 'facilities', route: 'facilities', href: 'facilities.html' },
+    { section: 'TÀI NGUYÊN & CỘNG ĐỒNG', id: 'facilities', label: 'Quản lý cơ sở vật chất', icon: 'facilities', route: 'rooms', href: 'rooms.html' },
     { id: 'hr', label: 'Quản lý nhân sự', icon: 'hr', route: 'staff', href: 'staff.html' },
     { id: 'users', label: 'Quản lý người dùng', icon: 'users', route: 'users', href: 'users.html' },
     { section: 'NỘI DUNG WEBSITE', id: 'news-cms', label: 'Quản lý tin tức', icon: 'cms', route: 'news', href: 'news.html' },
@@ -177,7 +177,9 @@
     if (!host) return;
     var UI = global.CASIC_ADMIN_UI;
     var DS = global.CASIC_ADMIN_DATA;
-    var sess = global.CASIC_ADMIN_AUTH.getSession() || { fullName: 'CASIC Administrator', role: 'Super Admin', email: 'admin@gmail.com', initials: 'CA' };
+    var sess = global.CASIC_ADMIN_AUTH.getSession();
+    var isAuthenticated = Boolean(sess);
+    sess = sess || { fullName: 'CASIC Administrator', role: 'Super Admin', email: 'admin@gmail.com', initials: 'CA' };
     var notifs = DS ? DS.getCollection('notifications') : [];
     var unread = notifs.filter(function (n) { return !n.isRead; });
 
@@ -194,6 +196,7 @@
       '</div>' +
       '<div class="adm-header__right">' +
         '<span class="adm-demo-chip" title="Dữ liệu lưu cục bộ trong localStorage trình duyệt">Chế độ Demo Frontend</span>' +
+        (isAuthenticated ?
         '<div class="adm-dropdown-wrap">' +
           '<button type="button" class="adm-icon-btn" id="admBellBtn" aria-label="Thông báo quản trị" aria-expanded="false">' +
             ICONS.notifications +
@@ -218,7 +221,7 @@
               '<a class="adm-btn adm-btn--outline adm-btn--sm" href="notifications.html" style="width:100%;">Xem tất cả thông báo</a>' +
             '</div>' +
           '</div>' +
-        '</div>' +
+        '</div>' : '') +
         '<div class="adm-dropdown-wrap">' +
           '<button type="button" class="adm-account-trigger" id="admAccountBtn" aria-expanded="false">' +
             '<span class="adm-avatar-circle" style="width:32px;height:32px;font-size:0.76rem;">' + UI.esc(sess.initials || 'CA') + '</span>' +

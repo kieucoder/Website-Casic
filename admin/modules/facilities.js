@@ -13,15 +13,6 @@
   var facState = { q: '', status: 'all' };
   var rmState = { q: '', facilityId: 'all', status: 'all', page: 1 };
 
-  function renderFacTabs(activeKey, db) {
-    return (
-      '<div class="adm-tabs">' +
-        '<a class="adm-tab' + (activeKey === 'facilities' ? ' is-active' : '') + '" href="facilities.html" style="text-decoration:none;">Danh sách 05 Cơ sở <span class="adm-tab__count">' + db.facilities.length + '</span></a>' +
-        '<a class="adm-tab' + (activeKey === 'rooms' ? ' is-active' : '') + '" href="rooms.html" style="text-decoration:none;">Quản lý Phòng &amp; Không gian <span class="adm-tab__count">' + db.rooms.length + '</span></a>' +
-      '</div>'
-    );
-  }
-
   /* ======================== FACILITIES (05 CƠ SỞ) ======================== */
   function renderFacilitiesList(container, ctx) {
     var DS = global.CASIC_ADMIN_DATA;
@@ -45,7 +36,6 @@
           '<a class="adm-btn adm-btn--primary" href="facility-create.html">+ Thêm cơ sở mới</a>' +
         '</div>' +
       '</div>' +
-      renderFacTabs('facilities', db) +
       '<div class="adm-card">' +
         '<div class="adm-toolbar">' +
           '<div class="adm-search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
@@ -301,11 +291,9 @@
       '<div class="adm-page-head">' +
         '<div><h1 class="adm-page-title">Quản lý Phòng &amp; Không gian</h1><p class="adm-page-sub">Quản lý danh mục 15 phòng thuộc 05 cơ sở CASIC. Phòng đang có lịch đặt tham chiếu được bảo vệ — chuyển sang Ngừng hoạt động thay vì xóa.</p></div>' +
         '<div class="adm-page-actions">' +
-          '<a class="adm-btn adm-btn--outline" href="facilities.html">Danh sách 05 cơ sở</a>' +
           '<a class="adm-btn adm-btn--primary" href="room-create.html">+ Thêm phòng mới</a>' +
         '</div>' +
       '</div>' +
-      renderFacTabs('rooms', db) +
       '<div class="adm-card">' +
         '<div class="adm-toolbar">' +
           '<div class="adm-search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
@@ -547,12 +535,6 @@
   }
 
   global.CASIC_ADMIN_MODULES = global.CASIC_ADMIN_MODULES || {};
-  global.CASIC_ADMIN_MODULES.facilities = { render: renderFacilitiesList };
-  global.CASIC_ADMIN_MODULES['facility-create'] = { render: function (c, ctx) { renderFacilityForm(c, ctx, false); } };
-  global.CASIC_ADMIN_MODULES['facility-edit'] = { render: function (c, ctx) { renderFacilityForm(c, ctx, true); } };
-  global.CASIC_ADMIN_MODULES['facility-detail'] = { render: renderFacilityDetail };
-  global.CASIC_ADMIN_MODULES['facility-delete'] = { render: renderFacilityDelete };
-
   global.CASIC_ADMIN_MODULES.rooms = { render: renderRoomsList };
   global.CASIC_ADMIN_MODULES['room-create'] = { render: function (c, ctx) { renderRoomForm(c, ctx, false); } };
   global.CASIC_ADMIN_MODULES['room-edit'] = { render: function (c, ctx) { renderRoomForm(c, ctx, true); } };

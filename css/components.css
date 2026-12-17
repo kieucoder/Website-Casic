@@ -1108,6 +1108,10 @@
   align-items: center;
 }
 
+.notif-wrap[hidden] {
+  display: none !important;
+}
+
 .notif-btn {
   position: relative;
   width: 42px;
