@@ -23,14 +23,14 @@
 
   <!-- Shared CASIC Design System + Editorial News & Events Styles -->
   <link rel="stylesheet" href="css/design-tokens.css?v=20261127e">
-  <link rel="stylesheet" href="css/components.css?v=20261203f">
+  <link rel="stylesheet" href="css/components.css?v=20261213d">
   <link rel="stylesheet" href="css/events-editorial.css?v=20261130a">
 </head>
 
 <body id="top" data-page="news">
   <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
 
-  <!-- Shared Header Component (reused via js/components.js?v=20261203f) -->
+  <!-- Shared Header Component (reused via js/components.js?v=20261213d) -->
   <div id="header-placeholder"></div>
 
   <main id="main-content" class="ed-page">
@@ -123,19 +123,9 @@
     </section>
 
     <!-- ====================================================================
-         4. TIN TỨC NỔI BẬT (Bài lớn + Cột TIN ĐANG CHÚ Ý 3 bài 96px)
+         4. BỘ LỌC (?category=&q=&range=&page=) + 5. TIN TỨC MỚI NHẤT
          ==================================================================== -->
-    <section class="ed-section" id="newsFeaturedSection" aria-labelledby="featuredHeading">
-      <div class="container">
-        <div id="featuredNewsHeader"></div>
-        <div class="ed-spotlight-grid" id="newsFeaturedContainer"></div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         5. BỘ LỌC (?category=&q=&range=&page=) + 6. TIN TỨC MỚI NHẤT
-         ==================================================================== -->
-    <section class="ed-section" id="newsListingSection" style="padding-top: 0;" aria-labelledby="newsListingHeading">
+    <section class="ed-section" id="newsListingSection" aria-labelledby="newsListingHeading">
       <div class="container">
         <div class="ed-filter-card" id="newsControlsSection" role="region" aria-label="Bộ lọc tin tức và tìm kiếm">
           <div class="ed-filter-tabs" id="newsCategoryTabs" role="tablist" aria-label="Chuyên mục tin tức"></div>
@@ -182,40 +172,6 @@
       </div>
     </section>
 
-    <!-- ====================================================================
-         7. BANNER CTA NỀN --ink
-         ==================================================================== -->
-    <section class="ed-cta-section" aria-labelledby="newsCtaHeading">
-      <div class="container">
-        <div class="ed-cta-card">
-          <div class="ed-cta-card__copy">
-            <span class="ed-eyebrow ed-eyebrow--dark">
-              <span class="ed-eyebrow__bar" aria-hidden="true"></span>
-              <span>KẾT NỐI &amp; ĐỒNG HÀNH</span>
-            </span>
-            <h2 class="ed-cta-card__title" id="newsCtaHeading">
-              Cùng CASIC kết nối và kiến tạo tương lai đổi mới sáng tạo
-            </h2>
-            <p class="ed-cta-card__desc">
-              Kết nối viện – trường, chuyên gia, startup và doanh nghiệp để chuyển hóa tri thức khoa học công nghệ thành giá trị tăng trưởng bền vững cho TP. Cần Thơ và vùng ĐBSCL.
-            </p>
-          </div>
-          <div class="ed-cta-card__actions">
-            <a class="ed-btn ed-btn--brand" href="he-sinh-thai.html">
-              <span>Khám phá hệ sinh thái</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <path d="M5 12h14" />
-                <path d="m12 5 7 7-7 7" />
-              </svg>
-            </a>
-            <a class="ed-btn ed-btn--outline-light" href="contact.html">
-              <span>Liên hệ với CASIC</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
   </main>
 
   <!-- Modal Xem toàn bộ lịch sự kiện (Tông nền sáng đồng bộ hệ thống CASIC) -->
@@ -249,16 +205,23 @@
     </div>
   </div>
 
-  <!-- Shared Footer Component (reused via js/components.js?v=20261203f) -->
+  <!-- Shared Footer Component (reused via js/components.js?v=20261213d) -->
   <div id="footer-placeholder"></div>
 
   <script src="js/routes.js?v=20261124d"></script>
-  <script src="js/news-data.js?v=20261124d"></script>
-  <script src="js/events-data.js?v=20261127e"></script>
-  <script src="js/casic-ui-components.js?v=20261203f"></script></script>
-  <script src="js/news.js?v=20261130a"></script></script>
+  <script src="js/media-store.js?v=20261217c"></script>
+  <script src="assets/js/data/storage-service.js?v=20261215c"></script>
+  <script src="assets/js/data/data-store.js?v=20261215c"></script>
+  <script src="assets/js/data/event-store.js?v=20261217c"></script>
+  <script src="assets/js/data/news-store.js?v=20261215c"></script>
+  <script src="assets/js/frontend/frontend-events.js?v=20261217c"></script>
+  <script src="assets/js/frontend/frontend-news.js?v=20261215e"></script>
+  <script src="js/news-data.js?v=20261215e"></script>
+  <script src="js/events-data.js?v=20261215c"></script>
+  <script src="js/casic-ui-components.js?v=20261215c"></script>
+  <script src="js/news.js?v=20261215d"></script>
   <script src="js/main.js?v=20261127d"></script>
-  <script src="js/components.js?v=20261203f"></script>
+  <script src="js/components.js?v=20261215c"></script>
 </body>
 
 </html>

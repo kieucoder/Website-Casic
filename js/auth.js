@@ -265,18 +265,15 @@
     /* ------------------------------------------------------------------------
        HEADER ACTIVE SYNC & SEAMLESS IN-PAGE SWITCHING FROM HEADER
        ------------------------------------------------------------------------ */
-    function syncHeaderAuthLinks(mode) {
-      var accountBtn = document.querySelector('.header__account-btn');
-      if (accountBtn) {
-        accountBtn.classList.add('is-active');
+    function syncHeaderAuthLinks() {
+      var acctCta = document.querySelector('.header__account-cta');
+      if (acctCta) {
+        acctCta.classList.add('is-active');
       }
-      document.querySelectorAll('.header__account-item[data-account-mode]').forEach(function (item) {
-        item.classList.toggle('is-active', item.getAttribute('data-account-mode') === mode);
-      });
     }
 
     function bindHeaderAuthShortcuts() {
-      var links = document.querySelectorAll('.header__account-btn, .header__account-item, .mobile-drawer__auth-row a');
+      var links = document.querySelectorAll('.header__account-cta, .mobile-drawer__account-btn');
       links.forEach(function (link) {
         if (link.dataset.authShortcutBound === '1') return;
         var href = link.getAttribute('href') || '';
@@ -306,6 +303,7 @@
       });
       headerObserver.observe(headerPlaceholder, { childList: true, subtree: true });
     }
+    document.addEventListener('casic:components:loaded', bindHeaderAuthShortcuts);
     bindHeaderAuthShortcuts();
 
     /* ------------------------------------------------------------------------
@@ -457,21 +455,19 @@
     }
 
     /* ------------------------------------------------------------------------
-       LOGIN FORM VALIDATION & SUBMISSION (NO FAKE AUTH)
+       LOGIN FORM VALIDATION & SUBMISSION (DEMO ACCOUNTS + BACKEND-READY API)
        ------------------------------------------------------------------------ */
     function validateLoginIdentifier() {
       var val = String(loginIdentifier.value || '').trim();
       if (!val) {
-        return setFieldError(loginIdentifier, errLoginIdentifier, 'Vui lòng nhập email hoặc số điện thoại.');
+        return setFieldError(loginIdentifier, errLoginIdentifier, 'Vui lòng nhập số điện thoại hoặc email.');
       }
       if (val.indexOf('@') !== -1) {
         if (!isValidEmail(val)) {
-          return setFieldError(loginIdentifier, errLoginIdentifier, 'Định dạng email chưa hợp lệ (ví dụ: ten@donvi.vn).');
+          return setFieldError(loginIdentifier, errLoginIdentifier, 'Định dạng email chưa hợp lệ (ví dụ: nguyenvana@gmail.com).');
         }
-      } else {
-        if (!isValidPhone(val)) {
-          return setFieldError(loginIdentifier, errLoginIdentifier, 'Vui lòng nhập đúng email hoặc số điện thoại Việt Nam hợp lệ.');
-        }
+      } else if (!isValidPhone(val)) {
+        return setFieldError(loginIdentifier, errLoginIdentifier, 'Vui lòng nhập đúng số điện thoại (ví dụ: 0912345678) hoặc địa chỉ email hợp lệ.');
       }
       return setFieldError(loginIdentifier, errLoginIdentifier, '');
     }
@@ -516,16 +512,37 @@
           remember: !!(loginRemember && loginRemember.checked)
         };
 
-        // Strict No-Fake-Auth Rule: when Backend is not connected, communicate honestly
+        // Frontend Demo Authentication (when Backend API is not configured yet)
         if (!CONFIG.apiBaseUrl) {
-          showBanner(
-            authLoginBanner,
-            'blue',
-            'Biểu mẫu đăng nhập hợp lệ — Đang chờ kết nối Backend',
-            'Thông tin đăng nhập đã qua kiểm tra định dạng ở giao diện Frontend. Chức năng xác thực thực tế (<code>POST ' +
-              escapeHtml(CONFIG.endpoints.login) +
-              '</code>) sẽ hoạt động khi tích hợp máy chủ Backend CASIC; phiên đăng nhập hiện chưa được tạo.'
-          );
+          var authStore = window.CASIC_AUTH_SESSION;
+          if (!authStore || typeof authStore.authenticate !== 'function') {
+            showBanner(
+              authLoginBanner,
+              'error',
+              'Không thể khởi tạo mô-đun xác thực',
+              'Vui lòng tải lại trang và thử lại.'
+            );
+            return;
+          }
+
+          var authResult = authStore.authenticate(payload.identifier, payload.password);
+          if (!authResult.ok) {
+            showBanner(
+              authLoginBanner,
+              'error',
+              authResult.code === 'ACCOUNT_INACTIVE' ? 'Tài khoản không khả dụng' : 'Đăng nhập không thành công',
+              escapeHtml(authResult.message)
+            );
+            if (authResult.code === 'INVALID_CREDENTIALS' && loginPassword) {
+              loginPassword.focus();
+            }
+            return;
+          }
+
+          setButtonBusy(btnLoginSubmit, true, 'ĐANG CHUYỂN HƯỚNG...', 'ĐĂNG NHẬP');
+          authStore.setSession(authResult.user, payload.remember);
+          var targetUrl = authStore.consumeReturnUrl(authResult.user.role);
+          window.location.href = targetUrl || 'index.html';
           return;
         }
 
@@ -675,8 +692,31 @@
           acceptedTerms: true
         };
 
-        // Strict No-Fake-Auth Rule
+        // Frontend Demo Registration (preserves validation + allows testing registered user login)
         if (!CONFIG.apiBaseUrl) {
+          var regStore = window.CASIC_AUTH_SESSION;
+          if (regStore && typeof regStore.registerDemoAccount === 'function') {
+            var regResult = regStore.registerDemoAccount(payload);
+            if (!regResult.ok) {
+              showBanner(
+                authRegisterBanner,
+                'error',
+                'Đăng ký không thành công',
+                escapeHtml(regResult.message)
+              );
+              return;
+            }
+            formRegister.reset();
+            showBanner(
+              authRegisterBanner,
+              'blue',
+              'Tạo tài khoản demo thành công!',
+              'Tài khoản <strong>' + escapeHtml(regResult.user.fullName) + '</strong> (Tên đăng nhập: <code>' +
+                escapeHtml(regResult.user.username) + '</code> • Email: <code>' + escapeHtml(regResult.user.email) +
+                '</code>) đã sẵn sàng. Bạn có thể chuyển sang tab <strong>Đăng nhập</strong> để sử dụng ngay.'
+            );
+            return;
+          }
           showBanner(
             authRegisterBanner,
             'blue',
@@ -972,6 +1012,114 @@
           });
       });
     }
+
+    /* ------------------------------------------------------------------------
+       DEMO ACCOUNT PRE-FILL (FRONTEND DEMO MODE) & COPY BUTTONS
+       ------------------------------------------------------------------------ */
+    function prefillDemoLogin(force) {
+      if (CONFIG.apiBaseUrl) return;
+      var seeds = window.CASIC_DEMO_ACCOUNTS_SEED;
+      var demoAcc = Array.isArray(seeds) && seeds.length > 0 ? seeds[0] : null;
+      if (!demoAcc) return;
+
+      var activeAcc = demoAcc;
+      if (window.CASIC_AUTH_SESSION && typeof window.CASIC_AUTH_SESSION.getAllAccounts === 'function') {
+        var allAccs = window.CASIC_AUTH_SESSION.getAllAccounts() || [];
+        var found = allAccs.find(function (a) {
+          return a && (a.id === demoAcc.id || String(a.email || '').toLowerCase() === String(demoAcc.email || '').toLowerCase());
+        });
+        if (found) activeAcc = found;
+      }
+
+      if (loginIdentifier && (force || !loginIdentifier.value)) {
+        loginIdentifier.value = activeAcc.email || activeAcc.phone || '';
+        setFieldError(loginIdentifier, errLoginIdentifier, '');
+      }
+      if (loginPassword && (force || !loginPassword.value || loginPassword.value === demoAcc.password)) {
+        loginPassword.value = activeAcc.password || demoAcc.password || '';
+        setFieldError(loginPassword, errLoginPassword, '');
+      }
+      if (force) hideBanner(authLoginBanner);
+    }
+
+    var btnFillDemoQuick = document.getElementById('btnFillDemoQuick');
+    if (btnFillDemoQuick) {
+      btnFillDemoQuick.addEventListener('click', function () {
+        prefillDemoLogin(true);
+        if (btnLoginSubmit) btnLoginSubmit.focus();
+      });
+    }
+
+    prefillDemoLogin(false);
+
+    function fallbackCopy(val, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = val;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+      onDone();
+    }
+
+    root.querySelectorAll('[data-copy-demo]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var val = btn.getAttribute('data-copy-demo') || '';
+        if (!val) return;
+        var markCopied = function () {
+          btn.classList.add('is-copied');
+          btn.textContent = 'Đã chép';
+          setTimeout(function () {
+            btn.classList.remove('is-copied');
+            btn.textContent = 'Sao chép';
+          }, 1800);
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(val).then(markCopied).catch(function () {
+            fallbackCopy(val, markCopied);
+          });
+        } else {
+          fallbackCopy(val, markCopied);
+        }
+      });
+    });
+
+    var authSessionNotice = document.getElementById('authSessionNotice');
+    function renderActiveSessionNotice() {
+      if (!authSessionNotice) return;
+      var store = window.CASIC_AUTH_SESSION;
+      var session = store && typeof store.getSession === 'function' ? store.getSession() : null;
+      if (!session) {
+        authSessionNotice.hidden = true;
+        authSessionNotice.textContent = '';
+        return;
+      }
+
+      authSessionNotice.hidden = false;
+      authSessionNotice.innerHTML =
+        '<div>Bạn đang đăng nhập với tài khoản <strong>' + escapeHtml(session.fullName) + '</strong> ' +
+        '(<code>' + escapeHtml(session.username) + '</code>).</div>' +
+        '<div class="auth-session-card__actions">' +
+          '<a class="auth-session-card__btn" href="ho-so.html">Hồ sơ cá nhân</a>' +
+          '<a class="auth-session-card__btn auth-session-card__btn--outline" href="lich-cua-toi.html">Lịch đặt của tôi</a>' +
+          '<button type="button" class="auth-session-card__btn auth-session-card__btn--danger" id="authInlineLogoutBtn">Đăng xuất</button>' +
+        '</div>';
+
+      var inlineOut = document.getElementById('authInlineLogoutBtn');
+      if (inlineOut) {
+        inlineOut.addEventListener('click', function () {
+          store.logout();
+          renderActiveSessionNotice();
+        });
+      }
+    }
+
+    window.addEventListener('casic:auth:changed', renderActiveSessionNotice);
+    renderActiveSessionNotice();
 
     /* ------------------------------------------------------------------------
        PUBLIC API FOR FUTURE BACKEND / QA HOOKS

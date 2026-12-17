@@ -954,10 +954,32 @@
   color: #334155;
 }
 
-/* Đỏ nhạt: Đã hủy */
-.bk-badge--canceled {
+/* Đỏ nhạt: Đã hủy / Từ chối */
+.bk-badge--canceled,
+.bk-badge--rejected {
   background-color: #FEE2E2;
   color: #991B1B;
+}
+
+/* Cam: Chờ xác nhận đổi lịch (PENDING_CHANGE) */
+.bk-badge--pending-change {
+  background-color: #FFFBEB;
+  color: #9A3412;
+  border: 1px solid #F59E0B;
+}
+
+/* Xanh lá: Đã chấp nhận đổi lịch */
+.bk-badge--approved-change {
+  background-color: #F0FDF4;
+  color: #166534;
+  border: 1px solid #16A34A;
+}
+
+/* Đỏ: Từ chối đổi lịch */
+.bk-badge--rejected-change {
+  background-color: #FEF2F2;
+  color: #991B1B;
+  border: 1px solid #EF4444;
 }
 
 /* ---------------- TRANG 2: LỊCH HẸN CỦA TÔI ---------------- */
@@ -1118,6 +1140,235 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+/* ---------------- KHỐI THÔNG TIN ĐỀ XUẤT ĐỔI LỊCH TRONG THẺ ---------------- */
+.bk-change-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background-color: #F4F7FB;
+  border: 1px solid #DCE4F0;
+  border-left: 4px solid #F59E0B;
+}
+
+.bk-change-box--approved {
+  border-left-color: #16A34A;
+  background-color: #F4FBF6;
+}
+
+.bk-change-box--rejected {
+  border-left-color: #EF4444;
+  background-color: #FEF6F6;
+}
+
+.bk-change-box__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+}
+
+.bk-change-box__title {
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #0B2A4A;
+}
+
+.bk-change-box__time-meta {
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.76rem;
+  color: #52637A;
+}
+
+.bk-change-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.bk-change-slot {
+  background-color: #FFFFFF;
+  border: 1px solid #DCE4F0;
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+
+.bk-change-slot--new {
+  border-color: #93C5FD;
+  background-color: #EFF6FF;
+}
+
+.bk-change-slot__label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #52637A;
+  margin-bottom: 2px;
+}
+
+.bk-change-slot--new .bk-change-slot__label {
+  color: #1565C0;
+}
+
+.bk-change-slot__value {
+  display: block;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #0B2A4A;
+}
+
+.bk-change-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.8rem;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.bk-change-meta strong {
+  color: #0B2A4A;
+}
+
+.bk-change-timeline {
+  list-style: none;
+  margin: 11px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid #DCE4F0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bk-change-timeline__step {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #64748B;
+}
+
+.bk-change-timeline__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #CBD5E1;
+  flex-shrink: 0;
+}
+
+.bk-change-timeline__step.is-done {
+  color: #166534;
+}
+
+.bk-change-timeline__step.is-done .bk-change-timeline__dot {
+  background-color: #16A34A;
+}
+
+.bk-change-timeline__step.is-pending {
+  color: #9A3412;
+}
+
+.bk-change-timeline__step.is-pending .bk-change-timeline__dot {
+  background-color: #F59E0B;
+}
+
+.bk-change-timeline__step.is-rejected {
+  color: #991B1B;
+}
+
+.bk-change-timeline__step.is-rejected .bk-change-timeline__dot {
+  background-color: #EF4444;
+}
+
+/* Bảng xem chi tiết yêu cầu đổi lịch mở ngay trong thẻ */
+.bk-change-detail {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background-color: #FFFFFF;
+  border: 1.5px solid #1565C0;
+  box-shadow: 0 6px 18px rgba(11, 42, 74, 0.08);
+}
+
+.bk-change-detail__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.bk-change-detail__title {
+  margin: 0;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #0B2A4A;
+}
+
+.bk-change-detail__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  margin: 0;
+}
+
+.bk-change-detail__item {
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.8rem;
+}
+
+.bk-change-detail__item--full {
+  grid-column: 1 / -1;
+}
+
+.bk-change-detail__item dt {
+  font-size: 0.71rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748B;
+  margin: 0 0 2px;
+}
+
+.bk-change-detail__item dd {
+  margin: 0;
+  font-weight: 600;
+  color: #0B2A4A;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.bk-change-detail__note {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background-color: #F4F7FB;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.75rem;
+  color: #52637A;
+  line-height: 1.5;
+}
+
+@media (max-width: 720px) {
+  .bk-change-compare,
+  .bk-change-timeline,
+  .bk-change-detail__grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .bk-inline-confirm__msg {

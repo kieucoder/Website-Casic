@@ -193,6 +193,39 @@
     ],
     'casic-complex': [
       {
+        id: 'cpx-steam-stem',
+        type: 'Phòng đào tạo',
+        name: 'Phòng Không gian Sáng tạo STEAM/STEM',
+        capacityRef: 'Tham khảo: 10 – 25 người',
+        maxPeopleHint: 25,
+        amenities: ['Màn hình tương tác MAXHUB', 'Bộ kit Robotics & AI (UBTECH, Gigo)', 'Thiết bị thực hành FESTO', 'Wi-Fi'],
+        shortDesc: 'Không gian trải nghiệm, đào tạo và thực hành STEM/STEAM trang bị mô hình robotics, lập trình AI và thiết bị kỹ thuật.',
+        image: 'image/rooms/casic-complex/steam-stem-02.jpg',
+        isDemoData: true
+      },
+      {
+        id: 'cpx-chuyen-doi-so',
+        type: 'Phòng họp',
+        name: 'Phòng Không gian Chuyển đổi số',
+        capacityRef: 'Tham khảo: 10 – 20 người',
+        maxPeopleHint: 20,
+        amenities: ['Màn hình tương tác MAXHUB', 'Hệ thống hội nghị trực tuyến', 'Cụm bàn nhóm linh hoạt', 'Khu sofa tiếp khách'],
+        shortDesc: 'Không gian trưng bày giải pháp, tư vấn và họp chuyên sâu chuyển đổi số với hệ thống màn hình MAXHUB đa điểm.',
+        image: 'image/rooms/casic-complex/chuyen-doi-so-01.jpg',
+        isDemoData: true
+      },
+      {
+        id: 'cpx-khong-gian-sang-tao',
+        type: 'Không gian làm việc chung',
+        name: 'Phòng Không gian Sáng tạo',
+        capacityRef: 'Tham khảo: 10 – 30 người',
+        maxPeopleHint: 30,
+        amenities: ['Cụm bàn lục giác & bàn tròn', 'Góc họp nhóm cố vấn', 'Ánh sáng tự nhiên', 'Điều hòa & Wi-Fi'],
+        shortDesc: 'Tổ hợp phòng sáng tạo trẻ trung phục vụ brainstorm ý tưởng, workshop khởi nghiệp và cố vấn dự án.',
+        image: 'image/rooms/casic-complex/khong-gian-sang-tao-01.jpg',
+        isDemoData: true
+      },
+      {
         id: 'cpx-seminar',
         type: 'Phòng hội thảo',
         name: 'Hội trường hội thảo chuyên đề',

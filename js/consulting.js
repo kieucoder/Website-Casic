@@ -470,7 +470,10 @@
       }
       if (submitLabel) submitLabel.textContent = 'ĐANG XỬ LÝ...';
 
+      let didRedirect = false;
       try {
+        let serverCode = '';
+        let backendSynced = false;
         if (CONSULT_API_ENDPOINT) {
           const response = await fetch(CONSULT_API_ENDPOINT, {
             method: 'POST',
@@ -478,43 +481,70 @@
             body: JSON.stringify(payload)
           });
           if (!response.ok) throw new Error('HTTP ' + response.status);
-          showFormStatus(
-            'success',
-            '<strong>Đăng ký tư vấn thành công!</strong> CASIC đã tiếp nhận yêu cầu của đơn vị và sẽ liên hệ trao đổi trong thời gian sớm nhất.'
-          );
-          form.reset();
-        } else {
-          // Honest API-ready status: never simulate a fake backend submission
-          const mailSubject = encodeURIComponent('[CASIC Tư vấn giải pháp] ' + payload.domain + ' — ' + payload.organization);
-          const mailBody = encodeURIComponent(
-            'Họ và tên: ' + payload.fullName +
-            '\nDoanh nghiệp / Tổ chức: ' + payload.organization +
-            '\nEmail: ' + payload.email +
-            '\nSố điện thoại: ' + payload.phone +
-            '\nLĩnh vực tư vấn: ' + payload.domain +
-            '\n\nNội dung nhu cầu tư vấn:\n' + payload.need
-          );
-          showFormStatus(
-            'pending',
-            '<strong>Biểu mẫu đã được xác thực hợp lệ — Sẵn sàng tích hợp API Backend:</strong> Cấu trúc gửi dữ liệu <code>POST</code> (qua biến <code>window.CASIC_CONSULT_API_URL</code>) đã hoàn thiện. Do máy chủ tiếp nhận chưa được cấu hình, yêu cầu <strong>chưa được gửi tự động</strong>. Doanh nghiệp có thể gửi ngay nội dung này qua email chính thức hoặc hotline CASIC:' +
-            '<div class="cs-form-status__actions">' +
-            '  <a class="cs-btn cs-btn--primary" href="mailto:casic@cantho.gov.vn?subject=' + mailSubject + '&body=' + mailBody + '">Gửi Email casic@cantho.gov.vn</a>' +
-            '  <a class="cs-btn cs-btn--outline" href="tel:02923824031">Gọi Hotline 02923 824 031</a>' +
-            '</div>'
-          );
+          const respData = await response.json().catch(function () { return {}; });
+          serverCode = (respData && (respData.bookingCode || respData.code || respData.id)) || '';
+          backendSynced = true;
         }
+
+        const receiptApi = window.CASIC_BOOKING_RECEIPT;
+        if (receiptApi && typeof receiptApi.saveReceipt === 'function') {
+          const saved = receiptApi.saveReceipt({
+            code: serverCode,
+            serviceType: 'consult',
+            serviceLabel: 'Đăng ký tư vấn',
+            customer: {
+              fullName: payload.fullName,
+              phone: payload.phone,
+              email: payload.email,
+              organization: payload.organization
+            },
+            schedule: {
+              date: '',
+              dateDisplay: '',
+              startTime: '',
+              endTime: '',
+              timeDisplay: ''
+            },
+            location: {
+              facilityName: '',
+              roomName: '',
+              address: '',
+              mode: 'onsite',
+              modeLabel: 'CASIC sẽ liên hệ thống nhất lịch & hình thức'
+            },
+            details: {
+              domainTitle: payload.domain,
+              advisorName: 'CASIC phân công chuyên viên phù hợp',
+              content: payload.need
+            },
+            sourcePage: 'tu-van-giai-phap.html',
+            backendSynced: backendSynced,
+            apiEndpoint: CONSULT_API_ENDPOINT || '/api/bookings/consult'
+          });
+          didRedirect = true;
+          window.location.href = receiptApi.buildSuccessUrl(saved.code);
+          return;
+        }
+
+        showFormStatus(
+          'success',
+          '<strong>Đăng ký tư vấn thành công!</strong> CASIC đã tiếp nhận yêu cầu của đơn vị và sẽ liên hệ trao đổi trong thời gian sớm nhất.'
+        );
+        form.reset();
       } catch (err) {
         showFormStatus(
           'error',
           '<strong>Không thể gửi yêu cầu lúc này.</strong> Vui lòng thử lại sau hoặc liên hệ trực tiếp CASIC qua hotline <a href="tel:02923824031" style="text-decoration:underline;font-weight:700;">02923 824 031</a> / email <a href="mailto:casic@cantho.gov.vn" style="text-decoration:underline;font-weight:700;">casic@cantho.gov.vn</a>.'
         );
       } finally {
-        isSubmitting = false;
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.classList.remove('is-loading');
+        if (!didRedirect) {
+          isSubmitting = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('is-loading');
+          }
+          if (submitLabel) submitLabel.textContent = 'GỬI YÊU CẦU';
         }
-        if (submitLabel) submitLabel.textContent = 'GỬI YÊU CẦU';
       }
     });
   }

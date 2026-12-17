@@ -22,7 +22,7 @@
     rel="stylesheet">
 
   <link rel="stylesheet" href="css/design-tokens.css?v=20261127e">
-  <link rel="stylesheet" href="css/components.css?v=20261203f">
+  <link rel="stylesheet" href="css/components.css?v=20261213d">
   <link rel="stylesheet" href="css/events-editorial.css?v=20261127i">
 </head>
 
@@ -38,28 +38,6 @@
         <div class="et-center" id="ticketSuccessRoot">
           <p style="color: var(--muted); padding-block: 3rem;">Đang tải vé điện tử của bạn...</p>
         </div>
-
-        <!-- 3 Next Steps Cards -->
-        <div class="et-steps-section" id="ticketStepsSection" aria-labelledby="nextStepsHeading" hidden>
-          <div id="nextStepsHeader"></div>
-          <div class="et-steps-grid">
-            <article class="et-step-card">
-              <span class="et-step-card__num" aria-hidden="true">1</span>
-              <h3>Kiểm tra email</h3>
-              <p id="stepEmailText">Vé điện tử và hướng dẫn tham dự đã được lưu vào hệ thống và gửi tới email bạn đăng ký.</p>
-            </article>
-            <article class="et-step-card">
-              <span class="et-step-card__num" aria-hidden="true">2</span>
-              <h3>Thêm vào lịch</h3>
-              <p>Tải tệp lịch (.ics) múi giờ Việt Nam để tự động nhận nhắc nhở trước giờ sự kiện diễn ra.</p>
-            </article>
-            <article class="et-step-card">
-              <span class="et-step-card__num" aria-hidden="true">3</span>
-              <h3>Mang theo mã QR</h3>
-              <p>Xuất trình mã QR trên vé điện tử tại khu vực đón tiếp của ban tổ chức để check-in nhanh.</p>
-            </article>
-          </div>
-        </div>
       </div>
     </section>
   </main>
@@ -68,12 +46,17 @@
   <div id="footer-placeholder"></div>
 
   <script src="js/routes.js?v=20261124d"></script>
+  <script src="js/media-store.js?v=20261215c"></script>
+  <script src="assets/js/data/storage-service.js?v=20261215c"></script>
+  <script src="assets/js/data/data-store.js?v=20261215c"></script>
+  <script src="assets/js/data/event-store.js?v=20261215c"></script>
+  <script src="assets/js/frontend/frontend-events.js?v=20261215c"></script>
   <script src="js/qr-svg.js?v=20261127e"></script>
-  <script src="js/events-data.js?v=20261127e"></script>
-  <script src="js/casic-ui-components.js?v=20261203f"></script>
+  <script src="js/events-data.js?v=20261215c"></script>
+  <script src="js/casic-ui-components.js?v=20261215c"></script>
   <script src="js/event-success.js?v=20261127e"></script>
   <script src="js/main.js?v=20261127d"></script>
-  <script src="js/components.js?v=20261203f"></script>
+  <script src="js/components.js?v=20261215c"></script>
 </body>
 
 </html>

@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hồ sơ cá nhân — Tài khoản CASIC | CASIC.VN</title>
+  <meta name="description"
+    content="Quản lý thông tin cá nhân, bảo mật tài khoản, lịch sử hoạt động và thống kê đặt lịch trên Cổng thông tin Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC).">
+
+  <link rel="icon" type="image/png" href="image/V2 Logo CASIC Final - Den Than.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/components.css?v=20261213d">
+  <link rel="stylesheet" href="css/profile.css?v=20261216b">
+</head>
+
+<body id="top" data-page="account">
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+  <!-- Shared Header Component -->
+  <div id="header-placeholder"></div>
+
+  <main id="main-content" class="prf-page" data-profile-page>
+    <!-- Guard Fallback (shown briefly only while redirecting unauthenticated visitor) -->
+    <section class="prf-guard" id="prfAuthGuard" hidden aria-live="polite">
+      <div class="container">
+        <div class="prf-guard__card">
+          <div class="prf-guard__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </div>
+          <h1 class="prf-guard__title">Vui lòng đăng nhập để xem hồ sơ cá nhân</h1>
+          <p class="prf-guard__desc">
+            Trang Hồ sơ cá nhân chỉ dành cho tài khoản đã đăng nhập trên hệ thống CASIC. Đang chuyển hướng sang trang đăng nhập…
+          </p>
+          <a class="prf-btn prf-btn--primary" href="tai-khoan.html?mode=login&amp;redirect=ho-so.html">
+            Đăng nhập ngay
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Authenticated Workspace -->
+    <div id="prfWorkspace" hidden>
+      <!-- Top Breadcrumb & Page Title Strip -->
+      <header class="prf-hero">
+        <div class="container">
+          <nav class="prf-crumb" aria-label="Đường dẫn trang">
+            <ol class="prf-crumb__list">
+              <li><a href="index.html">Trang chủ</a></li>
+              <li class="prf-crumb__sep" aria-hidden="true">/</li>
+              <li class="prf-crumb__current" aria-current="page">Hồ sơ cá nhân</li>
+            </ol>
+          </nav>
+
+          <div class="prf-hero__row">
+            <div>
+              <span class="prf-hero__kicker">CASIC ACCOUNT CENTER</span>
+              <h1 class="prf-hero__title">HỒ SƠ CÁ NHÂN</h1>
+              <p class="prf-hero__subtitle">
+                Quản lý thông tin tài khoản, cài đặt bảo mật và theo dõi hoạt động đặt lịch của bạn tại CASIC.
+              </p>
+            </div>
+            <div class="prf-hero__actions">
+              <a class="prf-btn prf-btn--outline-navy" href="lich-cua-toi.html">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+                <span>Lịch đặt của tôi</span>
+              </a>
+              <a class="prf-btn prf-btn--accent" href="dat-lich.html">
+                <span>Đặt lịch mới</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Two-Column Workspace: Left Sidebar + Right Tab Panels -->
+      <div class="container prf-layout">
+        <!-- LEFT SIDEBAR -->
+        <aside class="prf-sidebar" aria-label="Điều hướng quản lý hồ sơ">
+          <div class="prf-sidebar__card">
+            <div class="prf-side-user">
+              <div class="prf-avatar prf-avatar--md" id="prfSideAvatar" aria-hidden="true">NA</div>
+              <div class="prf-side-user__meta">
+                <strong class="prf-side-user__name" id="prfSideName">—</strong>
+                <span class="prf-side-user__handle" id="prfSideUsername">@—</span>
+                <div class="prf-side-user__badges">
+                  <span class="prf-pill prf-pill--blue" id="prfSideRole">Khách hàng</span>
+                  <span class="prf-status-dot" id="prfSideStatus">Hoạt động</span>
+                </div>
+              </div>
+            </div>
+
+            <nav class="prf-nav" role="tablist" aria-label="Các mục quản lý hồ sơ">
+              <button type="button" class="prf-nav__item is-active" id="tabBtnOverview" role="tab"
+                aria-selected="true" aria-controls="paneOverview" data-prf-tab="overview">
+                <span class="prf-nav__ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                  </svg>
+                </span>
+                <span>Tổng quan tài khoản</span>
+              </button>
+
+              <button type="button" class="prf-nav__item" id="tabBtnInfo" role="tab"
+                aria-selected="false" aria-controls="paneInfo" data-prf-tab="info">
+                <span class="prf-nav__ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                </span>
+                <span>Thông tin cá nhân</span>
+              </button>
+
+              <button type="button" class="prf-nav__item" id="tabBtnRooms" role="tab"
+                aria-selected="false" aria-controls="paneActivity" data-prf-tab="rooms">
+                <span class="prf-nav__ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 21h18" />
+                    <path d="M5 21V7l8-4v18" />
+                    <path d="M19 21V11l-6-4" />
+                  </svg>
+                </span>
+                <span>Lịch đặt phòng</span>
+              </button>
+
+              <button type="button" class="prf-nav__item" id="tabBtnConsults" role="tab"
+                aria-selected="false" aria-controls="paneActivity" data-prf-tab="consults">
+                <span class="prf-nav__ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </svg>
+                </span>
+                <span>Lịch tư vấn</span>
+              </button>
+
+              <button type="button" class="prf-nav__item" id="tabBtnEvents" role="tab"
+                aria-selected="false" aria-controls="paneActivity" data-prf-tab="events">
+                <span class="prf-nav__ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                  </svg>
+                </span>
+                <span>Sự kiện đã đăng ký</span>
+              </button>
+
+              <button type="button" class="prf-nav__item" id="tabBtnActivity" role="tab"
+                aria-selected="false" aria-controls="paneActivity" data-prf-tab="activity">
+                <span class="prf-nav__ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                </span>
+                <span>Lịch sử hoạt động</span>
+              </button>
+
+              <button type="button" class="prf-nav__item" id="tabBtnSecurity" role="tab"
+                aria-selected="false" aria-controls="paneSecurity" data-prf-tab="security">
+                <span class="prf-nav__ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
+                </span>
+                <span>Bảo mật tài khoản</span>
+              </button>
+            </nav>
+
+            <div class="prf-side-divider" aria-hidden="true"></div>
+
+            <div class="prf-side-foot">
+              <a class="prf-side-link" href="lich-cua-toi.html">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+                <span>Lịch đặt của tôi</span>
+              </a>
+              <button type="button" class="prf-side-link prf-side-link--danger" id="btnSideLogout">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+                <span>Đăng xuất</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- RIGHT CONTENT PANELS -->
+        <section class="prf-content" aria-label="Nội dung chi tiết hồ sơ">
+
+          <!-- ==============================================================
+               TAB 1: TỔNG QUAN TÀI KHOẢN
+               ============================================================== -->
+          <div class="prf-pane is-active" id="paneOverview" role="tabpanel" aria-labelledby="tabBtnOverview"
+            data-prf-pane="overview">
+
+            <!-- 1A. Identity Banner Card -->
+            <article class="prf-card prf-id-card">
+              <div class="prf-id-card__main">
+                <div class="prf-avatar prf-avatar--lg" id="prfOvAvatar" aria-hidden="true">NA</div>
+                <div class="prf-id-card__info">
+                  <div class="prf-id-card__top">
+                    <h2 class="prf-id-card__name" id="prfOvFullName">—</h2>
+                    <span class="prf-pill prf-pill--blue" id="prfOvRoleBadge">Khách hàng</span>
+                    <span class="prf-pill prf-pill--green" id="prfOvStatusBadge">Đang hoạt động</span>
+                  </div>
+                  <p class="prf-id-card__sub">
+                    <span id="prfOvUsername">@—</span>
+                    <span class="prf-dot-sep" aria-hidden="true">•</span>
+                    <span id="prfOvEmail">—</span>
+                  </p>
+                </div>
+              </div>
+              <div class="prf-id-card__actions">
+                <button type="button" class="prf-btn prf-btn--primary prf-btn--sm" id="btnOvQuickEdit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                  </svg>
+                  <span>Chỉnh sửa thông tin</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- 1B. Booking Statistics Cards (Real data scoped strictly to User ID) -->
+            <article class="prf-card">
+              <div class="prf-card__head">
+                <div>
+                  <h2 class="prf-card__title">Thống kê đặt lịch của bạn</h2>
+                  <p class="prf-card__desc">Tổng hợp theo mã tài khoản <code id="prfStatsUserIdInline">—</code> từ dữ liệu đặt phòng và tư vấn đã ghi nhận.</p>
+                </div>
+                <a class="prf-btn prf-btn--outline-blue prf-btn--sm" href="lich-cua-toi.html" id="btnViewAllBookings">
+                  <span>Xem tất cả lịch đặt</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </a>
+              </div>
+
+              <div class="prf-stats-grid" aria-label="Thống kê yêu cầu đặt lịch">
+                <div class="prf-stat-card prf-stat-card--navy">
+                  <span class="prf-stat-card__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 21h18" />
+                      <path d="M5 21V7l8-4v18" />
+                      <path d="M19 21V11l-6-4" />
+                    </svg>
+                  </span>
+                  <div class="prf-stat-card__body">
+                    <strong class="prf-stat-card__val" id="prfStatRooms">0</strong>
+                    <span class="prf-stat-card__lbl">Tổng yêu cầu đặt phòng</span>
+                  </div>
+                </div>
+
+                <div class="prf-stat-card prf-stat-card--blue">
+                  <span class="prf-stat-card__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                  </span>
+                  <div class="prf-stat-card__body">
+                    <strong class="prf-stat-card__val" id="prfStatConsults">0</strong>
+                    <span class="prf-stat-card__lbl">Tổng số lịch tư vấn</span>
+                  </div>
+                </div>
+
+                <div class="prf-stat-card prf-stat-card--amber">
+                  <span class="prf-stat-card__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10" />
+                      <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                  </span>
+                  <div class="prf-stat-card__body">
+                    <strong class="prf-stat-card__val" id="prfStatPending">0</strong>
+                    <span class="prf-stat-card__lbl">Đang chờ xác nhận</span>
+                  </div>
+                </div>
+
+                <div class="prf-stat-card prf-stat-card--green">
+                  <span class="prf-stat-card__ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                      <polyline points="22 4 12 14.01 9 11.01" />
+                    </svg>
+                  </span>
+                  <div class="prf-stat-card__body">
+                    <strong class="prf-stat-card__val" id="prfStatConfirmed">0</strong>
+                    <span class="prf-stat-card__lbl">Đã được xác nhận</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- 1C. Full Account Overview Metadata Grid -->
+            <article class="prf-card">
+              <div class="prf-card__head">
+                <div>
+                  <h2 class="prf-card__title">Thông tin tổng quan tài khoản</h2>
+                  <p class="prf-card__desc">Chi tiết định danh, thông tin liên hệ và mốc thời gian hoạt động của tài khoản.</p>
+                </div>
+              </div>
+
+              <dl class="prf-meta-grid">
+                <div class="prf-meta-item">
+                  <dt>Họ và tên</dt>
+                  <dd id="prfOvMetaName">—</dd>
+                </div>
+                <div class="prf-meta-item">
+                  <dt>Tên đăng nhập</dt>
+                  <dd><code class="prf-code" id="prfOvMetaUsername">—</code></dd>
+                </div>
+                <div class="prf-meta-item">
+                  <dt>Địa chỉ email</dt>
+                  <dd id="prfOvMetaEmail">—</dd>
+                </div>
+                <div class="prf-meta-item">
+                  <dt>Số điện thoại</dt>
+                  <dd id="prfOvMetaPhone">—</dd>
+                </div>
+                <div class="prf-meta-item">
+                  <dt>Mã người dùng (User ID)</dt>
+                  <dd><code class="prf-code prf-code--id" id="prfOvMetaId">—</code></dd>
+                </div>
+                <div class="prf-meta-item">
+                  <dt>Vai trò tài khoản</dt>
+                  <dd id="prfOvMetaRole">—</dd>
+                </div>
+                <div class="prf-meta-item">
+                  <dt>Trạng thái tài khoản</dt>
+                  <dd id="prfOvMetaStatus">—</dd>
+                </div>
+                <div class="prf-meta-item">
+                  <dt>Ngày tạo tài khoản</dt>
+                  <dd class="prf-meta-item__date" id="prfOvMetaCreatedAt">—</dd>
+                </div>
+                <div class="prf-meta-item prf-meta-item--full">
+                  <dt>Ngày đăng nhập gần nhất</dt>
+                  <dd class="prf-meta-item__date" id="prfOvMetaLastLogin">—</dd>
+                </div>
+              </dl>
+            </article>
+          </div>
+
+          <!-- ==============================================================
+               TAB 2: THÔNG TIN CÁ NHÂN (XEM & CHỈNH SỬA)
+               ============================================================== -->
+          <div class="prf-pane" id="paneInfo" role="tabpanel" aria-labelledby="tabBtnInfo" data-prf-pane="info" hidden>
+            <article class="prf-card">
+              <div class="prf-card__head">
+                <div>
+                  <h2 class="prf-card__title">Thông tin cá nhân</h2>
+                  <p class="prf-card__desc">Cập nhật hồ sơ cá nhân để đồng bộ tự động trên Header và biểu mẫu đặt lịch CASIC.</p>
+                </div>
+                <div class="prf-card__head-actions">
+                  <button type="button" class="prf-btn prf-btn--primary prf-btn--sm" id="btnProfileEdit">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                    </svg>
+                    <span>Chỉnh sửa thông tin</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="prf-banner" id="prfInfoBanner" role="status" aria-live="polite" hidden></div>
+
+              <form class="prf-form" id="formProfileInfo" novalidate>
+                <!-- Avatar Editor Row -->
+                <div class="prf-avatar-editor">
+                  <div class="prf-avatar prf-avatar--xl" id="prfEditAvatarPreview" aria-hidden="true">NA</div>
+                  <div class="prf-avatar-editor__info">
+                    <strong class="prf-avatar-editor__title">Ảnh đại diện</strong>
+                    <p class="prf-avatar-editor__hint">
+                      Hỗ trợ ảnh JPG, PNG hoặc WebP. Ảnh sẽ được hiển thị đồng bộ trên thanh điều hướng Header.
+                    </p>
+                    <div class="prf-avatar-editor__btns" id="prfAvatarControls" hidden>
+                      <label class="prf-btn prf-btn--outline-blue prf-btn--sm" for="prfAvatarInput">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                          <polyline points="17 8 12 3 7 8" />
+                          <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                        <span>Tải ảnh lên</span>
+                      </label>
+                      <input type="file" id="prfAvatarInput" accept="image/png,image/jpeg,image/webp" hidden>
+                      <button type="button" class="prf-btn prf-btn--ghost-danger prf-btn--sm" id="btnRemoveAvatar" hidden>
+                        Xóa ảnh
+                      </button>
+                    </div>
+                    <span class="prf-error" id="errPrfAvatar" role="alert"></span>
+                  </div>
+                </div>
+
+                <!-- Editable Fields Grid -->
+                <div class="prf-form-grid">
+                  <div class="prf-field">
+                    <label class="prf-label" for="prfFullName">Họ và tên <span class="prf-req">*</span></label>
+                    <input type="text" class="prf-input" id="prfFullName" name="fullName"
+                      placeholder="Nhập họ và tên đầy đủ" disabled required>
+                    <span class="prf-error" id="errPrfFullName" role="alert"></span>
+                  </div>
+
+                  <div class="prf-field">
+                    <label class="prf-label" for="prfUsername">Tên đăng nhập <span class="prf-req">*</span></label>
+                    <input type="text" class="prf-input" id="prfUsername" name="username"
+                      placeholder="Ví dụ: nguyenvana" disabled required>
+                    <span class="prf-error" id="errPrfUsername" role="alert"></span>
+                  </div>
+
+                  <div class="prf-field">
+                    <label class="prf-label" for="prfEmail">Địa chỉ email <span class="prf-req">*</span></label>
+                    <input type="email" class="prf-input" id="prfEmail" name="email"
+                      placeholder="nguoidung@donvi.vn" disabled required>
+                    <span class="prf-error" id="errPrfEmail" role="alert"></span>
+                  </div>
+
+                  <div class="prf-field">
+                    <label class="prf-label" for="prfPhone">Số điện thoại <span class="prf-req">*</span></label>
+                    <input type="tel" class="prf-input" id="prfPhone" name="phone"
+                      placeholder="0912 345 678" disabled required>
+                    <span class="prf-error" id="errPrfPhone" role="alert"></span>
+                  </div>
+
+                  <div class="prf-field">
+                    <label class="prf-label" for="prfDob">Ngày sinh</label>
+                    <input type="date" class="prf-input" id="prfDob" name="dob" disabled>
+                    <span class="prf-error" id="errPrfDob" role="alert"></span>
+                  </div>
+
+                  <div class="prf-field">
+                    <label class="prf-label" for="prfGender">Giới tính</label>
+                    <select class="prf-input prf-select" id="prfGender" name="gender" disabled>
+                      <option value="">-- Chọn giới tính --</option>
+                      <option value="Nam">Nam</option>
+                      <option value="Nữ">Nữ</option>
+                      <option value="Khác">Khác</option>
+                    </select>
+                    <span class="prf-error" id="errPrfGender" role="alert"></span>
+                  </div>
+
+                  <div class="prf-field prf-field--full">
+                    <label class="prf-label" for="prfAddress">Địa chỉ</label>
+                    <input type="text" class="prf-input" id="prfAddress" name="address"
+                      placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố" disabled>
+                    <span class="prf-error" id="errPrfAddress" role="alert"></span>
+                  </div>
+                </div>
+
+                <!-- Edit Mode Action Bar -->
+                <div class="prf-form-actions" id="prfEditActions" hidden>
+                  <button type="submit" class="prf-btn prf-btn--primary" id="btnProfileSave">
+                    <span>Lưu thay đổi</span>
+                  </button>
+                  <button type="button" class="prf-btn prf-btn--outline-navy" id="btnProfileCancel">
+                    <span>Hủy</span>
+                  </button>
+                </div>
+
+                <!-- Locked System Fields (Strictly Immutable) -->
+                <div class="prf-locked-box" aria-label="Thông tin định danh hệ thống không thể chỉnh sửa">
+                  <div class="prf-locked-box__head">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <rect x="3" y="11" width="18" height="11" rx="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <span>Thông tin định danh hệ thống (chỉ đọc — không thể tự chỉnh sửa)</span>
+                  </div>
+                  <div class="prf-locked-grid">
+                    <div class="prf-locked-field">
+                      <label for="prfReadonlyId">Mã người dùng (User ID)</label>
+                      <input type="text" id="prfReadonlyId" readonly tabindex="-1">
+                    </div>
+                    <div class="prf-locked-field">
+                      <label for="prfReadonlyRole">Vai trò tài khoản</label>
+                      <input type="text" id="prfReadonlyRole" readonly tabindex="-1">
+                    </div>
+                    <div class="prf-locked-field">
+                      <label for="prfReadonlyCreatedAt">Ngày tạo tài khoản</label>
+                      <input type="text" id="prfReadonlyCreatedAt" readonly tabindex="-1">
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </article>
+          </div>
+
+          <!-- ==============================================================
+               TAB 3: BẢO MẬT TÀI KHOẢN (ĐỔI MẬT KHẨU)
+               ============================================================== -->
+          <div class="prf-pane" id="paneSecurity" role="tabpanel" aria-labelledby="tabBtnSecurity"
+            data-prf-pane="security" hidden>
+            <article class="prf-card">
+              <div class="prf-card__head">
+                <div>
+                  <h2 class="prf-card__title">Đổi mật khẩu tài khoản</h2>
+                  <p class="prf-card__desc">
+                    Bảo vệ tài khoản của bạn bằng mật khẩu mạnh. Mật khẩu hiện tại không bao giờ được hiển thị dưới dạng văn bản.
+                  </p>
+                </div>
+              </div>
+
+              <div class="prf-banner" id="prfSecBanner" role="status" aria-live="polite" hidden></div>
+
+              <form class="prf-form prf-form--narrow" id="formChangePassword" novalidate>
+                <div class="prf-field">
+                  <label class="prf-label" for="secCurrentPw">Mật khẩu hiện tại <span class="prf-req">*</span></label>
+                  <div class="prf-pw-wrap">
+                    <input type="password" class="prf-input prf-input--pw" id="secCurrentPw" name="currentPassword"
+                      autocomplete="current-password" placeholder="Nhập mật khẩu hiện tại" required>
+                    <button type="button" class="prf-pw-toggle" data-prf-toggle-pw="secCurrentPw"
+                      aria-label="Hiện mật khẩu" aria-pressed="false"></button>
+                  </div>
+                  <span class="prf-error" id="errSecCurrentPw" role="alert"></span>
+                </div>
+
+                <div class="prf-field">
+                  <label class="prf-label" for="secNewPw">Mật khẩu mới <span class="prf-req">*</span></label>
+                  <div class="prf-pw-wrap">
+                    <input type="password" class="prf-input prf-input--pw" id="secNewPw" name="newPassword"
+                      autocomplete="new-password" placeholder="Tối thiểu 8 ký tự gồm chữ hoa, thường và số" required>
+                    <button type="button" class="prf-pw-toggle" data-prf-toggle-pw="secNewPw"
+                      aria-label="Hiện mật khẩu" aria-pressed="false"></button>
+                  </div>
+                  <span class="prf-error" id="errSecNewPw" role="alert"></span>
+
+                  <ul class="prf-pw-rules" id="prfPwRules" aria-label="Tiêu chuẩn mật khẩu mới">
+                    <li data-pw-rule="len">Tối thiểu 8 ký tự</li>
+                    <li data-pw-rule="upper">Ít nhất 1 chữ in hoa (A–Z)</li>
+                    <li data-pw-rule="lower">Ít nhất 1 chữ thường (a–z)</li>
+                    <li data-pw-rule="digit">Ít nhất 1 chữ số (0–9)</li>
+                  </ul>
+                </div>
+
+                <div class="prf-field">
+                  <label class="prf-label" for="secConfirmPw">Xác nhận mật khẩu mới <span class="prf-req">*</span></label>
+                  <div class="prf-pw-wrap">
+                    <input type="password" class="prf-input prf-input--pw" id="secConfirmPw" name="confirmPassword"
+                      autocomplete="new-password" placeholder="Nhập lại mật khẩu mới" required>
+                    <button type="button" class="prf-pw-toggle" data-prf-toggle-pw="secConfirmPw"
+                      aria-label="Hiện mật khẩu" aria-pressed="false"></button>
+                  </div>
+                  <span class="prf-error" id="errSecConfirmPw" role="alert"></span>
+                </div>
+
+                <div class="prf-form-actions">
+                  <button type="submit" class="prf-btn prf-btn--primary" id="btnChangePassword">
+                    <span>Lưu mật khẩu mới</span>
+                  </button>
+                  <button type="button" class="prf-btn prf-btn--outline-navy" id="btnResetPasswordForm">
+                    <span>Nhập lại</span>
+                  </button>
+                </div>
+              </form>
+
+              <aside class="prf-sec-note" aria-label="Lưu ý bảo mật hệ thống">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="16" x2="12" y2="12" />
+                  <line x1="12" y1="8" x2="12.01" y2="8" />
+                </svg>
+                <p>
+                  <strong>Ghi chú kỹ thuật (Bản demo Frontend):</strong> Chức năng đổi mật khẩu hiện lưu trực tiếp trên
+                  bộ nhớ cục bộ trình duyệt phục vụ kiểm thử. Khi triển khai chính thức trên máy chủ CASIC, mật khẩu sẽ
+                  được xác thực và băm an toàn phía Backend.
+                </p>
+              </aside>
+            </article>
+          </div>
+
+          <!-- ==============================================================
+               TAB 4: LỊCH SỬ HOẠT ĐỘNG TỔNG HỢP (SỰ KIỆN, ĐẶT PHÒNG, TƯ VẤN)
+               ============================================================== -->
+          <div class="prf-pane" id="paneActivity" role="tabpanel" aria-labelledby="tabBtnActivity"
+            data-prf-pane="activity" hidden>
+
+            <!-- 4A. Header + 4 Live KPI Summary Cards -->
+            <article class="prf-card prf-ah-card">
+              <div class="prf-card__head">
+                <div>
+                  <h2 class="prf-card__title" id="prfAhHeading">Lịch sử hoạt động</h2>
+                  <p class="prf-card__desc" id="prfAhDesc">
+                    Theo dõi và quản lý toàn bộ lịch sử đăng ký sự kiện, đặt phòng và đặt lịch tư vấn tại CASIC.
+                  </p>
+                </div>
+                <span class="prf-count-pill" id="prfActCount">0 hoạt động</span>
+              </div>
+
+              <!-- 4 Thẻ thống kê tổng quan tính tự động theo User ID -->
+              <div class="prf-ah-kpi-grid" aria-label="Thống kê tổng quan hoạt động tài khoản">
+                <div class="prf-ah-kpi prf-ah-kpi--blue">
+                  <span class="prf-ah-kpi__lbl">Tổng lượt đăng ký sự kiện</span>
+                  <strong class="prf-ah-kpi__val" id="prfAhStatEvents">0</strong>
+                  <span class="prf-ah-kpi__sub" id="prfAhStatEventsSub">0 sự kiện khác nhau</span>
+                </div>
+                <div class="prf-ah-kpi prf-ah-kpi--navy">
+                  <span class="prf-ah-kpi__lbl">Tổng lượt đặt phòng</span>
+                  <strong class="prf-ah-kpi__val" id="prfAhStatRooms">0</strong>
+                  <span class="prf-ah-kpi__sub" id="prfAhStatRoomsSub">0 đang xử lý / xác nhận</span>
+                </div>
+                <div class="prf-ah-kpi prf-ah-kpi--gold">
+                  <span class="prf-ah-kpi__lbl">Tổng lượt đặt tư vấn</span>
+                  <strong class="prf-ah-kpi__val" id="prfAhStatConsults">0</strong>
+                  <span class="prf-ah-kpi__sub" id="prfAhStatConsultsSub">0 đang xử lý / xác nhận</span>
+                </div>
+                <div class="prf-ah-kpi prf-ah-kpi--green">
+                  <span class="prf-ah-kpi__lbl">Tổng số hoạt động</span>
+                  <strong class="prf-ah-kpi__val" id="prfAhStatTotal">0</strong>
+                  <span class="prf-ah-kpi__sub" id="prfAhStatTotalSub">Đã xác nhận &amp; hoàn thành: 0</span>
+                </div>
+              </div>
+
+              <div class="prf-banner" id="prfAhBanner" role="status" aria-live="polite" hidden></div>
+
+              <!-- 4B. Bộ lọc loại hoạt động -->
+              <div class="prf-filter-bar prf-ah-type-bar" role="group" aria-label="Lọc theo loại hoạt động">
+                <button type="button" class="prf-chip is-active" data-ah-type="all" aria-pressed="true">Tất cả hoạt động</button>
+                <button type="button" class="prf-chip" data-ah-type="event" aria-pressed="false">Đăng ký sự kiện</button>
+                <button type="button" class="prf-chip" data-ah-type="room" aria-pressed="false">Đặt phòng</button>
+                <button type="button" class="prf-chip" data-ah-type="consult" aria-pressed="false">Đặt lịch tư vấn</button>
+              </div>
+
+              <!-- 4C. Thanh tìm kiếm + Lọc thời gian + Lọc trạng thái -->
+              <div class="prf-ah-toolbar">
+                <div class="prf-ah-search">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input type="search" id="prfAhSearch" class="prf-input"
+                    placeholder="Tìm theo mã, tên sự kiện, tên phòng hoặc nội dung tư vấn..."
+                    aria-label="Tìm kiếm lịch sử hoạt động">
+                </div>
+
+                <select id="prfAhTimeRange" class="prf-input prf-ah-select" aria-label="Lọc theo khoảng thời gian">
+                  <option value="all">Tất cả thời gian</option>
+                  <option value="7d">7 ngày gần nhất</option>
+                  <option value="30d">30 ngày gần nhất</option>
+                  <option value="90d">3 tháng gần nhất</option>
+                  <option value="custom">Tùy chọn khoảng ngày</option>
+                </select>
+
+                <select id="prfAhStatus" class="prf-input prf-ah-select" aria-label="Lọc theo trạng thái">
+                  <option value="all">Tất cả trạng thái</option>
+                  <option value="pending">Chờ xác nhận</option>
+                  <option value="confirmed">Đã xác nhận</option>
+                  <option value="completed">Đã hoàn thành</option>
+                  <option value="canceled">Đã hủy</option>
+                  <option value="rejected">Từ chối</option>
+                </select>
+
+                <button type="button" class="prf-btn prf-btn--outline-navy prf-ah-reset" id="prfAhResetFilters">
+                  Xóa bộ lọc
+                </button>
+              </div>
+
+              <!-- Khoảng ngày tùy chọn -->
+              <div class="prf-ah-custom-dates" id="prfAhCustomDates" hidden>
+                <div class="prf-field">
+                  <label class="prf-label" for="prfAhDateFrom">Từ ngày</label>
+                  <input type="date" id="prfAhDateFrom" class="prf-input">
+                </div>
+                <div class="prf-field">
+                  <label class="prf-label" for="prfAhDateTo">Đến ngày</label>
+                  <input type="date" id="prfAhDateTo" class="prf-input">
+                </div>
+              </div>
+
+              <!-- 4D. Khung Xem chi tiết hoạt động (Inline Detail Panel - Không popup lớn) -->
+              <section class="prf-ah-detail" id="prfAhDetailPanel" aria-label="Chi tiết hoạt động" hidden></section>
+
+              <!-- 4E. Bảng danh sách lịch sử hoạt động -->
+              <div class="prf-ah-table-wrap" id="prfAhTableWrap">
+                <table class="prf-ah-table" aria-label="Bảng lịch sử hoạt động tài khoản">
+                  <thead>
+                    <tr>
+                      <th>Mã hoạt động</th>
+                      <th>Ngày thực hiện</th>
+                      <th>Loại hoạt động</th>
+                      <th>Tên sự kiện / phòng / tư vấn</th>
+                      <th>Thời gian diễn ra / đặt lịch</th>
+                      <th>Trạng thái</th>
+                      <th>Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody id="prfAhTableBody"></tbody>
+                </table>
+              </div>
+
+              <!-- Trạng thái trống / không tìm thấy -->
+              <div class="prf-act-empty" id="prfAhEmpty" hidden></div>
+
+              <!-- Phân trang -->
+              <div class="prf-ah-pagination" id="prfAhPagination" hidden></div>
+            </article>
+          </div>
+
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Shared Footer Component -->
+  <div id="footer-placeholder"></div>
+
+  <script src="js/components.js?v=20261213m"></script>
+  <script src="js/routes.js?v=20261202a"></script>
+  <script src="js/main.js?v=20261125b"></script>
+  <script src="js/rooms-data.js?v=20261216a"></script>
+  <script src="js/auth-demo-data.js?v=20261213m"></script>
+  <script src="js/auth-session.js?v=20261216b"></script>
+  <script src="js/user-activity-history.js?v=20261216b"></script>
+  <script src="js/profile.js?v=20261216b"></script>
+</body>
+
+</html>

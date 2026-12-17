@@ -106,11 +106,13 @@
       (span.bigBottom ? '  <span class="ev-poster__days-row">' + esc(span.bigBottom) + '</span>' : '') +
       '</div>';
 
-    const imgHtml = coverSrc
-      ? '<img class="ev-poster__cover-img" src="' + esc(coverSrc) + '" alt="' + esc(event.title) + '" width="760" height="500" loading="lazy" onerror="this.style.display=\'none\';this.parentElement.classList.remove(\'ev-poster__visual--has-img\');">'
+    const mediaKeyAttr = event.cover_media_key ? (' data-media-key="' + esc(event.cover_media_key) + '"') : '';
+    const hasVisual = Boolean(coverSrc || event.cover_media_key);
+    const imgHtml = hasVisual
+      ? '<img class="ev-poster__cover-img" src="' + esc(coverSrc || 'image/hubs/05-casic-complex.png') + '"' + mediaKeyAttr + ' alt="' + esc(event.title) + '" width="760" height="500" loading="lazy" onerror="this.style.display=\'none\';this.parentElement.classList.remove(\'ev-poster__visual--has-img\');">'
       : '';
 
-    const visualCls = coverSrc ? 'ev-poster__visual ev-poster__visual--has-img' : 'ev-poster__visual';
+    const visualCls = hasVisual ? 'ev-poster__visual ev-poster__visual--has-img' : 'ev-poster__visual';
     const footDateText = coverSrc ? evApi.formatDateRangeVN(event) : span.monthYear;
 
     return (
@@ -227,6 +229,7 @@
     const variant = opts.variant || 'grid';
     const badgeLabel = opts.badgeLabel || 'Tin tức CASIC';
     const imgSrc = resolveAsset(article.image);
+    const mediaKeyAttr = article.imageMediaKey ? (' data-media-key="' + esc(article.imageMediaKey) + '"') : '';
     const href = resolveAsset(article.url);
 
     if (variant === 'spotlight-main') {
@@ -236,7 +239,7 @@
       return (
         '<article class="ed-news-hero">' +
         '  <a class="ed-news-hero__media" href="' + esc(href) + '" aria-label="' + esc(article.title) + '">' +
-        '    <img src="' + esc(imgSrc) + '" alt="' + esc(article.title) + '" width="800" height="460" fetchpriority="high" onerror="this.style.display=\'none\'">' +
+        '    <img src="' + esc(imgSrc) + '"' + mediaKeyAttr + ' alt="' + esc(article.title) + '" width="800" height="460" fetchpriority="high" onerror="this.style.display=\'none\'">' +
         '    <span class="ed-news-hero__badge">TIN NỔI BẬT</span>' +
         locHtml +
         '  </a>' +
@@ -261,7 +264,7 @@
       return (
         '<article class="ed-trending-item">' +
         '  <a class="ed-trending-item__thumb" href="' + esc(href) + '" aria-label="' + esc(article.title) + '">' +
-        '    <img src="' + esc(imgSrc) + '" alt="' + esc(article.title) + '" width="96" height="96" loading="lazy" onerror="this.style.display=\'none\'">' +
+        '    <img src="' + esc(imgSrc) + '"' + mediaKeyAttr + ' alt="' + esc(article.title) + '" width="96" height="96" loading="lazy" onerror="this.style.display=\'none\'">' +
         '    <span class="ed-trending-item__num">' + idx + '</span>' +
         '  </a>' +
         '  <div class="ed-trending-item__body">' +
@@ -280,7 +283,7 @@
     return (
       '<article class="ed-news-card' + (isWide ? ' ed-news-card--wide' : '') + '">' +
       '  <a class="ed-news-card__media" href="' + esc(href) + '" aria-label="' + esc(article.title) + '">' +
-      '    <img src="' + esc(imgSrc) + '" alt="' + esc(article.title) + '" width="' + (isWide ? 760 : 420) + '" height="250" loading="lazy" onerror="this.style.display=\'none\'">' +
+      '    <img src="' + esc(imgSrc) + '"' + mediaKeyAttr + ' alt="' + esc(article.title) + '" width="' + (isWide ? 760 : 420) + '" height="250" loading="lazy" onerror="this.style.display=\'none\'">' +
       '    <span class="ed-news-card__badge">' + esc(badgeLabel) + '</span>' +
       '  </a>' +
       '  <div class="ed-news-card__body">' +

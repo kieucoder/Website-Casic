@@ -2142,3 +2142,196 @@
     width: 100%;
   }
 }
+
+/* ============================================================================
+   FULL-BLEED ARCHITECTURAL CASIC HERO BANNER (Synchronized with about.html)
+   ============================================================================ */
+.sol-hero-banner {
+  position: relative;
+  min-height: clamp(520px, 47vw, 665px);
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(3rem, 5vw, 4.25rem) 0 clamp(2.85rem, 4.6vw, 4rem);
+  background-color: #252B3B;
+  color: #FFFFFF;
+  overflow: hidden;
+  border-bottom: 3px solid var(--sol-gold, #F2A938);
+}
+
+.sol-hero-banner__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 76%;
+  opacity: 1;
+}
+
+.sol-hero-banner__overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 74% at 18% 72%, rgba(30, 34, 46, 0.86) 0%, rgba(30, 34, 46, 0.48) 54%, rgba(30, 34, 46, 0) 100%),
+    linear-gradient(0deg, rgba(30, 34, 46, 0.46) 0%, rgba(30, 34, 46, 0.1) 34%, rgba(30, 34, 46, 0) 62%);
+  pointer-events: none;
+}
+
+.sol-hero-banner__content {
+  position: relative;
+  z-index: 2;
+  max-width: 600px;
+}
+
+.sol-crumb-light {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.36rem 0.9rem;
+  border-radius: 999px;
+  background-color: rgba(30, 34, 46, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 250, 241, 0.24);
+  color: rgba(255, 250, 241, 0.84);
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.sol-crumb-light a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #FFFFFF;
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.sol-crumb-light a:hover {
+  color: var(--sol-gold, #F2A938);
+}
+
+.sol-crumb-light svg {
+  width: 14px;
+  height: 14px;
+  color: var(--sol-gold, #F2A938);
+}
+
+.sol-crumb-light__sep {
+  opacity: 0.55;
+}
+
+.sol-crumb-light__current {
+  color: var(--sol-soft-gold, #FFF4DF);
+  font-weight: 700;
+}
+
+.sol-hero-banner__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.38rem 0.94rem;
+  border-radius: 999px;
+  background: rgba(30, 34, 46, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(242, 169, 56, 0.62);
+  color: var(--sol-soft-gold, #FFF4DF);
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 0.85rem;
+}
+
+.sol-hero-banner__title {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: clamp(2.05rem, 3.6vw, 3.05rem);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  text-shadow: 0 2px 18px rgba(20, 24, 34, 0.68);
+}
+
+.sol-hero-banner__title span {
+  display: block;
+  color: var(--sol-gold, #F2A938);
+}
+
+.sol-hero-banner__desc {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.12vw, 1.04rem);
+  line-height: 1.68;
+  color: rgba(255, 250, 241, 0.95);
+  max-width: 550px;
+  text-shadow: 0 1px 12px rgba(20, 24, 34, 0.76);
+}
+
+.sol-hero-banner__actions {
+  margin-top: 1.45rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.sol-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.62rem 1.25rem;
+  border-radius: 999px;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1.5px solid transparent;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.sol-hero-pill svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.sol-hero-pill--gold {
+  background-color: var(--sol-gold, #F2A938);
+  border-color: var(--sol-gold, #F2A938);
+  color: #252B3B;
+  box-shadow: 0 10px 24px rgba(242, 169, 56, 0.3);
+}
+
+.sol-hero-pill--gold:hover {
+  background-color: var(--sol-gold-hover, #E09624);
+  border-color: var(--sol-gold-hover, #E09624);
+  color: #FFFFFF;
+  transform: translateY(-2px);
+}
+
+.sol-hero-pill--light {
+  background-color: rgba(30, 34, 46, 0.66);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-color: rgba(255, 250, 241, 0.32);
+  color: #FFFFFF;
+}
+
+.sol-hero-pill--light:hover {
+  background-color: var(--sol-gold, #F2A938);
+  border-color: var(--sol-gold, #F2A938);
+  color: #252B3B;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+  .sol-hero-banner {
+    min-height: clamp(430px, 72vw, 520px);
+    padding: 2.5rem 0 2.5rem;
+  }
+}

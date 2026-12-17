@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chi tiết tin tức — CASIC.VN | Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ</title>
+  <meta name="description"
+    content="Chi tiết tin tức, hoạt động, thư viện hình ảnh và sự kiện đổi mới sáng tạo tại Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC).">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:title" content="Chi tiết tin tức — CASIC.VN">
+  <meta property="og:description"
+    content="Cập nhật hoạt động, sự kiện và dấu ấn đổi mới sáng tạo từ Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC).">
+  <meta property="og:image" content="image/news/featured/f03-castid-01.png">
+
+  <link rel="icon" type="image/png" href="image/V2 Logo CASIC Final - Den Than.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+
+  <!-- Shared CASIC Design System + Modern Editorial News Detail CSS -->
+  <link rel="stylesheet" href="css/design-tokens.css?v=20261127e">
+  <link rel="stylesheet" href="css/components.css?v=20261213d">
+  <link rel="stylesheet" href="css/news-editorial-detail.css?v=20261216a">
+</head>
+
+<body id="top" data-page="news">
+  <div class="nd-progress" id="ndProgressBar" aria-hidden="true"></div>
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+  <!-- Shared Header Component (reused via js/components.js) -->
+  <div id="header-placeholder"></div>
+
+  <main id="main-content" class="nd-page">
+    <div id="ndRoot">
+      <div style="max-width:900px;margin:4rem auto;padding:0 20px;text-align:center;color:#64748B;">
+        Đang tải nội dung bài viết...
+      </div>
+    </div>
+  </main>
+
+  <!-- Image Lightbox (Strictly for full-size photo inspection) -->
+  <div class="nd-lightbox" id="ndLightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh kích thước lớn" hidden>
+    <div class="nd-lightbox__top">
+      <span id="ndLbCounter">1 / 1</span>
+      <button type="button" class="nd-lightbox__close" id="ndLbClose" aria-label="Đóng xem ảnh">&times;</button>
+    </div>
+    <div class="nd-lightbox__stage">
+      <button type="button" class="nd-lightbox__nav nd-lightbox__nav--prev" id="ndLbPrev" aria-label="Ảnh trước">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <img class="nd-lightbox__img" id="ndLbImg" src="" alt="">
+      <button type="button" class="nd-lightbox__nav nd-lightbox__nav--next" id="ndLbNext" aria-label="Ảnh tiếp theo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+    <p class="nd-lightbox__caption" id="ndLbCaption"></p>
+  </div>
+
+  <!-- Copy Link Confirmation Toast -->
+  <div class="nd-toast" id="ndToast" role="status" aria-live="polite"></div>
+
+  <!-- Shared Footer & Floating Contact Component -->
+  <div id="footer-placeholder"></div>
+
+  <script src="js/routes.js?v=20261124d"></script>
+  <script src="js/media-store.js?v=20261217c"></script>
+  <script src="assets/js/data/storage-service.js?v=20261216a"></script>
+  <script src="assets/js/data/data-store.js?v=20261216a"></script>
+  <script src="assets/js/data/news-store.js?v=20261216a"></script>
+  <script src="assets/js/frontend/frontend-news.js?v=20261216a"></script>
+  <script src="js/news-data.js?v=20261215e"></script>
+  <script src="js/news-editorial-data.js?v=20261215e"></script>
+  <script src="js/news-dynamic-detail.js?v=20261217a"></script>
+  <script src="js/main.js?v=20261127d"></script>
+  <script src="js/components.js?v=20261215c"></script>
+</body>
+
+</html>

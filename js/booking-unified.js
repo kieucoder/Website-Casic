@@ -54,8 +54,8 @@
   ];
 
   var TIME_OPTIONS = [
-    '07:30', '08:00', '08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
-    '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00'
+    '07:00', '07:30', '08:00', '08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
+    '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00'
   ];
 
   var CONSULT_DOMAINS = [
@@ -147,15 +147,30 @@
      3. MAIN WIZARD CONTROLLER
      -------------------------------------------------------------------------- */
   function initUnifiedBooking() {
+    if (typeof window.CASIC_IS_ROOM_RESCHEDULE_MODE === 'function' && window.CASIC_IS_ROOM_RESCHEDULE_MODE()) {
+      return;
+    }
     var root = document.querySelector('[data-bk-unified]');
     if (!root) return;
 
     var catalog = window.CASIC_ROOMS_CATALOG || { FACILITIES: [], ROOMS: [] };
-    var facilities = Array.isArray(catalog.FACILITIES) ? catalog.FACILITIES : [];
-    var rooms = Array.isArray(catalog.ROOMS) ? catalog.ROOMS : [];
-    var solutions = (window.CASIC_SOLUTIONS && Array.isArray(window.CASIC_SOLUTIONS.list))
-      ? window.CASIC_SOLUTIONS.list
-      : [];
+    var facilities = [];
+    var rooms = [];
+    var solutions = [];
+
+    function refreshLiveCatalogs() {
+      facilities = (typeof catalog.getLiveFacilities === 'function')
+        ? catalog.getLiveFacilities()
+        : (Array.isArray(catalog.FACILITIES) ? catalog.FACILITIES : []);
+      rooms = (typeof catalog.getLiveRooms === 'function')
+        ? catalog.getLiveRooms()
+        : (Array.isArray(catalog.ROOMS) ? catalog.ROOMS : []);
+      solutions = (window.CASIC_SOLUTIONS && typeof window.CASIC_SOLUTIONS.getLiveList === 'function')
+        ? window.CASIC_SOLUTIONS.getLiveList()
+        : ((window.CASIC_SOLUTIONS && Array.isArray(window.CASIC_SOLUTIONS.list)) ? window.CASIC_SOLUTIONS.list : []);
+    }
+
+    refreshLiveCatalogs();
     var staffAll = (window.CASIC_STAFF_DATA && Array.isArray(window.CASIC_STAFF_DATA.ORDERED_ALL))
       ? window.CASIC_STAFF_DATA.ORDERED_ALL
       : [];
@@ -385,47 +400,63 @@
         ? facRooms
         : facRooms.filter(function (r) { return r.category === state.room.categoryFilter; });
 
-      // Ensure a valid room is selected for this facility
+      // Ensure a valid active room is selected for this facility
       var currentStillInFac = facRooms.some(function (r) { return r.id === state.room.roomId; });
-      if (!currentStillInFac && facRooms.length) {
-        state.room.roomId = facRooms[0].id;
-        if (!state.room.attendees && facRooms[0].defaultAttendees) {
-          state.room.attendees = String(facRooms[0].defaultAttendees);
-          if (bkRoomAttendees) bkRoomAttendees.value = state.room.attendees;
+      if (!currentStillInFac) {
+        if (facRooms.length) {
+          state.room.roomId = facRooms[0].id;
+          if (!state.room.attendees && facRooms[0].defaultAttendees) {
+            state.room.attendees = String(facRooms[0].defaultAttendees);
+            if (bkRoomAttendees) bkRoomAttendees.value = state.room.attendees;
+          }
+        } else {
+          state.room.roomId = '';
         }
       }
 
       var fac = getFacilityById(state.room.facilityId);
       if (bkRoomCountMeta) {
-        bkRoomCountMeta.textContent = visibleRooms.length + ' không gian tại ' + (fac ? fac.name : 'CASIC');
+        bkRoomCountMeta.textContent = visibleRooms.length + ' không gian khả dụng tại ' + (fac ? fac.name : 'CASIC');
       }
 
       if (bkRoomGrid) {
-        bkRoomGrid.innerHTML = visibleRooms.map(function (room) {
-          var selected = state.room.roomId === room.id;
-          var amenitiesHtml = (room.featuredAmenities || []).slice(0, 3).map(function (a) {
-            return '<span>' + escapeHtml(a) + '</span>';
-          }).join('');
+        if (!visibleRooms.length) {
+          bkRoomGrid.innerHTML =
+            '<div style="grid-column:1/-1;padding:18px;border:1px dashed #cbd5e1;border-radius:14px;text-align:center;color:#475569;background:#f8fafc;">' +
+              'Hiện tại cơ sở này không có không gian nào đang mở đặt lịch. Vui lòng chọn cơ sở CASIC khác.' +
+            '</div>';
+        } else {
+          bkRoomGrid.innerHTML = visibleRooms.map(function (room) {
+            var selected = state.room.roomId === room.id;
+            var amenitiesHtml = (room.featuredAmenities || []).slice(0, 3).map(function (a) {
+              return '<span>' + escapeHtml(a) + '</span>';
+            }).join('');
+            var mediaAttr = room.imageMediaKey ? (' data-media-key="' + escapeHtml(room.imageMediaKey) + '"') : '';
 
-          return (
-            '<article class="bk-room-card' + (selected ? ' is-selected' : '') + '" data-room-id="' + escapeHtml(room.id) + '" role="radio" aria-checked="' + String(selected) + '" tabindex="0">' +
-              '<div class="bk-room-card__media">' +
-                '<img src="' + escapeHtml(room.coverImage) + '" alt="' + escapeHtml(room.name) + '" loading="lazy">' +
-                '<span class="bk-room-card__cat">' + escapeHtml(room.category) + '</span>' +
-                '<span class="bk-room-card__check" aria-hidden="true">' + ICON_CHECK + '</span>' +
-              '</div>' +
-              '<div class="bk-room-card__body">' +
-                '<h4 class="bk-room-card__name">' + escapeHtml(room.name) + '</h4>' +
-                '<div class="bk-room-card__cap">Sức chứa: ' + escapeHtml(room.capacityLabel) + '</div>' +
-                '<div class="bk-room-card__tags">' + amenitiesHtml + '</div>' +
-                '<div class="bk-room-card__foot">' +
-                  '<span class="bk-room-card__pick">' + (selected ? '✓ Đã chọn không gian' : 'Nhấn để chọn') + '</span>' +
-                  '<a class="bk-room-card__detail-link" href="chi-tiet-phong.html?room=' + encodeURIComponent(room.id) + '" target="_blank" rel="noopener" data-stop-card-select>Xem chi tiết ↗</a>' +
+            return (
+              '<article class="bk-room-card' + (selected ? ' is-selected' : '') + '" data-room-id="' + escapeHtml(room.id) + '" role="radio" aria-checked="' + String(selected) + '" tabindex="0">' +
+                '<div class="bk-room-card__media">' +
+                  '<img src="' + escapeHtml(room.coverImage) + '"' + mediaAttr + ' alt="' + escapeHtml(room.name) + '" loading="lazy">' +
+                  '<span class="bk-room-card__cat">' + escapeHtml(room.category) + '</span>' +
+                  '<span class="bk-room-card__check" aria-hidden="true">' + ICON_CHECK + '</span>' +
                 '</div>' +
-              '</div>' +
-            '</article>'
-          );
-        }).join('');
+                '<div class="bk-room-card__body">' +
+                  '<h4 class="bk-room-card__name">' + escapeHtml(room.name) + '</h4>' +
+                  '<div class="bk-room-card__cap">Sức chứa: ' + escapeHtml(room.capacityLabel) + '</div>' +
+                  (room.priceInfo ? '<div class="bk-room-card__cap" style="color:#b45309;font-size:0.78rem;margin-top:-2px;">' + escapeHtml(room.priceInfo) + '</div>' : '') +
+                  '<div class="bk-room-card__tags">' + amenitiesHtml + '</div>' +
+                  '<div class="bk-room-card__foot">' +
+                    '<span class="bk-room-card__pick">' + (selected ? '✓ Đã chọn không gian' : 'Nhấn để chọn') + '</span>' +
+                    '<a class="bk-room-card__detail-link" href="chi-tiet-phong.html?room=' + encodeURIComponent(room.id) + '" data-stop-card-select>Xem chi tiết →</a>' +
+                  '</div>' +
+                '</div>' +
+              '</article>'
+            );
+          }).join('');
+          if (window.CASIC_MEDIA_STORE && typeof window.CASIC_MEDIA_STORE.hydrateImages === 'function') {
+            window.CASIC_MEDIA_STORE.hydrateImages(bkRoomGrid);
+          }
+        }
       }
     }
 
@@ -591,10 +622,12 @@
             ? 'Trực tuyến (Google Meet / Zoom)'
             : ('Trực tiếp tại ' + (cFac ? cFac.name : 'cơ sở CASIC'))
         });
-        rows.push({
-          label: 'Chuyên viên',
-          value: adv ? (adv.name + ' (' + adv.role + ')') : 'CASIC phân công chuyên viên phù hợp'
-        });
+        if (adv) {
+          rows.push({
+            label: 'Chuyên viên',
+            value: adv.name + ' (' + adv.role + ')'
+          });
+        }
         rows.push({ label: 'Ngày mong muốn', value: formatDateVi(state.consult.date), placeholder: 'Chưa chọn ngày' });
         rows.push({ label: 'Khung giờ', value: getConsultSlotDisplay(), placeholder: 'Chưa chọn giờ' });
       }
@@ -725,7 +758,7 @@
         if (bkStep2Title) {
           bkStep2Title.textContent = isRoom
             ? 'Chọn cơ sở, phòng làm việc và khung giờ'
-            : 'Chọn lĩnh vực, chuyên viên và thời gian tư vấn';
+            : 'Chọn lĩnh vực, hình thức và thời gian tư vấn';
         }
         if (bkStep2Desc) {
           bkStep2Desc.textContent = isRoom
@@ -766,9 +799,69 @@
       }
     }
 
+    var authNoticeTimer = null;
+
+    function isUserAuthenticated() {
+      var authApi = window.CASIC_AUTH_SESSION;
+      if (!authApi || typeof authApi.isLoggedIn !== 'function') return false;
+      return Boolean(authApi.isLoggedIn());
+    }
+
+    function showLoginRequiredNotice(serviceKey) {
+      var svc = serviceKey === 'consult' ? 'consult' : 'room';
+      var returnTarget = 'dat-lich.html?service=' + encodeURIComponent(svc);
+      if (svc === 'room' && state.room.facilityId) {
+        returnTarget += '&hub=' + encodeURIComponent(state.room.facilityId);
+        if (state.room.roomId) returnTarget += '&room=' + encodeURIComponent(state.room.roomId);
+      }
+      if (window.CASIC_AUTH_SESSION && typeof window.CASIC_AUTH_SESSION.saveReturnUrl === 'function') {
+        window.CASIC_AUTH_SESSION.saveReturnUrl(returnTarget);
+      }
+      var loginHref = 'tai-khoan.html?mode=login&redirect=' + encodeURIComponent(returnTarget);
+      var serviceText = svc === 'consult' ? 'đặt lịch tư vấn' : 'đặt phòng làm việc';
+
+      var existing = document.getElementById('bkAuthRequiredToast');
+      if (existing) existing.remove();
+      if (authNoticeTimer) { clearTimeout(authNoticeTimer); authNoticeTimer = null; }
+
+      var toast = document.createElement('div');
+      toast.id = 'bkAuthRequiredToast';
+      toast.className = 'bk-auth-toast';
+      toast.setAttribute('role', 'alert');
+      toast.setAttribute('aria-live', 'assertive');
+      toast.innerHTML =
+        '<span class="bk-auth-toast__ico" aria-hidden="true">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">' +
+            '<rect x="3" y="11" width="18" height="11" rx="2"/>' +
+            '<path d="M7 11V7a5 5 0 0 1 10 0v4"/>' +
+          '</svg>' +
+        '</span>' +
+        '<div class="bk-auth-toast__body">' +
+          '<p class="bk-auth-toast__title">Yêu cầu đăng nhập mới được đặt lịch</p>' +
+          '<p class="bk-auth-toast__desc">Vui lòng đăng nhập tài khoản CASIC để thực hiện ' + serviceText + ' và theo dõi lịch đặt của bạn.</p>' +
+          '<div class="bk-auth-toast__actions">' +
+            '<a class="bk-auth-toast__login" href="' + loginHref + '">Đăng nhập ngay</a>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="bk-auth-toast__close" aria-label="Đóng thông báo">&times;</button>';
+
+      document.body.appendChild(toast);
+      var closeBtn = toast.querySelector('.bk-auth-toast__close');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', function () {
+          toast.remove();
+          if (authNoticeTimer) { clearTimeout(authNoticeTimer); authNoticeTimer = null; }
+        });
+      }
+      authNoticeTimer = setTimeout(function () {
+        if (toast && toast.parentNode) toast.remove();
+      }, 7000);
+    }
+
     function selectServiceAndAdvance(serviceKey, options) {
       var opts = options || {};
-      state.service = serviceKey === 'consult' ? 'consult' : 'room';
+      var normalized = serviceKey === 'consult' ? 'consult' : 'room';
+      state.service = normalized;
       goToStep(2, opts);
     }
 
@@ -778,7 +871,14 @@
     function validateStep2() {
       if (state.service === 'room') {
         var okHub = setError('errBkHub', null, state.room.facilityId ? '' : 'Vui lòng chọn cơ sở CASIC.');
-        var okRoom = setError('errBkRoom', null, state.room.roomId ? '' : 'Vui lòng chọn một phòng hoặc không gian sử dụng.');
+        var roomErrMsg = state.room.roomId ? '' : 'Vui lòng chọn một phòng hoặc không gian sử dụng.';
+        if (!roomErrMsg && typeof catalog.isRoomBookable === 'function') {
+          var bookCheck = catalog.isRoomBookable(state.room.roomId);
+          if (!bookCheck.ok) {
+            roomErrMsg = bookCheck.reason || 'Phòng đã chọn hiện ngừng hoạt động và không thể đặt lịch.';
+          }
+        }
+        var okRoom = setError('errBkRoom', null, roomErrMsg);
 
         var dateMsg = '';
         if (!state.room.date) dateMsg = 'Vui lòng chọn ngày sử dụng phòng.';
@@ -792,11 +892,34 @@
         var okAtt = setError('errBkRoomAttendees', bkRoomAttendees, attMsg);
 
         var timeMsg = '';
+        var effectiveStart = '';
+        var effectiveEnd = '';
         if (!state.room.slotId) {
           timeMsg = 'Vui lòng chọn khung giờ sử dụng.';
         } else if (state.room.slotId === 'custom') {
-          if (timeToMinutes(state.room.endTime) <= timeToMinutes(state.room.startTime)) {
+          effectiveStart = state.room.startTime;
+          effectiveEnd = state.room.endTime;
+          if (timeToMinutes(effectiveEnd) <= timeToMinutes(effectiveStart)) {
             timeMsg = 'Giờ kết thúc phải sau giờ bắt đầu.';
+          }
+        } else {
+          var presetSlot = ROOM_SLOTS.find(function (s) { return s.id === state.room.slotId; });
+          if (presetSlot) {
+            effectiveStart = presetSlot.start;
+            effectiveEnd = presetSlot.end;
+          }
+        }
+
+        // Verify live per-room schedule conflict against confirmed & pending reservations
+        if (!timeMsg && okRoom && okDate && effectiveStart && effectiveEnd && window.CASIC_ROOM_SCHEDULE) {
+          var availCheck = window.CASIC_ROOM_SCHEDULE.checkRangeAvailability(
+            state.room.roomId,
+            state.room.date,
+            effectiveStart,
+            effectiveEnd
+          );
+          if (!availCheck.ok) {
+            timeMsg = availCheck.reason;
           }
         }
         var okTime = setError('errBkRoomTime', null, timeMsg);
@@ -910,7 +1033,9 @@
           solutionId: sol ? sol.id : null,
           solutionTitle: sol ? sol.title : null,
           mode: state.consult.mode,
-          facility: state.consult.mode === 'onsite' && cFac ? { id: cFac.id, name: cFac.name } : null,
+          facility: state.consult.mode === 'onsite' && cFac
+            ? { id: cFac.id, name: cFac.name, address: cFac.address || '' }
+            : null,
           advisor: adv ? { id: adv.id, name: adv.name, role: adv.role } : { id: 'auto', name: 'CASIC phân công' },
           content: state.consult.note.trim()
         },
@@ -928,61 +1053,163 @@
       };
     }
 
-    function renderFrontendReadyNotice(endpointPath) {
+    var isSubmittingBooking = false;
+
+    function buildReceiptInput(payload, serverCode, backendSynced) {
+      if (payload.serviceType === 'room') {
+        var st = payload.schedule.startTime || '';
+        var et = payload.schedule.endTime || '';
+        return {
+          code: serverCode || '',
+          serviceType: 'room',
+          serviceLabel: 'Đặt phòng',
+          customer: {
+            fullName: payload.customer.fullName,
+            phone: payload.customer.phone,
+            email: payload.customer.email,
+            organization: payload.customer.organization
+          },
+          schedule: {
+            date: payload.schedule.date,
+            startTime: st,
+            endTime: et,
+            timeDisplay: st && et ? st + ' – ' + et : (st || et)
+          },
+          location: {
+            facilityId: payload.facility ? payload.facility.id : '',
+            facilityName: payload.facility ? payload.facility.name : '',
+            roomId: payload.room ? payload.room.id : '',
+            roomName: payload.room ? payload.room.name : '',
+            address: payload.facility ? payload.facility.address : '',
+            mode: 'onsite',
+            modeLabel: 'Trực tiếp tại CASIC'
+          },
+          details: {
+            eventTitle: payload.event ? payload.event.title : '',
+            attendees: payload.schedule.attendees || null,
+            content: payload.event ? payload.event.description : '',
+            extraNote: payload.customer.extraNote || ''
+          },
+          sourcePage: 'dat-lich.html',
+          backendSynced: Boolean(backendSynced),
+          apiEndpoint: CONFIG.endpoints.submitRoom
+        };
+      }
+
+      var cSlot = CONSULT_SLOTS.find(function (s) { return s.id === payload.schedule.slotId; });
+      var slotParts = String(payload.schedule.slotId || '').split('-');
+      var cStart = slotParts[0] || '';
+      var cEnd = slotParts[1] || '';
+      var cTimeDisplay = cSlot ? cSlot.label : (cStart && cEnd ? cStart + ' – ' + cEnd : payload.schedule.slotId);
+      var isOnline = payload.consulting.mode === 'online';
+      var advObj = payload.consulting.advisor || null;
+
+      return {
+        code: serverCode || '',
+        serviceType: 'consult',
+        serviceLabel: 'Đăng ký tư vấn',
+        customer: {
+          fullName: payload.customer.fullName,
+          phone: payload.customer.phone,
+          email: payload.customer.email,
+          organization: payload.customer.organization
+        },
+        schedule: {
+          date: payload.schedule.date,
+          startTime: cStart,
+          endTime: cEnd,
+          timeDisplay: cTimeDisplay
+        },
+        location: {
+          facilityId: !isOnline && payload.consulting.facility ? (payload.consulting.facility.id || '') : '',
+          facilityName: !isOnline && payload.consulting.facility ? payload.consulting.facility.name : '',
+          roomName: '',
+          address: !isOnline && payload.consulting.facility ? (payload.consulting.facility.address || '') : '',
+          mode: isOnline ? 'online' : 'onsite',
+          modeLabel: isOnline ? 'Trực tuyến (Google Meet / Zoom)' : 'Trực tiếp tại CASIC'
+        },
+        details: {
+          domainTitle: payload.consulting.domainTitle || '',
+          solutionTitle: payload.consulting.solutionTitle || '',
+          advisorName: advObj && advObj.id !== 'auto' ? advObj.name : '',
+          advisorRole: advObj && advObj.id !== 'auto' ? (advObj.role || '') : '',
+          content: payload.consulting.content || '',
+          extraNote: payload.customer.extraNote || ''
+        },
+        sourcePage: 'dat-lich.html',
+        backendSynced: Boolean(backendSynced),
+        apiEndpoint: CONFIG.endpoints.submitConsult
+      };
+    }
+
+    function setSubmitLoadingState(loading) {
+      isSubmittingBooking = loading;
+      if (!btnSubmitBooking) return;
+      btnSubmitBooking.disabled = loading;
+      btnSubmitBooking.setAttribute('aria-busy', String(loading));
+      var sp = btnSubmitBooking.querySelector('span');
+      if (sp) sp.textContent = loading ? 'ĐANG GỬI YÊU CẦU...' : 'GỬI YÊU CẦU ĐẶT LỊCH';
+    }
+
+    function showSubmitError(msg) {
       if (!bkSubmitFeedback) return;
-      var serviceLabel = state.service === 'consult' ? 'đặt lịch tư vấn' : 'đặt phòng làm việc';
       bkSubmitFeedback.hidden = false;
       bkSubmitFeedback.innerHTML =
-        '<div class="bk-result-box" role="status">' +
-          '<span class="bk-result-box__badge">GIAI ĐOẠN FRONTEND • CHỜ KẾT NỐI BACKEND</span>' +
-          '<h3>Hồ sơ yêu cầu ' + escapeHtml(serviceLabel) + ' đã hợp lệ và sẵn sàng gửi máy chủ</h3>' +
-          '<p>' +
-            'Toàn bộ thông tin 3 bước đã được kiểm tra hợp lệ ở giao diện Frontend. Do máy chủ Backend quản lý phòng, ' +
-            'chuyên viên và lịch trống (<code>POST ' + escapeHtml(endpointPath) + '</code>) chưa được kích hoạt, hệ thống ' +
-            '<strong>không tạo mã đặt lịch hoặc xác nhận thành công giả lập</strong>.' +
-          '</p>' +
-          '<p style="margin-bottom:0;">' +
-            'Nếu cần hỗ trợ đặt lịch thực tế ngay, vui lòng liên hệ trực tiếp bộ phận điều phối CASIC qua Hotline ' +
-            '<a href="tel:02923824031" style="font-weight:800;color:#0B2A4A;">02923 824 031</a> hoặc email ' +
-            '<a href="mailto:casic@cantho.gov.vn" style="font-weight:800;color:#0B2A4A;">casic@cantho.gov.vn</a>.' +
-          '</p>' +
-          '<div class="bk-result-box__actions">' +
-            '<button type="button" class="bk-btn bk-btn--outline" id="btnFeedbackEdit">Chỉnh sửa thông tin</button>' +
-            '<button type="button" class="bk-btn bk-btn--gold" id="btnFeedbackSwitch">Chọn dịch vụ khác</button>' +
-          '</div>' +
+        '<div class="bk-notice bk-notice--error" role="alert">' +
+          '<div><strong>Gửi yêu cầu chưa thành công:</strong> ' + escapeHtml(msg) + '</div>' +
         '</div>';
-
-      var btnEdit = document.getElementById('btnFeedbackEdit');
-      if (btnEdit) {
-        btnEdit.addEventListener('click', function () {
-          goToStep(2);
-        });
-      }
-      var btnSwitch = document.getElementById('btnFeedbackSwitch');
-      if (btnSwitch) {
-        btnSwitch.addEventListener('click', function () {
-          goToStep(1);
-        });
-      }
       bkSubmitFeedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
+    function saveAndRedirectToSuccess(payload, serverCode, backendSynced) {
+      var receiptApi = window.CASIC_BOOKING_RECEIPT;
+      if (!receiptApi || typeof receiptApi.saveReceipt !== 'function') {
+        setSubmitLoadingState(false);
+        showSubmitError('Không thể khởi tạo phiếu xác nhận đặt lịch. Vui lòng tải lại trang và thử lại.');
+        return;
+      }
+      try {
+        var saved = receiptApi.saveReceipt(buildReceiptInput(payload, serverCode, backendSynced));
+        if (!saved || !saved.code) {
+          throw new Error('Empty receipt code');
+        }
+        // Keep button disabled while browser navigates to prevent duplicate submissions
+        window.location.href = receiptApi.buildSuccessUrl(saved.code);
+      } catch (_) {
+        setSubmitLoadingState(false);
+        showSubmitError('Đã xảy ra sự cố khi lưu thông tin đặt lịch. Vui lòng thử lại hoặc gọi Hotline 02923 824 031.');
+      }
+    }
+
     function submitBookingRequest() {
+      if (isSubmittingBooking) return;
+
+      // Strict final status guard right before submit (blocks deactivated / hidden rooms!)
+      if (state.service === 'room' && typeof catalog.isRoomBookable === 'function') {
+        var liveCheck = catalog.isRoomBookable(state.room.roomId);
+        if (!liveCheck.ok) {
+          showSubmitError(liveCheck.reason || 'Phòng đã chọn hiện đã ngừng hoạt động hoặc đang tạm ẩn. Vui lòng quay lại Bước 2 chọn không gian khác.');
+          return;
+        }
+      }
+
       var payload = buildRequestPayload();
       var endpoint = state.service === 'consult' ? CONFIG.endpoints.submitConsult : CONFIG.endpoints.submitRoom;
 
-      // Strict Rule: Do NOT simulate fake booking confirmation when Backend is absent
+      if (bkSubmitFeedback) {
+        bkSubmitFeedback.hidden = true;
+        bkSubmitFeedback.innerHTML = '';
+      }
+
+      setSubmitLoadingState(true);
+
+      // Frontend-only mode (no Backend API configured yet): persist locally & redirect to Booking Success page
       if (!CONFIG.apiBaseUrl) {
-        renderFrontendReadyNotice(endpoint);
+        saveAndRedirectToSuccess(payload, '', false);
         return;
       }
 
-      if (btnSubmitBooking) {
-        btnSubmitBooking.disabled = true;
-        var sp = btnSubmitBooking.querySelector('span');
-        if (sp) sp.textContent = 'ĐANG GỬI YÊU CẦU...';
-      }
-
+      // Backend API mode: strictly require server HTTP 2xx before redirecting
       fetch(CONFIG.apiBaseUrl + endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -995,39 +1222,20 @@
           });
         })
         .then(function (result) {
-          if (!bkSubmitFeedback) return;
-          bkSubmitFeedback.hidden = false;
           if (!result.ok) {
-            bkSubmitFeedback.innerHTML =
-              '<div class="bk-notice bk-notice--error" role="alert">' +
-                '<div><strong>Gửi yêu cầu chưa thành công:</strong> ' +
-                escapeHtml((result.data && result.data.message) || 'Máy chủ không thể tiếp nhận yêu cầu đặt lịch lúc này.') +
-                '</div>' +
-              '</div>';
+            setSubmitLoadingState(false);
+            showSubmitError(
+              (result.data && result.data.message) ||
+              'Máy chủ không thể tiếp nhận yêu cầu đặt lịch lúc này. Vui lòng thử lại sau.'
+            );
             return;
           }
-          var refCode = (result.data && (result.data.bookingCode || result.data.id)) || '';
-          bkSubmitFeedback.innerHTML =
-            '<div class="bk-result-box" role="status">' +
-              '<span class="bk-result-box__badge">ĐÃ TIẾP NHẬN TỪ MÁY CHỦ CASIC</span>' +
-              '<h3>Yêu cầu đặt lịch đã được gửi thành công' + (refCode ? ' (Mã: ' + escapeHtml(refCode) + ')' : '') + '</h3>' +
-              '<p>' + escapeHtml((result.data && result.data.message) || 'Bộ phận điều phối CASIC sẽ kiểm tra lịch thực tế và liên hệ xác nhận với bạn.') + '</p>' +
-            '</div>';
+          var refCode = (result.data && (result.data.bookingCode || result.data.code || result.data.id)) || '';
+          saveAndRedirectToSuccess(payload, refCode, true);
         })
         .catch(function () {
-          if (!bkSubmitFeedback) return;
-          bkSubmitFeedback.hidden = false;
-          bkSubmitFeedback.innerHTML =
-            '<div class="bk-notice bk-notice--error" role="alert">' +
-              '<div><strong>Lỗi kết nối máy chủ:</strong> Không thể gửi yêu cầu đặt lịch lúc này. Vui lòng thử lại sau hoặc gọi Hotline 02923 824 031.</div>' +
-            '</div>';
-        })
-        .finally(function () {
-          if (btnSubmitBooking) {
-            btnSubmitBooking.disabled = false;
-            var sp = btnSubmitBooking.querySelector('span');
-            if (sp) sp.textContent = 'GỬI YÊU CẦU ĐẶT LỊCH';
-          }
+          setSubmitLoadingState(false);
+          showSubmitError('Không thể kết nối máy chủ đặt lịch lúc này. Vui lòng thử lại sau hoặc gọi Hotline 02923 824 031.');
         });
     }
 
@@ -1059,6 +1267,10 @@
         } else if (targetStep === 2 && state.step === 1 && state.service) {
           goToStep(2);
         } else if (targetStep === 3 && state.step === 2 && validateStep2()) {
+          if (!isUserAuthenticated()) {
+            showLoginRequiredNotice(state.service || 'room');
+            return;
+          }
           goToStep(3);
         }
       });
@@ -1077,6 +1289,10 @@
     if (btnStep2Back) btnStep2Back.addEventListener('click', function () { goToStep(1); });
     if (btnStep2Next) {
       btnStep2Next.addEventListener('click', function () {
+        if (!isUserAuthenticated()) {
+          showLoginRequiredNotice(state.service || 'room');
+          return;
+        }
         if (validateStep2()) goToStep(3);
       });
     }
@@ -1088,6 +1304,10 @@
     if (bkCustomerForm) {
       bkCustomerForm.addEventListener('submit', function (e) {
         e.preventDefault();
+        if (!isUserAuthenticated()) {
+          showLoginRequiredNotice(state.service || 'room');
+          return;
+        }
         if (!validateStep3()) return;
         submitBookingRequest();
       });
@@ -1304,11 +1524,28 @@
       var serviceParam = (params.get('service') || params.get('type') || params.get('mode') || '').toLowerCase();
       var hubParam = params.get('hub') || params.get('facility') || '';
       var roomParam = params.get('room') || '';
+      var dateParam = params.get('date') || '';
+      var startParam = params.get('start') || '';
+      var endParam = params.get('end') || '';
+      var attendeesParam = params.get('attendees') || '';
       var solParam = params.get('solution') || params.get('giai-phap') || '';
       var domainParam = params.get('domain') || '';
       var advisorParam = params.get('advisor') || '';
 
-      // 1. Pre-populate room params if given
+      // Optional sessionStorage handoff from chi-tiet-phong.html calendar
+      var handoff = window.CASIC_ROOM_SCHEDULE && typeof window.CASIC_ROOM_SCHEDULE.loadBookingHandoff === 'function'
+        ? window.CASIC_ROOM_SCHEDULE.loadBookingHandoff()
+        : null;
+      if (handoff && (!roomParam || handoff.roomId === roomParam)) {
+        if (!roomParam && handoff.roomId) roomParam = handoff.roomId;
+        if (!hubParam && handoff.facilityId) hubParam = handoff.facilityId;
+        if (!dateParam && handoff.date) dateParam = handoff.date;
+        if (!startParam && handoff.startTime) startParam = handoff.startTime;
+        if (!endParam && handoff.endTime) endParam = handoff.endTime;
+        if (!attendeesParam && handoff.attendees) attendeesParam = String(handoff.attendees);
+      }
+
+      // 1. Pre-populate room params if given (including date, startTime, endTime, attendees from room calendar!)
       if (roomParam) {
         var foundRoom = getRoomById(roomParam);
         if (foundRoom) {
@@ -1326,6 +1563,25 @@
           state.room.facilityId = foundFac.id;
           state.consult.facilityId = foundFac.id;
         }
+      }
+      if (dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
+        state.room.date = dateParam;
+        if (bkRoomDate) bkRoomDate.value = dateParam;
+      }
+      if (startParam && endParam && TIME_OPTIONS.indexOf(startParam) !== -1 && TIME_OPTIONS.indexOf(endParam) !== -1) {
+        var matchedPreset = ROOM_SLOTS.find(function (s) {
+          return s.id !== 'custom' && s.start === startParam && s.end === endParam;
+        });
+        state.room.slotId = matchedPreset ? matchedPreset.id : 'custom';
+        state.room.startTime = startParam;
+        state.room.endTime = endParam;
+      }
+      if (attendeesParam && !isNaN(parseInt(attendeesParam, 10))) {
+        state.room.attendees = String(parseInt(attendeesParam, 10));
+        if (bkRoomAttendees) bkRoomAttendees.value = state.room.attendees;
+      }
+      if (handoff && window.CASIC_ROOM_SCHEDULE && typeof window.CASIC_ROOM_SCHEDULE.clearBookingHandoff === 'function') {
+        window.CASIC_ROOM_SCHEDULE.clearBookingHandoff();
       }
 
       // 2. Pre-populate consulting params if given
@@ -1356,6 +1612,26 @@
       }
     }
 
+    // Gently prefill customer name & email from signed-in session (editable by user)
+    function prefillFromAuthSession() {
+      var authApi = window.CASIC_AUTH_SESSION;
+      if (!authApi || typeof authApi.getSession !== 'function') return;
+      var sess = authApi.getSession();
+      if (!sess) return;
+      if (!state.customer.fullName && sess.fullName) {
+        state.customer.fullName = sess.fullName;
+        if (bkFullName) bkFullName.value = sess.fullName;
+      }
+      if (!state.customer.email && sess.email) {
+        state.customer.email = sess.email;
+        if (bkEmail) bkEmail.value = sess.email;
+      }
+      if (!state.customer.phone && sess.phone) {
+        state.customer.phone = sess.phone;
+        if (bkPhone) bkPhone.value = sess.phone;
+      }
+    }
+
     // Expose clean API for future Backend / QA hooks
     window.CASIC_BOOKING_API = {
       getState: function () { return JSON.parse(JSON.stringify(state)); },
@@ -1364,7 +1640,26 @@
       config: CONFIG
     };
 
+    prefillFromAuthSession();
     bootFromUrlParams();
+
+    // Live sync when Admin edits / hides / deactivates rooms or services in another tab
+    function handleCatalogLiveSync() {
+      refreshLiveCatalogs();
+      if (!facilities.some(function (f) { return f.id === state.room.facilityId; }) && facilities[0]) {
+        state.room.facilityId = facilities[0].id;
+      }
+      renderHubGrid();
+      renderRoomFiltersAndList();
+      renderConsultDomains();
+      updateSummaryAndReview();
+    }
+    if (window.CASIC_FRONTEND_ROOMS && typeof window.CASIC_FRONTEND_ROOMS.subscribe === 'function') {
+      window.CASIC_FRONTEND_ROOMS.subscribe(handleCatalogLiveSync);
+    }
+    if (window.CASIC_FRONTEND_SERVICES && typeof window.CASIC_FRONTEND_SERVICES.subscribe === 'function') {
+      window.CASIC_FRONTEND_SERVICES.subscribe(handleCatalogLiveSync);
+    }
   }
 
   if (document.readyState === 'loading') {

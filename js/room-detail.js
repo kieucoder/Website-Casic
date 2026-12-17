@@ -16,13 +16,14 @@
   const params = new URLSearchParams(window.location.search || '');
   const roomParam = params.get('room') || '';
   const stored = cat.loadSelection();
-  const room = cat.getRoomById(roomParam) || cat.getRoomById(stored.roomId) || cat.ROOMS[0];
+  let room = cat.getRoomById(roomParam, { includeInactive: true }) || cat.getRoomById(stored.roomId, { includeInactive: true }) || (cat.getLiveRooms ? cat.getLiveRooms({ includeInactive: true })[0] : cat.ROOMS[0]);
   if (!room) return;
 
-  const fac = cat.getFacilityById(room.facilityId) || cat.FACILITIES[0];
+  const bookStatus = (typeof cat.isRoomBookable === 'function') ? cat.isRoomBookable(room.id) : { ok: true, status: 'active' };
+  const fac = cat.getFacilityById(room.facilityId, { includeInactive: true }) || cat.FACILITIES[0];
   const gallery = Array.isArray(room.gallery) && room.gallery.length
     ? room.gallery
-    : [{ src: room.coverImage, caption: room.name + ' — ' + fac.name }];
+    : [{ src: room.coverImage, mediaKey: room.imageMediaKey || '', caption: room.name + ' — ' + fac.name }];
 
   let activePhotoIdx = 0;
 
@@ -42,7 +43,7 @@
   setText('rsDetailSubCap', room.capacityLabel);
   setText('rsDetailFacilityName', fac.name);
   setText('rsDetailFacilityAddr', fac.address);
-  setText('rsDetailDemoNote', room.demoNote || '');
+  setText('rsDetailDemoNote', room.priceInfo ? (room.priceInfo + (room.demoNote ? ' • ' + room.demoNote : '')) : (room.demoNote || ''));
   setText('rsAsideRoomTitle', room.name);
   setText('rsAsideCategory', room.category);
   setText('rsAsideCapacity', room.capacityLabel);
@@ -53,12 +54,29 @@
 
   const bookNowBtn = document.getElementById('rsDetailBookNowBtn');
   if (bookNowBtn) {
-    bookNowBtn.href =
-      'dat-lich.html?service=room&hub=' + encodeURIComponent(fac.id) +
-      '&room=' + encodeURIComponent(room.id);
-    bookNowBtn.addEventListener('click', function () {
-      cat.saveSelection(fac.id, room.id);
-    });
+    if (!bookStatus.ok) {
+      bookNowBtn.removeAttribute('href');
+      bookNowBtn.setAttribute('aria-disabled', 'true');
+      bookNowBtn.style.opacity = '0.55';
+      bookNowBtn.style.pointerEvents = 'none';
+      bookNowBtn.textContent = 'Không gian tạm ngừng đặt lịch';
+      const heroMeta = document.getElementById('rsDetailName');
+      if (heroMeta && !document.getElementById('rsRoomUnavailableBanner')) {
+        const banner = document.createElement('div');
+        banner.id = 'rsRoomUnavailableBanner';
+        banner.setAttribute('role', 'alert');
+        banner.style.cssText = 'margin:14px 0;padding:14px 18px;border-radius:12px;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;font-size:0.92rem;font-weight:600;';
+        banner.textContent = bookStatus.reason || 'Không gian này hiện đã ngừng hoạt động hoặc đang tạm ẩn và không tiếp nhận đặt lịch mới.';
+        heroMeta.insertAdjacentElement('afterend', banner);
+      }
+    } else {
+      bookNowBtn.href =
+        'dat-lich.html?service=room&hub=' + encodeURIComponent(fac.id) +
+        '&room=' + encodeURIComponent(room.id);
+      bookNowBtn.addEventListener('click', function () {
+        cat.saveSelection(fac.id, room.id);
+      });
+    }
   }
 
   const descHost = document.getElementById('rsDetailFunctionalDesc');
@@ -110,6 +128,14 @@
     if (stageImg) {
       stageImg.src = photo.src;
       stageImg.alt = photo.caption || room.name;
+      if (photo.mediaKey) {
+        stageImg.setAttribute('data-media-key', photo.mediaKey);
+      } else {
+        stageImg.removeAttribute('data-media-key');
+      }
+      if (window.CASIC_MEDIA_STORE && typeof window.CASIC_MEDIA_STORE.hydrateImages === 'function') {
+        window.CASIC_MEDIA_STORE.hydrateImages(stageImg.parentElement || document);
+      }
     }
     if (stageCaption) {
       stageCaption.textContent = (activePhotoIdx + 1) + ' / ' + gallery.length + ' — ' + (photo.caption || room.name);
@@ -155,12 +181,16 @@
 
   if (thumbsHost) {
     thumbsHost.innerHTML = gallery.map(function (photo, i) {
+      const mAttr = photo.mediaKey ? (' data-media-key="' + sb.escapeHtml(photo.mediaKey) + '"') : '';
       return (
         '<button type="button" class="rs-thumb-btn' + (i === 0 ? ' is-active' : '') + '" data-thumb-idx="' + i + '" aria-pressed="' + String(i === 0) + '" aria-label="Xem ảnh ' + (i + 1) + ': ' + sb.escapeHtml(photo.caption) + '">' +
-        '  <img src="' + sb.escapeHtml(photo.src) + '" alt="' + sb.escapeHtml(photo.caption) + '" loading="eager">' +
+        '  <img src="' + sb.escapeHtml(photo.src) + '"' + mAttr + ' alt="' + sb.escapeHtml(photo.caption) + '" loading="eager">' +
         '</button>'
       );
     }).join('');
+    if (window.CASIC_MEDIA_STORE && typeof window.CASIC_MEDIA_STORE.hydrateImages === 'function') {
+      window.CASIC_MEDIA_STORE.hydrateImages(thumbsHost);
+    }
 
     thumbsHost.addEventListener('click', function (e) {
       const btn = e.target.closest('[data-thumb-idx]');

@@ -11,10 +11,16 @@
   const api = window.CASIC_SOLUTIONS;
   if (!api || !Array.isArray(api.list) || !api.list.length) return;
 
+  function getLiveList() {
+    return typeof api.getLiveList === 'function' ? api.getLiveList() : api.list;
+  }
+
   function resolveSolution() {
     const params = new URLSearchParams(window.location.search || '');
-    const key = params.get('id') || params.get('slug') || params.get('giai-phap') || '01';
-    return api.getByIdOrSlug(key) || api.list[0];
+    const key = params.get('id') || params.get('slug') || params.get('giai-phap') || '';
+    const live = getLiveList();
+    if (!key) return live[0] || null;
+    return api.getByIdOrSlug(key) || null;
   }
 
   function cleanLabel(raw) {
@@ -22,7 +28,19 @@
   }
 
   function renderSolution(sol) {
-    const totalStr = String(api.list.length).padStart(2, '0');
+    if (!sol) {
+      const titleEl = document.getElementById('sldTitle');
+      const itemsListEl = document.getElementById('sldItemsList');
+      if (titleEl) titleEl.textContent = 'Dịch vụ / Giải pháp hiện không hiển thị công khai';
+      if (itemsListEl) itemsListEl.innerHTML = '<li class="sld-item-card"><div class="sld-item-card__body"><p class="sld-item-card__text">Dịch vụ này đang tạm ẩn hoặc ngừng hoạt động. Vui lòng quay lại danh mục để xem các giải pháp đang triển khai.</p></div></li>';
+      const consultBtn = document.getElementById('sldConsultBtn');
+      const asideConsultBtn = document.getElementById('sldAsideConsultBtn');
+      if (consultBtn) { consultBtn.style.pointerEvents = 'none'; consultBtn.style.opacity = '0.5'; }
+      if (asideConsultBtn) { asideConsultBtn.style.pointerEvents = 'none'; asideConsultBtn.style.opacity = '0.5'; }
+      return;
+    }
+    const liveList = getLiveList();
+    const totalStr = String(liveList.length).padStart(2, '0');
     const contactUrl = api.buildContactUrl(sol);
     const backUrl = api.buildBackCatalogUrl(sol);
 
@@ -47,7 +65,15 @@
 
     if (photoEl) {
       photoEl.src = sol.image;
-      photoEl.alt = sol.alt;
+      photoEl.alt = sol.alt || sol.title;
+      if (sol.imageMediaKey) {
+        photoEl.setAttribute('data-media-key', sol.imageMediaKey);
+      } else {
+        photoEl.removeAttribute('data-media-key');
+      }
+      if (window.CASIC_MEDIA_STORE && typeof window.CASIC_MEDIA_STORE.hydrateImages === 'function') {
+        window.CASIC_MEDIA_STORE.hydrateImages(photoEl.parentElement || document);
+      }
     }
 
     if (consultBtn) consultBtn.href = contactUrl;
@@ -100,7 +126,7 @@
     const relatedGrid = document.getElementById('sldRelatedGrid');
     if (relatedGrid) {
       relatedGrid.textContent = '';
-      api.list
+      liveList
         .filter(function (other) { return other.id !== sol.id; })
         .forEach(function (other) {
           const card = document.createElement('a');
@@ -152,4 +178,10 @@
   }
 
   renderSolution(resolveSolution());
+
+  if (window.CASIC_FRONTEND_SERVICES && typeof window.CASIC_FRONTEND_SERVICES.subscribe === 'function') {
+    window.CASIC_FRONTEND_SERVICES.subscribe(function () {
+      renderSolution(resolveSolution());
+    });
+  }
 })();

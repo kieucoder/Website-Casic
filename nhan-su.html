@@ -22,14 +22,14 @@
 
   <!-- Shared Design System + Staff Profile Detail Styles -->
   <link rel="stylesheet" href="css/design-tokens.css">
-  <link rel="stylesheet" href="css/components.css?v=20261203f">
-  <link rel="stylesheet" href="css/staff-detail.css?v=20261202c">
+  <link rel="stylesheet" href="css/components.css?v=20261213d">
+  <link rel="stylesheet" href="css/staff-detail.css?v=20261213q">
 </head>
 
 <body id="top" class="sd-page" data-page="about">
   <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
 
-  <!-- Shared Header Component (Loaded via js/components.js?v=20261203f) -->
+  <!-- Shared Header Component (Loaded via js/components.js?v=20261213d) -->
   <div id="header-placeholder"></div>
 
   <main id="main-content">
@@ -91,7 +91,7 @@
             <div class="sd-profile-info sd-reveal is-visible">
               <span class="sd-eyebrow">
                 <span class="sd-eyebrow__dot" aria-hidden="true"></span>
-                <span>Chi tiết hồ sơ nhân sự</span>
+                <span>Chi tiết hồ sơ</span>
               </span>
 
               <h1 class="sd-name" id="sdStaffName">Đang tải hồ sơ...</h1>
@@ -116,13 +116,6 @@
               <p class="sd-intro" id="sdStaffIntro" hidden></p>
 
               <div class="sd-hero__actions">
-                <a class="sd-btn sd-btn--gold" href="#thong-tin-chuyen-mon">
-                  <span>Xem thông tin chuyên môn</span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                    <path d="M12 5v14" />
-                    <path d="m19 12-7 7-7-7" />
-                  </svg>
-                </a>
                 <a class="sd-btn sd-btn--outline" href="contact.html">
                   <span>Liên hệ công tác CASIC</span>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
@@ -132,81 +125,6 @@
                 </a>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ======================================================================
-           SECTION 3 — THÔNG TIN CHUYÊN MÔN (3 Distinct Content Blocks)
-           ====================================================================== -->
-      <section class="sd-section sd-section--warm" id="thong-tin-chuyen-mon" aria-labelledby="sdExpertiseHeading">
-        <div class="container">
-          <header class="sd-section-head sd-reveal">
-            <h2 class="sd-section-head__title" id="sdExpertiseHeading">
-              THÔNG TIN <span>CHUYÊN MÔN</span>
-            </h2>
-            <p class="sd-section-head__sub">
-              Thông tin chính thức về trình độ, vai trò công tác và lĩnh vực chuyên môn phụ trách tại Trung tâm Khởi
-              nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC).
-            </p>
-          </header>
-
-          <div class="sd-expertise-grid" id="sdExpertiseGrid">
-            <!-- 1. Trình độ chuyên môn (Hidden cleanly if no degree field exists in source data) -->
-            <article class="sd-info-card sd-reveal" id="sdDegreeCard">
-              <div class="sd-info-card__head">
-                <span class="sd-info-card__icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-                    <path d="M6 12v5c3 3 9 3 12 0v-5" />
-                  </svg>
-                </span>
-                <div>
-                  <span class="sd-info-card__kicker">Học vấn &amp; Chuyên môn</span>
-                  <h3 class="sd-info-card__title">Trình độ chuyên môn</h3>
-                </div>
-              </div>
-              <p class="sd-info-card__body sd-info-card__body--highlight" id="sdDegreeValue"></p>
-            </article>
-
-            <!-- 2. Kinh nghiệm và vai trò công tác -->
-            <article class="sd-info-card sd-reveal" id="sdExpCard">
-              <div class="sd-info-card__head">
-                <span class="sd-info-card__icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <rect x="2" y="7" width="20" height="14" rx="2" />
-                    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
-                    <path d="M2 13h20" />
-                  </svg>
-                </span>
-                <div>
-                  <span class="sd-info-card__kicker">Trách nhiệm công tác</span>
-                  <h3 class="sd-info-card__title">Kinh nghiệm và vai trò công tác</h3>
-                </div>
-              </div>
-              <p class="sd-info-card__body" id="sdExpValue"></p>
-            </article>
-
-            <!-- 3. Lĩnh vực phụ trách và sở trường -->
-            <article class="sd-info-card sd-reveal" id="sdStrengthCard">
-              <div class="sd-info-card__head">
-                <span class="sd-info-card__icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10" />
-                    <circle cx="12" cy="12" r="6" />
-                    <circle cx="12" cy="12" r="2" />
-                  </svg>
-                </span>
-                <div>
-                  <span class="sd-info-card__kicker">Mảng chuyên sâu</span>
-                  <h3 class="sd-info-card__title">Lĩnh vực phụ trách và sở trường</h3>
-                </div>
-              </div>
-              <p class="sd-info-card__body" id="sdStrengthValue"></p>
-            </article>
           </div>
         </div>
       </section>
@@ -239,14 +157,17 @@
     </section>
   </main>
 
-  <!-- Shared Footer Component (Loaded via js/components.js?v=20261203f) -->
+  <!-- Shared Footer Component (Loaded via js/components.js?v=20261213d) -->
   <div id="footer-placeholder"></div>
 
+  <script src="js/media-store.js?v=20261215g"></script>
+  <script src="assets/js/data/storage-service.js?v=20261215g"></script>
+  <script src="assets/js/frontend/frontend-staff.js?v=20261215g"></script>
   <script src="js/routes.js?v=20261202a"></script>
   <script src="js/main.js?v=20261125b"></script>
-  <script src="js/components.js?v=20261203f"></script>
+  <script src="js/components.js?v=20261215g"></script>
   <script src="js/staff-data.js?v=20261202a"></script>
-  <script src="js/staff-detail.js?v=20261202c"></script>
+  <script src="js/staff-detail.js?v=20261215g"></script>
 </body>
 
 </html>

@@ -16,6 +16,8 @@ const { loadEnv } = require('./env');
 loadEnv();
 
 const { initDatabase } = require('./db');
+const { initOtpPasswordReset } = require('./otp-password-reset');
+const { initMediaUploadService } = require('./media-upload');
 const mailer = require('./mailer');
 const { runReminderCycle } = require('./reminder-worker');
 const { buildEventIcs, computeEventStatus } = require('../js/events-data');
@@ -216,6 +218,8 @@ function checkAdminAuth(req, res) {
 
 function createAppServer(options = {}) {
   const store = initDatabase(options.dbPath);
+  const otpService = initOtpPasswordReset(options.dbPath);
+  const mediaService = initMediaUploadService(PROJECT_ROOT);
 
   async function logAndSend(apptId, type, sendPromise) {
     const res = await sendPromise;
@@ -574,6 +578,37 @@ function createAppServer(options = {}) {
         return sendJson(res, 200, { ok: true, registrations: store.listEventRegistrations() });
       }
 
+      // ---------------------- FORGOT PASSWORD SMS OTP API ----------------------
+      if (pathname === '/api/auth/forgot-password/status' && method === 'GET') {
+        return sendJson(res, 200, otpService.getStatus());
+      }
+
+      if (pathname === '/api/auth/forgot-password/request-otp' && method === 'POST') {
+        const body = await readJsonBody(req);
+        const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || (req.socket && req.socket.remoteAddress) || 'local';
+        const result = await otpService.requestOtp({ phone: body.phone, ip });
+        return sendJson(res, result.status || (result.ok ? 200 : 400), result);
+      }
+
+      if (pathname === '/api/auth/forgot-password/verify-otp' && method === 'POST') {
+        const body = await readJsonBody(req);
+        const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || (req.socket && req.socket.remoteAddress) || 'local';
+        const result = otpService.verifyOtp({ phone: body.phone, otp: body.otp, ip });
+        return sendJson(res, result.status || (result.ok ? 200 : 400), result);
+      }
+
+      if (pathname === '/api/auth/forgot-password/reset-password' && method === 'POST') {
+        const body = await readJsonBody(req);
+        const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || (req.socket && req.socket.remoteAddress) || 'local';
+        const result = otpService.resetPassword({
+          resetToken: body.resetToken,
+          newPassword: body.newPassword,
+          confirmPassword: body.confirmPassword,
+          ip
+        });
+        return sendJson(res, result.status || (result.ok ? 200 : 400), result);
+      }
+
       // ---------------------- EVENTS PORTAL API (Trang 1, 2, 3) ----------------------
       if (pathname === '/api/csrf-token' && method === 'GET') {
         const token = createCsrfToken();
@@ -888,6 +923,38 @@ function createAppServer(options = {}) {
         });
         fs.createReadStream(appt.attachment_path).pipe(res);
         return;
+      }
+
+      // ---------------------- ADMIN REAL IMAGE UPLOAD & MEDIA LIBRARY API ----------------------
+      if (pathname === '/api/admin/upload-image' && method === 'POST') {
+        if (!checkAdminAuth(req, res)) return;
+        const parsed = await mediaService.parseMultipartRequest(req);
+        const savedFiles = mediaService.saveUploadedFiles(parsed.files, parsed.fields);
+        return sendJson(res, 201, {
+          ok: true,
+          file: savedFiles[0] || null,
+          files: savedFiles,
+          uploadDir: 'uploads/news/'
+        });
+      }
+
+      if (pathname === '/api/admin/media' && method === 'GET') {
+        if (!checkAdminAuth(req, res)) return;
+        return sendJson(res, 200, { ok: true, items: mediaService.listMedia() });
+      }
+
+      const mediaItemMatch = pathname.match(/^\/api\/admin\/media\/([A-Za-z0-9_-]+)$/);
+      if (mediaItemMatch && method === 'PATCH') {
+        if (!checkAdminAuth(req, res)) return;
+        const body = await readJsonBody(req);
+        const updated = mediaService.renameMedia(mediaItemMatch[1], body.title);
+        return sendJson(res, 200, { ok: true, item: updated });
+      }
+
+      if (mediaItemMatch && method === 'DELETE') {
+        if (!checkAdminAuth(req, res)) return;
+        const removed = mediaService.deleteMedia(mediaItemMatch[1]);
+        return sendJson(res, 200, { ok: true, removed });
       }
 
       // Unknown API route

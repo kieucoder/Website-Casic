@@ -158,7 +158,7 @@
       '  </header>' +
       '  <figure class="ntf-detail-cover">' +
       '    <div class="ntf-detail-cover__frame">' +
-      '      <img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.title) + '" data-lightbox-img>' +
+      '      <img src="' + escapeHtml(item.image) + '"' + (item.imageMediaKey ? (' data-media-key="' + escapeHtml(item.imageMediaKey) + '"') : '') + ' alt="' + escapeHtml(item.title) + '" data-lightbox-img>' +
       '    </div>' +
       (item.imageCaption ? '    <figcaption>' + escapeHtml(item.imageCaption) + '</figcaption>' : '') +
       '  </figure>' +
@@ -223,7 +223,7 @@
         return (
           '<article class="ntf-card ' + (rel.isRead ? 'is-read' : 'is-unread') + '">' +
           '  <a class="ntf-card__media" href="' + escapeHtml(href) + '" data-open-notif="' + escapeHtml(rel.id) + '">' +
-          '    <img src="' + escapeHtml(rel.image) + '" alt="' + escapeHtml(rel.title) + '" loading="lazy">' +
+          '    <img src="' + escapeHtml(rel.image) + '"' + (rel.imageMediaKey ? (' data-media-key="' + escapeHtml(rel.imageMediaKey) + '"') : '') + ' alt="' + escapeHtml(rel.title) + '" loading="lazy">' +
           '    <span class="ntf-card__cat-float" style="--cat-accent:' + escapeHtml(rCat.accent) + ';">' + rCat.icon + '<span>' + escapeHtml(rCat.shortLabel) + '</span></span>' +
           (rel.isRead ? '' : '    <span class="ntf-card__unread-flag">Mới</span>') +
           '  </a>' +
@@ -370,6 +370,28 @@
         lb.classList.add('is-open');
         document.body.style.overflow = 'hidden';
       });
+    });
+  }
+
+  if (window.CASIC_MEDIA_STORE && typeof window.CASIC_MEDIA_STORE.hydrateImages === 'function') {
+    window.CASIC_MEDIA_STORE.hydrateImages(document.body);
+  }
+
+  // Live reload when Admin edits, hides, or deletes this notification in another tab
+  if (typeof api.subscribe === 'function') {
+    api.subscribe(function (detail) {
+      if (!detail || (detail.reason !== 'storage-sync' && detail.reason !== 'new-notification')) return;
+      const fresh = api.getBySlug(slugParam);
+      if (!fresh && articleSlot) {
+        articleSlot.innerHTML =
+          '<div class="ntf-detail-card" style="text-align:center;padding:42px 24px;">' +
+            '<h1 class="ntf-detail-title">Thông báo không còn hiển thị công khai</h1>' +
+            '<p class="ntf-detail-lead">Thông báo này đã được quản trị viên ẩn hoặc gỡ bỏ khỏi hệ thống.</p>' +
+            '<a class="btn btn--outline" href="thong-bao.html">← Quay lại Trung tâm thông báo</a>' +
+          '</div>';
+      } else if (fresh && (fresh.title !== item.title || fresh.summary !== item.summary || fresh.image !== item.image || fresh.imageMediaKey !== item.imageMediaKey)) {
+        window.location.reload();
+      }
     });
   }
 })();

@@ -1,0 +1,526 @@
+/* ============================================================================
+   CASIC ADMIN — MICROSOFT WORD ONLINE STYLE RICH TEXT EDITOR
+   File: admin/css/admin-word-editor.css
+   Colors: Navy #0B2A4A | Blue #1565C0 | Bg #F7F9FC | Border #E5E7EB | Gold #F59E0B
+   ============================================================================ */
+
+.cwe-root {
+  border: 1px solid #d5dee9;
+  border-radius: 12px;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(11, 42, 74, 0.04);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.cwe-root.is-focused {
+  border-color: #1565c0;
+  box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.12);
+}
+
+/* ---- 2-Row Word Ribbon Toolbar ---- */
+.cwe-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.cwe-tb-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px;
+  padding: 5px 8px;
+}
+
+.cwe-tb-row + .cwe-tb-row {
+  border-top: 1px solid #eef2f7;
+  background: #fafcff;
+}
+
+.cwe-tb-sep {
+  width: 1px;
+  height: 20px;
+  background: #e2e8f0;
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+.cwe-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 28px;
+  height: 30px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #1e293b;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+  white-space: nowrap;
+}
+
+.cwe-btn:hover {
+  background: #eef4fb;
+  color: #0b2a4a;
+}
+
+.cwe-btn.is-active {
+  background: #dbeafe;
+  color: #1565c0;
+  border-color: #93c5fd;
+}
+
+.cwe-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.cwe-btn--color {
+  flex-direction: column;
+  gap: 1px;
+  padding: 2px 6px;
+}
+
+.cwe-color-bar {
+  display: block;
+  width: 15px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.cwe-select {
+  height: 30px;
+  padding: 0 18px 0 7px;
+  border: 1px solid #dbe4ef;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #0b2a4a;
+  font-size: 0.77rem;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+}
+
+.cwe-select:hover,
+.cwe-select:focus {
+  border-color: #1565c0;
+}
+
+/* ---- Inline Contextual Popovers (Color / Link / Table / Image / Video) ---- */
+.cwe-popover-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #f0f6ff;
+  border-top: 1px solid #cfe0f5;
+  font-size: 0.82rem;
+  color: #0b2a4a;
+}
+
+.cwe-popover-bar[hidden] {
+  display: none !important;
+}
+
+.cwe-popover-bar input[type="text"],
+.cwe-popover-bar input[type="url"],
+.cwe-popover-bar input[type="number"] {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #0b2a4a;
+  font-size: 0.82rem;
+  outline: none;
+}
+
+.cwe-popover-bar input:focus {
+  border-color: #1565c0;
+}
+
+.cwe-swatch-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.cwe-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  border: 1px solid rgba(15, 23, 42, 0.22);
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+
+.cwe-swatch:hover {
+  transform: scale(1.16);
+}
+
+.cwe-media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-height: 210px;
+  overflow-y: auto;
+  padding-top: 4px;
+}
+
+.cwe-media-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid #d5dee9;
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.cwe-media-pick:hover {
+  border-color: #1565c0;
+  box-shadow: 0 2px 8px rgba(21, 101, 192, 0.12);
+}
+
+.cwe-media-pick img {
+  width: 100%;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+
+.cwe-media-pick span {
+  font-size: 0.72rem;
+  color: #334155;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Word Paper Workspace ---- */
+.cwe-workspace {
+  background: #f1f5f9;
+  padding: 24px 18px;
+  overflow-x: auto;
+}
+
+.cwe-root--compact .cwe-workspace {
+  padding: 14px 14px;
+}
+
+.cwe-paper {
+  max-width: 860px;
+  min-height: 460px;
+  margin: 0 auto;
+  padding: 38px 46px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  color: #1e293b;
+  font-size: 16px;
+  line-height: 1.75;
+  outline: none;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.cwe-root--compact .cwe-paper {
+  max-width: 100%;
+  min-height: 220px;
+  padding: 20px 24px;
+  font-size: 15px;
+}
+
+.cwe-paper:empty::before {
+  content: attr(data-placeholder);
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+/* Typography inside Paper & Preview */
+.cwe-paper h1, .cwe-preview-doc h1 {
+  font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+  font-size: 1.75em;
+  font-weight: 800;
+  color: #0b2a4a;
+  line-height: 1.3;
+  margin: 0.7em 0 0.45em;
+}
+
+.cwe-paper h2, .cwe-preview-doc h2 {
+  font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+  font-size: 1.38em;
+  font-weight: 700;
+  color: #0b2a4a;
+  line-height: 1.35;
+  margin: 0.85em 0 0.4em;
+}
+
+.cwe-paper h3, .cwe-preview-doc h3 {
+  font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+  font-size: 1.15em;
+  font-weight: 700;
+  color: #1565c0;
+  line-height: 1.4;
+  margin: 0.75em 0 0.35em;
+}
+
+.cwe-paper p, .cwe-preview-doc p {
+  margin: 0 0 0.85em;
+}
+
+.cwe-paper ul, .cwe-paper ol,
+.cwe-preview-doc ul, .cwe-preview-doc ol {
+  margin: 0.4em 0 0.9em;
+  padding-left: 1.6em;
+}
+
+.cwe-paper li, .cwe-preview-doc li {
+  margin-bottom: 0.32em;
+}
+
+.cwe-paper blockquote, .cwe-preview-doc blockquote {
+  margin: 1em 0;
+  padding: 12px 18px;
+  border-left: 4px solid #f59e0b;
+  background: #fffbeb;
+  color: #0b2a4a;
+  font-style: italic;
+  border-radius: 0 8px 8px 0;
+}
+
+.cwe-paper a, .cwe-preview-doc a {
+  color: #1565c0;
+  text-decoration: underline;
+}
+
+.cwe-paper hr, .cwe-preview-doc hr {
+  border: 0;
+  border-top: 1px solid #cbd5e1;
+  margin: 1.4em 0;
+}
+
+.cwe-paper table, .cwe-preview-doc table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.1em 0;
+  font-size: 0.94em;
+}
+
+.cwe-paper th, .cwe-paper td,
+.cwe-preview-doc th, .cwe-preview-doc td {
+  border: 1px solid #cbd5e1;
+  padding: 9px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.cwe-paper th, .cwe-preview-doc th {
+  background: #f1f5f9;
+  color: #0b2a4a;
+  font-weight: 700;
+}
+
+.cwe-paper figure, .cwe-preview-doc figure {
+  margin: 1.2em auto;
+  text-align: center;
+  max-width: 100%;
+}
+
+.cwe-paper img, .cwe-preview-doc img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  display: inline-block;
+}
+
+.cwe-paper img.is-selected-img {
+  outline: 3px solid #1565c0;
+  outline-offset: 2px;
+}
+
+.cwe-paper figcaption, .cwe-preview-doc figcaption {
+  margin-top: 7px;
+  font-size: 0.84em;
+  color: #64748b;
+  font-style: italic;
+}
+
+.cwe-paper .cwe-img-tags, .cwe-preview-doc .cwe-img-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.cwe-paper .cwe-img-tag, .cwe-preview-doc .cwe-img-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #eef4ff;
+  border: 1px solid #d6e4ff;
+  color: #1565c0;
+  font-size: 0.78em;
+  font-weight: 600;
+  font-style: normal;
+  line-height: 1.5;
+}
+
+.cwe-video-wrap {
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%;
+  margin: 1.2em 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0f172a;
+}
+
+.cwe-video-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* ---- HTML Source Mode ---- */
+.cwe-source {
+  display: block;
+  width: 100%;
+  min-height: 440px;
+  padding: 18px;
+  border: 0;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+}
+
+.cwe-root--compact .cwe-source {
+  min-height: 220px;
+}
+
+/* ---- Responsive Live Preview Mode ---- */
+.cwe-preview-stage {
+  background: #e2e8f0;
+  padding: 18px;
+}
+
+.cwe-preview-stage[hidden] {
+  display: none !important;
+}
+
+.cwe-preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  background: #ffffff;
+  border: 1px solid #d5dee9;
+  border-radius: 10px;
+}
+
+.cwe-preview-devices {
+  display: flex;
+  gap: 6px;
+}
+
+.cwe-preview-doc {
+  margin: 0 auto;
+  padding: 34px 40px;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #d5dee9;
+  box-shadow: 0 8px 24px rgba(11, 42, 74, 0.08);
+  color: #1e293b;
+  font-size: 16px;
+  line-height: 1.78;
+  transition: max-width 0.2s ease;
+}
+
+.cwe-preview-doc.is-desktop { max-width: 900px; }
+.cwe-preview-doc.is-tablet { max-width: 720px; padding: 26px 28px; }
+.cwe-preview-doc.is-mobile { max-width: 390px; padding: 18px 16px; font-size: 15px; }
+
+/* ---- Status Footer ---- */
+.cwe-statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  background: #f8fafc;
+  border-top: 1px solid #e5e7eb;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.cwe-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.cwe-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16a34a;
+}
+
+.cwe-status-pill.is-dirty .cwe-status-dot { background: #f59e0b; }
+.cwe-status-pill.is-saving .cwe-status-dot { background: #1565c0; }
+.cwe-status-pill.is-error .cwe-status-dot { background: #dc2626; }
+
+/* ---- Tablet & Mobile Responsive ---- */
+@media (max-width: 900px) {
+  .cwe-paper {
+    padding: 24px 22px;
+    min-height: 340px;
+  }
+}
+
+@media (max-width: 640px) {
+  .cwe-tb-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .cwe-workspace {
+    padding: 10px 8px;
+  }
+  .cwe-paper {
+    padding: 18px 16px;
+    min-height: 280px;
+    font-size: 15px;
+  }
+}

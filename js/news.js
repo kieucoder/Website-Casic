@@ -10,7 +10,9 @@
 (function () {
   'use strict';
 
-  const NEWS_DATA = Array.isArray(window.CASIC_NEWS_DATA) ? window.CASIC_NEWS_DATA.slice() : [];
+  let NEWS_DATA = [];
+  let SPOTLIGHT_ITEMS = [];
+  let SPOTLIGHT_IDS = new Set();
   const UI = window.CASIC_UI;
   const EV = window.CASIC_EVENTS;
 
@@ -68,18 +70,25 @@
     return Number.isNaN(ts) ? 0 : ts;
   }
 
-  NEWS_DATA.sort(function (a, b) {
-    const diff = parseIsoDate(b.date) - parseIsoDate(a.date);
-    if (diff !== 0) return diff;
-    return (a.order || 0) - (b.order || 0);
-  });
+  function refreshNewsDataset() {
+    const raw = (window.CASIC_FRONTEND_NEWS && typeof window.CASIC_FRONTEND_NEWS.getMergedArticles === 'function')
+      ? window.CASIC_FRONTEND_NEWS.getMergedArticles(window.CASIC_NEWS_DATA)
+      : (Array.isArray(window.CASIC_NEWS_DATA) ? window.CASIC_NEWS_DATA.slice() : []);
 
-  const SPOTLIGHT_ITEMS = (function () {
+    raw.sort(function (a, b) {
+      const diff = parseIsoDate(b.date) - parseIsoDate(a.date);
+      if (diff !== 0) return diff;
+      return (a.order || 0) - (b.order || 0);
+    });
+
+    NEWS_DATA = raw;
     const featured = NEWS_DATA.filter(function (a) { return a.featured; });
     const rest = NEWS_DATA.filter(function (a) { return !a.featured; });
-    return featured.concat(rest).slice(0, 6);
-  })();
-  const SPOTLIGHT_IDS = new Set(SPOTLIGHT_ITEMS.map(function (a) { return a.id; }));
+    SPOTLIGHT_ITEMS = featured.concat(rest).slice(0, 6);
+    SPOTLIGHT_IDS = new Set(SPOTLIGHT_ITEMS.map(function (a) { return a.id; }));
+  }
+
+  refreshNewsDataset();
 
   const TECH_KEYWORDS = ['cong nghe', 'ai hien than', 'robot', 'luong tu', 'vqlab', 'tech showcase', 'hat gao xanh'];
   const INNOVATION_KEYWORDS = ['doi moi sang tao', 'dmst', 'khoi nghiep', 'pii', 'mentors', 'tai san tri tue', 'so huu tri tue', 'he sinh thai', 'quy phat trien'];
@@ -193,20 +202,27 @@
     // Filter is_featured === true, sort by start_at (prefer active/upcoming first, then chronological)
     const featured = allEventsCache.filter(function (ev) { return Boolean(ev.is_featured); });
 
+    let eventsModalBound = false;
     const posterEvent = featured[0] || allEventsCache[0];
-    const ticketEvents = featured.slice(1, 4);
+    const ticketEvents = (featured.length > 1 ? featured : allEventsCache).filter(function (ev) {
+      return !posterEvent || ev.slug !== posterEvent.slug;
+    }).slice(0, 3);
 
-    if (el.eventPosterSlot && posterEvent) {
-      el.eventPosterSlot.innerHTML = UI.EventPoster(posterEvent);
+    if (el.eventPosterSlot) {
+      el.eventPosterSlot.innerHTML = posterEvent ? UI.EventPoster(posterEvent) : '';
     }
     if (el.eventTicketsSlot) {
       el.eventTicketsSlot.innerHTML = ticketEvents.map(function (ev) {
         return UI.EventTicket(ev);
       }).join('');
     }
+    if (window.CASIC_MEDIA_STORE && typeof window.CASIC_MEDIA_STORE.hydrateImages === 'function') {
+      window.CASIC_MEDIA_STORE.hydrateImages(document);
+    }
 
     const openBtn = document.getElementById('openAllEventsBtn');
-    if (openBtn && el.allEventsModal && el.allEventsList) {
+    if (openBtn && !openBtn.dataset.boundAllEvents && el.allEventsModal && el.allEventsList) {
+      openBtn.dataset.boundAllEvents = '1';
       openBtn.addEventListener('click', function () {
         el.allEventsList.innerHTML = allEventsCache.map(function (ev) {
           return UI.EventTicket(ev);
@@ -219,7 +235,9 @@
         if (el.closeAllEventsBtn) el.closeAllEventsBtn.focus();
       });
     }
-    if (el.closeAllEventsBtn && el.allEventsModal) {
+    if (!eventsModalBound && el.closeAllEventsBtn && el.allEventsModal && !el.allEventsModal.dataset.boundClose) {
+      el.allEventsModal.dataset.boundClose = '1';
+      eventsModalBound = true;
       const closeAll = function () {
         el.allEventsModal.hidden = true;
         document.body.style.overflow = '';
@@ -265,6 +283,9 @@
       '</aside>';
 
     el.featuredContainer.innerHTML = mainHtml + sideHtml;
+    if (window.CASIC_MEDIA_STORE && typeof window.CASIC_MEDIA_STORE.hydrateImages === 'function') {
+      window.CASIC_MEDIA_STORE.hydrateImages(el.featuredContainer);
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -350,7 +371,7 @@
     const defMode = isDefaultView();
 
     return NEWS_DATA.filter(function (a) {
-      if (defMode && SPOTLIGHT_IDS.has(a.id)) return false;
+      if (el.featuredContainer && defMode && SPOTLIGHT_IDS.has(a.id)) return false;
       if (!activeCat.match(a)) return false;
 
       if (state.range !== 'all') {
@@ -428,7 +449,9 @@
       if (filtered.length === 0) {
         el.resultStatus.innerHTML = 'Tìm thấy <strong>0</strong> bài viết phù hợp';
       } else if (isDefaultView()) {
-        el.resultStatus.innerHTML = 'Tổng cộng <strong>' + NEWS_DATA.length + '</strong> bài viết (04 tiêu điểm nổi bật + ' + filtered.length + ' tin mới cập nhật)';
+        el.resultStatus.innerHTML = el.featuredContainer
+          ? 'Tổng cộng <strong>' + NEWS_DATA.length + '</strong> bài viết (04 tiêu điểm nổi bật + ' + filtered.length + ' tin mới cập nhật)'
+          : 'Tổng cộng <strong>' + filtered.length + '</strong> bài viết · Trang <strong>' + state.page + '/' + totalPages + '</strong>';
       } else {
         el.resultStatus.innerHTML = 'Tìm thấy <strong>' + filtered.length + '</strong> bài viết · Trang <strong>' + state.page + '/' + totalPages + '</strong>';
       }
@@ -468,6 +491,10 @@
         badgeLabel: getArticleBadgeLabel(article.category)
       });
     }).join('');
+
+    if (window.CASIC_MEDIA_STORE && typeof window.CASIC_MEDIA_STORE.hydrateImages === 'function') {
+      window.CASIC_MEDIA_STORE.hydrateImages(el.grid);
+    }
 
     renderPagination(filtered.length, totalPages, startIdx, endIdx);
   }
@@ -546,4 +573,20 @@
   renderNewsListing();
   bindEvents();
   initEventsSpotlight();
+
+  // Live same-tab & cross-tab sync with CASIC ADMIN (Events + News)
+  if (window.CASIC_FRONTEND_EVENTS && typeof window.CASIC_FRONTEND_EVENTS.subscribe === 'function') {
+    window.CASIC_FRONTEND_EVENTS.subscribe(function () {
+      initEventsSpotlight();
+    });
+  }
+  if (window.CASIC_FRONTEND_NEWS && typeof window.CASIC_FRONTEND_NEWS.subscribe === 'function') {
+    window.CASIC_FRONTEND_NEWS.subscribe(function () {
+      refreshNewsDataset();
+      renderStaticHeaders();
+      initTimeFilterOptions();
+      renderFeaturedNews();
+      renderNewsListing();
+    });
+  }
 })();

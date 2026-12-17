@@ -14,11 +14,15 @@
   const api = window.CASIC_SOLUTIONS;
   if (!api || !Array.isArray(api.list) || !api.list.length) return;
 
-  const SOLUTIONS = api.list;
-  const byId = {};
-  SOLUTIONS.forEach(function (item) {
-    byId[item.id] = item;
-  });
+  let SOLUTIONS = typeof api.getLiveList === 'function' ? api.getLiveList() : api.list.slice();
+  let byId = {};
+  function rebuildMap() {
+    byId = {};
+    SOLUTIONS.forEach(function (item) {
+      byId[item.id] = item;
+    });
+  }
+  rebuildMap();
 
   function escapeHtml(str) {
     return String(str || '')
@@ -41,8 +45,9 @@
   /* --------------------------------------------------------------------------
      1. Interactive 08-Solution Split Showcase + Synchronized Mobile Accordion
      -------------------------------------------------------------------------- */
-  const navItems = Array.from(document.querySelectorAll('[data-sol-item]'));
-  const triggers = Array.from(document.querySelectorAll('[data-sol-trigger]'));
+  const navListEl = document.getElementById('solNavList');
+  let navItems = Array.from(document.querySelectorAll('[data-sol-item]'));
+  let triggers = Array.from(document.querySelectorAll('[data-sol-trigger]'));
   const stagePanel = document.getElementById('solStagePanel');
   const stageImg = document.getElementById('solStageImg');
   const stageBadge = document.getElementById('solStageBadge');
@@ -61,39 +66,66 @@
   let hoverTimer = null;
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Populate synchronized mobile accordion slots once from SOLUTIONS data (Flat, Zero Popups)
-  SOLUTIONS.forEach(function (sol) {
-    const slot = document.querySelector('[data-sol-mobile="' + sol.id + '"]');
-    if (!slot) return;
-    const bulletsHtml = renderItemsHtml(sol.items);
+  function buildDynamicCatalog() {
+    SOLUTIONS = typeof api.getLiveList === 'function' ? api.getLiveList() : api.list.slice();
+    rebuildMap();
+    if (!SOLUTIONS.length) {
+      if (navListEl) navListEl.innerHTML = '<div style="padding:18px;color:#475569;">Chưa có giải pháp nào đang hiển thị công khai.</div>';
+      return;
+    }
+    if (!byId[activeId]) activeId = SOLUTIONS[0].id;
 
-    slot.innerHTML =
-      '<div class="sol-mobile-card">' +
-      '<div class="sol-mobile-card__media">' +
-      '<img src="' + escapeHtml(sol.image) + '" alt="' + escapeHtml(sol.alt) + '" loading="lazy">' +
-      '<div class="sol-stage__media-badges">' +
-      '<span class="sol-stage__index-pill">GIẢI PHÁP ' + sol.id + '</span>' +
-      '<span class="sol-stage__cat-pill">' + escapeHtml(sol.category) + '</span>' +
-      '</div>' +
-      '</div>' +
-      '<ul class="sol-stage__highlights">' + bulletsHtml + '</ul>' +
-      '<div class="sol-stage__audience">' +
-      '<span class="sol-stage__audience-label">Đối tượng phù hợp</span>' +
-      '<p class="sol-stage__audience-text">' + escapeHtml(sol.audience) + '</p>' +
-      '</div>' +
-      '<div class="sol-mobile-card__actions">' +
-      '<a class="sol-btn sol-btn--gold" href="' + escapeHtml(api.buildDetailUrl(sol)) + '">' +
-      '<span>Xem chi tiết giải pháp</span>' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">' +
-      '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>' +
-      '</svg>' +
-      '</a>' +
-      '<a class="sol-btn sol-btn--navy-outline" href="' + escapeHtml(api.buildContactUrl(sol)) + '">' +
-      '<span>Đăng ký tư vấn giải pháp này</span>' +
-      '</a>' +
-      '</div>' +
-      '</div>';
-  });
+    if (navListEl) {
+      navListEl.innerHTML = SOLUTIONS.map(function (sol, idx) {
+        const isActive = sol.id === activeId;
+        const bulletsHtml = renderItemsHtml(sol.items);
+        const mAttr = sol.imageMediaKey ? (' data-media-key="' + escapeHtml(sol.imageMediaKey) + '"') : '';
+        return (
+          '<div class="sol-nav-item' + (isActive ? ' is-active' : '') + '" data-sol-item="' + escapeHtml(sol.id) + '">' +
+            '<button type="button" class="sol-nav-trigger" id="sol-tab-' + escapeHtml(sol.id) + '" role="tab" aria-selected="' + String(isActive) + '"' +
+              ' aria-controls="solStagePanel" data-sol-trigger="' + escapeHtml(sol.id) + '">' +
+              '<span class="sol-nav-trigger__num">' + escapeHtml(String(idx + 1).padStart(2, '0')) + '</span>' +
+              '<span class="sol-nav-trigger__text">' + escapeHtml(sol.title) + '</span>' +
+              '<span class="sol-nav-trigger__arrow" aria-hidden="true">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
+              '</span>' +
+            '</button>' +
+            '<div class="sol-mobile-panel" data-sol-mobile="' + escapeHtml(sol.id) + '" aria-hidden="' + String(!isActive) + '">' +
+              '<div class="sol-mobile-card">' +
+                '<div class="sol-mobile-card__media">' +
+                  '<img src="' + escapeHtml(sol.image) + '"' + mAttr + ' alt="' + escapeHtml(sol.alt || sol.title) + '" loading="lazy">' +
+                  '<div class="sol-stage__media-badges">' +
+                    '<span class="sol-stage__index-pill">GIẢI PHÁP ' + escapeHtml(sol.id) + '</span>' +
+                    '<span class="sol-stage__cat-pill">' + escapeHtml(sol.category) + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<ul class="sol-stage__highlights">' + bulletsHtml + '</ul>' +
+                '<div class="sol-stage__audience">' +
+                  '<span class="sol-stage__audience-label">Đối tượng phù hợp</span>' +
+                  '<p class="sol-stage__audience-text">' + escapeHtml(sol.audience) + '</p>' +
+                '</div>' +
+                '<div class="sol-mobile-card__actions">' +
+                  '<a class="sol-btn sol-btn--gold" href="' + escapeHtml(api.buildDetailUrl(sol)) + '">' +
+                    '<span>Xem chi tiết giải pháp</span>' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
+                  '</a>' +
+                  '<a class="sol-btn sol-btn--navy-outline" href="' + escapeHtml(api.buildContactUrl(sol)) + '">' +
+                    '<span>Đăng ký tư vấn giải pháp này</span>' +
+                  '</a>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+      navItems = Array.from(navListEl.querySelectorAll('[data-sol-item]'));
+      triggers = Array.from(navListEl.querySelectorAll('[data-sol-trigger]'));
+      bindNavTriggers();
+      if (window.CASIC_MEDIA_STORE && typeof window.CASIC_MEDIA_STORE.hydrateImages === 'function') {
+        window.CASIC_MEDIA_STORE.hydrateImages(navListEl);
+      }
+    }
+  }
 
   // Preload solution imagery cleanly after idle so desktop switching feels instantaneous
   if (typeof window.requestIdleCallback === 'function') {
@@ -106,9 +138,18 @@
   }
 
   function applyStageContent(sol) {
+    if (!sol) return;
     if (stageImg) {
       stageImg.src = sol.image;
-      stageImg.alt = sol.alt;
+      stageImg.alt = sol.alt || sol.title;
+      if (sol.imageMediaKey) {
+        stageImg.setAttribute('data-media-key', sol.imageMediaKey);
+      } else {
+        stageImg.removeAttribute('data-media-key');
+      }
+      if (window.CASIC_MEDIA_STORE && typeof window.CASIC_MEDIA_STORE.hydrateImages === 'function') {
+        window.CASIC_MEDIA_STORE.hydrateImages(stageImg.parentElement || document);
+      }
     }
     if (stageBadge) stageBadge.textContent = 'GIẢI PHÁP ' + sol.id;
     if (stageCategory) stageCategory.textContent = sol.category;
@@ -161,7 +202,9 @@
     });
 
     if (activeCounter) {
-      activeCounter.textContent = id + ' / 08';
+      const idxPos = SOLUTIONS.findIndex(function (s) { return s.id === id; });
+      const curStr = String(idxPos >= 0 ? idxPos + 1 : 1).padStart(2, '0');
+      activeCounter.textContent = curStr + ' / ' + String(SOLUTIONS.length).padStart(2, '0');
     }
 
     if (!isChanged && !opts.force) return;
@@ -182,43 +225,43 @@
     }, 135);
   }
 
-  triggers.forEach(function (btn, idx) {
-    const id = btn.getAttribute('data-sol-trigger');
+  function bindNavTriggers() {
+    triggers.forEach(function (btn, idx) {
+      const id = btn.getAttribute('data-sol-trigger');
 
-    btn.addEventListener('click', function () {
-      if (hoverTimer) clearTimeout(hoverTimer);
-      selectSolution(id, { allowCollapse: true });
+      btn.addEventListener('click', function () {
+        if (hoverTimer) clearTimeout(hoverTimer);
+        selectSolution(id, { allowCollapse: true });
+      });
+
+      btn.addEventListener('mouseenter', function () {
+        if (window.innerWidth <= 960) return;
+        if (hoverTimer) clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(function () {
+          selectSolution(id);
+        }, 110);
+      });
+
+      btn.addEventListener('mouseleave', function () {
+        if (hoverTimer) clearTimeout(hoverTimer);
+      });
+
+      btn.addEventListener('keydown', function (e) {
+        let targetIdx = null;
+        if (e.key === 'ArrowDown') targetIdx = (idx + 1) % triggers.length;
+        else if (e.key === 'ArrowUp') targetIdx = (idx - 1 + triggers.length) % triggers.length;
+        else if (e.key === 'Home') targetIdx = 0;
+        else if (e.key === 'End') targetIdx = triggers.length - 1;
+
+        if (targetIdx !== null) {
+          e.preventDefault();
+          const nextBtn = triggers[targetIdx];
+          nextBtn.focus();
+          selectSolution(nextBtn.getAttribute('data-sol-trigger'));
+        }
+      });
     });
-
-    // Desktop hover-to-preview with polite 110ms intent delay
-    btn.addEventListener('mouseenter', function () {
-      if (window.innerWidth <= 960) return;
-      if (hoverTimer) clearTimeout(hoverTimer);
-      hoverTimer = setTimeout(function () {
-        selectSolution(id);
-      }, 110);
-    });
-
-    btn.addEventListener('mouseleave', function () {
-      if (hoverTimer) clearTimeout(hoverTimer);
-    });
-
-    // Full WAI-ARIA vertical tablist keyboard support
-    btn.addEventListener('keydown', function (e) {
-      let targetIdx = null;
-      if (e.key === 'ArrowDown') targetIdx = (idx + 1) % triggers.length;
-      else if (e.key === 'ArrowUp') targetIdx = (idx - 1 + triggers.length) % triggers.length;
-      else if (e.key === 'Home') targetIdx = 0;
-      else if (e.key === 'End') targetIdx = triggers.length - 1;
-
-      if (targetIdx !== null) {
-        e.preventDefault();
-        const nextBtn = triggers[targetIdx];
-        nextBtn.focus();
-        selectSolution(nextBtn.getAttribute('data-sol-trigger'));
-      }
-    });
-  });
+  }
 
   /* --------------------------------------------------------------------------
      2. 5-Step Timeline Scroll Reveal Observer
@@ -264,13 +307,25 @@
     });
   });
 
-  /* Support optional URL query deep-link (?giai-phap=01..08) */
+  /* Support optional URL query deep-link (?giai-phap=01..08) & Live Admin Sync */
+  buildDynamicCatalog();
   const params = new URLSearchParams(window.location.search);
   const requested = params.get('giai-phap');
   const matched = requested ? api.getByIdOrSlug(requested) : null;
   if (matched) {
     selectSolution(matched.id, { force: true });
-  } else {
-    applyStageContent(SOLUTIONS[0]);
+  } else if (SOLUTIONS[0]) {
+    selectSolution(SOLUTIONS[0].id, { force: true });
+  }
+
+  if (window.CASIC_FRONTEND_SERVICES && typeof window.CASIC_FRONTEND_SERVICES.subscribe === 'function') {
+    window.CASIC_FRONTEND_SERVICES.subscribe(function () {
+      buildDynamicCatalog();
+      if (byId[activeId]) {
+        selectSolution(activeId, { force: true });
+      } else if (SOLUTIONS[0]) {
+        selectSolution(SOLUTIONS[0].id, { force: true });
+      }
+    });
   }
 })();

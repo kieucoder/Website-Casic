@@ -702,9 +702,16 @@
     } catch (_) {}
   }
 
+  function getAdminPublishedNotifications() {
+    if (window.CASIC_NOTIFICATION_STORE && typeof window.CASIC_NOTIFICATION_STORE.getPublicFeedItems === 'function') {
+      return window.CASIC_NOTIFICATION_STORE.getPublicFeedItems();
+    }
+    return [];
+  }
+
   // Runtime mutable state (ready to be hydrated from REST API / Database later)
   let baseNotifications = INITIAL_NOTIFICATIONS.slice();
-  let notifications = readPersonalNotifications().concat(baseNotifications);
+  let notifications = [];
   const config = {
     apiEndpoint: '',
     userId: null,
@@ -713,8 +720,19 @@
   const listeners = new Set();
 
   function refreshMergedNotifications() {
-    notifications = readPersonalNotifications().concat(baseNotifications);
+    const adminPub = getAdminPublishedNotifications();
+    const personal = readPersonalNotifications();
+    const seen = new Set();
+    const combined = [];
+    adminPub.concat(personal).concat(baseNotifications).forEach(function (item) {
+      if (!item || !item.id || seen.has(item.id)) return;
+      seen.add(item.id);
+      combined.push(item);
+    });
+    notifications = combined;
   }
+
+  refreshMergedNotifications();
 
   function getActiveUserId() {
     if (config.userId) return String(config.userId);
@@ -945,13 +963,22 @@
   };
 
   window.addEventListener('storage', function (e) {
-    if (e.key === PERSONAL_STORAGE_KEY) {
+    if (e.key === PERSONAL_STORAGE_KEY || e.key === 'casic_admin_db_v1') {
+      const prevLen = notifications.length;
       refreshMergedNotifications();
-      emitChange('storage-sync');
+      emitChange(notifications.length > prevLen ? 'new-notification' : 'storage-sync');
     } else if (e.key && e.key.indexOf('casic_notif_read_') === 0) {
       emitChange('storage-sync');
     }
   });
+
+  if (window.CASIC_NOTIFICATION_STORE && typeof window.CASIC_NOTIFICATION_STORE.subscribe === 'function') {
+    window.CASIC_NOTIFICATION_STORE.subscribe(function (detail) {
+      const prevLen = notifications.length;
+      refreshMergedNotifications();
+      emitChange((detail && detail.action === 'create') || notifications.length > prevLen ? 'new-notification' : 'storage-sync');
+    });
+  }
 
   window.CASIC_NOTIFICATIONS_API = api;
 })();

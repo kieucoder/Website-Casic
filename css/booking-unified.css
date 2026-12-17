@@ -39,12 +39,8 @@
 
   position: relative;
   min-height: calc(100vh - 140px);
-  padding: clamp(1.2rem, 2.3vw, 1.85rem) 0 clamp(2.5rem, 4.5vw, 3.75rem);
-  background:
-    radial-gradient(ellipse 65% 45% at 50% 0%, rgba(219, 234, 254, 0.58) 0%, rgba(255, 255, 255, 0) 70%),
-    radial-gradient(circle at 0% 0%, rgba(245, 158, 11, 0.14) 0%, transparent 28%),
-    radial-gradient(circle at 100% 100%, rgba(245, 158, 11, 0.12) 0%, transparent 30%),
-    linear-gradient(180deg, #F5F9FF 0%, #FFFFFF 46%, #FFFDF8 100%);
+  padding: 0;
+  background-color: #FFFFFF;
   color: var(--bk-text);
   font-family: var(--font-body, 'Inter', 'Be Vietnam Pro', sans-serif);
   overflow-x: clip;
@@ -58,6 +54,65 @@
 .bk-page :focus-visible {
   outline: 2.5px solid var(--bk-gold);
   outline-offset: 2px;
+}
+
+/* ============================================================================
+   FULL-BLEED HERO BANNER — CASIC COMPLEX HUB BACKDROP
+   ============================================================================ */
+.bk-hero-banner {
+  position: relative;
+  min-height: clamp(235px, 26vw, 305px);
+  display: flex;
+  align-items: center;
+  padding: clamp(1.85rem, 3.6vw, 2.75rem) 0 clamp(2.1rem, 4vw, 3rem);
+  overflow: hidden;
+  background-color: var(--bk-navy-dark);
+  border-bottom: 3px solid var(--bk-gold);
+  isolation: isolate;
+}
+
+.bk-hero-banner__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.bk-hero-banner__bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  display: block;
+  transform: scale(1.015);
+}
+
+.bk-hero-banner__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 31, 56, 0.62) 0%,
+    rgba(11, 42, 74, 0.48) 48%,
+    rgba(7, 29, 53, 0.74) 100%
+  );
+}
+
+.bk-hero-banner__inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+/* Light Wizard Workspace Body below Banner */
+.bk-body {
+  position: relative;
+  padding: clamp(1.75rem, 3.2vw, 2.5rem) 0 clamp(2.75rem, 5vw, 4.25rem);
+  background:
+    radial-gradient(ellipse 65% 45% at 50% 0%, rgba(219, 234, 254, 0.42) 0%, rgba(255, 255, 255, 0) 68%),
+    radial-gradient(circle at 100% 100%, rgba(245, 158, 11, 0.12) 0%, transparent 32%),
+    linear-gradient(180deg, #F6F9FE 0%, #FFFFFF 44%, #FFFDF8 100%);
+  isolation: isolate;
 }
 
 /* Decorative Atmospheric Corner Sweeps (Subtle, Non-intrusive) */
@@ -78,12 +133,12 @@
 }
 
 /* ============================================================================
-   PAGE HEADER — CENTERED TITLE, GOLD BAR, SLOGAN & QUESTION
+   BANNER HEADER — CENTERED BREADCRUMB, TITLE, GOLD BAR, SLOGAN & QUESTION
    ============================================================================ */
 .bk-head {
   text-align: center;
   max-width: 780px;
-  margin: 0 auto clamp(1.15rem, 2.1vw, 1.55rem);
+  margin: 0 auto;
 }
 
 .bk-crumb {
@@ -91,59 +146,88 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  margin-bottom: 0.55rem;
-  padding: 0.24rem 0.78rem;
+  margin-bottom: 0.85rem;
+  padding: 0.34rem 0.92rem;
   border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.85);
-  border: 1px solid var(--bk-border);
-  font-size: 0.76rem;
+  background-color: rgba(8, 31, 56, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.78rem;
   font-weight: 600;
-  color: var(--bk-muted);
+  color: rgba(241, 246, 255, 0.88);
 }
 
 .bk-crumb a {
-  color: var(--bk-navy);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  color: #FFFFFF;
   text-decoration: none;
   font-weight: 700;
+  transition: color 160ms ease;
+}
+
+.bk-crumb a svg {
+  width: 14px;
+  height: 14px;
+  color: var(--bk-gold-warm);
 }
 
 .bk-crumb a:hover {
-  color: var(--bk-gold-hover);
+  color: #FDE68A;
+}
+
+.bk-crumb__sep {
+  opacity: 0.55;
+}
+
+.bk-crumb__current {
+  color: #FDE68A;
+  font-weight: 700;
 }
 
 .bk-head__title {
   margin: 0;
   font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
-  font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+  font-size: clamp(1.85rem, 3.6vw, 2.75rem);
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.18;
-  color: var(--bk-navy);
+  color: #FFFFFF;
   text-transform: uppercase;
+  text-shadow: 0 4px 18px rgba(4, 15, 29, 0.42);
+}
+
+.bk-head__title span {
+  color: #FCD34D;
 }
 
 .bk-head__rule {
-  width: 56px;
+  width: 60px;
   height: 3.5px;
   border-radius: 999px;
-  margin: 0.6rem auto 0.65rem;
-  background: linear-gradient(90deg, var(--bk-gold) 0%, #FCD34D 100%);
+  margin: 0.75rem auto 0.8rem;
+  background: linear-gradient(90deg, var(--bk-gold) 0%, #FDE68A 100%);
 }
 
 .bk-head__slogan {
   margin: 0;
   font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
-  font-size: clamp(0.92rem, 1.3vw, 1.02rem);
+  font-size: clamp(0.95rem, 1.35vw, 1.08rem);
   font-weight: 600;
-  color: var(--bk-muted);
+  color: rgba(241, 246, 255, 0.94);
+  text-shadow: 0 2px 10px rgba(4, 15, 29, 0.36);
 }
 
 .bk-head__question {
-  margin: 0.42rem 0 0;
+  margin: 0.55rem 0 0;
   font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
-  font-size: clamp(1.02rem, 1.55vw, 1.18rem);
+  font-size: clamp(1rem, 1.5vw, 1.16rem);
   font-weight: 700;
-  color: var(--bk-navy);
+  color: #FDE68A;
+  text-shadow: 0 2px 10px rgba(4, 15, 29, 0.36);
 }
 
 .bk-head__active-pill {
@@ -152,27 +236,38 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 0.35rem 0.65rem;
-  margin-top: 0.75rem;
-  padding: 0.4rem 1rem;
+  margin-top: 0.85rem;
+  padding: 0.42rem 1.05rem;
   border-radius: 999px;
-  background-color: var(--bk-gold-soft);
-  border: 1px solid var(--bk-gold-line);
-  color: var(--bk-navy);
+  background-color: rgba(8, 31, 56, 0.68);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #FFFFFF;
   font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
   font-size: 0.83rem;
-  font-weight: 700;
+  font-weight: 600;
+}
+
+.bk-head__active-pill strong {
+  color: #FDE68A;
+  font-weight: 800;
 }
 
 .bk-head__active-pill button {
   border: 0;
   background: transparent;
   padding: 0.1rem 0.25rem;
-  color: var(--bk-gold-text);
+  color: #FCD34D;
   font-weight: 800;
   text-decoration: underline;
   text-underline-offset: 2px;
   white-space: nowrap;
   cursor: pointer;
+}
+
+.bk-head__active-pill button:hover {
+  color: #FFFFFF;
 }
 
 /* ============================================================================
@@ -380,9 +475,17 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 30%;
+  object-position: center 40%;
   display: block;
   transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bk-service-card__img--room {
+  object-position: center 58%;
+}
+
+.bk-service-card__img--consult {
+  object-position: center 36%;
 }
 
 .bk-service-card:hover .bk-service-card__media img {
@@ -1033,26 +1136,40 @@
   box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
 }
 
-.bk-mode-btn__ico {
-  width: 40px;
-  height: 40px;
+.bk-mode-btn .bk-mode-btn__ico {
+  width: 42px;
+  height: 42px;
   border-radius: 11px;
   background-color: var(--bk-surface);
+  border: 1px solid var(--bk-border);
   color: var(--bk-navy);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  margin: 0;
+  line-height: 0;
 }
 
 .bk-mode-btn.is-selected .bk-mode-btn__ico {
   background-color: var(--bk-navy);
+  border-color: var(--bk-navy);
   color: var(--bk-gold-warm);
 }
 
 .bk-mode-btn__ico svg {
-  width: 19px;
-  height: 19px;
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.bk-mode-btn > span:not(.bk-mode-btn__ico) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  margin: 0;
 }
 
 .bk-mode-btn strong {
@@ -1061,13 +1178,15 @@
   font-size: 0.88rem;
   font-weight: 800;
   color: var(--bk-navy);
+  line-height: 1.3;
 }
 
-.bk-mode-btn span {
+.bk-mode-btn > span:not(.bk-mode-btn__ico) > span {
   display: block;
   font-size: 0.76rem;
   color: var(--bk-muted);
-  margin-top: 0.15rem;
+  line-height: 1.45;
+  margin: 0;
 }
 
 /* Advisor Selector Grid */
@@ -1721,8 +1840,13 @@
 }
 
 @media (max-width: 600px) {
-  .bk-page {
-    padding: 1.4rem 0 2.75rem;
+  .bk-hero-banner {
+    min-height: 210px;
+    padding: 1.55rem 0 1.75rem;
+  }
+
+  .bk-body {
+    padding: 1.35rem 0 2.75rem;
   }
 
   .bk-panel {
@@ -1769,5 +1893,121 @@
   .bk-btn {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Compact Auth-Required Notification Toast (Đặt phòng / Tư vấn) */
+.bk-auth-toast {
+  position: fixed;
+  top: 90px;
+  right: 24px;
+  z-index: 1600;
+  max-width: 400px;
+  width: calc(100% - 32px);
+  background: #FFFFFF;
+  border: 1.5px solid #F59E0B;
+  border-left: 5px solid #F59E0B;
+  border-radius: 14px;
+  box-shadow: 0 16px 38px rgba(11, 42, 74, 0.18);
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  animation: bkAuthToastIn 200ms ease;
+}
+
+@keyframes bkAuthToastIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.bk-auth-toast__ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #FFFBEB;
+  color: #D97706;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bk-auth-toast__ico svg {
+  width: 19px;
+  height: 19px;
+}
+
+.bk-auth-toast__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.bk-auth-toast__title {
+  margin: 0;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #0B2A4A;
+  line-height: 1.35;
+}
+
+.bk-auth-toast__desc {
+  margin: 4px 0 10px;
+  font-size: 0.81rem;
+  line-height: 1.48;
+  color: #52637A;
+}
+
+.bk-auth-toast__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bk-auth-toast__login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: #0B2A4A;
+  color: #FFFFFF;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 140ms ease;
+}
+
+.bk-auth-toast__login:hover {
+  background: #1565C0;
+}
+
+.bk-auth-toast__close {
+  border: 0;
+  background: transparent;
+  color: #64748B;
+  font-size: 1.15rem;
+  line-height: 1;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.bk-auth-toast__close:hover {
+  background: #F1F5F9;
+  color: #0B2A4A;
+}
+
+@media (max-width: 540px) {
+  .bk-auth-toast {
+    right: 16px;
+    left: 16px;
+    bottom: 16px;
+    width: auto;
   }
 }

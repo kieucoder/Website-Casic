@@ -33,7 +33,7 @@
     try {
       const qs = new URLSearchParams(window.location.search);
       if (qs.get('slug')) return qs.get('slug').trim();
-    } catch (_) {}
+    } catch (_) { }
     return 'mekong-innotech-2026';
   }
 
@@ -59,7 +59,7 @@
         organization: profile.organization || '',
         role: profile.role || 'Startup'
       }));
-    } catch (_) {}
+    } catch (_) { }
   }
 
   function highlightLastToken(title) {
@@ -97,6 +97,9 @@
     const span = EV.getDaySpanLabel(event);
     const newsHref = EV.buildNewsPortalHref();
     const coverSrc = UI.resolveAsset(event.cover_image);
+    const mediaKeyAttr = event.cover_media_key ? (' data-media-key="' + UI.esc(event.cover_media_key) + '"') : '';
+    const hasVisual = Boolean(coverSrc || event.cover_media_key);
+    const posterSrc = coverSrc || 'image/hubs/05-casic-complex.png';
 
     // Client-side SEO update (complements server-side meta injection)
     document.title = (event.short_title || event.title) + ' — Sự kiện CASIC.VN';
@@ -131,7 +134,6 @@
         '    <div class="ev-hero__actions">' +
         registerHeroBtn +
         '      <a class="ed-btn ed-btn--outline-ink" href="#chuong-trinh"><span>Xem chương trình</span></a>' +
-        '      <button type="button" class="ed-btn ed-btn--ghost" id="heroAddIcsBtn">' + UI.ICONS.calendar + '<span>Thêm vào lịch</span></button>' +
         '    </div>' +
         '    <div class="ev-hero__info-grid">' +
         '      <div class="ev-info-box">' +
@@ -151,8 +153,8 @@
         '      </div>' +
         '    </div>' +
         '  </div>' +
-        '  <div class="ev-hero__poster' + (coverSrc ? ' ev-hero__poster--has-img' : '') + '" aria-label="Poster sự kiện ' + UI.esc(event.title) + '">' +
-        (coverSrc ? '<img class="ev-hero__poster-img" src="' + UI.esc(coverSrc) + '" alt="' + UI.esc(event.title) + '" width="640" height="440" fetchpriority="high" onerror="this.style.display=\'none\';this.parentElement.classList.remove(\'ev-hero__poster--has-img\');">' : '') +
+        '  <div class="ev-hero__poster' + (hasVisual ? ' ev-hero__poster--has-img' : '') + '" aria-label="Poster sự kiện ' + UI.esc(event.title) + '">' +
+        (hasVisual ? '<img class="ev-hero__poster-img" src="' + UI.esc(posterSrc) + '"' + mediaKeyAttr + ' alt="' + UI.esc(event.title) + '" width="640" height="440" fetchpriority="high" onerror="this.style.display=\'none\';this.parentElement.classList.remove(\'ev-hero__poster--has-img\');">' : '') +
         '    <div class="ev-poster__rings" aria-hidden="true"></div>' +
         '    <div class="ev-poster__visual-top">' +
         '      <span class="ev-poster__type-pill">' + UI.esc(status.canRegister ? 'SỰ KIỆN · ĐĂNG KÝ MỞ' : status.label.toUpperCase()) + '</span>' +
@@ -174,30 +176,30 @@
     if (el.mainCol) {
       const tagsHtml = Array.isArray(event.tags) && event.tags.length > 0
         ? '<div class="ev-tags-row"><span class="ev-tags-row__lbl">Chủ đề và lĩnh vực:</span>' +
-          event.tags.map(function (t) { return '<span class="ev-tag">#' + UI.esc(t) + '</span>'; }).join('') +
-          '</div>'
+        event.tags.map(function (t) { return '<span class="ev-tag">#' + UI.esc(t) + '</span>'; }).join('') +
+        '</div>'
         : '';
 
       const agenda = Array.isArray(event.agenda) && event.agenda.length > 0 ? event.agenda : [];
       const agendaTitle = agenda.length > 1 ? 'Chương trình ' + agenda.length + ' ngày' : 'Lịch trình chương trình';
       const timelineHtml = agenda.length > 0
         ? '<div class="ev-timeline">' +
-          agenda.map(function (item) {
-            return (
-              '<div class="ev-timeline__item">' +
-              '  <div class="ev-timeline__day">' +
-              '    <strong>' + UI.esc(item.day_num || '--') + '</strong>' +
-              '    <span>' + UI.esc(item.month_label || 'LỊCH') + '</span>' +
-              '  </div>' +
-              '  <div>' +
-              '    <span class="ev-timeline__phase">' + UI.esc(item.phase || '') + '</span>' +
-              '    <h3 class="ev-timeline__title">' + UI.esc(item.title || '[Cập nhật nội dung chương trình]') + '</h3>' +
-              '    <p class="ev-timeline__desc">' + UI.esc(item.desc || '[Cập nhật mô tả]') + '</p>' +
-              '  </div>' +
-              '</div>'
-            );
-          }).join('') +
-          '</div>'
+        agenda.map(function (item) {
+          return (
+            '<div class="ev-timeline__item">' +
+            '  <div class="ev-timeline__day">' +
+            '    <strong>' + UI.esc(item.day_num || '--') + '</strong>' +
+            '    <span>' + UI.esc(item.month_label || 'LỊCH') + '</span>' +
+            '  </div>' +
+            '  <div>' +
+            '    <span class="ev-timeline__phase">' + UI.esc(item.phase || '') + '</span>' +
+            '    <h3 class="ev-timeline__title">' + UI.esc(item.title || '[Cập nhật nội dung chương trình]') + '</h3>' +
+            '    <p class="ev-timeline__desc">' + UI.esc(item.desc || '[Cập nhật mô tả]') + '</p>' +
+            '  </div>' +
+            '</div>'
+          );
+        }).join('') +
+        '</div>'
         : '<p class="ev-card__prose">[Cập nhật nội dung lịch trình chi tiết]</p>';
 
       const mapBtn = event.map_url
@@ -335,7 +337,7 @@
         const data = await res.json();
         return data && data.csrfToken ? data.csrfToken : '';
       }
-    } catch (_) {}
+    } catch (_) { }
     return '';
   }
 
@@ -496,9 +498,17 @@
           // Store email delivery note in sessionStorage so Page 3 displays truthful status
           try {
             sessionStorage.setItem('casic_last_ticket_email_' + savedTicket.ticket_code, JSON.stringify(data.emailDelivery || {}));
-          } catch (_) {}
+          } catch (_) { }
           EV.saveLocalTicket(Object.assign({}, savedTicket, { _localOnly: false }));
         } else {
+          // Strict registration status guard: block hidden / inactive / ended events
+          if (window.CASIC_FRONTEND_EVENTS && typeof window.CASIC_FRONTEND_EVENTS.checkCanRegister === 'function') {
+            const regGuard = window.CASIC_FRONTEND_EVENTS.checkCanRegister(event.adminId || event.slug);
+            if (!regGuard.ok) {
+              showFieldErrors({}, regGuard.reason || 'Sự kiện hiện không tiếp nhận đăng ký.');
+              return;
+            }
+          }
           // Static Live Server fallback (127.0.0.1:5500) with duplicate check
           const existing = EV.getLocalTickets().find(function (t) {
             return t.event_slug === event.slug && String(t.email || '').toLowerCase() === email.toLowerCase();
@@ -512,12 +522,26 @@
           }
           const code = generateLocalTicketCode();
           savedTicket = Object.assign({}, payload, {
+            event_id: event.adminId || event.id || '',
             event_slug: event.slug,
+            event_title: event.title,
             ticket_code: code,
             created_at: new Date().toISOString(),
             _localOnly: true
           });
           EV.saveLocalTicket(savedTicket);
+          if (window.CASIC_FRONTEND_EVENTS && typeof window.CASIC_FRONTEND_EVENTS.recordPublicRegistration === 'function') {
+            window.CASIC_FRONTEND_EVENTS.recordPublicRegistration({
+              code: code,
+              eventId: event.adminId || '',
+              eventSlug: event.slug,
+              eventTitle: event.title,
+              fullName: payload.full_name,
+              email: payload.email,
+              phone: payload.phone,
+              unit: payload.organization
+            });
+          }
           redirectUrl = EV.buildTicketSuccessHref(event.slug, code);
         }
 
@@ -536,7 +560,7 @@
               href: redirectUrl,
               persist: true
             });
-          } catch (_) {}
+          } catch (_) { }
         }
 
         window.location.href = redirectUrl;
@@ -556,15 +580,26 @@
       if (el.heroInner) {
         el.heroInner.innerHTML =
           '<div class="ev-card" style="text-align:center; padding:3rem;">' +
-          '  <h1 class="ev-card__heading">Không tìm thấy sự kiện</h1>' +
-          '  <p class="ev-card__prose">Sự kiện bạn tìm kiếm không tồn tại hoặc chưa được công bố.</p>' +
+          '  <h1 class="ev-card__heading">Sự kiện không khả dụng hoặc đang tạm ẩn</h1>' +
+          '  <p class="ev-card__prose">Sự kiện bạn tìm kiếm không tồn tại, đã được ẩn hoặc ngừng hoạt động bởi quản trị viên CASIC.</p>' +
           '  <div style="margin-top:1.2rem;"><a class="ed-btn ed-btn--brand" href="' + UI.esc(EV.buildNewsPortalHref()) + '">Về trang Tin tức &amp; Sự kiện</a></div>' +
           '</div>';
       }
+      if (el.mainCol) el.mainCol.innerHTML = '';
+      if (el.sidebarCol) el.sidebarCol.innerHTML = '';
       return;
     }
     renderPage(result.event, result.related || []);
+    if (window.CASIC_MEDIA_STORE && typeof window.CASIC_MEDIA_STORE.hydrateImages === 'function') {
+      window.CASIC_MEDIA_STORE.hydrateImages(document);
+    }
   }
 
   init();
+
+  if (window.CASIC_FRONTEND_EVENTS && typeof window.CASIC_FRONTEND_EVENTS.subscribe === 'function') {
+    window.CASIC_FRONTEND_EVENTS.subscribe(function () {
+      init();
+    });
+  }
 })();

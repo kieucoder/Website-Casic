@@ -18,8 +18,16 @@
     window.location.pathname.toLowerCase().includes('/gioithieu/')
   );
 
-  const LEADERS = DATA.LEADERS;
-  const MEMBERS = DATA.MEMBERS;
+  function loadLiveDirectory() {
+    if (window.CASIC_FRONTEND_STAFF && typeof window.CASIC_FRONTEND_STAFF.getMergedDirectory === 'function') {
+      return window.CASIC_FRONTEND_STAFF.getMergedDirectory(DATA);
+    }
+    return { LEADERS: DATA.LEADERS, MEMBERS: DATA.MEMBERS };
+  }
+
+  let liveDir = loadLiveDirectory();
+  let LEADERS = liveDir.LEADERS;
+  let MEMBERS = liveDir.MEMBERS;
 
   const execGrid = document.getElementById('execTeamGrid');
   const staffGrid = document.getElementById('staffTeamGrid');
@@ -95,11 +103,12 @@
       const cardClass = leader.isDirector ? 'exec-card exec-card--director' : 'exec-card';
       const href = DATA.getDetailUrl(leader, IS_SUBDIR);
       const imgSrc = DATA.resolveImg(leader.img, IS_SUBDIR);
+      const mAttr = leader.imageMediaKey ? (' data-media-key="' + escapeHtml(leader.imageMediaKey) + '"') : '';
       return (
-        '<a class="' + cardClass + '" href="' + escapeHtml(href) + '" data-staff-id="' + leader.id + '" aria-label="Xem hồ sơ chi tiết ' + escapeHtml(leader.name) + ' — ' + escapeHtml(leader.role) + '">' +
+        '<a class="' + cardClass + '" href="' + escapeHtml(href) + '" data-staff-id="' + escapeHtml(leader.id) + '" aria-label="Xem hồ sơ chi tiết ' + escapeHtml(leader.name) + ' — ' + escapeHtml(leader.role) + '">' +
         '  <div class="exec-card__top">' +
         '    <div class="exec-card__photo">' +
-        '      <img src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(leader.name) + ' — ' + escapeHtml(leader.role) + '" loading="eager">' +
+        '      <img src="' + escapeHtml(imgSrc) + '"' + mAttr + ' alt="' + escapeHtml(leader.name) + ' — ' + escapeHtml(leader.role) + '" loading="eager">' +
         '    </div>' +
         '  </div>' +
         '  <div class="exec-card__body">' +
@@ -112,6 +121,9 @@
         '</a>'
       );
     }).join('');
+    if (window.CASIC_MEDIA_STORE && typeof window.CASIC_MEDIA_STORE.hydrateImages === 'function') {
+      window.CASIC_MEDIA_STORE.hydrateImages(execGrid);
+    }
   }
 
   function renderPagination(totalItems, totalPages, startIdx, endIdx) {
@@ -211,10 +223,11 @@
     staffGrid.innerHTML = pageItems.map(function (member) {
       const href = DATA.getDetailUrl(member, IS_SUBDIR);
       const imgSrc = DATA.resolveImg(member.img, IS_SUBDIR);
+      const mAttr = member.imageMediaKey ? (' data-media-key="' + escapeHtml(member.imageMediaKey) + '"') : '';
       return (
-        '<a class="staff-card" href="' + escapeHtml(href) + '" data-staff-id="' + member.id + '" aria-label="Xem hồ sơ chi tiết ' + escapeHtml(member.name) + ' — ' + escapeHtml(member.role) + '">' +
+        '<a class="staff-card" href="' + escapeHtml(href) + '" data-staff-id="' + escapeHtml(member.id) + '" aria-label="Xem hồ sơ chi tiết ' + escapeHtml(member.name) + ' — ' + escapeHtml(member.role) + '">' +
         '  <div class="staff-card__photo">' +
-        '    <img src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(member.name) + ' — ' + escapeHtml(member.role) + '" loading="lazy">' +
+        '    <img src="' + escapeHtml(imgSrc) + '"' + mAttr + ' alt="' + escapeHtml(member.name) + ' — ' + escapeHtml(member.role) + '" loading="lazy">' +
         '  </div>' +
         '  <span class="staff-card__tag">' + escapeHtml(member.tag) + '</span>' +
         '  <h3 class="staff-card__name">' + escapeHtml(member.name) + '</h3>' +
@@ -225,6 +238,9 @@
     }).join('');
 
     renderPagination(filtered.length, totalPages, startIdx, endIdx);
+    if (window.CASIC_MEDIA_STORE && typeof window.CASIC_MEDIA_STORE.hydrateImages === 'function') {
+      window.CASIC_MEDIA_STORE.hydrateImages(staffGrid);
+    }
   }
 
   function syncFilterButtons() {
@@ -306,6 +322,16 @@
 
   renderLeaders();
   renderStaff();
+
+  if (window.CASIC_FRONTEND_STAFF && typeof window.CASIC_FRONTEND_STAFF.subscribe === 'function') {
+    window.CASIC_FRONTEND_STAFF.subscribe(function () {
+      liveDir = loadLiveDirectory();
+      LEADERS = liveDir.LEADERS;
+      MEMBERS = liveDir.MEMBERS;
+      renderLeaders();
+      renderStaff();
+    });
+  }
 
   if (restored) {
     if (window.history && window.history.replaceState) {

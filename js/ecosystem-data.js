@@ -40,8 +40,7 @@ window.CASIC_ECOSYSTEM_HUBS = [
       'Phối hợp triển khai các diễn đàn, hội thảo khoa học và chương trình thúc đẩy chỉ số đổi mới sáng tạo (PII) của thành phố.',
       'Kênh tiếp nhận đặt lịch làm việc và hướng dẫn kết nối đến đúng cơ sở chức năng phù hợp trong hệ thống CASIC.'
     ],
-    updateNote:
-      'Danh mục chi tiết các phòng chức năng nội bộ và lịch khai thác không gian riêng tại số 29 Cách Mạng Tháng Tám đang tiếp tục cập nhật theo tài liệu vận hành chính thức.',
+    updateNote: '',
     gallery: [
       {
         src: 'image/hubs/01-casic-hub.jpg',
@@ -111,8 +110,7 @@ window.CASIC_ECOSYSTEM_HUBS = [
       'Trưng bày, kết nối sản phẩm khởi nghiệp và sáng tạo địa phương tại không gian Startup Store.',
       'Tiếp đón cá nhân, tổ chức và đối tác đến làm việc, tìm hiểu dịch vụ khoa học công nghệ tại CASIC.'
     ],
-    updateNote:
-      'Chi tiết quy chế đăng ký chỗ ngồi, sức chứa từng khu vực và biểu phí khai thác không gian (nếu áp dụng) đang được cập nhật bổ sung từ bộ phận vận hành CASIC.',
+    updateNote: '',
     gallery: [
       {
         src: 'image/hubs/02-casic-coworking.png',
@@ -364,8 +362,7 @@ window.CASIC_ECOSYSTEM_HUBS = [
       'Visual Lab',
       'Logistics Lab'
     ],
-    updateNote:
-      'Tiến độ vận hành chi tiết từng phân khu chức năng và cơ chế đăng ký đặt văn phòng/phòng thí nghiệm tại CASIC Complex Hub đang được cập nhật theo lộ trình triển khai chính thức.',
+    updateNote: '',
     gallery: [
       {
         src: 'image/hubs/05-casic-complex.png',

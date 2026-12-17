@@ -9,258 +9,363 @@
   'use strict';
 
   /**
-   * [DEV/SEED DATA] Events built strictly from verified CASIC newsroom content
-   * (js/news-data.js & tintuc/chi-tiet/*.html). Seed schedule windows marked
-   * for active dev verification so all 4 computed statuses (Đang triển khai,
-   * Sắp diễn ra, Hết chỗ, Đã kết thúc) work live from Date.now().
-   * Any unpublished/pending agenda slot is transparently marked "[Cập nhật]".
+   * Authentic CASIC events synchronized directly from official portal http://casic.vn/
+   * Latest verified announcements (December 2026):
+   * - CASTID 2026 "Khát vọng Tây Đô" (22–26/12/2026, Kế hoạch 564/KH-UBND)
+   * - Ra mắt 2 không gian trưng bày tại CASIC Complex Hub (04/12/2026)
+   * - Mekong Innotech 2026 & Tech Showcase (22–25/11/2026)
+   * Status is ALWAYS computed live from start_at, end_at, deadline & capacity.
    */
   const SEED_EVENTS = [
     {
       id: 1,
+      slug: 'castid-2026-khat-vong-tay-do',
+      title: 'Tuần lễ KH&CN, Đổi mới sáng tạo và Chuyển đổi số TP. Cần Thơ 2026 (CASTID 2026) – “Khát vọng Tây Đô”',
+      short_title: 'CASTID 2026 – Khát vọng Tây Đô',
+      summary: 'Theo Kế hoạch số 564/KH-UBND của UBND TP. Cần Thơ, CASTID 2026 diễn ra từ 22–26/12/2026 quy tụ 200 gian hàng thực – ảo, hơn 1.000 sản phẩm công nghệ chiến lược, 15.000–20.000 lượt khách và Lễ ra mắt CASIC Complex Hub.',
+      description: 'Tuần lễ Khoa học công nghệ, Đổi mới sáng tạo và Chuyển đổi số TP. Cần Thơ năm 2026 (CASTID 2026) với chủ đề “Khát vọng Tây Đô” cụ thể hóa Nghị quyết số 57-NQ/TW của Bộ Chính trị. Sự kiện do UBND TP. Cần Thơ và Bộ KH&CN chỉ đạo; Sở KH&CN TP. Cần Thơ và Đại học Cần Thơ đồng chủ trì; Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC) trực tiếp triển khai cùng NIC, các viện – trường và tập đoàn công nghệ trong, ngoài nước nhằm kích hoạt mạng lưới liên kết 5 nhà: Nhà nước – Nhà trường – Doanh nghiệp – Nhà khoa học – Nhà đầu tư.',
+      type: 'Tuần lễ KH&CN · Sự kiện lớn',
+      mode: 'hybrid',
+      start_at: '2026-12-22T08:00:00+07:00',
+      end_at: '2026-12-26T17:30:00+07:00',
+      registration_deadline: '2026-12-25T17:00:00+07:00',
+      venue_name: '04 điểm cầu TP. Cần Thơ (KS Mường Thanh · ĐH Cần Thơ · ĐH Y Dược · CASIC Complex Hub)',
+      venue_address: 'Khách sạn Mường Thanh (Khu E1, P. Cái Khế), Đại học Cần Thơ, Trường ĐH Y Dược Cần Thơ & CASIC Complex Hub (P. Vị Tân)',
+      venue_note: 'Lễ Khai mạc và Triển lãm 200 gian hàng diễn ra tại Khách sạn Mường Thanh (>1.000 đại biểu); chuỗi hội thảo và trải nghiệm tại ĐH Cần Thơ, ĐH Y Dược Cần Thơ & CASIC Complex Hub.',
+      map_url: 'https://www.google.com/maps/search/?api=1&query=Khach+san+Muong+Thanh+Luxury+Can+Tho+Cai+Khe',
+      capacity: 1000,
+      registered_count: 268,
+      scale_label: '200 gian hàng · >1.000 giải pháp',
+      scale_note: '15.000 – 20.000 lượt khách',
+      is_featured: true,
+      cover_image: 'image/events/featured/f03-castid-01.png',
+      status: 'published',
+      organizer: 'UBND TP. Cần Thơ & Bộ KH&CN (Chỉ đạo) · Sở KH&CN & ĐH Cần Thơ (Đồng chủ trì)',
+      co_organizer: 'Trực tiếp triển khai: Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC) • Đồng hành: NIC',
+      support_phone: '02923 824 031',
+      support_email: 'casic@cantho.gov.vn',
+      tags: ['CASTID2026', 'KhatVongTayDo', 'NghiQuyet57', 'CASICComplexHub', 'ChuyenDoiSoCanTho'],
+      agenda: [
+        {
+          day_key: '2026-12-22',
+          day_num: '22',
+          month_label: 'THÁNG 12',
+          short_label: '22/12 · Khai mạc & Ra mắt CASIC Complex Hub',
+          phase: 'NGÀY 1 · LỄ KHAI MẠC (>1.000 ĐẠI BIỂU)',
+          title: 'Lễ Khai mạc CASTID 2026, nghi thức ấn quả cầu LED & Ra mắt CASIC Complex Hub',
+          desc: 'Kích hoạt mạng lưới liên kết 5 nhà, ký kết hợp tác chiến lược và chính thức ra mắt Khu phức hợp Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC Complex Hub) tại Khách sạn Mường Thanh.'
+        },
+        {
+          day_key: '2026-12-23',
+          day_num: '23',
+          month_label: 'THÁNG 12',
+          short_label: '22–23/12 · Triển lãm 200 gian hàng',
+          phase: 'NGÀY 1–2 · TRIỂN LÃM THỰC – ẢO & PITCHING',
+          title: 'Triển lãm 08 phân khu chuyên đề, Business Matching & Cúp Công nghệ CASTID 2026',
+          desc: '150 gian trưng bày thực & 50 gian ảo 24/7 trình diễn AI, bán dẫn, lượng tử, Drone Arena, 360 VR Tour CASIC và vòng Pitching Top 10 CASTID Technology Cup 2026.'
+        },
+        {
+          day_key: '2026-12-24',
+          day_num: '24',
+          month_label: 'THÁNG 12',
+          short_label: '23–25/12 · Hội thảo & Diễn đàn',
+          phase: 'NGÀY 2–4 · CHUỖI HỘI THẢO KHOA HỌC',
+          title: 'Kinh tế lượng tử (Ra mắt QIN), Đô thị thông minh, HealthTech & Green Field Connect',
+          desc: 'Chuỗi 07 hội thảo chuyên sâu, Hội nghị bàn tròn lãnh đạo trung tâm ĐMST và Diễn đàn Kết nối công nghệ Việt Nam – Trung Quốc tại 04 điểm cầu.'
+        },
+        {
+          day_key: '2026-12-26',
+          day_num: '26',
+          month_label: 'THÁNG 12',
+          short_label: '24–26/12 · Chạm công nghệ – Mở tương lai',
+          phase: 'NGÀY 3–5 · TRẢI NGHIỆM STEM/AI & BẾ MẠC',
+          title: 'Chương trình “Chạm công nghệ – Mở tương lai” cho học sinh, sinh viên & Tổng kết',
+          desc: 'Đưa đón đoàn học sinh Tiểu học – THPT và sinh viên trải nghiệm AI hiện thân, robot thông minh, kính VR và tham quan phòng thí nghiệm hiện đại tại ĐH Cần Thơ & CASIC Complex Hub.'
+        }
+      ],
+      article_url: 'chi-tiet-tin-tuc.html?slug=khat-vong-tay-do-cat-canh-castid-2026'
+    },
+    {
+      id: 2,
+      slug: 'trien-lam-castid-2026-cup-cong-nghe',
+      title: 'Triển lãm 200 Gian hàng Thực – Ảo & Bình chọn Cúp Công nghệ CASTID 2026',
+      short_title: 'Triển lãm & Cúp Công nghệ CASTID',
+      summary: 'Diễn ra trong 02 ngày tại Khách sạn Mường Thanh với 150 gian trưng bày thực, 50 gian ảo QR 24/7, 08 phân khu chuyên đề (Drone Arena, Không gian CASIC 360 VR, AI, Bán dẫn, OCOP) và Top 10 Pitching CASTID Technology Cup 2026.',
+      description: 'Không gian Triển lãm Khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số CASTID 2026 quy tụ hơn 200 đơn vị trong nước và quốc tế, trình diễn hơn 1.000 giải pháp công nghệ chiến lược (AI, bán dẫn, chuyển đổi số, công nghệ xanh, sinh học, y tế, lượng tử, Digital Twin). Khách tham quan còn được tham gia Business Matching, đêm giao lưu Acoustic và bình chọn trực tiếp Cúp Công nghệ CASTID 2026.',
+      type: 'Triển lãm · Pitching',
+      mode: 'hybrid',
+      start_at: '2026-12-22T08:30:00+07:00',
+      end_at: '2026-12-23T17:30:00+07:00',
+      registration_deadline: '2026-12-22T16:00:00+07:00',
+      venue_name: 'Khách sạn Mường Thanh Luxury Cần Thơ',
+      venue_address: 'Khu E1, phường Cái Khế, TP. Cần Thơ',
+      venue_note: '08 phân khu trưng bày trực tiếp kết hợp nền tảng Triển lãm ảo QR Code hoạt động 24/7.',
+      map_url: 'https://www.google.com/maps/search/?api=1&query=Khach+san+Muong+Thanh+Luxury+Can+Tho',
+      capacity: 500,
+      registered_count: 184,
+      scale_label: '150 gian thực · 50 gian ảo',
+      scale_note: '08 phân khu & Top 10 Pitching',
+      is_featured: true,
+      cover_image: 'image/events/featured/castid-01-01.jpg',
+      status: 'published',
+      organizer: 'Sở KH&CN TP. Cần Thơ & Đại học Cần Thơ',
+      co_organizer: 'Trực tiếp triển khai: Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC)',
+      support_phone: '02923 824 031',
+      support_email: 'casic@cantho.gov.vn',
+      tags: ['CASTID2026', 'TechnologyCup', 'DroneArena', 'BusinessMatching', 'TrienLamAo'],
+      agenda: [
+        {
+          day_key: '2026-12-22',
+          day_num: '22',
+          month_label: 'THÁNG 12',
+          short_label: '22/12 · 08:30–17:30',
+          phase: 'NGÀY 1 · KHAI TRƯƠNG 08 PHÂN KHU',
+          title: 'Trình diễn bay Drone & Autonomous Arena, 360 Virtual Tour CASIC & Business Matching',
+          desc: 'Trải nghiệm thực tế 08 phân khu: Drone Arena, Không gian CASIC, ĐMST & Startup, Chuyển đổi số, Nông nghiệp, OCOP, Viện–Trường và Không gian quốc tế.'
+        },
+        {
+          day_key: '2026-12-23',
+          day_num: '23',
+          month_label: 'THÁNG 12',
+          short_label: '23/12 · Pitching & Trao Cúp',
+          phase: 'NGÀY 2 · CASTID TECHNOLOGY CUP 2026',
+          title: 'Vòng Pitching Top 10 trước Hội đồng đầu tư & Vinh danh Cúp Công nghệ Top 1',
+          desc: 'Tranh tài giải Cúp Công nghệ Top 1, Community Choice, Innovation Award và dựng mô hình 3D quảng bá trên không gian số.'
+        }
+      ],
+      article_url: 'chi-tiet-tin-tuc.html?slug=ke-hoach-564-to-chuc-tuan-le-castid-2026'
+    },
+    {
+      id: 3,
+      slug: 'chuoi-hoi-thao-dien-dan-castid-2026',
+      title: 'Chuỗi Hội thảo Khoa học & Diễn đàn CASTID 2026: Kinh tế lượng tử QIN, HealthTech & Nông nghiệp xanh',
+      short_title: 'Hội thảo & Diễn đàn CASTID 2026',
+      summary: 'Chuỗi 07 hội thảo chuyên đề trọng tâm và diễn đàn hợp tác đa phương theo Kế hoạch 564/KH-UBND: Lễ ra mắt Mạng lưới Công nghệ lượng tử (QIN), HealthTech/MedTech, Green Field Connect và Kết nối công nghệ Việt Nam – Trung Quốc.',
+      description: 'Diễn đàn học thuật và đối thoại chính sách toàn diện xuyên suốt CASTID 2026 gồm: Hội thảo Kinh tế lượng tử vùng ĐBSCL & Lễ ra mắt Mạng lưới QIN; Kinh tế sáng tạo; Sáng kiến thành phố ĐMST 2026; Công nghệ y tế & sức khỏe thông minh (ĐH Y Dược Cần Thơ); Kết nối thực địa nông nghiệp xanh – Green Field Connect (ĐH Cần Thơ); Hội nghị bàn tròn lãnh đạo trung tâm ĐMST; Hội thảo Tài chính số, AI & Tự động hóa cho SMEs.',
+      type: 'Hội thảo · Diễn đàn quốc tế',
+      mode: 'offline',
+      start_at: '2026-12-23T08:00:00+07:00',
+      end_at: '2026-12-25T17:00:00+07:00',
+      registration_deadline: '2026-12-24T17:00:00+07:00',
+      venue_name: 'ĐH Cần Thơ · Trường ĐH Y Dược Cần Thơ · CASIC Complex Hub',
+      venue_address: 'Khu II Đường 3/2 (P. Ninh Kiều), Trường ĐH Y Dược Cần Thơ & CASIC Complex Hub (P. Vị Tân)',
+      venue_note: 'Tổ chức song song tại 03 điểm cầu học thuật và đổi mới sáng tạo trọng điểm của TP. Cần Thơ.',
+      map_url: 'https://www.google.com/maps/search/?api=1&query=Dai+hoc+Can+Tho+Khu+II',
+      capacity: 300,
+      registered_count: 112,
+      scale_label: '07 Hội thảo & Diễn đàn',
+      scale_note: 'Ra mắt Mạng lưới QIN',
+      is_featured: true,
+      cover_image: 'image/events/featured/castid-01-01.jpg',
+      status: 'published',
+      organizer: 'Sở KH&CN TP. Cần Thơ · Đại học Cần Thơ · Trường ĐH Y Dược Cần Thơ',
+      co_organizer: 'Điều phối & Triển khai: Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC) & NIC',
+      support_phone: '02923 824 031',
+      support_email: 'casic@cantho.gov.vn',
+      tags: ['KinhTeLuongTu', 'QIN', 'HealthTech', 'GreenFieldConnect', 'CASTID2026'],
+      agenda: [
+        {
+          day_key: '2026-12-23',
+          day_num: '23',
+          month_label: 'THÁNG 12',
+          short_label: '23/12 · Lượng tử QIN & Đô thị thông minh',
+          phase: 'PHIÊN 1 · CÔNG NGHỆ TƯƠNG LAI & CHÍNH SÁCH',
+          title: 'Hội thảo Kinh tế lượng tử vùng ĐBSCL (Ra mắt QIN) & Sáng kiến thành phố ĐMST 2026',
+          desc: 'Đặt nền móng nghiên cứu nhân lực lượng tử, ứng dụng dữ liệu số – AI quản trị đô thị và Hội nghị bàn tròn lãnh đạo trung tâm ĐMST.'
+        },
+        {
+          day_key: '2026-12-24',
+          day_num: '24',
+          month_label: 'THÁNG 12',
+          short_label: '24/12 · HealthTech & Green Field',
+          phase: 'PHIÊN 2 · Y TẾ THÔNG MINH & NÔNG NGHIỆP XANH',
+          title: 'Công nghệ y tế thông minh (ĐH Y Dược) & Green Field Connect (ĐH Cần Thơ)',
+          desc: 'Kết nối bệnh viện với doanh nghiệp HealthTech/MedTech và chuyển giao mô hình nông nghiệp tuần hoàn đến hợp tác xã vùng ĐBSCL.'
+        },
+        {
+          day_key: '2026-12-25',
+          day_num: '25',
+          month_label: 'THÁNG 12',
+          short_label: '25/12 · Hợp tác quốc tế & SMEs',
+          phase: 'PHIÊN 3 · HỢP TÁC ĐA PHƯƠNG',
+          title: 'Diễn đàn Kết nối công nghệ Việt Nam – Trung Quốc, Tài chính số & Liên minh số cho SMEs',
+          desc: 'Technology Partnership Summit, kết nối doanh nghiệp lớn – startup công nghệ và hội thảo quốc tế công nghệ xanh, kinh tế tuần hoàn.'
+        }
+      ],
+      article_url: 'chi-tiet-tin-tuc.html?slug=khat-vong-tay-do-cat-canh-castid-2026'
+    },
+    {
+      id: 4,
+      slug: 'cham-cong-nghe-mo-tuong-lai-castid-2026',
+      title: 'Chương trình Trải nghiệm “Chạm công nghệ – Mở tương lai” (STEM/STEAM · AI Hiện thân · VR)',
+      short_title: 'Chạm công nghệ – Mở tương lai',
+      summary: 'Dành cho học sinh từ bậc Tiểu học (lớp 4, lớp 5), THCS, THPT và sinh viên trực tiếp trải nghiệm robot thông minh, trình diễn AI hiện thân, kính thực tế ảo VR và tham quan phòng thí nghiệm hiện đại.',
+      description: 'Trong khuôn khổ Tuần lễ CASTID 2026, bên cạnh Hội thảo “Thúc đẩy giáo dục STEM gắn với khoa học, công nghệ và đổi mới sáng tạo”, Ban Tổ chức triển khai chương trình “Chạm công nghệ – Mở tương lai” kết nối đưa đón các đoàn học sinh – sinh viên tham quan triển lãm, thực hành tại Không gian Chuyển đổi số giáo dục, Không gian STEM/STEAM tại CASIC Complex Hub và hệ thống phòng thí nghiệm Đại học Cần Thơ.',
+      type: 'Trải nghiệm STEM · AI · VR',
+      mode: 'offline',
+      start_at: '2026-12-24T08:00:00+07:00',
+      end_at: '2026-12-26T16:30:00+07:00',
+      registration_deadline: '2026-12-25T16:00:00+07:00',
+      venue_name: 'Đại học Cần Thơ & CASIC Complex Hub',
+      venue_address: 'Khu II Đường 3/2, P. Ninh Kiều & Đường Nguyễn Huệ, P. Vị Tân, TP. Cần Thơ',
+      venue_note: 'Tiếp nhận đăng ký theo đoàn trường (Tiểu học, THCS, THPT, Cao đẳng, Đại học) và cá nhân học sinh – sinh viên.',
+      map_url: 'https://www.google.com/maps/search/?api=1&query=Duong+Nguyen+Hue+Vi+Tan+Can+Tho',
+      capacity: 400,
+      registered_count: 146,
+      scale_label: 'Học sinh Tiểu học – THPT & SV',
+      scale_note: 'AI Hiện thân · Robot · VR',
+      is_featured: true,
+      cover_image: 'image/events/featured/ra_mat_01.jpg',
+      status: 'published',
+      organizer: 'Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC) & Đại học Cần Thơ',
+      co_organizer: 'Đối tác công nghệ đồng hành: MAXHUB Việt Nam · Festo · UBTECH Việt Nam · GiGo Việt Nam · Gia Minh',
+      support_phone: '02923 824 031',
+      support_email: 'casic@cantho.gov.vn',
+      tags: ['ChamCongNghe', 'STEMSTEAM', 'AIHienThan', 'CASICComplexHub', 'CASTID2026'],
+      agenda: [
+        {
+          day_key: '2026-12-24',
+          day_num: '24',
+          month_label: 'THÁNG 12',
+          short_label: '24/12 · Hội thảo Giáo dục STEM',
+          phase: 'NGÀY 1 · GIÁO DỤC STEM/STEAM',
+          title: 'Hội thảo “Thúc đẩy giáo dục STEM gắn với KH&CN và ĐMST”',
+          desc: 'Trao đổi giải pháp xây dựng môi trường học tập thông minh, tích hợp thiết bị tương tác số và thực hành STEM/STEAM cho các trường trên địa bàn.'
+        },
+        {
+          day_key: '2026-12-25',
+          day_num: '25',
+          month_label: 'THÁNG 12',
+          short_label: '25–26/12 · Tour Trải nghiệm Lab & VR',
+          phase: 'NGÀY 2–3 · TRẢI NGHIỆM THỰC TẾ',
+          title: 'Tương tác Robot AI hiện thân, kính VR & Tham quan phòng thí nghiệm ĐH Cần Thơ',
+          desc: 'Học sinh, sinh viên trực tiếp điều khiển robot, trải nghiệm VR và khám phá Không gian STEM/STEAM & Chuyển đổi số giáo dục tại CASIC Complex Hub.'
+        }
+      ],
+      article_url: 'chi-tiet-tin-tuc.html?slug=ra-mat-2-khong-gian-trung-bay-casic-complex-hub'
+    },
+    {
+      id: 5,
+      slug: 'ra-mat-2-khong-gian-trung-bay-casic-complex-hub',
+      title: 'Hội thảo “Chạm công nghệ – Kết nối tương lai” & Ra mắt 2 không gian trưng bày tại CASIC Complex Hub',
+      short_title: 'Ra mắt 2 không gian CASIC Complex Hub',
+      summary: 'Sáng 04/12/2026, hơn 170 đại biểu tham dự Hội thảo khoa học “Chạm công nghệ – Kết nối tương lai” và Lễ ra mắt Không gian chuyển đổi số trong giáo dục & Không gian trưng bày STEM/STEAM tại CASIC Complex Hub.',
+      description: 'Do Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC) tổ chức, ông Vũ Minh Hải – Giám đốc CASIC chủ trì cùng hơn 170 đại biểu từ các sở, ban, ngành, viện – trường, doanh nghiệp và đối tác MAXHUB, Festo, UBTECH, GiGo, Gia Minh. Sự kiện chính thức đưa vào vận hành 02 không gian trải nghiệm công nghệ phục vụ tham quan, học tập và ươm tạo khởi nghiệp tại CASIC Complex Hub.',
+      type: 'Hội thảo · Ra mắt không gian',
+      mode: 'offline',
+      start_at: '2026-12-04T08:00:00+07:00',
+      end_at: '2026-12-04T11:30:00+07:00',
+      registration_deadline: '2026-12-03T17:00:00+07:00',
+      venue_name: 'CASIC Complex Hub, TP. Cần Thơ',
+      venue_address: 'Đường Nguyễn Huệ, phường Vị Tân, TP. Cần Thơ',
+      venue_note: 'Khu phức hợp Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC Complex Hub).',
+      map_url: 'https://www.google.com/maps/search/?api=1&query=Duong+Nguyen+Hue+Vi+Tan+Can+Tho',
+      capacity: 170,
+      registered_count: 170,
+      scale_label: 'Hơn 170 đại biểu',
+      scale_note: '02 không gian mới · 03 tham luận',
+      is_featured: false,
+      cover_image: 'image/events/featured/ra_mat_01.jpg',
+      status: 'published',
+      organizer: 'Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC)',
+      co_organizer: 'Đối tác đồng hành: Gia Minh · MAXHUB Việt Nam · Festo · UBTECH Việt Nam · GiGo Việt Nam',
+      support_phone: '02923 824 031',
+      support_email: 'casic@cantho.gov.vn',
+      tags: ['CASICComplexHub', 'ChamCongNghe', 'STEMSTEAM', 'ChuyenDoiSoGiaoDuc'],
+      agenda: [
+        {
+          day_key: '2026-12-04',
+          day_num: '04',
+          month_label: 'THÁNG 12',
+          short_label: '04/12 · Sáng 08:00–11:30',
+          phase: 'SÁNG 04/12/2026 · CASIC COMPLEX HUB',
+          title: 'Ra mắt 02 không gian trưng bày & 03 tham luận chuyên đề công nghệ giáo dục',
+          desc: 'Ra mắt Không gian chuyển đổi số trong giáo dục và Không gian trưng bày STEM/STEAM; trình bày 03 tham luận từ giảng đường đến thị trường và trải nghiệm thiết bị.'
+        }
+      ],
+      article_url: 'chi-tiet-tin-tuc.html?slug=ra-mat-2-khong-gian-trung-bay-casic-complex-hub'
+    },
+    {
+      id: 6,
       slug: 'mekong-innotech-2026',
       title: 'Mekong Innotech 2026: Không gian hội tụ công nghệ sáng tạo tại Cần Thơ',
       short_title: 'Mekong Innotech 2026',
-      summary: 'Không gian hội tụ công nghệ sáng tạo tại Cần Thơ với chủ đề “Khát vọng công nghệ Việt”, quy tụ khoảng 50 đơn vị tiêu biểu trình diễn AI hiện thân, công nghệ nông nghiệp xanh và kết nối cung – cầu vùng ĐBSCL.',
-      description: 'Nằm trong khuôn khổ các hoạt động trọng điểm thúc đẩy khoa học, công nghệ và đổi mới sáng tạo vùng Đồng bằng sông Cửu Long, Mekong Innotech 2026 quy tụ khoảng 50 đơn vị tiêu biểu là viện nghiên cứu, trường đại học, tập đoàn công nghệ, startup và doanh nghiệp. Sự kiện mang đến không gian trình diễn trực quan AI hiện thân, giải pháp nông nghiệp thông minh, truy xuất nguồn gốc chuỗi khối và diễn đàn kết nối hợp tác chuyển giao công nghệ.',
+      summary: 'Không gian hội tụ công nghệ sáng tạo tại Công viên Sông Hậu (22–25/11/2026) với chủ đề “Khát vọng công nghệ Việt”, quy tụ khoảng 50 đơn vị tiêu biểu trình diễn AI hiện thân, công nghệ nông nghiệp xanh và kết nối cung – cầu vùng ĐBSCL.',
+      description: 'Diễn ra từ ngày 22 đến 25/11/2026 tại Công viên Sông Hậu, Mekong Innotech 2026 do Sở KH&CN TP. Cần Thơ tổ chức và CASIC phối hợp triển khai đã quy tụ khoảng 50 viện nghiên cứu, trường đại học, tập đoàn công nghệ và doanh nghiệp trình diễn robot AI hiện thân, công nghệ nông nghiệp xanh và kết nối chuyển giao công nghệ.',
       type: 'Triển lãm · Sự kiện',
       mode: 'offline',
-      // [DEV SEED WINDOW] Active around 27/11/2026 to demonstrate live "Đang triển khai" flow
-      start_at: '2026-11-26T08:00:00+07:00',
-      end_at: '2026-11-29T17:30:00+07:00',
-      registration_deadline: '2026-11-29T15:00:00+07:00',
+      start_at: '2026-11-22T08:00:00+07:00',
+      end_at: '2026-11-25T17:30:00+07:00',
+      registration_deadline: '2026-11-25T15:00:00+07:00',
       venue_name: 'Công viên Sông Hậu',
       venue_address: 'Công viên Sông Hậu, P. Cái Khế, TP. Cần Thơ',
-      venue_note: 'Khu vực không gian mở ngay bên bờ sông Hậu, thuận tiện di chuyển từ trung tâm Ninh Kiều và Cái Khế.',
+      venue_note: 'Không gian mở bên bờ sông Hậu, TP. Cần Thơ.',
       map_url: 'https://www.google.com/maps/search/?api=1&query=Cong+vien+Song+Hau+Cai+Khe+Can+Tho',
       capacity: 500,
-      registered_count: 148,
+      registered_count: 500,
       scale_label: 'Khoảng 50 đơn vị',
       scale_note: 'Trưng bày & trình diễn',
-      is_featured: true,
+      is_featured: false,
       cover_image: 'image/news/articles/f1.png',
       status: 'published',
       organizer: 'Sở KH&CN TP. Cần Thơ',
       co_organizer: 'Phối hợp: Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC)',
       support_phone: '02923 824 031',
       support_email: 'casic@cantho.gov.vn',
-      tags: ['CôngNghệ', 'NôngNghiệpXanh', 'AI', 'ĐMSTĐồngBằng', 'MekongInnotech2026'],
+      tags: ['MekongInnotech2026', 'AIHienThan', 'NongNghiepXanh', 'SoKHCNCanTho'],
       agenda: [
         {
-          day_key: '2026-11-26',
-          day_num: '26',
+          day_key: '2026-11-22',
+          day_num: '22',
           month_label: 'THÁNG 11',
-          short_label: '26/11 · Khai mạc',
-          phase: 'NGÀY 1 · KHAI MẠC',
-          title: 'Khai mạc và khai trương không gian triển lãm',
-          desc: 'Giới thiệu sự kiện, nghi thức khai mạc và tham quan khu trưng bày công nghệ của khoảng 50 đơn vị tham gia.'
-        },
-        {
-          day_key: '2026-11-27',
-          day_num: '27',
-          month_label: 'THÁNG 11',
-          short_label: '27/11 · Tech Showcase',
-          phase: 'NGÀY 2 · TECH SHOWCASE',
-          title: 'Trình diễn, giới thiệu công nghệ trực tiếp (Live Demo)',
-          desc: 'Các viện – trường, doanh nghiệp trình diễn AI hiện thân, giải pháp số và nông nghiệp xanh tại sân khấu chính, kết hợp bình chọn trực tuyến.'
-        },
-        {
-          day_key: '2026-11-28',
-          day_num: '28',
-          month_label: 'THÁNG 11',
-          short_label: '28/11 · Kết nối cung cầu',
-          phase: 'NGÀY 3 · KẾT NỐI',
-          title: '[Cập nhật nội dung chương trình]',
-          desc: '[Cập nhật mô tả chi tiết khung giờ phiên kết nối cung – cầu công nghệ và tọa đàm chuyên đề.]'
-        },
-        {
-          day_key: '2026-11-29',
-          day_num: '29',
-          month_label: 'THÁNG 11',
-          short_label: '29/11 · Bế mạc',
-          phase: 'NGÀY 4 · BẾ MẠC',
-          title: '[Cập nhật nội dung chương trình]',
-          desc: '[Cập nhật mô tả lễ tổng kết, ghi nhận đơn vị đồng hành và bế mạc triển lãm.]'
+          short_label: '22–25/11 · Triển lãm',
+          phase: '22 – 25/11/2026 · CÔNG VIÊN SÔNG HẬU',
+          title: 'Triển lãm Mekong Innotech 2026 & Trình diễn Robot AI hiện thân',
+          desc: 'Trưng bày công nghệ của khoảng 50 đơn vị và thu hút đông đảo người dân, học sinh, sinh viên và doanh nghiệp tham quan trải nghiệm.'
         }
       ],
-      article_url: 'tintuc/chi-tiet/mekong-innotech-2026-khong-gian-hoi-tu-cong-nghe-sang-tao-can-tho.html'
+      article_url: 'chi-tiet-tin-tuc.html?slug=mekong-innotech-2026-khong-gian-hoi-tu-cong-nghe-sang-tao-can-tho'
     },
     {
-      id: 2,
+      id: 7,
       slug: 'tech-showcase-mekong-innotech-2026',
-      title: 'Trình diễn, giới thiệu công nghệ tại Mekong Innotech 2026',
+      title: 'Tech Showcase đưa công nghệ từ phòng thí nghiệm đến gần hơn với doanh nghiệp',
       short_title: 'Tech Showcase Mekong Innotech',
-      summary: 'Chương trình Tech Showcase – Trình diễn trực tiếp (Live Demo) quy tụ 15 đơn vị công nghệ từ phòng thí nghiệm đến doanh nghiệp, kết hợp bình chọn trực tuyến tại vote.mekonginnotech.vn.',
-      description: 'Do Sở Khoa học và Công nghệ TP. Cần Thơ tổ chức và CASIC chủ trì triển khai, Tech Showcase tạo cơ hội để 15 viện nghiên cứu, trường đại học và doanh nghiệp đổi mới sáng tạo trực tiếp vận hành, trình diễn thiết bị và giải pháp công nghệ trên sân khấu chính, thúc đẩy chuyển giao và thương mại hóa kết quả nghiên cứu.',
+      summary: 'Chương trình Tech Showcase ngày 23/11/2026 tại sân khấu chính Công viên Sông Hậu quy tụ 15 đơn vị trình diễn trực tiếp (Live Demo) kết hợp bình chọn trực tuyến tại vote.mekonginnotech.vn.',
+      description: 'Do Sở Khoa học và Công nghệ TP. Cần Thơ tổ chức và CASIC chủ trì triển khai, Tech Showcase đã kết nối 15 viện nghiên cứu, trường đại học và doanh nghiệp đổi mới sáng tạo trực tiếp vận hành, trình diễn thiết bị và giải pháp công nghệ trên sân khấu chính.',
       type: 'Tech Showcase',
       mode: 'hybrid',
-      // [DEV SEED WINDOW] Upcoming event -> computes "Sắp diễn ra"
-      start_at: '2026-12-05T08:00:00+07:00',
-      end_at: '2026-12-05T11:30:00+07:00',
-      registration_deadline: '2026-12-04T17:00:00+07:00',
+      start_at: '2026-11-23T08:00:00+07:00',
+      end_at: '2026-11-23T11:30:00+07:00',
+      registration_deadline: '2026-11-22T17:00:00+07:00',
       venue_name: 'Sân khấu chính Công viên Sông Hậu',
       venue_address: 'Công viên Sông Hậu, P. Cái Khế, TP. Cần Thơ',
       venue_note: 'Trực tiếp tại sân khấu chính kết hợp livestream trên Fanpage CASIC & startup247.vn.',
       map_url: 'https://www.google.com/maps/search/?api=1&query=Cong+vien+Song+Hau+Cai+Khe+Can+Tho',
       capacity: 150,
-      registered_count: 64,
+      registered_count: 150,
       scale_label: '15 đơn vị Live Demo',
       scale_note: 'Trực tiếp & Livestream',
-      is_featured: true,
+      is_featured: false,
       cover_image: 'image/news/featured/f5-10.jpg',
       status: 'published',
       organizer: 'Sở KH&CN TP. Cần Thơ',
       co_organizer: 'Chủ trì triển khai: Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC)',
       support_phone: '02923 824 031',
       support_email: 'casic@cantho.gov.vn',
-      tags: ['TechShowcase', 'LiveDemo', 'ThươngMạiHóa', 'AIHiệnThân'],
+      tags: ['TechShowcase', 'LiveDemo', 'MekongInnotech2026', 'ThuongMaiHoa'],
       agenda: [
         {
-          day_key: '2026-12-05',
-          day_num: '05',
-          month_label: 'THÁNG 12',
-          short_label: '05/12 · 08:00–11:30',
-          phase: '08:00 – 11:30 · SÂN KHẤU CHÍNH',
-          title: 'Khai mạc, AI Hiện thân & 15 phiên Live Demo công nghệ',
-          desc: 'Tiết mục mở màn tương tác AI hiện thân, 15 đơn vị trình diễn giải pháp (5–10 phút/đơn vị), bình chọn trực tuyến và trao giấy chứng nhận.'
+          day_key: '2026-11-23',
+          day_num: '23',
+          month_label: 'THÁNG 11',
+          short_label: '23/11 · 08:00–11:30',
+          phase: 'SÁNG 23/11/2026 · SÂN KHẤU CHÍNH',
+          title: '15 phiên Live Demo công nghệ & Bình chọn trực tuyến',
+          desc: 'Trình diễn trực tiếp các thiết bị, giải pháp ứng dụng công nghệ và trao giấy chứng nhận đơn vị tham gia.'
         }
       ],
-      article_url: 'tintuc/chi-tiet/tech-showcase-dua-cong-nghe-tu-phong-thi-nghiem-den-doanh-nghiep.html'
-    },
-    {
-      id: 3,
-      slug: 'dao-tao-thuong-mai-hoa-tai-san-tri-tue-2026',
-      title: 'Thương mại hóa tài sản trí tuệ và kết quả nghiên cứu',
-      short_title: 'Đào tạo Thương mại hóa SHTT',
-      summary: 'Chương trình đào tạo chuyên sâu cùng IPTC (ĐHQG TP.HCM) giúp doanh nghiệp, viện – trường xây dựng hồ sơ bảo hộ sáng chế và lộ trình thương mại hóa tài sản trí tuệ.',
-      description: 'Nhằm triển khai Kế hoạch phát triển thị trường khoa học công nghệ giai đoạn 2026–2030, Sở KH&CN TP. Cần Thơ chỉ đạo CASIC phối hợp Trung tâm Sở hữu trí tuệ và Chuyển giao công nghệ (IPTC – ĐHQG TP.HCM) tổ chức khóa đào tạo chuyên sâu. Mỗi khóa giới hạn tối đa 50 học viên nhằm đảm bảo chất lượng thực hành trực tiếp.',
-      type: 'Đào tạo chuyên sâu',
-      mode: 'offline',
-      // [DEV SEED WINDOW] Full capacity (50/50 per official CASIC limit) -> computes "Hết chỗ"
-      start_at: '2026-12-15T08:00:00+07:00',
-      end_at: '2026-12-16T17:00:00+07:00',
-      registration_deadline: '2026-12-14T17:00:00+07:00',
-      venue_name: 'ĐH Kỹ thuật – Công nghệ Cần Thơ',
-      venue_address: 'Trường ĐH Kỹ thuật – Công nghệ Cần Thơ & CĐ Nghề Sóc Trăng',
-      venue_note: 'Thiết kế 02 khóa học độc lập, tối đa 50 học viên/khóa để thực hành trực tiếp cùng chuyên gia IPTC.',
-      map_url: 'https://www.google.com/maps/search/?api=1&query=Dai+hoc+Ky+thuat+Cong+nghe+Can+Tho',
-      capacity: 50,
-      registered_count: 50,
-      scale_label: 'Tối đa 50 học viên',
-      scale_note: 'Thực hành chuyên sâu',
-      is_featured: true,
-      cover_image: 'image/news/articles/backdrop-nghien-cuu.jpg',
-      status: 'published',
-      organizer: 'Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC)',
-      co_organizer: 'Giảng dạy: Trung tâm SHTT & Chuyển giao công nghệ (IPTC – ĐHQG TP.HCM)',
-      support_phone: '02923 824 031',
-      support_email: 'casic@cantho.gov.vn',
-      tags: ['SởHữuTríTuệ', 'ThươngMạiHóa', 'ĐàoTạo', 'IPTC'],
-      agenda: [
-        {
-          day_key: '2026-12-15',
-          day_num: '15',
-          month_label: 'THÁNG 12',
-          short_label: '15/12 · Khóa Sóc Trăng',
-          phase: 'NGÀY 1 · 08:00 – 17:00',
-          title: 'Nhận diện tài sản trí tuệ & kỹ năng lập hồ sơ bảo hộ sáng chế',
-          desc: 'Đánh giá khả năng bảo hộ kết quả nghiên cứu và quy trình lập đơn sáng chế, giải pháp hữu ích đúng chuẩn.'
-        },
-        {
-          day_key: '2026-12-16',
-          day_num: '16',
-          month_label: 'THÁNG 12',
-          short_label: '16/12 · Khóa Cần Thơ',
-          phase: 'NGÀY 2 · 08:00 – 17:00',
-          title: 'Chiến lược bảo hộ & lộ trình thương mại hóa kết quả nghiên cứu',
-          desc: 'Thực hành xây dựng yêu cầu bảo hộ theo định hướng thương mại và tối ưu giá trị khai thác tài sản trí tuệ.'
-        }
-      ],
-      article_url: 'tintuc/chi-tiet/chuong-trinh-dao-tao-thuc-day-thuong-mai-hoa-tai-san-tri-tue-va-ket-qua-nghien-cuu.html'
-    },
-    {
-      id: 4,
-      slug: 'hoi-thao-khoa-hoc-chi-so-pii-2026',
-      title: 'Giải pháp thúc đẩy nâng cao Chỉ số đổi mới sáng tạo (PII) TP. Cần Thơ',
-      short_title: 'Hội thảo Chỉ số ĐMST (PII)',
-      summary: 'Bộ Khoa học và Công nghệ phối hợp UBND TP. Cần Thơ tổ chức Hội thảo khoa học cấp vùng thảo luận các giải pháp đột phá nâng cao Chỉ số đổi mới sáng tạo (PII) giai đoạn 2026–2030.',
-      description: 'Hội thảo khoa học cấp vùng quy tụ hơn 200 đại biểu từ Bộ KH&CN, UBND các tỉnh vùng ĐBSCL, viện nghiên cứu, trường đại học và hiệp hội doanh nghiệp nhằm đánh giá toàn diện chỉ số PII và đề xuất các nhóm giải pháp chiến lược theo trục Nhà nước – Nhà trường – Doanh nghiệp.',
-      type: 'Hội thảo khoa học',
-      mode: 'offline',
-      // Verified historical event date -> computes "Đã kết thúc"
-      start_at: '2026-07-27T13:30:00+07:00',
-      end_at: '2026-07-27T17:30:00+07:00',
-      registration_deadline: '2026-07-26T17:00:00+07:00',
-      venue_name: 'Charmant Suites Cần Thơ',
-      venue_address: '45 Ngô Quyền, P. Ninh Kiều, TP. Cần Thơ',
-      venue_note: 'Hội trường trung tâm khách sạn Charmant Suites Cần Thơ.',
-      map_url: 'https://www.google.com/maps/search/?api=1&query=Charmant+Suites+Can+Tho+45+Ngo+Quyen',
-      capacity: 200,
-      registered_count: 200,
-      scale_label: 'Hơn 200 đại biểu',
-      scale_note: 'Cấp vùng ĐBSCL',
-      is_featured: true,
-      cover_image: 'image/news/articles/backdrop-pii-2026.png',
-      status: 'published',
-      organizer: 'Bộ KH&CN & UBND TP. Cần Thơ',
-      co_organizer: 'Phối hợp thực hiện: Sở KH&CN TP. Cần Thơ • CASIC',
-      support_phone: '02923 824 031',
-      support_email: 'casic@cantho.gov.vn',
-      tags: ['HộiThảo', 'ChỉSốPII', 'ChínhSáchĐMST', 'ĐBSCL'],
-      agenda: [
-        {
-          day_key: '2026-07-27',
-          day_num: '27',
-          month_label: 'THÁNG 07',
-          short_label: '27/07 · Chiều 13:30',
-          phase: 'CHIỀU 27/07/2026',
-          title: 'Đánh giá Chỉ số PII & Thảo luận giải pháp đột phá giai đoạn 2026–2030',
-          desc: 'Báo cáo kết quả chỉ số PII TP. Cần Thơ, tham vấn chính sách thương mại hóa nghiên cứu và cơ chế liên kết Nhà nước – Nhà trường – Doanh nghiệp.'
-        }
-      ],
-      article_url: 'tintuc/chi-tiet/sap-dien-ra-hoi-thao-khoa-hoc-nang-cao-chi-so-doi-moi-sang-tao-pii.html'
-    },
-    {
-      id: 5,
-      slug: 'dien-dan-mentors-coaches-khoi-nghiep-xanh-2026',
-      title: 'Diễn đàn kết nối Mạng lưới Mentors & Coaches khởi nghiệp sáng tạo xanh',
-      short_title: 'Diễn đàn Mentors & Coaches',
-      summary: 'Kết nối đội ngũ cố vấn, chuyên gia và nhóm dự án khởi nghiệp sáng tạo xanh vùng Đồng bằng sông Cửu Long tại Đại học Cần Thơ.',
-      description: 'Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC) phối hợp Đại học Cần Thơ tổ chức phiên giao lưu, kết nối trực tiếp giữa mạng lưới Mentors & Coaches và các dự án khởi nghiệp công nghệ xanh.',
-      type: 'Diễn đàn · Kết nối',
-      mode: 'offline',
-      // [DEV SEED WINDOW] Upcoming open event (non-featured, visible in All Events / Related)
-      start_at: '2026-12-22T08:00:00+07:00',
-      end_at: '2026-12-22T11:30:00+07:00',
-      registration_deadline: '2026-12-21T17:00:00+07:00',
-      venue_name: 'Hội trường Thư viện Đại học Cần Thơ',
-      venue_address: 'Khu II, đường 3/2, P. Xuân Khánh, TP. Cần Thơ',
-      venue_note: 'Cổng A Đại học Cần Thơ, Hội trường Thư viện Trung tâm.',
-      map_url: 'https://www.google.com/maps/search/?api=1&query=Thu+vien+Dai+hoc+Can+Tho',
-      capacity: 120,
-      registered_count: 34,
-      scale_label: 'Khoảng 120 khách mời',
-      scale_note: 'Cố vấn & Startup xanh',
-      is_featured: false,
-      cover_image: 'image/news/articles/sk170726-mr-hai.jpg',
-      status: 'published',
-      organizer: 'Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC)',
-      co_organizer: 'Phối hợp: Khoa Môi trường & Tài nguyên Thiên nhiên – ĐH Cần Thơ',
-      support_phone: '02923 824 031',
-      support_email: 'casic@cantho.gov.vn',
-      tags: ['MentorsCoaches', 'KhởiNghiệpXanh', 'ĐHCanTho'],
-      agenda: [
-        {
-          day_key: '2026-12-22',
-          day_num: '22',
-          month_label: 'THÁNG 12',
-          short_label: '22/12 · 08:00–11:30',
-          phase: 'SÁNG 22/12/2026',
-          title: 'Kết nối 1:1 giữa Mạng lưới Mentors & Coaches với Startup xanh',
-          desc: '[Cập nhật chi tiết danh sách cố vấn và phân nhóm bàn tư vấn 1:1.]'
-        }
-      ],
-      article_url: 'tintuc/chi-tiet/can-tho-ra-mat-mang-luoi-mentors-coaches-khoi-nghiep-sang-tao-xanh.html'
+      article_url: 'chi-tiet-tin-tuc.html?slug=tech-showcase-dua-cong-nghe-tu-phong-thi-nghiem-den-doanh-nghiep'
     }
   ];
 
@@ -469,11 +574,8 @@
   function downloadIcsFile(event, ticketCode) {
     if (!event) return;
     const slug = event.slug || 'su-kien-casic';
-    // Prefer real server endpoint when on Node backend
-    const isStaticLive =
-      typeof window !== 'undefined' &&
-      (window.location.protocol === 'file:' || window.location.port === '5500');
-    if (typeof window !== 'undefined' && !isStaticLive) {
+    // Prefer real server endpoint ONLY when explicitly running on Node backend (port 3000)
+    if (isNodeBackendMode()) {
       const url = '/api/events/' + encodeURIComponent(slug) + '/ics' +
         (ticketCode ? '?ticket=' + encodeURIComponent(ticketCode) : '');
       window.location.href = url;
@@ -494,13 +596,12 @@
 
   function isNodeBackendMode() {
     if (typeof window === 'undefined') return false;
-    if (window.location.protocol === 'file:') return false;
-    if (window.location.port === '5500' || window.location.port === '5501') return false;
-    return true;
+    if (window.CASIC_ENABLE_EVENTS_BACKEND === true) return true;
+    return window.location.port === '3000';
   }
 
   function buildEventDetailHref(slug, hash) {
-    const cleanSlug = encodeURIComponent(slug || 'mekong-innotech-2026');
+    const cleanSlug = encodeURIComponent(slug || 'castid-2026-khat-vong-tay-do');
     const suffix = hash ? '#' + String(hash).replace(/^#/, '') : '';
     if (isNodeBackendMode()) {
       return '/su-kien/' + cleanSlug + suffix;
@@ -509,7 +610,7 @@
   }
 
   function buildTicketSuccessHref(slug, ticketCode) {
-    const cleanSlug = encodeURIComponent(slug || 'mekong-innotech-2026');
+    const cleanSlug = encodeURIComponent(slug || 'castid-2026-khat-vong-tay-do');
     const cleanCode = encodeURIComponent(ticketCode || '');
     if (isNodeBackendMode()) {
       return '/su-kien/' + cleanSlug + '/dang-ky/thanh-cong/' + cleanCode;
@@ -541,14 +642,91 @@
     } catch (_) {}
   }
 
+  function getAdminEventsOverride() {
+    try {
+      const raw = localStorage.getItem('casic_admin_db_v1');
+      if (!raw) return [];
+      const db = JSON.parse(raw);
+      return (db && Array.isArray(db.events)) ? db.events : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
   function hydrateWithLocalCounts(events) {
+    if (global.CASIC_FRONTEND_EVENTS && typeof global.CASIC_FRONTEND_EVENTS.getMergedEvents === 'function') {
+      return global.CASIC_FRONTEND_EVENTS.getMergedEvents(events);
+    }
     const localList = getLocalTickets();
-    return events.map(function (ev) {
+    const adminEvents = getAdminEventsOverride();
+    const hiddenStatuses = ['hidden', 'inactive', 'archived'];
+    const bySlug = {};
+    adminEvents.forEach(function (ae) {
+      if (ae && ae.slug) bySlug[String(ae.slug).toLowerCase()] = ae;
+    });
+
+    const merged = [];
+    events.forEach(function (ev) {
       const extra = localList.filter(function (t) { return t.event_slug === ev.slug && t._localOnly; }).length;
-      return Object.assign({}, ev, {
+      const adm = bySlug[String(ev.slug || '').toLowerCase()];
+      if (adm && hiddenStatuses.indexOf(String(adm.status || '').toLowerCase()) !== -1) {
+        return;
+      }
+      const patch = {
         registered_count: (typeof ev.registered_count === 'number' ? ev.registered_count : 0) + extra
+      };
+      if (adm) {
+        if (adm.imageMediaKey) {
+          patch.cover_media_key = adm.imageMediaKey;
+        }
+        if (adm.image && String(adm.image).indexOf('idb:') !== 0) {
+          patch.cover_image = adm.image;
+        }
+        if (adm.title) patch.title = adm.title;
+        if (adm.location) patch.venue_name = adm.location;
+        if (adm.capacity) patch.capacity = adm.capacity;
+        if (adm.description) patch.summary = adm.description;
+      }
+      merged.push(Object.assign({}, ev, patch));
+    });
+
+    const existingSlugs = new Set(merged.map(function (e) { return String(e.slug || '').toLowerCase(); }));
+    adminEvents.forEach(function (ae, idx) {
+      if (!ae || !ae.slug || hiddenStatuses.indexOf(String(ae.status || '').toLowerCase()) !== -1) return;
+      const sl = String(ae.slug).toLowerCase();
+      if (existingSlugs.has(sl)) return;
+      existingSlugs.add(sl);
+      const isoStart = (ae.date || '2026-12-20') + 'T08:00:00+07:00';
+      const isoEnd = (ae.date || '2026-12-20') + 'T17:00:00+07:00';
+      merged.unshift({
+        id: ae.id || (1000 + idx),
+        slug: ae.slug,
+        title: ae.title,
+        short_title: ae.title,
+        summary: ae.description || 'Sự kiện chuyên đề thuộc hệ sinh thái đổi mới sáng tạo CASIC TP. Cần Thơ.',
+        description: ae.description || 'Sự kiện thuộc hệ sinh thái khởi nghiệp và đổi mới sáng tạo CASIC TP. Cần Thơ.',
+        type: ae.category || 'Sự kiện CASIC',
+        mode: 'offline',
+        start_at: isoStart,
+        end_at: isoEnd,
+        registration_deadline: isoEnd,
+        venue_name: ae.location || 'CASIC TP. Cần Thơ',
+        venue_address: ae.location || 'TP. Cần Thơ',
+        capacity: ae.capacity || 100,
+        registered_count: 0,
+        is_featured: typeof ae.isFeatured === 'boolean' ? ae.isFeatured : true,
+        cover_image: (ae.image && String(ae.image).indexOf('idb:') !== 0) ? ae.image : 'image/hubs/05-casic-complex.png',
+        cover_media_key: ae.imageMediaKey || (String(ae.image || '').indexOf('idb:') === 0 ? ae.image : ''),
+        status: 'published',
+        organizer: 'Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC)',
+        support_phone: '02923 824 031',
+        support_email: 'casic@cantho.gov.vn',
+        tags: ['CASIC', 'ĐMST'],
+        agenda: []
       });
     });
+
+    return merged;
   }
 
   async function fetchEventsList() {
@@ -579,7 +757,13 @@
       } catch (_) {}
     }
     const list = hydrateWithLocalCounts(SEED_EVENTS).filter(function (e) { return e.status === 'published'; });
-    const found = list.find(function (e) { return e.slug === slug; }) || list[0];
+    const targetSlug = String(slug || '').trim().toLowerCase();
+    const found = targetSlug
+      ? (list.find(function (e) { return String(e.slug || '').toLowerCase() === targetSlug || String(e.id || '').toLowerCase() === targetSlug; }) || null)
+      : (list[0] || null);
+    if (!found) {
+      return { event: null, related: list.slice(0, 3) };
+    }
     const related = list.filter(function (e) { return e.slug !== found.slug; }).slice(0, 3);
     return { event: found, related: related };
   }

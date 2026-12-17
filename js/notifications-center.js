@@ -174,20 +174,21 @@
     const regFeatBtn =
       feat.category === 'su-kien'
         ? '      <button type="button" class="ntf-event-reg-btn" data-event-register' +
-          ' data-event-slug="' + escapeHtml(feat.slug) + '"' +
-          ' data-event-category="' + escapeHtml(cat.label) + '"' +
-          ' data-event-title="' + escapeHtml(feat.title) + '"' +
-          ' data-event-time="' + escapeHtml(feat.eventTime || feat.displayDate) + '"' +
-          ' data-event-location="' + escapeHtml(feat.location || 'TP. Cần Thơ') + '"' +
-          ' data-event-organizer="' + escapeHtml(feat.sourceLabel || 'Sở KH&CN TP. Cần Thơ • CASIC') + '">' +
-          '<span>Đăng ký tham gia</span></button>'
+        ' data-event-slug="' + escapeHtml(feat.slug) + '"' +
+        ' data-event-category="' + escapeHtml(cat.label) + '"' +
+        ' data-event-title="' + escapeHtml(feat.title) + '"' +
+        ' data-event-time="' + escapeHtml(feat.eventTime || feat.displayDate) + '"' +
+        ' data-event-location="' + escapeHtml(feat.location || 'TP. Cần Thơ') + '"' +
+        ' data-event-organizer="' + escapeHtml(feat.sourceLabel || 'Sở KH&CN TP. Cần Thơ • CASIC') + '">' +
+        '<span>Đăng ký tham gia</span></button>'
         : '';
 
+    const featMediaAttr = feat.imageMediaKey ? (' data-media-key="' + escapeHtml(feat.imageMediaKey) + '"') : '';
     featuredSlot.innerHTML =
       '<article class="ntf-featured-card" data-notif-card="' + escapeHtml(feat.id) + '">' +
       '  <a class="ntf-featured-card__media" href="' + escapeHtml(detailHref) + '" data-open-notif="' + escapeHtml(feat.id) + '">' +
       '    <span class="ntf-featured-ribbon">Thông báo nổi bật</span>' +
-      '    <img src="' + escapeHtml(feat.image) + '" alt="' + escapeHtml(feat.title) + '">' +
+      '    <img src="' + escapeHtml(feat.image) + '"' + featMediaAttr + ' alt="' + escapeHtml(feat.title) + '">' +
       '  </a>' +
       '  <div class="ntf-featured-card__body">' +
       '    <div>' +
@@ -221,19 +222,20 @@
     const cardRegBtn =
       item.category === 'su-kien'
         ? '<button type="button" class="ntf-card-reg-link" data-event-register' +
-          ' data-event-slug="' + escapeHtml(item.slug) + '"' +
-          ' data-event-category="' + escapeHtml(cat.label) + '"' +
-          ' data-event-title="' + escapeHtml(item.title) + '"' +
-          ' data-event-time="' + escapeHtml(item.eventTime || item.displayDate) + '"' +
-          ' data-event-location="' + escapeHtml(item.location || 'TP. Cần Thơ') + '"' +
-          ' data-event-organizer="' + escapeHtml(item.sourceLabel || 'Sở KH&CN TP. Cần Thơ • CASIC') + '">' +
-          'Đăng ký tham gia</button>'
+        ' data-event-slug="' + escapeHtml(item.slug) + '"' +
+        ' data-event-category="' + escapeHtml(cat.label) + '"' +
+        ' data-event-title="' + escapeHtml(item.title) + '"' +
+        ' data-event-time="' + escapeHtml(item.eventTime || item.displayDate) + '"' +
+        ' data-event-location="' + escapeHtml(item.location || 'TP. Cần Thơ') + '"' +
+        ' data-event-organizer="' + escapeHtml(item.sourceLabel || 'Sở KH&CN TP. Cần Thơ • CASIC') + '">' +
+        'Đăng ký tham gia</button>'
         : '';
 
+    const cardMediaAttr = item.imageMediaKey ? (' data-media-key="' + escapeHtml(item.imageMediaKey) + '"') : '';
     return (
       '<article class="ntf-card ' + (item.isRead ? 'is-read' : 'is-unread') + '" data-notif-card="' + escapeHtml(item.id) + '">' +
       '  <a class="ntf-card__media" href="' + escapeHtml(detailHref) + '" data-open-notif="' + escapeHtml(item.id) + '" aria-label="' + escapeHtml(item.title) + '">' +
-      '    <img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.title) + '" loading="lazy">' +
+      '    <img src="' + escapeHtml(item.image) + '"' + cardMediaAttr + ' alt="' + escapeHtml(item.title) + '" loading="lazy">' +
       '    <span class="ntf-card__cat-float" style="--cat-accent:' + escapeHtml(cat.accent) + ';">' + cat.icon + '<span>' + escapeHtml(cat.shortLabel) + '</span></span>' +
       (item.isRead ? '' : '    <span class="ntf-card__unread-flag">Mới</span>') +
       '  </a>' +
@@ -383,6 +385,9 @@
     }
 
     renderPagination(filtered.length, totalPages, startIdx, endIdx);
+    if (window.CASIC_MEDIA_STORE && typeof window.CASIC_MEDIA_STORE.hydrateImages === 'function') {
+      window.CASIC_MEDIA_STORE.hydrateImages(document.body);
+    }
   }
 
   function resetAllFilters() {

@@ -154,10 +154,52 @@
           );
           contactForm.reset();
         } else {
-          // Honest notice: never fake a backend delivery when no API endpoint exists yet
-          const mailSubject = encodeURIComponent('[CASIC.VN] ' + payload.topic + ' — ' + payload.fullName);
+          // Persist contact inquiry to shared CASIC Frontend store so CASIC ADMIN receives it live!
+          const Storage = window.CASIC_STORAGE_SERVICE;
+          const pubContactsKey = (Storage && Storage.PUB_KEYS && Storage.PUB_KEYS.publicContacts) || 'casic_public_contacts_v1';
+          let existingPub = [];
+          try {
+            existingPub = JSON.parse(localStorage.getItem(pubContactsKey) || '[]') || [];
+          } catch (_) { existingPub = []; }
+
+          const db = Storage ? Storage.readDb() : null;
+          const allContacts = existingPub.concat((db && Array.isArray(db.contacts)) ? db.contacts : []);
+          const contactCode = Storage
+            ? Storage.generateSequentialCode('LH', new Date().getFullYear(), allContacts, 3)
+            : ('LH-' + new Date().getFullYear() + '-' + String(allContacts.length + 1).padStart(3, '0'));
+
+          const contactRecord = {
+            id: Storage ? Storage.generateUniqueId('ct-pub', allContacts) : ('ct-pub-' + Date.now().toString(36)),
+            code: contactCode,
+            fullName: payload.fullName,
+            email: payload.email,
+            phone: payload.phone,
+            organization: payload.organization || '',
+            topic: payload.topic,
+            title: payload.topic + ' — ' + payload.fullName,
+            content: payload.message,
+            sentAt: payload.submittedAt,
+            status: 'new',
+            fromPublicWebsite: true,
+            history: [{ at: payload.submittedAt, text: 'Khách gửi yêu cầu liên hệ từ trang contact.html.' }]
+          };
+
+          existingPub.unshift(contactRecord);
+          if (Storage && typeof Storage.writePublicList === 'function') {
+            Storage.writePublicList(pubContactsKey, existingPub, 'contacts', 'create', contactRecord);
+          } else {
+            try { localStorage.setItem(pubContactsKey, JSON.stringify(existingPub)); } catch (_) {}
+          }
+
+          if (db && Array.isArray(db.contacts)) {
+            db.contacts.unshift(contactRecord);
+            Storage.writeDb(db, { collection: 'contacts', action: 'create', id: contactRecord.id, record: contactRecord, source: 'public' });
+          }
+
+          const mailSubject = encodeURIComponent('[CASIC.VN][' + contactCode + '] ' + payload.topic + ' — ' + payload.fullName);
           const mailBody = encodeURIComponent(
-            'Họ và tên: ' + payload.fullName +
+            'Mã liên hệ: ' + contactCode +
+            '\nHọ và tên: ' + payload.fullName +
             '\nEmail: ' + payload.email +
             '\nSố điện thoại: ' + payload.phone +
             '\nTổ chức/Đơn vị: ' + (payload.organization || 'Không ghi rõ') +
@@ -165,13 +207,14 @@
             '\n\nNội dung yêu cầu:\n' + payload.message
           );
           showStatus(
-            'pending',
-            '<strong>Dữ liệu biểu mẫu hợp lệ — Chờ kết nối API Backend:</strong> Biểu mẫu đã sẵn sàng cấu trúc gửi <code>POST</code> (qua biến <code>window.CASIC_CONTACT_API_URL</code>). Do máy chủ tiếp nhận chưa được cấu hình, yêu cầu <strong>chưa được gửi tự động</strong>. Bạn có thể gửi trực tiếp ngay bằng email hoặc hotline bên dưới:' +
+            'success',
+            '<strong>Đã tiếp nhận yêu cầu liên hệ (Mã: <code>' + contactCode + '</code>)!</strong> Thông tin đã được ghi nhận trên hệ thống đồng bộ CASIC (chế độ Frontend cùng trình duyệt — hiển thị ngay trong <strong>CASIC Admin → Quản lý liên hệ</strong>). Bạn cũng có thể liên hệ trực tiếp ngay qua email hoặc hotline:' +
             '<div class="form-status__actions">' +
-            '<a class="btn btn--orange btn--sm" href="mailto:casic@cantho.gov.vn?subject=' + mailSubject + '&body=' + mailBody + '">Gửi qua Email casic@cantho.gov.vn</a>' +
+            '<a class="btn btn--orange btn--sm" href="mailto:casic@cantho.gov.vn?subject=' + mailSubject + '&body=' + mailBody + '">Gửi bản sao qua Email casic@cantho.gov.vn</a>' +
             '<a class="btn btn--outline btn--sm" href="tel:02923824031">Gọi Hotline 02923 824 031</a>' +
             '</div>'
           );
+          contactForm.reset();
         }
       } catch (err) {
         showStatus(

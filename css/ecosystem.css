@@ -112,6 +112,10 @@
   margin-bottom: clamp(2rem, 3.5vw, 2.75rem);
 }
 
+.eco-section-head__left:only-child {
+  grid-column: 1 / -1;
+}
+
 .eco-kicker {
   display: inline-flex;
   align-items: center;
@@ -2049,3 +2053,387 @@
     margin-left: 0;
   }
 }
+
+/* ==========================================================================
+   PROGRESSIVE 2-STATE FACILITY DISCOVERY (OVERVIEW -> INLINE DETAIL + GALLERY)
+   ========================================================================== */
+.eco-spaces-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: end;
+  gap: 1.5rem 2.5rem;
+}
+
+.eco-spaces-head__desc {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.72;
+  color: #475569;
+}
+
+/* Thumbnail inside each 05-hub selector row */
+.eco-hub-selector__thumb {
+  width: 52px;
+  height: 40px;
+  border-radius: 9px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #e2e8f0;
+  border: 1px solid rgba(11, 42, 74, 0.08);
+}
+
+.eco-hub-selector__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Overview Action Bar directly below the main architectural stage */
+.eco-stage-actionbar {
+  margin-top: 0.85rem;
+  padding: 0.85rem 1.05rem;
+  border-radius: 14px;
+  background: #f7f9fc;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
+.eco-stage-actionbar__hint {
+  font-size: 0.84rem;
+  color: #475569;
+  line-height: 1.5;
+  flex: 1 1 220px;
+}
+
+.eco-stage-actionbar__btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.eco-btn--ghost-dark {
+  background: transparent;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.eco-btn--ghost-dark:hover {
+  background: #f1f5f9;
+  color: #0b2a4a;
+  border-color: #94a3b8;
+}
+
+/* Detail Drawer smooth reveal */
+.eco-detail-drawer {
+  margin-top: 1.5rem;
+  background: #f7f9fc;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: clamp(1.25rem, 2.5vw, 1.85rem);
+  animation: ecoDetailReveal 240ms ease;
+}
+
+.eco-detail-drawer[hidden] {
+  display: none !important;
+}
+
+@keyframes ecoDetailReveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.eco-detail-intro {
+  margin-top: 1.15rem;
+}
+
+.eco-detail-highlights {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.eco-detail-hl-item {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.8rem 1rem;
+}
+
+.eco-detail-hl-item__lbl {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  margin-bottom: 0.25rem;
+}
+
+.eco-detail-hl-item__val {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #0b2a4a;
+}
+
+/* Section 4: Inline Photo Gallery */
+.eco-detail-section {
+  margin-top: 1.35rem;
+}
+
+.eco-detail-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.eco-detail-section__head .eco-info-block__title {
+  margin-bottom: 0;
+}
+
+.eco-detail-section__hint {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.eco-inline-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.95rem;
+}
+
+.eco-gal-card {
+  position: relative;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #ffffff;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.eco-gal-card:hover {
+  transform: translateY(-2px);
+  border-color: #1565c0;
+  box-shadow: 0 10px 22px rgba(11, 42, 74, 0.1);
+}
+
+.eco-gal-card__img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+  background: #e2e8f0;
+}
+
+.eco-gal-card__cap {
+  display: block;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #334155;
+}
+
+/* Section 5: Contact & Embedded Map */
+.eco-detail-contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.eco-contact-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.eco-contact-dl {
+  margin: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.eco-contact-dl__row dt {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+}
+
+.eco-contact-dl__row dd {
+  margin: 0.18rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #0b2a4a;
+}
+
+.eco-contact-dl__row dd a {
+  color: #1565c0;
+  text-decoration: none;
+}
+
+.eco-contact-dl__row dd a:hover {
+  text-decoration: underline;
+}
+
+.eco-contact-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.eco-inline-map-card {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  background: #e2e8f0;
+  min-height: 280px;
+}
+
+.eco-inline-map-card iframe {
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  border: 0;
+  display: block;
+}
+
+/* Lightbox Zoom */
+.eco-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.eco-lightbox[hidden] {
+  display: none !important;
+}
+
+.eco-lightbox__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 24, 42, 0.86);
+  backdrop-filter: blur(4px);
+}
+
+.eco-lightbox__dialog {
+  position: relative;
+  z-index: 1;
+  max-width: 960px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+}
+
+.eco-lightbox__figure {
+  margin: 0;
+  background: #0f172a;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  max-width: 100%;
+}
+
+.eco-lightbox__figure img {
+  display: block;
+  max-width: 100%;
+  max-height: 76vh;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+}
+
+.eco-lightbox__figure figcaption {
+  padding: 0.85rem 1.15rem;
+  font-size: 0.88rem;
+  color: #e2e8f0;
+  text-align: center;
+  background: #0b2a4a;
+}
+
+.eco-lightbox__close {
+  position: fixed;
+  top: 1.2rem;
+  right: 1.2rem;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(11, 42, 74, 0.85);
+  color: #ffffff;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.eco-lightbox__nav {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(11, 42, 74, 0.85);
+  color: #ffffff;
+  font-size: 1.7rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.eco-lightbox__nav:hover,
+.eco-lightbox__close:hover {
+  background: #f59e0b;
+  color: #0b2a4a;
+  border-color: #f59e0b;
+}
+
+@media (max-width: 960px) {
+  .eco-spaces-head,
+  .eco-detail-contact-grid,
+  .eco-active-detail__cols {
+    grid-template-columns: 1fr;
+  }
+  .eco-detail-highlights,
+  .eco-inline-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .eco-detail-highlights,
+  .eco-inline-gallery {
+    grid-template-columns: 1fr;
+  }
+  .eco-stage-actionbar__btns,
+  .eco-active-detail__actions,
+  .eco-contact-card__actions {
+    width: 100%;
+  }
+  .eco-stage-actionbar__btns .eco-btn,
+  .eco-active-detail__actions .eco-btn,
+  .eco-contact-card__actions .eco-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+

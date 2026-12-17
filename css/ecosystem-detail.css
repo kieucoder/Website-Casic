@@ -1,0 +1,1146 @@
+/* ============================================================================
+   CASIC.VN — TRANG CHI TIẾT CƠ SỞ / KHÔNG GIAN HỆ SINH THÁI (chi-tiet-co-so.html)
+   Brand Palette Synchronized 100% with he-sinh-thai.html & nhan-su.html:
+   - Pure White:    #FFFFFF
+   - Warm Cream:    #FFFAF1
+   - Charcoal-Navy: #333B50 / #252B3B
+   - CASIC Gold:    #F2A938 / #E09624 / #A5690F
+   - Soft Gold:     #FFF4DF / #EED096
+   - Soft Border:   #E8E2D8
+   ============================================================================ */
+
+.ecod-page,
+.ecod-lightbox {
+  --ecod-navy: #333B50;
+  --ecod-navy-deep: #252B3B;
+  --ecod-ink: #495268;
+  --ecod-muted: #687186;
+  --ecod-gold: #F2A938;
+  --ecod-gold-hover: #E09624;
+  --ecod-gold-text: #A5690F;
+  --ecod-gold-line: #EED096;
+  --ecod-soft-gold: #FFF4DF;
+  --ecod-warm: #FFFAF1;
+  --ecod-white: #FFFFFF;
+  --ecod-border: #E8E2D8;
+  --ecod-shadow-xs: 0 4px 14px rgba(51, 59, 80, 0.05);
+  --ecod-shadow-sm: 0 12px 30px rgba(51, 59, 80, 0.08);
+  --ecod-shadow-md: 0 22px 48px rgba(51, 59, 80, 0.12);
+  --ecod-shadow-gold: 0 10px 24px rgba(242, 169, 56, 0.28);
+}
+
+.ecod-page {
+  background-color: var(--ecod-white);
+  color: var(--ecod-ink);
+}
+
+.ecod-page :focus-visible,
+.ecod-lightbox :focus-visible {
+  outline: 2px solid var(--ecod-gold);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   1. BREADCRUMB & BACK BAR
+   ============================================================================ */
+.ecod-crumb-bar {
+  background-color: var(--ecod-warm);
+  border-bottom: 1px solid var(--ecod-border);
+  padding: 0.95rem 0;
+}
+
+.ecod-crumb-bar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+}
+
+.ecod-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ecod-muted);
+}
+
+.ecod-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  color: var(--ecod-navy);
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.ecod-breadcrumb a:hover {
+  color: var(--ecod-gold-hover);
+}
+
+.ecod-breadcrumb a svg {
+  width: 14px;
+  height: 14px;
+  color: var(--ecod-gold);
+  flex-shrink: 0;
+}
+
+.ecod-breadcrumb__sep {
+  color: #C2B8A6;
+  user-select: none;
+}
+
+.ecod-breadcrumb__current {
+  color: var(--ecod-gold-text);
+  font-weight: 700;
+}
+
+.ecod-back-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.44rem;
+  padding: 0.48rem 1.02rem;
+  border-radius: 999px;
+  background-color: var(--ecod-white);
+  border: 1.5px solid var(--ecod-border);
+  color: var(--ecod-navy);
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+
+.ecod-back-pill:hover {
+  border-color: var(--ecod-gold);
+  background-color: var(--ecod-soft-gold);
+  color: var(--ecod-navy-deep);
+  transform: translateX(-2px);
+}
+
+.ecod-back-pill svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ============================================================================
+   2. HERO HEADER + FEATURED FACILITY PHOTOGRAPH
+   ============================================================================ */
+.ecod-hero {
+  background: linear-gradient(180deg, var(--ecod-warm) 0%, var(--ecod-white) 100%);
+  padding: clamp(2rem, 3.6vw, 3.25rem) 0 clamp(2.25rem, 4vw, 3.5rem);
+  border-bottom: 1px solid var(--ecod-border);
+}
+
+.ecod-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  gap: clamp(1.75rem, 3.5vw, 3.25rem);
+  align-items: center;
+}
+
+.ecod-hero__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.ecod-pill-navy {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.32rem 0.82rem;
+  border-radius: 999px;
+  background-color: var(--ecod-navy);
+  color: #FFFFFF;
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ecod-pill-gold {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.32rem 0.82rem;
+  border-radius: 999px;
+  background-color: var(--ecod-soft-gold);
+  border: 1px solid var(--ecod-gold-line);
+  color: var(--ecod-gold-text);
+  font-family: var(--font-heading);
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+
+.ecod-hero__role {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ecod-gold-hover);
+  margin-bottom: 0.45rem;
+}
+
+.ecod-hero__title {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.85rem, 3.3vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  color: var(--ecod-navy);
+}
+
+.ecod-hero__org {
+  margin: 0 0 1.05rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--ecod-muted);
+}
+
+.ecod-hero__addr {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin: 0 0 1.3rem;
+  padding: 0.78rem 1rem;
+  border-radius: 14px;
+  background-color: var(--ecod-white);
+  border: 1px solid var(--ecod-border);
+  box-shadow: var(--ecod-shadow-xs);
+  color: var(--ecod-navy);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.ecod-hero__addr svg {
+  width: 18px;
+  height: 18px;
+  color: var(--ecod-gold-hover);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.ecod-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+/* Unified Buttons */
+.ecod-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.84rem 1.45rem;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  font-family: var(--font-heading);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.ecod-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.ecod-btn--gold {
+  background-color: var(--ecod-gold);
+  border-color: var(--ecod-gold);
+  color: var(--ecod-navy-deep);
+  box-shadow: var(--ecod-shadow-gold);
+}
+
+.ecod-btn--gold:hover {
+  background-color: var(--ecod-gold-hover);
+  border-color: var(--ecod-gold-hover);
+  color: #FFFFFF;
+  transform: translateY(-2px);
+}
+
+.ecod-btn--outline {
+  background-color: var(--ecod-white);
+  border-color: var(--ecod-border);
+  color: var(--ecod-navy);
+}
+
+.ecod-btn--outline:hover {
+  border-color: var(--ecod-navy);
+  background-color: var(--ecod-navy);
+  color: #FFFFFF;
+  transform: translateY(-2px);
+}
+
+.ecod-btn--warm {
+  background-color: var(--ecod-soft-gold);
+  border-color: var(--ecod-gold-line);
+  color: var(--ecod-gold-text);
+}
+
+.ecod-btn--warm:hover {
+  background-color: var(--ecod-gold);
+  border-color: var(--ecod-gold);
+  color: var(--ecod-navy-deep);
+  transform: translateY(-2px);
+}
+
+.ecod-btn--full {
+  width: 100%;
+}
+
+.ecod-btn--sm {
+  padding: 0.68rem 1.15rem;
+  font-size: 0.81rem;
+}
+
+/* Hero Architectural Photo Frame */
+.ecod-hero__media {
+  position: relative;
+  margin: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background-color: var(--ecod-navy-deep);
+  border: 1px solid var(--ecod-border);
+  box-shadow: var(--ecod-shadow-md);
+  aspect-ratio: 16 / 10;
+}
+
+.ecod-hero__media::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--ecod-gold) 0%, #F7C971 100%);
+  z-index: 2;
+}
+
+.ecod-hero__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ecod-hero__media:hover img {
+  transform: scale(1.025);
+}
+
+.ecod-hero__zoom {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.5rem 0.92rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(37, 43, 59, 0.78);
+  backdrop-filter: blur(8px);
+  color: #FFFFFF;
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.ecod-hero__zoom:hover {
+  background: var(--ecod-gold);
+  border-color: var(--ecod-gold);
+  color: var(--ecod-navy-deep);
+  transform: translateY(-1px);
+}
+
+.ecod-hero__zoom svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ============================================================================
+   3. HIGHLIGHTS STRIP (3 KEY METADATA CARDS)
+   ============================================================================ */
+.ecod-highlights-sec {
+  padding: 1.75rem 0 0;
+}
+
+.ecod-highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ecod-highlight-card {
+  position: relative;
+  padding: 1.15rem 1.25rem;
+  border-radius: 16px;
+  background-color: var(--ecod-warm);
+  border: 1px solid var(--ecod-border);
+  overflow: hidden;
+}
+
+.ecod-highlight-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-color: var(--ecod-gold);
+}
+
+.ecod-highlight-card span {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ecod-gold-text);
+  margin-bottom: 0.35rem;
+}
+
+.ecod-highlight-card strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--ecod-navy);
+}
+
+/* ============================================================================
+   4. TWO-COLUMN MAIN CONTENT & STICKY CONTACT SIDEBAR
+   ============================================================================ */
+.ecod-body-sec {
+  padding: clamp(2rem, 3.6vw, 3.25rem) 0 clamp(3rem, 5vw, 4.5rem);
+}
+
+.ecod-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.95fr);
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  align-items: start;
+}
+
+.ecod-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.ecod-card {
+  background-color: var(--ecod-white);
+  border: 1px solid var(--ecod-border);
+  border-radius: 20px;
+  padding: clamp(1.35rem, 2.4vw, 1.9rem);
+  box-shadow: var(--ecod-shadow-xs);
+}
+
+.ecod-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  margin-bottom: 1.15rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--ecod-border);
+}
+
+.ecod-card__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--ecod-navy);
+}
+
+.ecod-card__ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background-color: var(--ecod-soft-gold);
+  border: 1px solid var(--ecod-gold-line);
+  color: var(--ecod-gold-hover);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ecod-card__ico svg {
+  width: 17px;
+  height: 17px;
+}
+
+.ecod-prose p {
+  margin: 0 0 0.95rem;
+  font-size: 0.96rem;
+  line-height: 1.78;
+  color: var(--ecod-ink);
+  text-align: justify;
+  text-justify: inter-word;
+}
+
+.ecod-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.ecod-sub-group {
+  margin-top: 1.3rem;
+}
+
+.ecod-sub-group:first-of-type {
+  margin-top: 0;
+}
+
+.ecod-sub-title {
+  margin: 0 0 0.72rem;
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ecod-gold-text);
+}
+
+.ecod-bullet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+
+.ecod-bullet-list li {
+  position: relative;
+  padding-left: 1.4rem;
+  font-size: 0.93rem;
+  line-height: 1.68;
+  color: var(--ecod-ink);
+}
+
+.ecod-bullet-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62rem;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: var(--ecod-gold);
+  box-shadow: 0 0 0 3px var(--ecod-soft-gold);
+}
+
+/* 10 Specialized Labs Grid (CASIC Complex Hub) */
+.ecod-labs-box {
+  margin-top: 1.35rem;
+  padding: 1.15rem 1.25rem;
+  border-radius: 16px;
+  background-color: var(--ecod-warm);
+  border: 1px solid var(--ecod-gold-line);
+}
+
+.ecod-labs-box__title {
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ecod-navy);
+  margin-bottom: 0.85rem;
+}
+
+.ecod-labs-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ecod-labs-grid span {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.42rem 0.86rem;
+  border-radius: 999px;
+  background-color: var(--ecod-white);
+  border: 1px solid var(--ecod-gold-line);
+  color: var(--ecod-navy);
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* Gallery Grid */
+.ecod-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ecod-gallery-item {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: var(--ecod-warm);
+  border: 1px solid var(--ecod-border);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.ecod-gallery-item:hover {
+  transform: translateY(-3px);
+  border-color: var(--ecod-gold);
+  box-shadow: var(--ecod-shadow-sm);
+}
+
+.ecod-gallery-item__img {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background-color: #EFEAE0;
+}
+
+.ecod-gallery-item__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 350ms ease;
+}
+
+.ecod-gallery-item:hover .ecod-gallery-item__img img {
+  transform: scale(1.04);
+}
+
+.ecod-gallery-item__cap {
+  display: block;
+  padding: 0.78rem 0.95rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--ecod-ink);
+}
+
+/* Configurable Rooms at This Facility */
+.ecod-rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ecod-room-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: var(--ecod-white);
+  border: 1px solid var(--ecod-border);
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.ecod-room-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--ecod-gold);
+  box-shadow: var(--ecod-shadow-sm);
+}
+
+.ecod-room-card__media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background-color: #EFEAE0;
+}
+
+.ecod-room-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ecod-room-card__cat {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  background: rgba(37, 43, 59, 0.86);
+  color: #FFFFFF;
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.ecod-room-card__body {
+  padding: 1rem 1.05rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.ecod-room-card__title {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--ecod-navy);
+}
+
+.ecod-room-card__cap {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  color: var(--ecod-muted);
+}
+
+.ecod-room-card__foot {
+  margin-top: auto;
+  display: flex;
+  gap: 0.5rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed var(--ecod-border);
+}
+
+.ecod-room-card__foot .ecod-btn {
+  flex: 1;
+  padding: 0.56rem 0.75rem;
+  font-size: 0.76rem;
+}
+
+/* ============================================================================
+   5. STICKY SIDEBAR (CONTACT + EMBEDDED GOOGLE MAP)
+   ============================================================================ */
+.ecod-sidebar {
+  position: sticky;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.ecod-contact-card {
+  background-color: var(--ecod-warm);
+  border: 1px solid var(--ecod-gold-line);
+  border-radius: 20px;
+  padding: 1.45rem;
+  box-shadow: var(--ecod-shadow-sm);
+}
+
+.ecod-contact-card__title {
+  margin: 0 0 1rem;
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ecod-gold-text);
+}
+
+.ecod-contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-bottom: 1.1rem;
+}
+
+.ecod-contact-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.ecod-contact-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background-color: var(--ecod-white);
+  border: 1px solid var(--ecod-border);
+  color: var(--ecod-gold-hover);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  text-decoration: none;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+a.ecod-contact-icon:hover {
+  background-color: var(--ecod-gold);
+  border-color: var(--ecod-gold);
+  color: var(--ecod-navy-deep);
+}
+
+.ecod-contact-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.ecod-contact-label {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ecod-muted);
+  margin-bottom: 0.12rem;
+}
+
+.ecod-contact-val,
+.ecod-contact-link {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--ecod-navy);
+  text-decoration: none;
+  word-break: break-word;
+}
+
+.ecod-contact-link:hover {
+  color: var(--ecod-gold-hover);
+}
+
+.ecod-contact-note {
+  margin: 0 0 1.15rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  background-color: var(--ecod-white);
+  border: 1px solid var(--ecod-border);
+  font-size: 0.81rem;
+  line-height: 1.55;
+  color: var(--ecod-muted);
+}
+
+.ecod-contact-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.62rem;
+}
+
+.ecod-article-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+  padding: 0.55rem 0.75rem;
+  font-family: var(--font-heading);
+  font-size: 0.81rem;
+  font-weight: 700;
+  color: var(--ecod-gold-text);
+  text-decoration: none;
+  text-align: center;
+  border-radius: 10px;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.ecod-article-link:hover {
+  background-color: var(--ecod-white);
+  color: var(--ecod-navy);
+}
+
+/* Map Card */
+.ecod-map-card {
+  background-color: var(--ecod-white);
+  border: 1px solid var(--ecod-border);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--ecod-shadow-xs);
+}
+
+.ecod-map-card__head {
+  padding: 0.95rem 1.2rem;
+  border-bottom: 1px solid var(--ecod-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ecod-map-card__head strong {
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--ecod-navy);
+}
+
+.ecod-map-card__head a {
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ecod-gold-text);
+  text-decoration: none;
+}
+
+.ecod-map-card__head a:hover {
+  color: var(--ecod-gold-hover);
+  text-decoration: underline;
+}
+
+.ecod-map-card__frame {
+  width: 100%;
+  height: 250px;
+  border: 0;
+  display: block;
+}
+
+/* ============================================================================
+   6. BOTTOM QUICK SWITCHER ACROSS ALL 05 CASIC FACILITIES
+   ============================================================================ */
+.ecod-switcher-sec {
+  background-color: var(--ecod-warm);
+  border-top: 1px solid var(--ecod-border);
+  padding: clamp(2.25rem, 4vw, 3.25rem) 0;
+}
+
+.ecod-switcher__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.35rem;
+}
+
+.ecod-switcher__kicker {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ecod-gold-text);
+  margin-bottom: 0.3rem;
+}
+
+.ecod-switcher__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  font-weight: 800;
+  color: var(--ecod-navy);
+}
+
+.ecod-switcher-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.ecod-switch-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0.95rem 1rem;
+  border-radius: 16px;
+  background-color: var(--ecod-white);
+  border: 1.5px solid var(--ecod-border);
+  text-decoration: none;
+  color: var(--ecod-navy);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.ecod-switch-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--ecod-gold);
+  box-shadow: var(--ecod-shadow-xs);
+}
+
+.ecod-switch-card.is-current {
+  background-color: var(--ecod-navy);
+  border-color: var(--ecod-navy);
+  color: #FFFFFF;
+  box-shadow: var(--ecod-shadow-sm);
+}
+
+.ecod-switch-card__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background-color: var(--ecod-soft-gold);
+  color: var(--ecod-gold-text);
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 800;
+  margin-bottom: 0.55rem;
+}
+
+.ecod-switch-card.is-current .ecod-switch-card__num {
+  background-color: var(--ecod-gold);
+  color: var(--ecod-navy-deep);
+}
+
+.ecod-switch-card__name {
+  font-family: var(--font-heading);
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.3;
+  margin-bottom: 0.28rem;
+}
+
+.ecod-switch-card__area {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--ecod-muted);
+}
+
+.ecod-switch-card.is-current .ecod-switch-card__area {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* ============================================================================
+   7. FULL-SIZE GALLERY PHOTO VIEWER (ONLY FOR PHOTO ZOOM)
+   ============================================================================ */
+.ecod-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.ecod-lightbox.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ecod-lightbox__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 23, 34, 0.86);
+  backdrop-filter: blur(6px);
+}
+
+.ecod-lightbox__dialog {
+  position: relative;
+  z-index: 1;
+  width: min(960px, 100%);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ecod-lightbox__close {
+  align-self: flex-end;
+  margin-bottom: 0.65rem;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(37, 43, 59, 0.85);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ecod-lightbox__close:hover {
+  background: var(--ecod-gold);
+  border-color: var(--ecod-gold);
+  color: var(--ecod-navy-deep);
+}
+
+.ecod-lightbox__close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.ecod-lightbox__figure {
+  margin: 0;
+  background: #141925;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.ecod-lightbox__figure img {
+  width: 100%;
+  max-height: 74vh;
+  object-fit: contain;
+  display: block;
+  background: #0F141E;
+}
+
+.ecod-lightbox__figure figcaption {
+  padding: 0.9rem 1.2rem;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: #E2E8F0;
+}
+
+/* ============================================================================
+   8. RESPONSIVE BREAKPOINTS
+   ============================================================================ */
+@media (max-width: 1080px) {
+  .ecod-hero__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ecod-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ecod-sidebar {
+    position: static;
+  }
+
+  .ecod-switcher-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .ecod-highlights-grid,
+  .ecod-gallery-grid,
+  .ecod-rooms-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ecod-switcher-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ecod-hero__actions {
+    flex-direction: column;
+  }
+
+  .ecod-hero__actions .ecod-btn {
+    width: 100%;
+  }
+}

@@ -49,25 +49,15 @@
         </ul>
       </nav>
 
-      <!-- Right Action Cluster: [📅 Đặt lịch] | [👤 Tài khoản] | [🔔 Chuông thông báo] | [☰ Mobile] -->
+      <!-- Right Action Cluster: [Đặt lịch] | [Tài khoản] | [🔔 Chuông thông báo] | [☰ Mobile] -->
       <div class="header__actions">
         <a class="btn header__cta header__cta-schedule" href="{{ROOT}}dat-lich.html" data-nav="booking">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="18" rx="2" />
-            <line x1="16" y1="2" x2="16" y2="6" />
-            <line x1="8" y1="2" x2="8" y2="6" />
-            <line x1="3" y1="10" x2="21" y2="10" />
-          </svg>
           <span>Đặt lịch</span>
         </a>
 
-        <a class="header__account-btn" href="{{ROOT}}tai-khoan.html?mode=login" data-nav="account"
-          aria-label="Tài khoản CASIC — Đăng nhập hoặc Đăng ký" title="Tài khoản CASIC">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-            stroke-linejoin="round" aria-hidden="true">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-          </svg>
+        <a class="btn header__account-cta" href="{{ROOT}}tai-khoan.html?mode=login" data-nav="account"
+          aria-label="Tài khoản CASIC — Đăng nhập hoặc Đăng ký">
+          <span>Tài khoản</span>
         </a>
 
         <div class="notif-wrap" id="notifWrap">
@@ -146,18 +136,6 @@
                   <path d="m12 5 7 7-7 7" />
                 </svg>
               </a>
-              <div class="notif-panel__foot-meta">
-                <span class="notif-panel__foot-hint">Khám phá toàn bộ thông báo và cập nhật từ CASIC</span>
-                <a class="notif-panel__booking-btn" id="notifMyBookings" href="{{ROOT}}lich-cua-toi.html">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <rect x="3" y="4" width="18" height="18" rx="2" />
-                    <line x1="16" y1="2" x2="16" y2="6" />
-                    <line x1="8" y1="2" x2="8" y2="6" />
-                    <line x1="3" y1="10" x2="21" y2="10" />
-                  </svg>
-                  <span>Lịch hẹn của tôi</span>
-                </a>
-              </div>
             </div>
           </div>
         </div>
@@ -210,12 +188,9 @@
     </div>
   </div>
   <div class="mobile-drawer__foot">
-    <div class="mobile-drawer__auth-row">
-      <a class="btn mobile-drawer__auth-btn mobile-drawer__auth-btn--outline"
-        href="{{ROOT}}tai-khoan.html?mode=login">Đăng nhập</a>
-      <a class="btn mobile-drawer__auth-btn mobile-drawer__auth-btn--gold"
-        href="{{ROOT}}tai-khoan.html?mode=register">Đăng ký</a>
-    </div>
+    <a class="btn mobile-drawer__account-btn" href="{{ROOT}}tai-khoan.html?mode=login">
+      <span>Tài khoản</span>
+    </a>
     <a class="btn header__cta-schedule" href="{{ROOT}}dat-lich.html">Đặt lịch</a>
     <div class="mobile-drawer__contact">
       <a href="tel:02923824031" title="Gọi hotline CASIC: 02923 824 031">Hotline: 02923 824 031</a>

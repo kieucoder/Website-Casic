@@ -112,8 +112,8 @@
     }
   ];
 
-  /* 28 Authentic Partner Logos from image/partners/* (Zero fabricated logos or URLs) */
-  const PARTNERS = [
+  /* 28 Authentic Base Partner Logos from image/partners/* (Hydrated live with CASIC ADMIN) */
+  const BASE_PARTNERS = [
     /* 01 — CƠ QUAN QUẢN LÝ NHÀ NƯỚC */
     {
       id: 'ubnd-can-tho',
@@ -450,6 +450,84 @@
       .replace(/"/g, '&quot;');
   }
 
+  let PARTNERS = BASE_PARTNERS.slice();
+
+  function normPartnerKey(name) {
+    return String(name || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  }
+
+  function refreshPartnersFromAdmin() {
+    const store = window.CASIC_PARTNER_STORE;
+    const storage = window.CASIC_STORAGE_SERVICE;
+    const db = storage ? storage.readDb() : null;
+    if (!db || !Array.isArray(db.partners)) {
+      PARTNERS = BASE_PARTNERS.slice();
+      return;
+    }
+
+    const baseByNorm = {};
+    BASE_PARTNERS.forEach(function (bp) {
+      baseByNorm[normPartnerKey(bp.name)] = bp;
+      if (bp.shortName) baseByNorm[normPartnerKey(bp.shortName)] = bp;
+      if (bp.id) baseByNorm[bp.id] = bp;
+    });
+
+    const matchedBaseIds = new Set();
+    const adminVisible = [];
+
+    db.partners.forEach(function (ap) {
+      if (!ap) return;
+      const nKey = normPartnerKey(ap.name);
+      const match = baseByNorm[ap.id] || baseByNorm[nKey] || BASE_PARTNERS.find(function (bp) {
+        const bn = normPartnerKey(bp.name);
+        const bs = normPartnerKey(bp.shortName);
+        return (bs && nKey.indexOf(bs) !== -1) || (bn && nKey.length > 8 && bn.indexOf(nKey) !== -1);
+      }) || null;
+
+      if (match) matchedBaseIds.add(match.id);
+
+      const isVisible = store
+        ? store.isPublicVisible(ap)
+        : (ap.visible !== false && ap.status !== 'hidden' && ap.status !== 'inactive');
+      if (!isVisible) return;
+
+      const catKey = store ? store.mapGroupToCategoryKey(ap.group) : (match ? match.category : 'business');
+      const hasIdb = Boolean(ap.logoMediaKey || ap.imageMediaKey || String(ap.logo || '').indexOf('idb:') === 0);
+      const mediaKey = hasIdb ? (ap.logoMediaKey || ap.imageMediaKey || ap.logo) : '';
+      const logoSrc = (ap.logo && String(ap.logo).indexOf('idb:') !== 0)
+        ? ap.logo
+        : ((match && match.logo) || 'image/V2 Logo CASIC Final - Den Than.png');
+
+      adminVisible.push({
+        id: ap.id,
+        category: catKey,
+        name: ap.name,
+        shortName: (match && ap.name === match.name) ? match.shortName : ap.name,
+        logo: logoSrc,
+        logoMediaKey: mediaKey,
+        role: ap.description || (match && match.role) || ('Đối tác thuộc nhóm ' + (ap.group || 'hệ sinh thái CASIC') + '.'),
+        collaboration: ap.description || (match && match.collaboration) || 'Đồng hành phát triển hệ sinh thái khởi nghiệp và đổi mới sáng tạo TP. Cần Thơ.',
+        website: ap.website || (match && match.website) || ''
+      });
+    });
+
+    const remainingBase = BASE_PARTNERS.filter(function (bp) {
+      if (matchedBaseIds.has(bp.id)) return false;
+      if (storage && storage.isDeletedInDb && storage.isDeletedInDb(db, 'partners', bp)) return false;
+      return true;
+    });
+
+    PARTNERS = adminVisible.concat(remainingBase);
+  }
+
+  refreshPartnersFromAdmin();
+
   function getCategoryById(id) {
     return CATEGORIES.find(function (c) {
       return c.id === id;
@@ -568,11 +646,12 @@
       const subTag = p.website
         ? '<span>Thông tin &amp; Website</span>' + extIcon
         : '<span>Xem thông tin</span>' + infoIcon;
+      const mAttr = p.logoMediaKey ? (' data-media-key="' + escapeHtml(p.logoMediaKey) + '"') : '';
       return (
         '<button type="button" class="ep-partner-card" data-partner-open="' + escapeHtml(p.id) + '" ' +
         'aria-label="Xem thông tin đối tác ' + escapeHtml(p.name) + '">' +
         '  <div class="ep-partner-card__logo-box">' +
-        '    <img class="ep-partner-card__logo" src="' + escapeHtml(p.logo) + '" alt="Logo ' + escapeHtml(p.name) + '" loading="lazy">' +
+        '    <img class="ep-partner-card__logo" src="' + escapeHtml(p.logo) + '"' + mAttr + ' alt="Logo ' + escapeHtml(p.name) + '" loading="lazy">' +
         '  </div>' +
         '  <span class="ep-partner-card__name">' + escapeHtml(p.shortName) + '</span>' +
         '  <span class="ep-partner-card__tag">' + (state.showAll ? escapeHtml(cat.num + ' • ' + cat.label.charAt(0) + cat.label.slice(1).toLowerCase()) : subTag) + '</span>' +
@@ -592,6 +671,9 @@
     }
 
     logosGrid.innerHTML = cardsHtml;
+    if (window.CASIC_MEDIA_STORE && typeof window.CASIC_MEDIA_STORE.hydrateImages === 'function') {
+      window.CASIC_MEDIA_STORE.hydrateImages(logosGrid);
+    }
 
     // Show Load More / Collapse button cleanly when item count exceeds PAGE_SIZE_DYNAMIC
     if (moreWrap && moreBtn) {
@@ -630,6 +712,14 @@
     if (modalLogo) {
       modalLogo.src = partner.logo;
       modalLogo.alt = 'Logo ' + partner.name;
+      if (partner.logoMediaKey) {
+        modalLogo.setAttribute('data-media-key', partner.logoMediaKey);
+      } else {
+        modalLogo.removeAttribute('data-media-key');
+      }
+      if (window.CASIC_MEDIA_STORE && typeof window.CASIC_MEDIA_STORE.hydrateImages === 'function') {
+        window.CASIC_MEDIA_STORE.hydrateImages(modalLogo.parentElement || modal);
+      }
     }
     if (modalTitle) modalTitle.textContent = partner.name;
     if (modalDesc) modalDesc.textContent = partner.role;
@@ -723,8 +813,24 @@
     });
   }
 
-  /* Boot */
+  /* Boot & Live Sync with CASIC ADMIN Partners */
   renderCategoryCards();
   syncCategoryActiveState();
   renderShowcase(false);
+
+  function handlePartnerLiveSync() {
+    refreshPartnersFromAdmin();
+    renderCategoryCards();
+    syncCategoryActiveState();
+    renderShowcase(false);
+  }
+
+  if (window.CASIC_PARTNER_STORE && typeof window.CASIC_PARTNER_STORE.subscribe === 'function') {
+    window.CASIC_PARTNER_STORE.subscribe(handlePartnerLiveSync);
+  }
+  window.addEventListener('storage', function (e) {
+    if (e && e.key === 'casic_admin_db_v1') {
+      handlePartnerLiveSync();
+    }
+  });
 })();

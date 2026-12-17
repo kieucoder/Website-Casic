@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tạo sự kiện mới — CASIC ADMIN</title>
+  <link rel="icon" type="image/png" href="../image/V2 Logo CASIC Final - Den Than.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/admin-tokens.css?v=20261215c">
+  <link rel="stylesheet" href="css/admin-layout.css?v=20261215c">
+  <link rel="stylesheet" href="css/admin-components.css?v=20261215c">
+</head>
+
+<body data-admin-page="event-create">
+  <!-- Early Auth Guard -->
+  <script src="services/admin-auth.js?v=20261215c"></script>
+  <script>
+    if (!window.CASIC_ADMIN_AUTH || !window.CASIC_ADMIN_AUTH.requireAuth()) {
+      document.documentElement.style.visibility = 'hidden';
+    }
+  </script>
+
+  <div class="adm-shell" id="admShell">
+    <aside class="adm-sidebar" id="admSidebar" aria-label="Điều hướng quản trị CASIC"></aside>
+    <div class="adm-backdrop" id="admBackdrop" hidden></div>
+
+    <div class="adm-main-wrap">
+      <header class="adm-header" id="admHeader"></header>
+      <div class="adm-subheader">
+        <nav class="adm-breadcrumb" id="admBreadcrumb" aria-label="Đường dẫn trang"></nav>
+      </div>
+      <main class="adm-main" id="admMain" tabindex="-1"></main>
+      <footer class="adm-footer" id="admFooter">
+        <div>
+          <strong>CASIC ADMIN</strong> • Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ
+        </div>
+        <div>
+          Chế độ Frontend Demo (<code>localStorage</code>) — Sẵn sàng nâng cấp Backend REST API &amp; PostgreSQL
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Notification Stack (Zero Modals/Popups) -->
+  <div id="admToastStack" class="adm-toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Read-only Reference to Existing CASIC Catalogs & Shared Media Store -->
+  <script src="../js/rooms-data.js?v=20261215c"></script>
+  <script src="../js/staff-data.js?v=20261125a"></script>
+  <script src="../js/media-store.js?v=20261217c"></script>
+
+  <!-- Unified Shared Data & Real-Time Sync Architecture -->
+  <script src="../assets/js/data/storage-service.js?v=20261215c"></script>
+  <script src="../assets/js/data/data-store.js?v=20261215c"></script>
+  <script src="../assets/js/data/event-store.js?v=20261217c"></script>
+  <script src="../assets/js/data/news-store.js?v=20261215c"></script>
+  <script src="../assets/js/data/room-store.js?v=20261215c"></script>
+  <script src="../assets/js/data/service-store.js?v=20261215c"></script>
+  <script src="../assets/js/data/partner-store.js?v=20261215c"></script>
+  <script src="../assets/js/data/notification-store.js?v=20261215c"></script>
+
+  <!-- Shared Admin Data, Services & UI Shell -->
+  <script src="data/demo-seed.js?v=20261215c"></script>
+  <script src="services/data-service.js?v=20261215c"></script>
+  <script src="../assets/js/admin/admin-events.js?v=20261217c"></script>
+  <script src="../assets/js/admin/admin-news.js?v=20261215c"></script>
+  <script src="../assets/js/admin/admin-rooms.js?v=20261215c"></script>
+  <script src="../assets/js/admin/admin-services.js?v=20261215c"></script>
+  <script src="services/chart-renderer.js?v=20261215c"></script>
+  <script src="components/ui-kit.js?v=20261215c"></script>
+  <script src="components/image-uploader.js?v=20261217c"></script>
+  <script src="components/shell.js?v=20261215c"></script>
+
+  <!-- Feature Modules -->
+  <script src="modules/dashboard.js?v=20261215c"></script>
+  <script src="modules/bookings.js?v=20261215c"></script>
+  <script src="modules/consulting.js?v=20261215c"></script>
+  <script src="modules/events.js?v=20261217c"></script>
+  <script src="modules/facilities.js?v=20261215c"></script>
+  <script src="modules/users.js?v=20261215c"></script>
+  <script src="modules/staff.js?v=20261215c"></script>
+  <script src="modules/cms.js?v=20261215c"></script>
+  <script src="modules/partners.js?v=20261215c"></script>
+  <script src="modules/notifications.js?v=20261215c"></script>
+  <script src="modules/contacts.js?v=20261215c"></script>
+  <script src="modules/reports-settings.js?v=20261215c"></script>
+
+  <!-- Central MPA Page Bootstrap -->
+  <script src="pages/app.js?v=20261215c"></script>
+</body>
+
+</html>

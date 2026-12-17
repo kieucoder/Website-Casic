@@ -89,7 +89,7 @@
       shortName: 'Complex Hub',
       area: 'P. Vị Tân',
       address: 'Đường Nguyễn Huệ, P. Vị Tân, TP. Cần Thơ',
-      shortDesc: 'Khu phức hợp đổi mới sáng tạo quy mô lớn phục vụ hội thảo vùng ĐBSCL, triển lãm công nghệ và sự kiện hệ sinh thái.',
+      shortDesc: 'Khu phức hợp đổi mới sáng tạo quy mô lớn gồm Không gian STEAM/STEM, Không gian Chuyển đổi số, Không gian Sáng tạo, hội thảo vùng ĐBSCL và triển lãm công nghệ.',
       image: 'image/hubs/05-casic-complex.png',
       alt: 'CASIC Complex Hub tại đường Nguyễn Huệ, P. Vị Tân, TP. Cần Thơ',
       mapsUrl: 'https://www.google.com/maps/search/?api=1&query=%C4%90%C6%B0%E1%BB%9Dng+Nguy%E1%BB%85n+Hu%E1%BB%87,+V%E1%BB%8B+T%C3%A2n,+C%E1%BA%A7n+Th%C6%A1'
@@ -265,7 +265,7 @@
       gallery: [
         { src: 'image/hubs/02-casic-coworking.png', caption: 'CASIC Coworking Space — 118/3 Trần Phú, P. Cái Khế' },
         { src: 'image/news/articles/casic-co-working-space.jpg', caption: 'Khu vực làm việc sạch sẽ, hiện đại cho cá nhân & nhóm nhỏ' },
-        { src: 'image/solutions/04-chuyen-doi-so-phan-mem.jpg', caption: 'Môi trường tập trung phát triển sản phẩm số và dự án công nghệ' }
+        { src: 'image/news/articles/s217-7.jpg', caption: 'Không gian làm việc yên tĩnh, gọn gàng cho cá nhân & nhóm nhỏ tại CASIC' }
       ],
       isDemoData: true,
       demoNote: 'Dữ liệu minh họa giai đoạn Frontend; vị trí cụ thể được lễ tân CASIC sắp xếp khi xác nhận lịch.'
@@ -334,7 +334,7 @@
       gallery: [
         { src: 'image/news/articles/ctdt-dn-shtt-toancanh.jpg', caption: 'Toàn cảnh lớp đào tạo và tập huấn doanh nghiệp tại CASIC' },
         { src: 'image/news/articles/ctdt-dn-shtt-toancanh1.jpg', caption: 'Không gian học viên tham gia thảo luận chuyên đề' },
-        { src: 'image/solutions/05-dao-tao-nang-luc.jpg', caption: 'Hoạt động bồi dưỡng năng lực đổi mới sáng tạo & chuyển đổi số' },
+        { src: 'image/news/articles/h07-5.jpg', caption: 'Hội trường đào tạo, tập huấn doanh nghiệp thực tế tại cơ sở 07 Điện Biên Phủ' },
         { src: 'image/hubs/03-casic-services.png', caption: 'Cơ sở CASIC Services Hub tại 07 Điện Biên Phủ, P. Vị Tân' }
       ],
       isDemoData: true,
@@ -364,11 +364,11 @@
         { icon: 'power', label: 'Ổ cắm điện thuận tiện cho laptop & thiết bị trình bày' },
         { icon: 'ac', label: 'Hệ thống điều hòa & ánh sáng êm dịu' }
       ],
-      coverImage: 'image/news/articles/h07-1.jpg',
+      coverImage: 'image/news/articles/h07-6.jpg',
       gallery: [
-        { src: 'image/news/articles/h07-1.jpg', caption: 'Hoạt động tiếp nhận và làm việc tại cơ sở 07 Điện Biên Phủ' },
-        { src: 'image/news/articles/h07-2.jpg', caption: 'Không gian trao đổi và triển khai dịch vụ chuyên môn' },
-        { src: 'image/solutions/01-tai-san-tri-tue.jpg', caption: 'Tư vấn sở hữu trí tuệ và giải pháp KH&CN cho doanh nghiệp' },
+        { src: 'image/news/articles/h07-6.jpg', caption: 'Phòng họp trực tiếp tại cơ sở CASIC Services Hub — 07 Điện Biên Phủ' },
+        { src: 'image/news/articles/h07-4.jpg', caption: 'Không gian trao đổi và tư vấn dịch vụ KH&CN tại CASIC Services Hub' },
+        { src: 'image/news/articles/h07-1.jpg', caption: 'Khuôn viên trụ sở CASIC Services Hub tại 07 Điện Biên Phủ' },
         { src: 'image/hubs/03-casic-services.png', caption: 'Trụ sở CASIC Services Hub — 07 Điện Biên Phủ, P. Vị Tân' }
       ],
       isDemoData: true,
@@ -400,11 +400,11 @@
         { icon: 'board', label: 'Bảng trình bày & bàn họp linh hoạt' },
         { icon: 'ac', label: 'Không gian điều hòa thoáng sáng' }
       ],
-      coverImage: 'image/news/articles/s217-1.jpg',
+      coverImage: 'image/news/articles/s217-5.jpg',
       gallery: [
-        { src: 'image/news/articles/s217-1.jpg', caption: 'Không gian làm việc và kết nối cộng đồng tại cơ sở 217 Trần Bình Trọng' },
-        { src: 'image/news/articles/s217-2.jpg', caption: 'Phiên trao đổi chuyên môn với doanh nghiệp địa phương' },
-        { src: 'image/news/articles/s217-3.jpg', caption: 'Khu vực thảo luận và tư vấn phát triển dự án cơ sở' },
+        { src: 'image/news/articles/s217-5.jpg', caption: 'Phòng họp hội nghị hiện đại tại cơ sở CASIC Local Hub — 217 Trần Bình Trọng' },
+        { src: 'image/news/articles/s217-4.jpg', caption: 'Góc không gian phòng họp và trao đổi chuyên môn tại 217 Trần Bình Trọng' },
+        { src: 'image/news/articles/s217-2.jpg', caption: 'Khu vực trưng bày sản phẩm OCOP và kết nối doanh nghiệp địa phương' },
         { src: 'image/hubs/04-casic-local.png', caption: 'Mặt tiền CASIC Local Hub — 217 Trần Bình Trọng, P. Phú Lợi' }
       ],
       isDemoData: true,
@@ -445,6 +445,126 @@
 
     /* === 05. CASIC COMPLEX HUB (Đường Nguyễn Huệ, P. Vị Tân) === */
     {
+      id: 'cpx-steam-stem',
+      facilityId: 'casic-complex',
+      name: 'Phòng Không gian Sáng tạo STEAM/STEM',
+      category: 'Phòng đào tạo',
+      capacityLabel: '10 – 25 người (tham khảo)',
+      minCap: 10,
+      maxCap: 25,
+      defaultAttendees: 15,
+      purposes: ['hoi-thao-dao-tao', 'hop-nhom', 'su-kien-trien-lam'],
+      purposeLabels: ['Hội thảo & đào tạo', 'Họp & làm việc nhóm', 'Sự kiện & triển lãm'],
+      featuredAmenities: [
+        'Màn hình tương tác MAXHUB',
+        'Bộ kit Robotics & AI (UBTECH, Gigo)',
+        'Thiết bị thực hành FESTO',
+        'Bàn nhóm sáng tạo & điều hòa'
+      ],
+      shortDesc: 'Không gian trải nghiệm, đào tạo và thực hành giáo dục STEM/STEAM trang bị mô hình robotics, lập trình AI và thiết bị kỹ thuật thực tế tại CASIC Complex Hub.',
+      functionalDesc: [
+        'Phòng Không gian Sáng tạo STEAM/STEM tại CASIC Complex Hub được trang bị hệ sinh thái thiết bị giáo dục công nghệ trực quan từ các đối tác UBTECH, Gigo, New Brain, FESTO và màn hình tương tác MAXHUB.',
+        'Phù hợp tổ chức các buổi trải nghiệm khoa học – công nghệ cho học sinh, sinh viên, tập huấn giảng viên STEM, workshop lắp ráp robotics – tự động hóa và trình diễn mô hình sáng tạo kỹ thuật.'
+      ],
+      equipmentList: [
+        { icon: 'screen', label: 'Màn hình trình chiếu & tương tác thông minh (MAXHUB)' },
+        { icon: 'layout', label: 'Hệ thống bộ kit lắp ráp, lập trình & robotics (UBTECH, Gigo, New Brain)' },
+        { icon: 'power', label: 'Cụm thiết bị thực hành kỹ thuật & tự động hóa (FESTO)' },
+        { icon: 'mic', label: 'Hệ thống loa âm thanh & camera hỗ trợ hướng dẫn thực hành' },
+        { icon: 'wifi', label: 'Kết nối Wi-Fi tốc độ cao cho hoạt động lập trình & trải nghiệm số' },
+        { icon: 'ac', label: 'Bàn nhóm thảo luận linh hoạt, điều hòa & ánh sáng tiêu chuẩn' }
+      ],
+      coverImage: 'image/rooms/casic-complex/steam-stem-02.jpg',
+      gallery: [
+        { src: 'image/rooms/casic-complex/steam-stem-02.jpg', caption: 'Khu trung tâm Không gian Sáng tạo STEAM/STEM với màn hình tương tác & mô hình UBTECH, Gigo, New Brain' },
+        { src: 'image/rooms/casic-complex/steam-stem-01.jpg', caption: 'Mặt tiền Không gian Sáng tạo STEM/STEAM tại CASIC Complex Hub' },
+        { src: 'image/rooms/casic-complex/steam-stem-03.jpg', caption: 'Khu thực hành kỹ thuật FESTO, bộ kit Kids First Coding & Robotics và bàn nhóm thực hành' },
+        { src: 'image/rooms/casic-complex/steam-stem-04.jpg', caption: 'Mô hình kỹ thuật lắp ráp trưng bày cạnh khung cửa kính nhìn ra khuôn viên CASIC Complex Hub' },
+        { src: 'image/rooms/casic-complex/steam-stem-05.jpg', caption: 'Hệ kệ trưng bày mô hình cơ khí, năng lượng và robot giáo dục Gigo & New Brain' }
+      ],
+      isDemoData: true,
+      demoNote: 'Hình ảnh thực tế tại CASIC Complex Hub; sức chứa tham khảo và kế hoạch sử dụng thiết bị sẽ được CASIC xác nhận trực tiếp.'
+    },
+    {
+      id: 'cpx-chuyen-doi-so',
+      facilityId: 'casic-complex',
+      name: 'Phòng Không gian Chuyển đổi số',
+      category: 'Phòng họp',
+      capacityLabel: '10 – 20 người (tham khảo)',
+      minCap: 10,
+      maxCap: 20,
+      defaultAttendees: 12,
+      purposes: ['tu-van-doi-tac', 'hop-nhom', 'hoi-thao-dao-tao'],
+      purposeLabels: ['Tư vấn & tiếp đối tác', 'Họp & làm việc nhóm', 'Hội thảo & đào tạo'],
+      featuredAmenities: [
+        'Màn hình tương tác MAXHUB',
+        'Hệ thống hội nghị trực tuyến',
+        'Cụm bàn nhóm linh hoạt',
+        'Khu sofa tiếp khách & tư vấn'
+      ],
+      shortDesc: 'Không gian trưng bày giải pháp, tư vấn và làm việc chuyên sâu về chuyển đổi số với hệ thống màn hình tương tác MAXHUB đa điểm tại CASIC Complex Hub.',
+      functionalDesc: [
+        'Phòng Không gian Chuyển đổi số được thiết kế hiện đại với nhiều màn hình tương tác thông minh MAXHUB cỡ lớn, bảng điện tử hội nghị, camera trực tuyến và khu trưng bày nền tảng giải pháp số.',
+        'Bố trí đồng thời cụm bàn làm việc phân khu, bàn họp lục giác 6–8 người và góc ghế sofa tiếp đón đối tác — lý tưởng cho các buổi demo sản phẩm công nghệ, tư vấn chuyển đổi số doanh nghiệp và họp trực tuyến liên kết vùng.'
+      ],
+      equipmentList: [
+        { icon: 'screen', label: 'Hệ thống màn hình tương tác & bảng điện tử thông minh MAXHUB' },
+        { icon: 'video', label: 'Camera hội nghị & màn hình phụ hỗ trợ họp trực tuyến đa điểm' },
+        { icon: 'mic', label: 'Hệ thống loa treo tường & âm thanh phòng họp rõ nét' },
+        { icon: 'layout', label: 'Cụm bàn làm việc nhóm, bàn thảo luận lục giác & khu sofa tiếp đối tác' },
+        { icon: 'wifi', label: 'Wi-Fi tốc độ cao & ổ cắm âm sàn tiện lợi cho laptop, thiết bị demo' },
+        { icon: 'ac', label: 'Không gian kính hiện đại, điều hòa & tủ kệ trưng bày tài liệu số' }
+      ],
+      coverImage: 'image/rooms/casic-complex/chuyen-doi-so-01.jpg',
+      gallery: [
+        { src: 'image/rooms/casic-complex/chuyen-doi-so-01.jpg', caption: 'Toàn cảnh Phòng Không gian Chuyển đổi số với hệ thống màn hình tương tác MAXHUB & bàn làm việc nhóm' },
+        { src: 'image/rooms/casic-complex/chuyen-doi-so-02.jpg', caption: 'Cụm bàn lục giác thảo luận nhóm, màn hình giới thiệu giải pháp số và khu tiếp khách' },
+        { src: 'image/rooms/casic-complex/chuyen-doi-so-03.jpg', caption: 'Góc sofa trao đổi đối tác, màn hình trình chiếu và khu tài liệu chuyển đổi số' }
+      ],
+      isDemoData: true,
+      demoNote: 'Hình ảnh thực tế tại CASIC Complex Hub; sức chứa tham khảo và cấu hình thiết bị hội nghị sẽ được CASIC xác nhận khi tiếp nhận lịch.'
+    },
+    {
+      id: 'cpx-khong-gian-sang-tao',
+      facilityId: 'casic-complex',
+      name: 'Phòng Không gian Sáng tạo',
+      category: 'Không gian làm việc chung',
+      capacityLabel: '10 – 30 người (tham khảo)',
+      minCap: 10,
+      maxCap: 30,
+      defaultAttendees: 16,
+      purposes: ['hop-nhom', 'lam-viec-coworking', 'hoi-thao-dao-tao'],
+      purposeLabels: ['Họp & làm việc nhóm', 'Làm việc cá nhân & Coworking', 'Hội thảo & đào tạo'],
+      featuredAmenities: [
+        'Cụm bàn lục giác & bàn tròn sáng tạo',
+        'Góc họp nhóm & cố vấn riêng',
+        'Ánh sáng tự nhiên thoáng rộng',
+        'Điều hòa & Wi-Fi tốc độ cao'
+      ],
+      shortDesc: 'Tổ hợp phòng sáng tạo trẻ trung, tràn ngập ánh sáng tự nhiên với nhiều cấu hình bàn nhóm lục giác, bàn tròn, lớp workshop và góc họp cố vấn tại CASIC Complex Hub.',
+      functionalDesc: [
+        'Phòng Không gian Sáng tạo tại CASIC Complex Hub mang đến môi trường mở giàu cảm hứng với nhiều kiểu sắp xếp linh hoạt: cụm bàn lục giác làm việc nhóm, bàn tròn brainstorm, dãy bàn workshop và phòng họp cố vấn 8–10 người.',
+        'Phù hợp cho hoạt động kiến tạo ý tưởng (Design Thinking), nhóm sinh viên – startup triển khai dự án, buổi cố vấn chuyên môn, đào tạo kỹ năng mềm và sinh hoạt cộng đồng đổi mới sáng tạo.'
+      ],
+      equipmentList: [
+        { icon: 'layout', label: 'Đa dạng cấu hình bàn nhóm lục giác, bàn tròn & dãy bàn workshop linh hoạt' },
+        { icon: 'board', label: 'Góc họp nhóm cố vấn kèm bàn họp lớn, ghế lưới & hệ kệ gỗ trưng bày' },
+        { icon: 'wifi', label: 'Kết nối Wi-Fi tốc độ cao hỗ trợ làm việc nhóm & khởi nghiệp' },
+        { icon: 'power', label: 'Hệ thống ổ điện dọc tường phục vụ máy tính & thiết bị sáng tạo' },
+        { icon: 'ac', label: 'Điều hòa, quạt trần, cửa kính lớn kèm rèm điều chỉnh ánh sáng tự nhiên' }
+      ],
+      coverImage: 'image/rooms/casic-complex/khong-gian-sang-tao-01.jpg',
+      gallery: [
+        { src: 'image/rooms/casic-complex/khong-gian-sang-tao-01.jpg', caption: 'Phòng Không gian Sáng tạo với cụm bàn lục giác nhóm và mảng tường sắc màu năng động' },
+        { src: 'image/rooms/casic-complex/khong-gian-sang-tao-02.jpg', caption: 'Khu vực workshop & đào tạo nhóm trẻ trung, tràn ngập ánh sáng tự nhiên' },
+        { src: 'image/rooms/casic-complex/khong-gian-sang-tao-03.jpg', caption: 'Không gian thảo luận nhóm với 4 bàn tròn gỗ sáng màu và ghế linh hoạt' },
+        { src: 'image/rooms/casic-complex/khong-gian-sang-tao-04.jpg', caption: 'Góc phòng họp nhóm & cố vấn dự án kèm hệ kệ trưng bày và cửa kính góc thoáng rộng' },
+        { src: 'image/rooms/casic-complex/khong-gian-sang-tao-05.jpg', caption: 'Khu vực bàn lục giác brainstorm ý tưởng kèm bàn điều phối hướng dẫn' }
+      ],
+      isDemoData: true,
+      demoNote: 'Hình ảnh thực tế tại CASIC Complex Hub; cách bố trí phòng và số lượng chỗ ngồi sẽ được CASIC xác nhận theo nhu cầu đăng ký.'
+    },
+    {
       id: 'cpx-event-hall',
       facilityId: 'casic-complex',
       name: 'Không gian Tổ chức Sự kiện & Triển lãm Công nghệ',
@@ -473,7 +593,7 @@
       gallery: [
         { src: 'image/hubs/05-casic-complex.png', caption: 'Toàn cảnh Khu phức hợp CASIC Complex Hub trên đường Nguyễn Huệ' },
         { src: 'image/news/articles/sk170726-leramat.jpg', caption: 'Không gian tổ chức lễ ra mắt và sự kiện hệ sinh thái đổi mới sáng tạo' },
-        { src: 'image/solutions/06-to-chuc-su-kien.jpg', caption: 'Khu vực triển lãm, trưng bày công nghệ và kết nối đối tác' },
+        { src: 'image/news/articles/f4-2.jpg', caption: 'Khu vực triển lãm, gian hàng trưng bày công nghệ và kết nối đối tác thực tế' },
         { src: 'image/news/articles/casic-complex-hub-02.jpg', caption: 'Kiến trúc hiện đại và khuôn viên xanh tại CASIC Complex Hub' }
       ],
       isDemoData: true,
@@ -550,30 +670,54 @@
   ];
 
   /* --------------------------------------------------------------------------
-     4. HELPERS & PERSISTENCE (Lưu lựa chọn cơ sở/phòng khi chuyển trang/bước)
+     4. HELPERS & LIVE ADMIN SYNC (Đồng bộ trực tiếp với CASIC ADMIN)
      -------------------------------------------------------------------------- */
-  function getFacilityById(id) {
+  function getLiveFacilities(opts) {
+    if (global.CASIC_FRONTEND_ROOMS && typeof global.CASIC_FRONTEND_ROOMS.getMergedFacilities === 'function') {
+      return global.CASIC_FRONTEND_ROOMS.getMergedFacilities(FACILITIES, opts);
+    }
+    return FACILITIES.slice();
+  }
+
+  function getLiveRooms(opts) {
+    if (global.CASIC_FRONTEND_ROOMS && typeof global.CASIC_FRONTEND_ROOMS.getMergedRooms === 'function') {
+      return global.CASIC_FRONTEND_ROOMS.getMergedRooms(ROOMS, opts);
+    }
+    return ROOMS.slice();
+  }
+
+  function isRoomBookable(roomId) {
+    if (global.CASIC_FRONTEND_ROOMS && typeof global.CASIC_FRONTEND_ROOMS.checkRoomBookable === 'function') {
+      return global.CASIC_FRONTEND_ROOMS.checkRoomBookable(roomId);
+    }
+    return { ok: true, status: 'active' };
+  }
+
+  function getFacilityById(id, opts) {
     if (!id) return null;
     const raw = String(id).trim();
-    return FACILITIES.find(function (f) {
+    const list = getLiveFacilities(Object.assign({ includeInactive: true }, opts || {}));
+    return list.find(function (f) {
       return f.id === raw || String(f.hubNumber) === raw || f.code === raw;
     }) || null;
   }
 
-  function getRoomById(id) {
+  function getRoomById(id, opts) {
     if (!id) return null;
     const raw = String(id).trim();
-    return ROOMS.find(function (r) { return r.id === raw; }) || null;
+    const list = getLiveRooms(opts || { includeInactive: true });
+    return list.find(function (r) { return r.id === raw; }) || null;
   }
 
-  function getRoomsByFacility(facilityId) {
-    if (!facilityId || facilityId === 'all') return ROOMS.slice();
-    return ROOMS.filter(function (r) { return r.facilityId === facilityId; });
+  function getRoomsByFacility(facilityId, opts) {
+    const list = getLiveRooms(opts);
+    if (!facilityId || facilityId === 'all') return list;
+    return list.filter(function (r) { return r.facilityId === facilityId; });
   }
 
-  function filterRooms(criteria) {
+  function filterRooms(criteria, opts) {
     const c = criteria || {};
-    return ROOMS.filter(function (room) {
+    return getLiveRooms(opts).filter(function (room) {
       if (c.facilityId && c.facilityId !== 'all' && room.facilityId !== c.facilityId) {
         return false;
       }
@@ -583,7 +727,6 @@
       if (c.capacity && c.capacity !== 'all') {
         const range = CAPACITY_RANGES.find(function (item) { return item.id === c.capacity; });
         if (range) {
-          // Match when room capacity range overlaps selected bracket
           if (room.maxCap < range.min || room.minCap > range.max) {
             return false;
           }
@@ -639,6 +782,9 @@
     CAPACITY_RANGES: CAPACITY_RANGES,
     PURPOSE_OPTIONS: PURPOSE_OPTIONS,
     ROOMS: ROOMS,
+    getLiveFacilities: getLiveFacilities,
+    getLiveRooms: getLiveRooms,
+    isRoomBookable: isRoomBookable,
     getFacilityById: getFacilityById,
     getRoomById: getRoomById,
     getRoomsByFacility: getRoomsByFacility,

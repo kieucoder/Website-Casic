@@ -77,6 +77,14 @@
     if (imgEl) {
       imgEl.src = DATA.resolveImg(person.img, false);
       imgEl.alt = person.name + ' — ' + person.role + ' tại CASIC TP. Cần Thơ';
+      if (person.imageMediaKey) {
+        imgEl.setAttribute('data-media-key', person.imageMediaKey);
+        if (window.CASIC_MEDIA_STORE && typeof window.CASIC_MEDIA_STORE.hydrateImages === 'function') {
+          window.CASIC_MEDIA_STORE.hydrateImages(imgEl.parentElement || document.body);
+        }
+      } else {
+        imgEl.removeAttribute('data-media-key');
+      }
     }
 
     const deptEl = document.getElementById('sdPortraitDept');
@@ -173,9 +181,19 @@
     });
   }
 
-  const param = getRequestedParam();
-  const person = DATA.findByIdOrSlug(param);
-  renderProfile(person);
+  function loadAndRender() {
+    const param = getRequestedParam();
+    const person = (window.CASIC_FRONTEND_STAFF && typeof window.CASIC_FRONTEND_STAFF.findPerson === 'function')
+      ? window.CASIC_FRONTEND_STAFF.findPerson(DATA, param)
+      : DATA.findByIdOrSlug(param);
+    renderProfile(person);
+  }
+
+  loadAndRender();
   wireBackLinks();
   initScrollReveal();
+
+  if (window.CASIC_FRONTEND_STAFF && typeof window.CASIC_FRONTEND_STAFF.subscribe === 'function') {
+    window.CASIC_FRONTEND_STAFF.subscribe(loadAndRender);
+  }
 })();

@@ -235,6 +235,13 @@
     }
   ];
 
+  function getLiveList(opts) {
+    if (global.CASIC_FRONTEND_SERVICES && typeof global.CASIC_FRONTEND_SERVICES.getMergedServices === 'function') {
+      return global.CASIC_FRONTEND_SERVICES.getMergedServices(SOLUTIONS, opts);
+    }
+    return SOLUTIONS.slice();
+  }
+
   function normalizeId(raw) {
     if (raw == null) return '';
     const trimmed = String(raw).trim();
@@ -244,12 +251,13 @@
     return trimmed.toLowerCase();
   }
 
-  function getByIdOrSlug(key) {
+  function getByIdOrSlug(key, opts) {
     const norm = normalizeId(key);
     if (!norm) return null;
+    const list = getLiveList(opts);
     return (
-      SOLUTIONS.find(function (item) {
-        return item.id === norm || item.slug === norm;
+      list.find(function (item) {
+        return item.id === norm || String(item.adminId || '').toLowerCase() === norm || String(item.slug || '').toLowerCase() === norm;
       }) || null
     );
   }
@@ -274,6 +282,7 @@
 
   global.CASIC_SOLUTIONS = {
     list: SOLUTIONS,
+    getLiveList: getLiveList,
     getByIdOrSlug: getByIdOrSlug,
     buildDetailUrl: buildDetailUrl,
     buildContactUrl: buildContactUrl,

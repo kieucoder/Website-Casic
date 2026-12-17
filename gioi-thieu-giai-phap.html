@@ -22,105 +22,66 @@
     rel="stylesheet">
 
   <link rel="stylesheet" href="css/design-tokens.css">
-  <link rel="stylesheet" href="css/components.css?v=20261203f">
-  <link rel="stylesheet" href="css/solutions.css?v=20261202c">
+  <link rel="stylesheet" href="css/components.css?v=20261213d">
+  <link rel="stylesheet" href="css/solutions.css?v=20261213t">
 </head>
 
 <body id="top" data-page="solutions">
   <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
 
-  <!-- Shared Header Placeholder (Hydrated by js/components.js?v=20261203f) -->
+  <!-- Shared Header Placeholder (Hydrated by js/components.js?v=20261213d) -->
   <div id="header-placeholder"></div>
 
   <main id="main-content" class="sol-page">
 
     <!-- ======================================================================
-         SECTION 01 — HERO GIẢI PHÁP (Compact Editorial Split Banner)
+         SECTION 01 — HERO GIẢI PHÁP (Full-Bleed Architectural CASIC Banner — Đồng bộ trang Giới thiệu)
          ====================================================================== -->
-    <section class="sol-hero" id="section-hero" aria-labelledby="solHeroHeading">
-      <svg class="sol-hero__decor" viewBox="0 0 1440 760" fill="none" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M-40 590 C 260 510, 560 660, 920 550 C 1180 470, 1340 515, 1490 465" stroke="#F2A938"
-          stroke-opacity="0.22" stroke-width="1.35" />
-        <path d="M-40 640 C 310 580, 620 700, 980 615 C 1220 560, 1365 595, 1490 555" stroke="#333B50"
-          stroke-opacity="0.06" stroke-width="1" />
-        <circle cx="1310" cy="128" r="145" stroke="#F2A938" stroke-opacity="0.14" stroke-width="1.2" />
-        <circle cx="1310" cy="128" r="92" stroke="#E8E2D8" stroke-opacity="0.7" stroke-width="1"
-          stroke-dasharray="4 6" />
-      </svg>
+    <section class="sol-hero-banner" id="section-hero" aria-labelledby="solHeroHeading">
+      <img class="sol-hero-banner__bg" src="image/hubs/05-casic-complex.png"
+        alt="Toàn cảnh Khu phức hợp Khởi nghiệp và Đổi mới sáng tạo CASIC Complex Hub TP. Cần Thơ" fetchpriority="high">
+      <div class="sol-hero-banner__overlay" aria-hidden="true"></div>
 
-      <div class="container sol-hero__container">
-        <nav class="sol-crumb" aria-label="Đường dẫn trang">
-          <ol class="sol-crumb__list">
-            <li><a href="index.html">Trang chủ</a></li>
-            <li aria-hidden="true" class="sol-crumb__sep">/</li>
-            <li class="sol-crumb__current" aria-current="page">Giải pháp</li>
-          </ol>
-        </nav>
+      <div class="container">
+        <div class="sol-hero-banner__content sol-enter">
+          <nav class="sol-crumb-light" aria-label="Điều hướng đường dẫn">
+            <a href="index.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg>
+              <span>Trang chủ</span>
+            </a>
+            <span class="sol-crumb-light__sep" aria-hidden="true">/</span>
+            <span class="sol-crumb-light__current" aria-current="page">Giải pháp</span>
+          </nav>
 
-        <div class="sol-hero__grid">
-          <div class="sol-hero__copy sol-enter">
-            <span class="sol-eyebrow">
-              <span class="sol-eyebrow__dot" aria-hidden="true"></span>
-              CASIC INNOVATION SOLUTIONS
-            </span>
+          <span class="sol-hero-banner__eyebrow">CASIC Innovation Solutions • 08 Nhóm giải pháp trọng tâm</span>
 
-            <h1 class="sol-hero__title" id="solHeroHeading">
-              <span class="sol-hero__title-line">KIẾN TẠO GIẢI PHÁP.</span>
-              <span class="sol-hero__title-line sol-hero__title-accent">MỞ RỘNG GIÁ TRỊ.</span>
-            </h1>
+          <h1 class="sol-hero-banner__title" id="solHeroHeading">
+            KIẾN TẠO GIẢI PHÁP <span>MỞ RỘNG GIÁ TRỊ</span>
+          </h1>
 
-            <p class="sol-hero__subtitle">
-              Đồng hành cùng doanh nghiệp và tổ chức khai thác công nghệ, bảo hộ tài sản trí tuệ, chuyển đổi số và
-              thương mại hóa sản phẩm tại TP. Cần Thơ &amp; vùng ĐBSCL.
-            </p>
+          <p class="sol-hero-banner__desc">
+            Đồng hành cùng doanh nghiệp và tổ chức khai thác công nghệ, bảo hộ tài sản trí tuệ, chuyển đổi số và thương
+            mại hóa sản phẩm tại TP. Cần Thơ &amp; vùng ĐBSCL.
+          </p>
 
-            <div class="sol-hero__actions">
-              <a class="sol-btn sol-btn--gold" href="#section-solutions">
-                <span>KHÁM PHÁ 08 GIẢI PHÁP</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                  <path d="M12 5v14" />
-                  <path d="m19 12-7 7-7-7" />
-                </svg>
-              </a>
-              <a class="sol-btn sol-btn--navy-outline" href="dat-lich.html?service=consult">
-                <span>ĐĂNG KÝ TƯ VẤN NGAY</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
-                  <path d="M5 12h14" />
-                  <path d="m12 5 7 7-7 7" />
-                </svg>
-              </a>
-            </div>
-
-            <div class="sol-hero__meta" aria-label="Định vị nền tảng giải pháp CASIC">
-              <div class="sol-hero__meta-item">
-                <span class="sol-hero__meta-key">ĐỊNH HƯỚNG</span>
-                <strong class="sol-hero__meta-val">From Vision To Value</strong>
-              </div>
-              <span class="sol-hero__meta-divider" aria-hidden="true"></span>
-              <div class="sol-hero__meta-item">
-                <span class="sol-hero__meta-key">DANH MỤC</span>
-                <strong class="sol-hero__meta-val">08 Nhóm giải pháp trọng tâm</strong>
-              </div>
-              <span class="sol-hero__meta-divider" aria-hidden="true"></span>
-              <div class="sol-hero__meta-item">
-                <span class="sol-hero__meta-key">PHẠM VI</span>
-                <strong class="sol-hero__meta-val">TP. Cần Thơ &amp; ĐBSCL</strong>
-              </div>
-            </div>
-          </div>
-
-          <div class="sol-hero__visual sol-enter sol-enter--delay">
-            <div class="sol-hero__frame-accent" aria-hidden="true"></div>
-
-            <figure class="sol-hero__main-media">
-              <img src="image/news/articles/hoat-dong-ket-noi-cung-cau-1.jpg"
-                alt="Chuyên gia và đại diện doanh nghiệp trao đổi chiến lược giải pháp đổi mới sáng tạo tại CASIC"
-                width="960" height="720" loading="eager">
-              <figcaption class="sol-hero__tag-top">
-                <span class="sol-hero__tag-line" aria-hidden="true"></span>
-                <span>FROM VISION TO VALUE</span>
-              </figcaption>
-            </figure>
+          <div class="sol-hero-banner__actions">
+            <a class="sol-hero-pill sol-hero-pill--gold" href="#section-solutions">
+              <span>Khám phá 08 giải pháp</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M12 5v14" />
+                <path d="m19 12-7 7-7-7" />
+              </svg>
+            </a>
+            <a class="sol-hero-pill sol-hero-pill--light" href="dat-lich.html?service=consult">
+              <span>Đăng ký tư vấn ngay</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </a>
           </div>
         </div>
       </div>
@@ -314,16 +275,26 @@
               </div>
 
               <ul class="sol-stage__highlights" id="solStageHighlights" aria-label="Nội dung giải pháp chi tiết">
-                <li><strong>Nhãn hiệu: </strong>Tư vấn lập hồ sơ đăng ký nhãn hiệu thông thường, nhãn hiệu tập thể, nhãn hiệu chứng nhận, gia hạn văn bằng, sửa đổi đơn/văn bằng, chuyển nhượng đơn/văn bằng, li-xăng, cấp phó bản.</li>
-                <li><strong>Kiểu dáng công nghiệp: </strong>Tư vấn lập hồ sơ đăng ký, gia hạn văn bằng, sửa đổi đơn/văn bằng, chuyển nhượng đơn/văn bằng, li-xăng, cấp phó bản.</li>
-                <li><strong>Sáng chế/Giải pháp hữu ích: </strong>Tư vấn lập hồ sơ đăng ký, sửa đổi đơn/văn bằng, chuyển nhượng đơn/văn bằng, cấp phó bản, duy trì hiệu lực hàng năm.</li>
-                <li><strong>Quyền tác giả (bản quyền): </strong>Tư vấn đăng ký cho: tác phẩm văn học và khoa học; sách, bài giảng; báo chí; âm nhạc; nhiếp ảnh; tác phẩm tạo hình; tác phẩm mỹ thuật ứng dụng; tác phẩm điện ảnh; tác phẩm sân khấu; chương trình máy tính; tác phẩm kiến trúc, bản vẽ, sơ đồ. Ngoài ra, CASIC còn tư vấn đăng ký quyền liên quan như: bản ghi âm; bản ghi hình; chương trình phát sóng,...</li>
-                <li><strong>Khác: </strong>Ngoài ra CASIC còn hỗ trợ tư vấn phát triển hệ thống nhận diện thương hiệu; tư vấn khai thác, bảo vệ, quản trị thương hiệu; tư vấn định giá, chuyển giao công nghệ và quản trị danh mục tài sản trí tuệ bền vững.</li>
+                <li><strong>Nhãn hiệu: </strong>Tư vấn lập hồ sơ đăng ký nhãn hiệu thông thường, nhãn hiệu tập thể, nhãn
+                  hiệu chứng nhận, gia hạn văn bằng, sửa đổi đơn/văn bằng, chuyển nhượng đơn/văn bằng, li-xăng, cấp phó
+                  bản.</li>
+                <li><strong>Kiểu dáng công nghiệp: </strong>Tư vấn lập hồ sơ đăng ký, gia hạn văn bằng, sửa đổi đơn/văn
+                  bằng, chuyển nhượng đơn/văn bằng, li-xăng, cấp phó bản.</li>
+                <li><strong>Sáng chế/Giải pháp hữu ích: </strong>Tư vấn lập hồ sơ đăng ký, sửa đổi đơn/văn bằng, chuyển
+                  nhượng đơn/văn bằng, cấp phó bản, duy trì hiệu lực hàng năm.</li>
+                <li><strong>Quyền tác giả (bản quyền): </strong>Tư vấn đăng ký cho: tác phẩm văn học và khoa học; sách,
+                  bài giảng; báo chí; âm nhạc; nhiếp ảnh; tác phẩm tạo hình; tác phẩm mỹ thuật ứng dụng; tác phẩm điện
+                  ảnh; tác phẩm sân khấu; chương trình máy tính; tác phẩm kiến trúc, bản vẽ, sơ đồ. Ngoài ra, CASIC còn
+                  tư vấn đăng ký quyền liên quan như: bản ghi âm; bản ghi hình; chương trình phát sóng,...</li>
+                <li><strong>Khác: </strong>Ngoài ra CASIC còn hỗ trợ tư vấn phát triển hệ thống nhận diện thương hiệu;
+                  tư vấn khai thác, bảo vệ, quản trị thương hiệu; tư vấn định giá, chuyển giao công nghệ và quản trị
+                  danh mục tài sản trí tuệ bền vững.</li>
               </ul>
 
               <div class="sol-stage__audience" id="solStageAudienceWrap">
                 <span class="sol-stage__audience-label">Đối tượng phù hợp</span>
-                <p class="sol-stage__audience-text" id="solStageAudience">Doanh nghiệp, tổ chức nghiên cứu, tác giả sáng chế, hợp tác xã, cá nhân và dự án khởi nghiệp cần xác lập, bảo hộ và quản trị tài sản trí tuệ.</p>
+                <p class="sol-stage__audience-text" id="solStageAudience">Doanh nghiệp, tổ chức nghiên cứu, tác giả sáng
+                  chế, hợp tác xã, cá nhân và dự án khởi nghiệp cần xác lập, bảo hộ và quản trị tài sản trí tuệ.</p>
               </div>
 
               <div class="sol-stage__footer">
@@ -345,104 +316,21 @@
       </div>
     </section>
 
-    <!-- ======================================================================
-         SECTION 03 — QUY TRÌNH TƯ VẤN & TRIỂN KHAI (5-Step Distilled Timeline)
-         ====================================================================== -->
-    <section class="sol-section sol-section--warm sol-process" id="section-process" aria-labelledby="solProcessHeading">
-      <div class="container">
-        <header class="sol-process__header reveal">
-          <div class="sol-section-index sol-section-index--center">
-            <span class="sol-section-index__num" aria-hidden="true">02</span>
-            <div class="sol-section-index__meta">
-              <span class="sol-kicker">QUY TRÌNH TƯ VẤN CHUẨN HÓA</span>
-            </div>
-          </div>
-          <h2 class="sol-heading sol-heading--center" id="solProcessHeading">
-            HÀNH TRÌNH TỪ NHU CẦU ĐẾN GIẢI PHÁP.
-          </h2>
-          <p class="sol-subcopy sol-subcopy--center">
-            05 bước phối hợp tinh gọn giúp doanh nghiệp xác định đúng nhu cầu, kết nối đúng chuyên gia và triển khai
-            giải pháp hiệu quả.
-          </p>
-        </header>
-
-        <div class="sol-timeline" id="solTimeline">
-          <div class="sol-timeline__track" aria-hidden="true">
-            <div class="sol-timeline__progress" id="solTimelineProgress"></div>
-          </div>
-
-          <ol class="sol-timeline__steps">
-            <li class="sol-step" data-step="1">
-              <div class="sol-step__marker">
-                <span class="sol-step__dot" aria-hidden="true"></span>
-                <span class="sol-step__num">01</span>
-              </div>
-              <div class="sol-step__card">
-                <h3 class="sol-step__title">TIẾP NHẬN NHU CẦU</h3>
-                <p class="sol-step__desc">Ghi nhận mục tiêu, bài toán và yêu cầu tư vấn của doanh nghiệp, tổ chức.</p>
-              </div>
-            </li>
-
-            <li class="sol-step" data-step="2">
-              <div class="sol-step__marker">
-                <span class="sol-step__dot" aria-hidden="true"></span>
-                <span class="sol-step__num">02</span>
-              </div>
-              <div class="sol-step__card">
-                <h3 class="sol-step__title">PHÂN TÍCH &amp; ĐÁNH GIÁ</h3>
-                <p class="sol-step__desc">Khảo sát hiện trạng, xác định nhu cầu trọng tâm và điều kiện triển khai thực
-                  tế.</p>
-              </div>
-            </li>
-
-            <li class="sol-step" data-step="3">
-              <div class="sol-step__marker">
-                <span class="sol-step__dot" aria-hidden="true"></span>
-                <span class="sol-step__num">03</span>
-              </div>
-              <div class="sol-step__card">
-                <h3 class="sol-step__title">ĐỀ XUẤT GIẢI PHÁP</h3>
-                <p class="sol-step__desc">Xây dựng phương án giải pháp, nguồn lực và lộ trình phù hợp với mục tiêu.</p>
-              </div>
-            </li>
-
-            <li class="sol-step" data-step="4">
-              <div class="sol-step__marker">
-                <span class="sol-step__dot" aria-hidden="true"></span>
-                <span class="sol-step__num">04</span>
-              </div>
-              <div class="sol-step__card">
-                <h3 class="sol-step__title">KẾT NỐI CHUYÊN GIA</h3>
-                <p class="sol-step__desc">Kết nối chuyên gia, đối tác chuyên môn và đồng hành tổ chức triển khai.</p>
-              </div>
-            </li>
-
-            <li class="sol-step" data-step="5">
-              <div class="sol-step__marker">
-                <span class="sol-step__dot" aria-hidden="true"></span>
-                <span class="sol-step__num">05</span>
-              </div>
-              <div class="sol-step__card">
-                <h3 class="sol-step__title">ĐỒNG HÀNH &amp; ĐÁNH GIÁ</h3>
-                <p class="sol-step__desc">Theo dõi kết quả, đánh giá hiệu quả thực tế và hỗ trợ bước phát triển tiếp
-                  theo.</p>
-              </div>
-            </li>
-          </ol>
-        </div>
-      </div>
-    </section>
-
   </main>
 
-  <!-- Shared Footer Placeholder (Hydrated by js/components.js?v=20261203f) -->
+  <!-- Shared Footer Placeholder (Hydrated by js/components.js?v=20261213d) -->
   <div id="footer-placeholder"></div>
 
-  <script src="js/components.js?v=20261203f"></script>
+  <script src="js/components.js?v=20261215b"></script>
   <script src="js/routes.js?v=20261202a"></script>
   <script src="js/main.js?v=20261125b"></script>
-  <script src="js/solutions-data.js?v=20261203b"></script>
-  <script src="js/solutions.js?v=20261202d"></script>
+  <script src="js/media-store.js?v=20261215b"></script>
+  <script src="assets/js/data/storage-service.js?v=20261215b"></script>
+  <script src="assets/js/data/data-store.js?v=20261215b"></script>
+  <script src="assets/js/data/service-store.js?v=20261215b"></script>
+  <script src="assets/js/frontend/frontend-services.js?v=20261215b"></script>
+  <script src="js/solutions-data.js?v=20261215b"></script>
+  <script src="js/solutions.js?v=20261215b"></script>
 </body>
 
 </html>

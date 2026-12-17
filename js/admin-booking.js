@@ -1087,6 +1087,53 @@
     document.getElementById('admRunReminderBtn').addEventListener('click', (e) => triggerReminders(e.currentTarget));
     document.getElementById('cfgRunReminderBtn').addEventListener('click', (e) => triggerReminders(e.currentTarget));
 
+    // Role-Based Access Guard: strictly block regular 'user' role accounts from accessing admin tools
+    function enforceUserRoleGuard() {
+      const authApi = window.CASIC_AUTH_SESSION;
+      const sess = authApi && typeof authApi.getSession === 'function' ? authApi.getSession() : null;
+      if (sess && sess.role !== 'admin') {
+        const authSec = document.getElementById('admAuthSection');
+        const wsSec = document.getElementById('admWorkspace');
+        const outBtn = document.getElementById('admLogoutBtn');
+        if (authSec) authSec.style.display = 'none';
+        if (wsSec) wsSec.style.display = 'none';
+        if (outBtn) outBtn.style.display = 'none';
+
+        let deniedSec = document.getElementById('admAccessDeniedSection');
+        if (!deniedSec) {
+          deniedSec = document.createElement('section');
+          deniedSec.id = 'admAccessDeniedSection';
+          deniedSec.className = 'adm-auth-wrap';
+          deniedSec.setAttribute('role', 'alert');
+          deniedSec.innerHTML =
+            '<div class="container">' +
+              '<div class="adm-auth-card" style="text-align:center;">' +
+                '<div class="adm-auth-card__icon" style="margin:0 auto 14px;background:#FEF2F2;color:#DC2626;" aria-hidden="true">' +
+                  '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+                    '<circle cx="12" cy="12" r="10"/>' +
+                    '<line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>' +
+                  '</svg>' +
+                '</div>' +
+                '<h2>Không có quyền truy cập khu vực quản trị</h2>' +
+                '<p>Tài khoản <strong>' + esc(sess.fullName) + '</strong> (vai trò <code>user</code>) chỉ được phép sử dụng các chức năng dành cho khách hàng và không thể truy cập cổng quản trị CASIC.</p>' +
+                '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px;">' +
+                  '<a class="adm-btn adm-btn--primary" href="lich-cua-toi.html">Xem lịch đặt của tôi</a>' +
+                  '<a class="adm-btn adm-btn--outline" href="index.html">Quay về trang chủ</a>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          const mainEl = document.getElementById('main-content');
+          if (mainEl) mainEl.appendChild(deniedSec);
+        }
+        return true;
+      }
+      return false;
+    }
+
+    if (enforceUserRoleGuard()) {
+      return;
+    }
+
     attemptBootstrap();
   }
 

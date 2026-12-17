@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chi tiết cơ sở — Hệ sinh thái Đổi mới sáng tạo CASIC | CASIC.VN</title>
+  <meta name="description"
+    content="Thông tin chi tiết về chức năng, không gian hoạt động, hình ảnh thực tế, vị trí bản đồ và đặt lịch sử dụng tại hệ thống 05 cơ sở Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC).">
+  <link rel="icon" type="image/png" href="image/V2 Logo CASIC Final - Den Than.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Shared CASIC Design System + Standalone Facility Detail Styles -->
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/components.css?v=20261213d">
+  <link rel="stylesheet" href="css/ecosystem-detail.css?v=20261214a">
+</head>
+
+<body id="top" data-page="ecosystem">
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+  <!-- Shared Header Component -->
+  <div id="header-placeholder"></div>
+
+  <main id="main-content" class="ecod-page">
+
+    <!-- 1. BREADCRUMB & BACK NAVIGATION BAR -->
+    <section class="ecod-crumb-bar" aria-label="Đường dẫn trang">
+      <div class="container ecod-crumb-bar__inner">
+        <nav class="ecod-breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>
+            <span>Trang chủ</span>
+          </a>
+          <span class="ecod-breadcrumb__sep" aria-hidden="true">/</span>
+          <a href="he-sinh-thai.html">Về CASIC</a>
+          <span class="ecod-breadcrumb__sep" aria-hidden="true">/</span>
+          <span class="ecod-breadcrumb__current" id="ecodCrumbName" aria-current="page">CASIC Hub</span>
+        </nav>
+
+        <a class="ecod-back-pill" id="ecodBackLink" href="he-sinh-thai.html#section-spaces">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M19 12H5" />
+            <path d="m12 19-7-7 7-7" />
+          </svg>
+          <span>Quay lại Về CASIC</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 2. HERO HEADER + ARCHITECTURAL FACILITY IMAGE -->
+    <section class="ecod-hero" aria-labelledby="ecodTitle">
+      <div class="container ecod-hero__grid">
+        <div class="ecod-hero__copy">
+          <div class="ecod-hero__badges">
+            <span class="ecod-pill-navy" id="ecodIndexPill">CƠ SỞ 01 / 05</span>
+            <span class="ecod-pill-gold" id="ecodAreaPill">P. Ninh Kiều • TP. Cần Thơ</span>
+          </div>
+
+          <span class="ecod-hero__role" id="ecodRole">Khu Trung tâm điều phối</span>
+          <h1 class="ecod-hero__title" id="ecodTitle">CASIC Hub</h1>
+          <p class="ecod-hero__org">
+            Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC) — Sở Khoa học và Công nghệ TP. Cần Thơ
+          </p>
+
+          <p class="ecod-hero__addr">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            <span id="ecodHeroAddr">29 Cách Mạng Tháng Tám, phường Ninh Kiều, TP. Cần Thơ</span>
+          </p>
+
+          <div class="ecod-hero__actions">
+            <a class="ecod-btn ecod-btn--gold" id="ecodHeroBookBtn" href="dat-lich.html?service=room&amp;hub=1">
+              <span>Đặt lịch sử dụng</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </a>
+            <a class="ecod-btn ecod-btn--outline" id="ecodHeroDirBtn" href="https://www.google.com/maps"
+              target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                <polygon points="3 11 22 2 13 21 11 13 3 11" />
+              </svg>
+              <span>Chỉ đường Google Maps</span>
+            </a>
+          </div>
+        </div>
+
+        <figure class="ecod-hero__media">
+          <img id="ecodHeroImg" src="image/hubs/01-casic-hub.jpg" alt="Hình ảnh cơ sở CASIC" width="960" height="600"
+            loading="eager">
+          <button type="button" class="ecod-hero__zoom" id="ecodHeroZoomBtn" aria-label="Xem ảnh cơ sở cỡ lớn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              <line x1="11" y1="8" x2="11" y2="14" />
+              <line x1="8" y1="11" x2="14" y2="11" />
+            </svg>
+            <span>Xem ảnh lớn</span>
+          </button>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 3. HIGHLIGHTS STRIP -->
+    <section class="ecod-highlights-sec" aria-label="Điểm nổi bật cơ sở">
+      <div class="container">
+        <div class="ecod-highlights-grid" id="ecodHighlights"></div>
+      </div>
+    </section>
+
+    <!-- 4. MAIN TWO-COLUMN EDITORIAL BODY + STICKY CONTACT & MAP SIDEBAR -->
+    <section class="ecod-body-sec">
+      <div class="container ecod-layout">
+        <!-- LEFT MAIN COLUMN -->
+        <div class="ecod-stack">
+          <!-- 4A. Tổng quan cơ sở -->
+          <article class="ecod-card">
+            <div class="ecod-card__head">
+              <h2 class="ecod-card__title">
+                <span class="ecod-card__ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 21h18" />
+                    <path d="M5 21V7l8-4v18" />
+                    <path d="M19 21V11l-6-4" />
+                  </svg>
+                </span>
+                <span>Tổng quan cơ sở</span>
+              </h2>
+            </div>
+            <div class="ecod-prose" id="ecodOverview"></div>
+          </article>
+
+          <!-- 4B. Chức năng & Hoạt động trọng tâm -->
+          <article class="ecod-card">
+            <div class="ecod-card__head">
+              <h2 class="ecod-card__title">
+                <span class="ecod-card__ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5Z" />
+                    <path d="m2 17 10 5 10-5" />
+                    <path d="m2 12 10 5 10-5" />
+                  </svg>
+                </span>
+                <span>Chức năng &amp; Hoạt động trọng tâm</span>
+              </h2>
+            </div>
+
+            <div class="ecod-sub-group">
+              <h3 class="ecod-sub-title">Chức năng &amp; Vai trò phân khu</h3>
+              <ul class="ecod-bullet-list" id="ecodFunctions"></ul>
+            </div>
+
+            <div class="ecod-sub-group">
+              <h3 class="ecod-sub-title">Tiện ích &amp; Hoạt động triển khai</h3>
+              <ul class="ecod-bullet-list" id="ecodActivities"></ul>
+            </div>
+
+            <div id="ecodLabsWrap" hidden></div>
+          </article>
+
+          <!-- 4C. Danh mục phòng / không gian tại cơ sở này -->
+          <article class="ecod-card" id="ecodRoomsSection" hidden>
+            <div class="ecod-card__head">
+              <h2 class="ecod-card__title">
+                <span class="ecod-card__ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                  </svg>
+                </span>
+                <span id="ecodRoomsHeading">Không gian &amp; Phòng đặt lịch tại cơ sở</span>
+              </h2>
+              <a class="ecod-btn ecod-btn--warm ecod-btn--sm" id="ecodRoomsBookAllBtn"
+                href="dat-lich.html?service=room&amp;hub=1">
+                <span>Đặt lịch tại cơ sở này</span>
+              </a>
+            </div>
+            <div class="ecod-rooms-grid" id="ecodRoomsGrid"></div>
+          </article>
+
+          <!-- 4D. Hình ảnh thực tế tại cơ sở -->
+          <article class="ecod-card" id="ecodGallerySection">
+            <div class="ecod-card__head">
+              <h2 class="ecod-card__title">
+                <span class="ecod-card__ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <polyline points="21 15 16 10 5 21" />
+                  </svg>
+                </span>
+                <span>Hình ảnh thực tế tại cơ sở</span>
+              </h2>
+            </div>
+            <div class="ecod-gallery-grid" id="ecodGalleryGrid"></div>
+          </article>
+        </div>
+
+        <!-- RIGHT STICKY SIDEBAR -->
+        <aside class="ecod-sidebar" aria-label="Thông tin liên hệ và bản đồ cơ sở">
+          <!-- Contact & Actions Card -->
+          <div class="ecod-contact-card">
+            <h2 class="ecod-contact-card__title">Thông tin trụ sở &amp; Đầu mối liên hệ</h2>
+
+            <div class="ecod-contact-list">
+              <div class="ecod-contact-item">
+                <span class="ecod-contact-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                </span>
+                <div>
+                  <span class="ecod-contact-label">Địa chỉ chính thức</span>
+                  <strong class="ecod-contact-val" id="ecodSideAddress"></strong>
+                </div>
+              </div>
+
+              <div class="ecod-contact-item">
+                <a class="ecod-contact-icon" id="ecodSidePhoneIcon" href="tel:02923824031"
+                  title="Gọi hotline tiếp nhận CASIC" aria-label="Gọi hotline tiếp nhận CASIC">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path
+                      d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
+                </a>
+                <div>
+                  <span class="ecod-contact-label">Hotline tiếp nhận</span>
+                  <a class="ecod-contact-link" id="ecodSidePhone" href="tel:02923824031">02923 824 031</a>
+                </div>
+              </div>
+
+              <div class="ecod-contact-item">
+                <a class="ecod-contact-icon" id="ecodSideEmailIcon" href="mailto:casic@cantho.gov.vn"
+                  title="Gửi email tới CASIC" aria-label="Gửi email tới CASIC">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect width="20" height="16" x="2" y="4" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                </a>
+                <div>
+                  <span class="ecod-contact-label">Email chính thức</span>
+                  <a class="ecod-contact-link" id="ecodSideEmail" href="mailto:casic@cantho.gov.vn">casic@cantho.gov.vn</a>
+                </div>
+              </div>
+            </div>
+
+            <p class="ecod-contact-note" id="ecodSideNote"></p>
+
+            <div class="ecod-contact-actions">
+              <a class="ecod-btn ecod-btn--gold ecod-btn--full" id="ecodSideBookBtn"
+                href="dat-lich.html?service=room&amp;hub=1">
+                <span>Đặt lịch sử dụng</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </a>
+              <a class="ecod-btn ecod-btn--outline ecod-btn--full" id="ecodSideDirBtn"
+                href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                  <polygon points="3 11 22 2 13 21 11 13 3 11" />
+                </svg>
+                <span>Chỉ đường Google Maps</span>
+              </a>
+              <a class="ecod-article-link" id="ecodSideArticleLink" href="#" hidden>
+                <span id="ecodSideArticleText">Xem bài viết liên quan</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Embedded Google Map Card -->
+          <div class="ecod-map-card">
+            <div class="ecod-map-card__head">
+              <strong>Vị trí cơ sở trên bản đồ</strong>
+              <a id="ecodMapExtLink" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">
+                Mở bản đồ lớn ↗
+              </a>
+            </div>
+            <iframe class="ecod-map-card__frame" id="ecodMapIframe" title="Bản đồ vị trí cơ sở CASIC" loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 5. QUICK SWITCHER ACROSS ALL 05 CASIC FACILITIES -->
+    <section class="ecod-switcher-sec" aria-labelledby="ecodSwitcherHeading">
+      <div class="container">
+        <div class="ecod-switcher__head">
+          <div>
+            <span class="ecod-switcher__kicker">HỆ THỐNG 05 CƠ SỞ CASIC</span>
+            <h2 class="ecod-switcher__title" id="ecodSwitcherHeading">Khám phá các không gian khác thuộc CASIC</h2>
+          </div>
+          <a class="ecod-back-pill" href="he-sinh-thai.html#section-spaces">
+            <span>Xem tổng quan 05 cơ sở</span>
+          </a>
+        </div>
+        <nav class="ecod-switcher-grid" id="ecodSwitcherGrid" aria-label="Chuyển đổi giữa 05 cơ sở CASIC"></nav>
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-Size Photo Viewer (for enlarging individual gallery images only) -->
+  <div class="ecod-lightbox" id="ecodLightbox" role="dialog" aria-modal="true" aria-labelledby="ecodLightboxCaption"
+    aria-hidden="true">
+    <div class="ecod-lightbox__backdrop" data-close-ecod-lightbox></div>
+    <div class="ecod-lightbox__dialog" tabindex="-1">
+      <button type="button" class="ecod-lightbox__close" data-close-ecod-lightbox aria-label="Đóng xem ảnh lớn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+      <figure class="ecod-lightbox__figure">
+        <img id="ecodLightboxImg" src="image/hubs/01-casic-hub.jpg" alt="">
+        <figcaption id="ecodLightboxCaption"></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <!-- Shared Footer Component -->
+  <div id="footer-placeholder"></div>
+
+  <script src="js/media-store.js?v=20261215g"></script>
+  <script src="assets/js/data/storage-service.js?v=20261215g"></script>
+  <script src="assets/js/data/data-store.js?v=20261215g"></script>
+  <script src="assets/js/data/room-store.js?v=20261215g"></script>
+  <script src="assets/js/frontend/frontend-rooms.js?v=20261215g"></script>
+  <script src="assets/js/frontend/frontend-facilities.js?v=20261215g"></script>
+  <script src="js/components.js?v=20261215g"></script>
+  <script src="js/routes.js?v=20261202a"></script>
+  <script src="js/main.js?v=20261125b"></script>
+  <script src="js/ecosystem-data.js?v=20261213l"></script>
+  <script src="js/rooms-data.js?v=20261215g"></script>
+  <script src="js/ecosystem-detail.js?v=20261215g"></script>
+</body>
+
+</html>

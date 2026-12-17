@@ -16,8 +16,9 @@
     rel="stylesheet">
 
   <link rel="stylesheet" href="css/design-tokens.css">
-  <link rel="stylesheet" href="css/components.css?v=20261203f">
+  <link rel="stylesheet" href="css/components.css?v=20261213d">
   <link rel="stylesheet" href="css/rooms-showcase.css?v=20261202c">
+  <link rel="stylesheet" href="css/room-calendar.css?v=20261213j">
 </head>
 
 <body id="top" data-page="booking">
@@ -123,7 +124,162 @@
               <div class="rs-equip-grid" id="rsDetailEquipmentGrid"></div>
             </article>
 
-            <!-- 3. Cơ sở và địa chỉ -->
+            <!-- 3. Lịch đặt phòng & Chọn khung giờ sử dụng (SIHUB-inspired Availability Calendar) -->
+            <article class="rs-detail-block rc-section" id="roomCalendarSection" aria-labelledby="rcSectionHeading">
+              <!-- A. Lịch Calendar theo Tháng / Tuần / Danh sách -->
+              <div>
+                <div class="rc-head">
+                  <h2 class="rc-head__title" id="rcSectionHeading">Lịch đặt phòng</h2>
+                  <span class="rc-head__room-pill" id="rcRoomPill">Phòng họp CASIC</span>
+                </div>
+
+                <div class="rc-toolbar">
+                  <div class="rc-toolbar__nav">
+                    <div class="rc-btn-group" role="group" aria-label="Điều hướng thời gian">
+                      <button type="button" class="rc-nav-btn" id="rcPrevBtn" aria-label="Tháng hoặc tuần trước">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                          <polyline points="15 18 9 12 15 6" />
+                        </svg>
+                      </button>
+                      <button type="button" class="rc-nav-btn" id="rcNextBtn" aria-label="Tháng hoặc tuần tiếp theo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                          <polyline points="9 18 15 12 9 6" />
+                        </svg>
+                      </button>
+                    </div>
+                    <button type="button" class="rc-today-btn" id="rcTodayBtn">Hôm nay</button>
+                  </div>
+
+                  <h3 class="rc-toolbar__title" id="rcPeriodTitle">tháng 12 năm 2026</h3>
+
+                  <div class="rc-view-tabs" role="group" aria-label="Chế độ xem lịch">
+                    <button type="button" class="rc-view-tab is-active" data-rc-view="month" aria-pressed="true">Tháng</button>
+                    <button type="button" class="rc-view-tab" data-rc-view="week" aria-pressed="false">Tuần</button>
+                    <button type="button" class="rc-view-tab" data-rc-view="list" aria-pressed="false">Danh sách</button>
+                  </div>
+                </div>
+
+                <div class="rc-cal-shell" id="rcCalendarBody" aria-live="polite"></div>
+
+                <!-- Chú thích 5 trạng thái lịch đặt -->
+                <div class="rc-legend" aria-label="Chú thích trạng thái khung giờ">
+                  <span class="rc-legend__item">
+                    <span class="rc-legend__dot rc-legend__dot--confirmed" aria-hidden="true"></span>
+                    <span>Đã đặt</span>
+                  </span>
+                  <span class="rc-legend__item">
+                    <span class="rc-legend__dot rc-legend__dot--pending" aria-hidden="true"></span>
+                    <span>Chờ xác nhận</span>
+                  </span>
+                  <span class="rc-legend__item">
+                    <span class="rc-legend__dot rc-legend__dot--selected" aria-hidden="true"></span>
+                    <span>Đang chọn</span>
+                  </span>
+                  <span class="rc-legend__item">
+                    <span class="rc-legend__dot rc-legend__dot--available" aria-hidden="true"></span>
+                    <span>Còn trống</span>
+                  </span>
+                  <span class="rc-legend__item">
+                    <span class="rc-legend__dot rc-legend__dot--unavailable" aria-hidden="true"></span>
+                    <span>Không khả dụng</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- B. Chọn khung giờ sử dụng theo ngày -->
+              <div class="rc-slots-card" id="rcTimeSlotsPanel" aria-labelledby="rcSlotsHeading">
+                <div class="rc-slots-head">
+                  <div>
+                    <span class="rc-slots-kicker" id="rcSlotsHeading">CHỌN KHUNG GIỜ SỬ DỤNG</span>
+                    <h3 class="rc-slots-date">
+                      Ngày được chọn: <span id="rcSelectedDateText">—</span>
+                    </h3>
+                    <p class="rc-slots-hint">
+                      Nhấn chọn một khung giờ hoặc nhiều khung giờ liên tiếp còn trống để tự động tính thời lượng sử dụng.
+                    </p>
+                  </div>
+                  <button type="button" class="rc-clear-btn" id="rcClearSelectionBtn" hidden>Bỏ chọn giờ</button>
+                </div>
+
+                <div class="rc-slot-alert" id="rcSlotAlert" role="alert" hidden></div>
+
+                <div class="rc-session-group">
+                  <div class="rc-session-label">Buổi sáng (07:00 – 11:00)</div>
+                  <div class="rc-slots-grid" id="rcMorningSlots" role="group" aria-label="Khung giờ buổi sáng"></div>
+                </div>
+
+                <div class="rc-session-group">
+                  <div class="rc-session-label">Buổi chiều (13:00 – 17:00)</div>
+                  <div class="rc-slots-grid" id="rcAfternoonSlots" role="group" aria-label="Khung giờ buổi chiều"></div>
+                </div>
+
+                <!-- Chọn nhanh giờ bắt đầu / kết thúc đồng bộ với lưới ô giờ -->
+                <div class="rc-range-bar">
+                  <div class="rc-range-field">
+                    <label for="rcStartTimeSelect">Giờ bắt đầu</label>
+                    <select class="rc-range-select" id="rcStartTimeSelect"></select>
+                  </div>
+                  <div class="rc-range-field">
+                    <label for="rcEndTimeSelect">Giờ kết thúc</label>
+                    <select class="rc-range-select" id="rcEndTimeSelect"></select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- C. Khu vực thông tin đặt phòng & Nút tiếp tục -->
+              <div class="rc-summary-card" id="rcSummaryPanel" aria-labelledby="rcSummaryHeading">
+                <div class="rc-summary-card__head">
+                  <h3 class="rc-summary-card__title" id="rcSummaryHeading">Thông tin đặt phòng</h3>
+                  <span class="rc-summary-duration-pill" id="rcSumDurationPill" hidden>Tổng: 0 giờ</span>
+                </div>
+
+                <div class="rc-summary-grid">
+                  <div class="rc-summary-item">
+                    <span class="rc-summary-item__lbl">Tên phòng</span>
+                    <span class="rc-summary-item__val" id="rcSumRoomName">—</span>
+                  </div>
+                  <div class="rc-summary-item">
+                    <span class="rc-summary-item__lbl">Ngày sử dụng</span>
+                    <span class="rc-summary-item__val" id="rcSumDate">—</span>
+                  </div>
+                  <div class="rc-summary-item">
+                    <span class="rc-summary-item__lbl">Giờ bắt đầu</span>
+                    <span class="rc-summary-item__val rc-summary-item__val--empty" id="rcSumStart">Chưa chọn</span>
+                  </div>
+                  <div class="rc-summary-item">
+                    <span class="rc-summary-item__lbl">Giờ kết thúc</span>
+                    <span class="rc-summary-item__val rc-summary-item__val--empty" id="rcSumEnd">Chưa chọn</span>
+                  </div>
+                  <div class="rc-summary-item">
+                    <span class="rc-summary-item__lbl">Tổng thời gian sử dụng</span>
+                    <span class="rc-summary-item__val rc-summary-item__val--empty" id="rcSumDuration">Chưa xác định</span>
+                  </div>
+                  <div class="rc-summary-item">
+                    <label class="rc-summary-item__lbl" for="rcSumAttendees">Số lượng người tham gia</label>
+                    <input type="number" class="rc-attendees-input" id="rcSumAttendees" min="1" max="500" value="10">
+                  </div>
+                  <div class="rc-summary-item rc-summary-item--full">
+                    <span class="rc-summary-item__lbl">Thiết bị &amp; tiện nghi đi kèm</span>
+                    <div class="rc-summary-amenities" id="rcSumAmenities"></div>
+                  </div>
+                </div>
+
+                <div class="rc-summary-foot">
+                  <p class="rc-summary-note" id="rsDetailDemoNote">
+                    Khung giờ gửi yêu cầu sẽ tạm khóa ở trạng thái Chờ xác nhận cho đến khi CASIC phản hồi.
+                  </p>
+                  <button type="button" class="rc-continue-btn" id="rcContinueBookingBtn">
+                    <span>TIẾP TỤC ĐẶT PHÒNG</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+                      <path d="M5 12h14" />
+                      <path d="m12 5 7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <!-- 4. Cơ sở và địa chỉ -->
             <article class="rs-detail-block">
               <h2 class="rs-detail-block__title">Cơ sở &amp; Địa chỉ chính thức</h2>
               <div class="rs-location-card">
@@ -138,23 +294,6 @@
                   </svg>
                   <span>Xem chỉ đường Google Maps</span>
                 </a>
-              </div>
-            </article>
-
-            <!-- 4. Lịch sử dụng & Lưu ý xác nhận -->
-            <article class="rs-detail-block">
-              <h2 class="rs-detail-block__title">Lịch sử dụng &amp; Quy trình xác nhận</h2>
-              <div class="rs-notice rs-notice--blue" role="note">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <rect x="3" y="4" width="18" height="18" rx="2" />
-                  <line x1="16" y1="2" x2="16" y2="6" />
-                  <line x1="8" y1="2" x2="8" y2="6" />
-                  <line x1="3" y1="10" x2="21" y2="10" />
-                </svg>
-                <div>
-                  <strong>Vui lòng gửi yêu cầu để CASIC kiểm tra và xác nhận thời gian sử dụng.</strong>
-                  <div id="rsDetailDemoNote" style="margin-top: 0.32rem;"></div>
-                </div>
               </div>
             </article>
           </div>
@@ -217,22 +356,6 @@
             </div>
           </aside>
         </div>
-
-        <!-- Related Spaces Section -->
-        <section style="margin-top: 3rem;" aria-labelledby="rsRelatedHeading">
-          <header class="rs-sec-head" style="margin-bottom: 1.4rem;">
-            <div class="rs-sec-head__copy">
-              <span class="rs-eyebrow">
-                <span class="rs-eyebrow__dot" aria-hidden="true"></span>
-                <span>KHÔNG GIAN KHÁC TẠI CASIC</span>
-              </span>
-              <h2 class="rs-title" id="rsRelatedHeading">Khám phá thêm không gian phù hợp</h2>
-            </div>
-            <a class="rs-btn rs-btn--soft rs-btn--sm" href="dat-lich.html?service=room">Xem toàn bộ danh mục</a>
-          </header>
-
-          <div class="rs-rooms-grid" id="rsRelatedGrid"></div>
-        </section>
       </div>
     </section>
   </main>
@@ -269,12 +392,21 @@
   <!-- Shared Footer Component -->
   <div id="footer-placeholder"></div>
 
-  <script src="js/components.js?v=20261203f"></script>
+  <script src="js/components.js?v=20261215b"></script>
   <script src="js/routes.js?v=20261202a"></script>
   <script src="js/main.js?v=20261125b"></script>
-  <script src="js/booking-data.js?v=20261202a"></script>
-  <script src="js/rooms-data.js?v=20261202a"></script>
-  <script src="js/room-detail.js?v=20261203b"></script>
+  <script src="js/auth-demo-data.js?v=20261213m"></script>
+  <script src="js/auth-session.js?v=20261216c"></script>
+  <script src="js/media-store.js?v=20261215b"></script>
+  <script src="assets/js/data/storage-service.js?v=20261215b"></script>
+  <script src="assets/js/data/data-store.js?v=20261215b"></script>
+  <script src="assets/js/data/room-store.js?v=20261215b"></script>
+  <script src="assets/js/frontend/frontend-rooms.js?v=20261215b"></script>
+  <script src="js/booking-data.js?v=20261213v"></script>
+  <script src="js/rooms-data.js?v=20261215b"></script>
+  <script src="js/room-schedule-store.js?v=20261213j"></script>
+  <script src="js/room-detail.js?v=20261215b"></script>
+  <script src="js/room-calendar.js?v=20261215b"></script>
 </body>
 
 </html>

@@ -14,6 +14,7 @@
     // Khóa lưu trữ trong localStorage
     storageKey: 'casic_bookings',
     seededFlagKey: 'casic_booking_seeded',
+    changeRequestsKey: 'casic_booking_change_requests_v1',
 
     // Danh sách chủ đề trao đổi (dữ liệu giả định, dễ cập nhật)
     topics: [
@@ -63,7 +64,11 @@
       pending: 'Chờ xác nhận',
       confirmed: 'Đã xác nhận',
       done: 'Đã hoàn thành',
-      canceled: 'Đã hủy'
+      canceled: 'Đã hủy',
+      rejected: 'Đã từ chối',
+      PENDING_CHANGE: 'Chờ xác nhận đổi lịch',
+      APPROVED_CHANGE: 'Đã chấp nhận đổi lịch',
+      REJECTED_CHANGE: 'Từ chối đổi lịch'
     },
 
     // Tên tháng tiếng Việt hiển thị trên lịch và thẻ ngày

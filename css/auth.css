@@ -825,6 +825,184 @@
   text-underline-offset: 3px;
 }
 
+/* Compact Frontend Demo Accounts Helper Card (Zero Auto-Fill) */
+.auth-demo-box {
+  margin-top: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background-color: #F7FAFE;
+  border: 1px dashed #BFD3EC;
+}
+
+.auth-demo-box__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.auth-demo-box__title-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.auth-demo-fill-btn {
+  padding: 0.28rem 0.72rem;
+  border-radius: 8px;
+  border: 1px solid #1565C0;
+  background-color: #1565C0;
+  color: #FFFFFF;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 140ms ease;
+}
+
+.auth-demo-fill-btn:hover {
+  background-color: var(--auth-navy);
+  border-color: var(--auth-navy);
+  transform: translateY(-1px);
+}
+
+.auth-demo-box__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.62rem;
+  border-radius: 999px;
+  background-color: var(--auth-gold-soft);
+  border: 1px solid var(--auth-gold-line);
+  color: var(--auth-gold-text);
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.auth-demo-box__role {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--auth-navy);
+}
+
+.auth-demo-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.auth-demo-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.36rem 0.55rem;
+  border-radius: 9px;
+  background-color: #FFFFFF;
+  border: 1px solid #E5ECF5;
+}
+
+.auth-demo-row__lbl {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--auth-muted);
+}
+
+.auth-demo-row__val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--auth-navy);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.auth-demo-copy {
+  padding: 0.24rem 0.62rem;
+  border-radius: 7px;
+  border: 1px solid #D3DCE6;
+  background-color: #F8FAFC;
+  color: var(--auth-navy);
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.auth-demo-copy:hover {
+  background-color: var(--auth-navy);
+  border-color: var(--auth-navy);
+  color: #FFFFFF;
+}
+
+.auth-demo-copy.is-copied {
+  background-color: #16A34A;
+  border-color: #16A34A;
+  color: #FFFFFF;
+}
+
+.auth-demo-box__note {
+  margin: 0.58rem 0 0;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--auth-muted);
+}
+
+/* Active Session Banner on tai-khoan.html */
+.auth-session-card {
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 13px;
+  background-color: #ECFDF3;
+  border: 1px solid #BBF7D0;
+  color: #14532D;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.auth-session-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.auth-session-card__btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.38rem 0.8rem;
+  border-radius: 8px;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid #0B2A4A;
+  background-color: #0B2A4A;
+  color: #FFFFFF;
+}
+
+.auth-session-card__btn--outline {
+  background-color: #FFFFFF;
+  color: #0B2A4A;
+  border-color: #CBD5E1;
+}
+
+.auth-session-card__btn--danger {
+  background-color: #FFFFFF;
+  color: #B91C1C;
+  border-color: #FECACA;
+}
+
 /* ============================================================================
    RESPONSIVE RULES: TABLET (<= 1024px) & MOBILE (<= 860px / 540px)
    ============================================================================ */

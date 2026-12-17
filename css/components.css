@@ -981,70 +981,74 @@
   flex-shrink: 0;
 }
 
-/* Standalone Account Icon Button ([👤]) — Clean Slate Style Matching Notification Bell, Zero Submenu */
-.header__account-btn {
-  position: relative;
-  width: 42px;
+/* Single Unified Account Button: [ 👤 Tài khoản ] — Exact Twin Size With [ 📅 Đặt lịch ] */
+.header__account-cta {
+  width: 108px;
+  min-height: 42px;
   height: 42px;
+  padding: 0 0.85rem;
   border-radius: 11px;
-  background-color: var(--color-bg-alt);
-  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+  border: 1.5px solid #D3DCE6;
   color: var(--color-navy);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
+  font-family: var(--font-heading);
+  font-size: 0.875rem;
+  font-weight: 700;
+  gap: 0.45rem;
+  white-space: nowrap;
   flex-shrink: 0;
   transition:
-    background-color var(--duration-fast),
-    border-color var(--duration-fast),
-    color var(--duration-fast),
-    transform var(--duration-fast),
-    box-shadow var(--duration-fast);
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    transform var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease;
 }
 
-.header__account-btn svg {
-  width: 19px;
-  height: 19px;
+.header__account-cta svg {
+  width: 16px;
+  height: 16px;
+  transition: color var(--duration-fast) ease;
 }
 
-.header__account-btn:hover,
-.header__account-btn:focus-visible {
-  background-color: #FFF8E8;
-  border-color: rgba(245, 158, 11, 0.55);
+.header__account-cta:hover,
+.header__account-cta:focus-visible {
+  background-color: #FFF6E3;
+  border-color: #F3C46B;
   color: var(--color-navy);
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(11, 42, 74, 0.08);
 }
 
-.header__account-btn.is-active {
+.header__account-cta:hover svg {
+  color: var(--color-gold-logo);
+}
+
+.header__account-cta.is-active {
   background-color: #FFF5E0;
-  border-color: #F3C46B;
+  border-color: var(--color-gold-logo);
+  color: #9A5700;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.16);
+}
+
+.header__account-cta.is-active svg {
   color: #9A5700;
 }
 
-.mobile-drawer__auth-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.6rem;
-}
-
-.mobile-drawer__auth-btn {
-  min-height: 40px;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.85rem;
-  justify-content: center;
-}
-
-.mobile-drawer__auth-btn--outline {
+.mobile-drawer__account-btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 11px;
   background-color: var(--color-white);
   border: 1.5px solid #D3DCE6;
   color: var(--color-navy);
+  justify-content: center;
 }
 
-.mobile-drawer__auth-btn--gold {
-  background-color: var(--color-gold-logo);
-  border: 1.5px solid var(--color-gold-logo);
+.mobile-drawer__account-btn:hover,
+.mobile-drawer__account-btn:focus-visible {
+  background-color: #FFF6E3;
+  border-color: #F3C46B;
   color: var(--color-navy);
 }
 
@@ -1057,10 +1061,13 @@
 }
 
 .header__cta {
+  width: 108px;
   min-height: 42px;
-  padding: 0.6rem 1.15rem;
+  height: 42px;
+  padding: 0 0.85rem;
   border-radius: 11px;
   font-size: 0.875rem;
+  gap: 0.45rem;
 }
 
 .header__cta-schedule {
@@ -2845,15 +2852,13 @@ a.footer__contact-item:hover {
     right: 0.25rem;
   }
 
-  .header__account-btn {
-    width: 40px;
-    height: 40px;
-  }
-
+  .header__account-cta,
   .header__cta {
+    width: 100px;
     min-height: 40px;
-    padding: 0.52rem 0.94rem;
-    font-size: 0.83rem;
+    height: 40px;
+    padding: 0 0.7rem;
+    font-size: 0.82rem;
   }
 }
 
@@ -2888,16 +2893,19 @@ a.footer__contact-item:hover {
     gap: 0.48rem;
   }
 
-  .header__account-btn,
+  .header__account-cta,
+  .header__cta {
+    width: 94px;
+    min-height: 38px;
+    height: 38px;
+    padding: 0 0.6rem;
+    font-size: 0.79rem;
+    gap: 0.36rem;
+  }
+
   .header__actions .notif-btn {
     width: 38px;
     height: 38px;
-  }
-
-  .header__cta {
-    min-height: 38px;
-    padding: 0.48rem 0.8rem;
-    font-size: 0.79rem;
   }
 
   .notif-btn {
@@ -2913,7 +2921,7 @@ a.footer__contact-item:hover {
 
   .primary-nav,
   .header__divider,
-  .header__account-btn,
+  .header__account-cta,
   .header__cta {
     display: none;
   }

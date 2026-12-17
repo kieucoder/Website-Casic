@@ -192,14 +192,15 @@
             ';--cat-bg:' + escapeHtml(cat.softBg) +
             ';--cat-border:' + escapeHtml(cat.border) + ';';
 
-          const mediaHtml = item.image
+          const bellMediaAttr = item.imageMediaKey ? (' data-media-key="' + escapeHtml(item.imageMediaKey) + '"') : '';
+          const mediaHtml = (item.image || item.imageMediaKey)
             ? '<span class="notif-item__media">' +
-              '  <span class="notif-item__thumb"><img src="' + escapeHtml(root + item.image) + '" alt="" loading="lazy"></span>' +
+              '  <span class="notif-item__thumb"><img src="' + escapeHtml(root + (item.image || 'image/hubs/01-casic-hub.jpg')) + '"' + bellMediaAttr + ' alt="" loading="lazy"></span>' +
               '  <span class="notif-item__cat-icon" style="' + styleVars + '" aria-hidden="true">' + cat.icon + '</span>' +
               '</span>'
             : '<span class="notif-item__media notif-item__media--icon">' +
-              '  <span class="notif-item__cat-icon notif-item__cat-icon--lg" style="' + styleVars + '" aria-hidden="true">' + cat.icon + '</span>' +
-              '</span>';
+            '  <span class="notif-item__cat-icon notif-item__cat-icon--lg" style="' + styleVars + '" aria-hidden="true">' + cat.icon + '</span>' +
+            '</span>';
 
           return (
             '<a class="notif-item' + (item.isRead ? ' is-read' : ' is-unread') + '"' +
@@ -222,6 +223,9 @@
           );
         })
         .join('');
+      if (window.CASIC_MEDIA_STORE && typeof window.CASIC_MEDIA_STORE.hydrateImages === 'function') {
+        window.CASIC_MEDIA_STORE.hydrateImages(listEl);
+      }
     }
 
     if (notifWrap.dataset.notifWidgetBound !== '1') {

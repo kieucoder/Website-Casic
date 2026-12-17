@@ -1,0 +1,267 @@
+/* ============================================================================
+   CASIC ADMIN — HR MANAGEMENT MODULE STYLES (admin/css/admin-hr.css)
+   Inherits CASIC ADMIN Design Tokens (#0B2A4A, #1565C0, #F7F9FC, #FFFFFF, #F59E0B)
+   ============================================================================ */
+
+.hr-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.hr-tab-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 10px;
+  border: 1px solid var(--adm-border);
+  background: #FFFFFF;
+  color: var(--adm-ink-2);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.hr-tab-pill:hover {
+  border-color: var(--adm-blue);
+  color: var(--adm-navy);
+}
+
+.hr-tab-pill.is-active {
+  background: var(--adm-navy);
+  border-color: var(--adm-navy);
+  color: #FFFFFF;
+}
+
+.hr-tab-pill__cnt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(11, 42, 74, 0.08);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.hr-tab-pill.is-active .hr-tab-pill__cnt {
+  background: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+}
+
+/* Unified Icon Actions + Three-Dots Overflow Menu */
+.hr-icon-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  position: relative;
+}
+
+.hr-ico-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--adm-border);
+  background: #FFFFFF;
+  color: var(--adm-ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 140ms ease;
+}
+
+.hr-ico-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.hr-ico-btn:hover {
+  border-color: var(--adm-blue);
+  background: #EFF6FF;
+  color: var(--adm-blue);
+}
+
+.hr-more-wrap {
+  position: relative;
+}
+
+.hr-more-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 60;
+  min-width: 205px;
+  background: #FFFFFF;
+  border: 1px solid var(--adm-border);
+  border-radius: 11px;
+  box-shadow: 0 14px 32px rgba(11, 42, 74, 0.14);
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hr-more-menu[hidden] {
+  display: none;
+}
+
+.hr-more-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--adm-ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hr-more-item:hover {
+  background: #F1F5F9;
+  color: var(--adm-navy);
+}
+
+.hr-more-item--danger {
+  color: #DC2626;
+}
+
+.hr-more-item--danger:hover {
+  background: #FEF2F2;
+  color: #B91C1C;
+}
+
+/* Profile Detail Header Card */
+.hr-profile-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 22px 24px;
+  background: #FFFFFF;
+  border: 1px solid var(--adm-border);
+  border-radius: 14px;
+  margin-bottom: 18px;
+}
+
+.hr-profile-hero__left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.hr-profile-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 16px;
+  object-fit: cover;
+  object-position: top;
+  border: 2px solid #E5EAF1;
+  background: #F1F5F9;
+  flex-shrink: 0;
+}
+
+.hr-profile-name {
+  margin: 0 0 4px;
+  font-family: var(--adm-font-head);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--adm-navy);
+}
+
+.hr-profile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--adm-muted);
+}
+
+/* Career Timeline */
+.hr-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hr-tl-item {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 16px;
+  background: #F8FAFC;
+  border: 1px solid var(--adm-border);
+  border-left: 4px solid var(--adm-blue);
+  border-radius: 10px;
+}
+
+.hr-tl-date {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--adm-navy);
+}
+
+.hr-tl-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--adm-navy);
+  margin-bottom: 4px;
+}
+
+.hr-tl-diff {
+  font-size: 0.83rem;
+  color: var(--adm-ink-2);
+}
+
+.hr-tl-meta {
+  margin-top: 6px;
+  font-size: 0.76rem;
+  color: var(--adm-muted);
+}
+
+/* Split Grid for Departments & Positions */
+.hr-split-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.hr-info-note {
+  padding: 12px 15px;
+  border-radius: 11px;
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  color: #92400E;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 960px) {
+  .hr-split-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .hr-tl-item {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}

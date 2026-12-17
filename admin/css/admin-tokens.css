@@ -1,0 +1,133 @@
+/* ============================================================================
+   CASIC ADMIN — DESIGN TOKENS (admin/css/admin-tokens.css)
+   Modern Institutional Admin Dashboard (Gentelella-inspired clean architecture)
+   Palette:
+   - Navy Primary: #0B2A4A  | Blue Action: #1565C0 | Gold Accent: #F4C95D
+   - Canvas BG:    #F4F7FB  | Surface:     #FFFFFF | Teal Info:   #14B8A6
+   - Success:      #16A34A  | Danger:      #EF4444
+   ============================================================================ */
+
+:root {
+  /* Brand & Semantic Palette */
+  --adm-navy: #0B2A4A;
+  --adm-navy-deep: #071D35;
+  --adm-navy-hover: #133963;
+  --adm-blue: #1565C0;
+  --adm-blue-hover: #0F4F9A;
+  --adm-blue-soft: #EBF3FE;
+  --adm-gold: #F4C95D;
+  --adm-gold-hover: #E8B843;
+  --adm-gold-soft: #FEF8E7;
+  --adm-gold-ink: #8A5A00;
+
+  --adm-bg: #F4F7FB;
+  --adm-surface: #FFFFFF;
+  --adm-surface-alt: #F8FAFD;
+  --adm-border: #E2E8F0;
+  --adm-border-strong: #CBD5E1;
+
+  --adm-ink: #0F172A;
+  --adm-ink-2: #334155;
+  --adm-muted: #64748B;
+  --adm-subtle: #94A3B8;
+
+  --adm-teal: #14B8A6;
+  --adm-teal-soft: #F0FDFA;
+  --adm-teal-ink: #0F766E;
+
+  --adm-green: #16A34A;
+  --adm-green-soft: #F0FDF4;
+  --adm-green-ink: #166534;
+
+  --adm-red: #EF4444;
+  --adm-red-soft: #FEF2F2;
+  --adm-red-ink: #991B1B;
+
+  --adm-amber: #D97706;
+  --adm-amber-soft: #FFFBEB;
+  --adm-amber-ink: #92400E;
+
+  /* Typography */
+  --adm-font-head: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
+  --adm-font-body: 'Inter', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+
+  /* Layout Dimensions */
+  --adm-sidebar-w: 268px;
+  --adm-sidebar-collapsed-w: 76px;
+  --adm-header-h: 64px;
+
+  /* Radius & Elevation */
+  --adm-radius-sm: 8px;
+  --adm-radius: 12px;
+  --adm-radius-lg: 16px;
+  --adm-shadow-xs: 0 1px 2px rgba(11, 42, 74, 0.05);
+  --adm-shadow-sm: 0 2px 8px rgba(11, 42, 74, 0.06);
+  --adm-shadow-md: 0 10px 28px rgba(11, 42, 74, 0.1);
+  --adm-shadow-lg: 0 22px 54px rgba(7, 29, 53, 0.24);
+
+  --adm-transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--adm-font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--adm-ink);
+  background-color: var(--adm-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--adm-font-head);
+  color: var(--adm-navy);
+  margin: 0;
+}
+
+/* Custom thin scrollbars inside admin panels */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Compact density preference (configurable in Settings module) */
+body.adm-density-compact .adm-table th,
+body.adm-density-compact .adm-table td {
+  padding: 8px 11px;
+}
+
+body.adm-density-compact .adm-card__body {
+  padding: 14px 16px;
+}

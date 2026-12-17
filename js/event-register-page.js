@@ -16,6 +16,7 @@
   let currentEvent = null;
   let lastSavedReg = null;
   let memoryFallbackList = [];
+  let isSubmittingEvent = false;
 
   function formatNowTimeVN() {
     const d = new Date();
@@ -45,6 +46,29 @@
 
   function lookupEventBySlug(slug) {
     if (!slug) return null;
+    if (window.CASIC_FRONTEND_EVENTS && typeof window.CASIC_FRONTEND_EVENTS.getMergedEvents === 'function') {
+      const merged = window.CASIC_FRONTEND_EVENTS.getMergedEvents(
+        (window.CASIC_EVENTS && window.CASIC_EVENTS.SEED_EVENTS) || [],
+        { includeHidden: true }
+      );
+      const foundLive = merged.find(function (ev) {
+        return String(ev.slug || '').toLowerCase() === String(slug).toLowerCase() || String(ev.id || '').toLowerCase() === String(slug).toLowerCase();
+      });
+      if (foundLive) {
+        return {
+          eventId: foundLive.adminId || foundLive.id || '',
+          slug: foundLive.slug,
+          category: foundLive.type || 'Sự kiện & hoạt động',
+          title: foundLive.title,
+          time: (window.CASIC_EVENTS && window.CASIC_EVENTS.formatDateRangeVN)
+            ? window.CASIC_EVENTS.formatDateRangeVN(foundLive)
+            : 'Theo lịch công bố',
+          location: foundLive.venue_name || 'TP. Cần Thơ',
+          organizer: foundLive.organizer || 'Sở KH&CN TP. Cần Thơ • CASIC',
+          status: foundLive.adminStatus || foundLive.status || 'published'
+        };
+      }
+    }
     if (window.CASIC_EVENTS && Array.isArray(window.CASIC_EVENTS.SEED_EVENTS)) {
       const foundEv = window.CASIC_EVENTS.SEED_EVENTS.find(function (ev) {
         return ev.slug === slug;
@@ -102,6 +126,7 @@
     const lookedUp = lookupEventBySlug(slug) || {};
 
     const eventInfo = {
+      eventId: lookedUp.eventId || '',
       slug: slug || lookedUp.slug || '',
       category: params.get('category') || (matchedStored && matchedStored.category) || lookedUp.category || 'Sự kiện & hoạt động',
       title: paramTitle || (matchedStored && matchedStored.title) || lookedUp.title || 'Sự kiện đổi mới sáng tạo CASIC TP. Cần Thơ',
@@ -163,7 +188,7 @@
     });
   }
 
-  function saveLocalRegistration(payload) {
+  function saveLocalRegistration(payload, assignedCode) {
     let arr = [];
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -177,10 +202,19 @@
     const pad = function (n) { return String(n).padStart(2, '0'); };
     const yy = String(now.getFullYear()).slice(-2);
     const rand = String(Math.floor(1000 + Math.random() * 9000));
-    const code = 'CASIC-EVT-' + yy + pad(now.getMonth() + 1) + pad(now.getDate()) + '-' + rand;
+    const code = assignedCode || ('CASIC-EVT-' + yy + pad(now.getMonth() + 1) + pad(now.getDate()) + '-' + rand);
+
+    const activeSess = (window.CASIC_AUTH_SESSION && typeof window.CASIC_AUTH_SESSION.getSession === 'function')
+      ? window.CASIC_AUTH_SESSION.getSession()
+      : null;
 
     const rec = Object.assign({}, payload, {
+      userId: (activeSess && activeSess.id) || null,
+      event_id: (currentEvent && currentEvent.eventId) || '',
       registration_code: code,
+      ticket_code: code,
+      status: 'pending',
+      attendance: 'not_checked_in',
       created_at: now.toISOString(),
       storage: 'local'
     });
@@ -189,6 +223,18 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryFallbackList));
     } catch (_) {}
+    if (activeSess && activeSess.id && window.CASIC_AUTH_SESSION && typeof window.CASIC_AUTH_SESSION.logActivity === 'function') {
+      try {
+        window.CASIC_AUTH_SESSION.logActivity(activeSess.id, {
+          type: 'BOOKING_EVENT',
+          category: 'booking',
+          title: 'Đăng ký tham gia sự kiện (' + code + ')',
+          detail: (payload.event_title || 'Sự kiện CASIC') + ' • ' + (payload.event_time || ''),
+          status: 'Chờ xác nhận',
+          statusTone: 'pending'
+        });
+      } catch (_) {}
+    }
     return rec;
   }
 
@@ -308,8 +354,23 @@
 
   async function handleFormSubmit(e) {
     e.preventDefault();
+    if (isSubmittingEvent) return;
+
     const form = e.currentTarget;
     clearErrors();
+
+    // Strict registration status guard: reject hidden / inactive / ended events
+    if (currentEvent && (currentEvent.eventId || currentEvent.slug) && window.CASIC_FRONTEND_EVENTS && typeof window.CASIC_FRONTEND_EVENTS.checkCanRegister === 'function') {
+      const regGuard = window.CASIC_FRONTEND_EVENTS.checkCanRegister(currentEvent.eventId || currentEvent.slug);
+      if (!regGuard.ok) {
+        const alertBox = document.getElementById('evpFormAlert');
+        if (alertBox) {
+          alertBox.textContent = regGuard.reason || 'Sự kiện này hiện đang tạm ẩn hoặc ngừng hoạt động, không thể đăng ký.';
+          alertBox.hidden = false;
+        }
+        return;
+      }
+    }
 
     const full_name = (form.full_name.value || '').trim();
     const genderEl = form.querySelector('input[name="gender"]:checked');
@@ -369,12 +430,15 @@
 
     const btn = document.getElementById('evpSubmitBtn');
     const origHtml = btn ? btn.innerHTML : '';
+    isSubmittingEvent = true;
     if (btn) {
       btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
       btn.textContent = 'Đang xác nhận đăng ký...';
     }
 
     let savedReg = null;
+    let backendSynced = false;
     let guideText =
       'Thông tin đăng ký tham dự của bạn đã được ghi nhận. Vui lòng lưu lại mã đăng ký và xuất trình tại bàn đón tiếp khi đến tham dự sự kiện.';
 
@@ -391,6 +455,7 @@
           throw new Error(data.error || 'Không thể hoàn tất đăng ký. Vui lòng kiểm tra lại thông tin.');
         }
         savedReg = data.registration;
+        backendSynced = true;
         const ed = data.emailDelivery || {};
         if (ed.smtpConfigured && ed.attendee && ed.attendee.status === 'SENT') {
           guideText =
@@ -405,20 +470,103 @@
             alertBox.textContent = err.message;
             alertBox.hidden = false;
           }
+          isSubmittingEvent = false;
           if (btn) {
             btn.disabled = false;
+            btn.setAttribute('aria-busy', 'false');
             btn.innerHTML = origHtml;
           }
           return;
         }
-        savedReg = saveLocalRegistration(payload);
       }
-    } else {
+    }
+
+    // Redirect cleanly to dedicated Booking Success confirmation page with unified CASIC receipt
+    const receiptApi = window.CASIC_BOOKING_RECEIPT;
+    if (receiptApi && typeof receiptApi.saveReceipt === 'function') {
+      try {
+        // Resolve event ISO date if event exists in CASIC_EVENTS seed
+        let eventIsoDate = '';
+        if (payload.event_slug && window.CASIC_EVENTS && Array.isArray(window.CASIC_EVENTS.SEED_EVENTS)) {
+          const matchedSeed = window.CASIC_EVENTS.SEED_EVENTS.find(function (ev) {
+            return ev.slug === payload.event_slug;
+          });
+          if (matchedSeed && matchedSeed.start_date) {
+            eventIsoDate = String(matchedSeed.start_date).slice(0, 10);
+          }
+        }
+        if (!eventIsoDate) {
+          eventIsoDate = receiptApi.extractIsoDate(payload.event_time);
+        }
+
+        const savedReceipt = receiptApi.saveReceipt({
+          code: backendSynced && savedReg && savedReg.registration_code ? savedReg.registration_code : '',
+          serviceType: 'event',
+          serviceLabel: 'Đăng ký sự kiện',
+          customer: {
+            fullName: payload.full_name,
+            phone: payload.phone,
+            email: payload.email,
+            organization: payload.organization,
+            gender: payload.gender,
+            participantType: payload.participant_type
+          },
+          schedule: {
+            date: eventIsoDate,
+            dateDisplay: payload.event_time,
+            startTime: '',
+            endTime: '',
+            timeDisplay: ''
+          },
+          location: {
+            facilityName: '',
+            roomName: '',
+            address: payload.event_location,
+            mode: 'onsite',
+            modeLabel: 'Trực tiếp tại địa điểm tổ chức'
+          },
+          details: {
+            eventTitle: payload.event_title,
+            eventCategory: payload.event_category,
+            organizer: payload.event_organizer
+          },
+          sourcePage: 'dang-ky-su-kien.html',
+          backendSynced: backendSynced,
+          apiEndpoint: '/api/events/register'
+        });
+
+        if (!backendSynced) {
+          savedReg = saveLocalRegistration(payload, savedReceipt.code);
+          if (window.CASIC_FRONTEND_EVENTS && typeof window.CASIC_FRONTEND_EVENTS.recordPublicRegistration === 'function') {
+            window.CASIC_FRONTEND_EVENTS.recordPublicRegistration({
+              code: savedReceipt.code,
+              userId: (savedReg && savedReg.userId) || null,
+              eventId: (currentEvent && currentEvent.eventId) || '',
+              eventSlug: payload.event_slug,
+              eventTitle: payload.event_title,
+              fullName: payload.full_name,
+              email: payload.email,
+              phone: payload.phone,
+              unit: payload.organization
+            });
+          }
+        }
+
+        window.location.href = receiptApi.buildSuccessUrl(savedReceipt.code);
+        return;
+      } catch (_) {
+        // Fall through to legacy local render only if receipt storage fails unexpectedly
+      }
+    }
+
+    if (!savedReg) {
       savedReg = saveLocalRegistration(payload);
     }
 
+    isSubmittingEvent = false;
     if (btn) {
       btn.disabled = false;
+      btn.setAttribute('aria-busy', 'false');
       btn.innerHTML = origHtml;
     }
 

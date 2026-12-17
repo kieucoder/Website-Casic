@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập Quản trị — CASIC ADMIN | Trung tâm Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ</title>
+  <link rel="icon" type="image/png" href="../image/V2 Logo CASIC Final - Den Than.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/admin-tokens.css?v=20261213a">
+  <link rel="stylesheet" href="css/admin-components.css?v=20261213a">
+  <link rel="stylesheet" href="css/admin-login.css?v=20261213a">
+</head>
+
+<body>
+  <main class="adm-login-page">
+    <!-- CỘT TRÁI: NHẬN DIỆN THƯƠNG HIỆU CASIC ADMIN -->
+    <section class="adm-login-brand" aria-label="Giới thiệu hệ thống quản trị CASIC">
+      <div class="adm-login-brand__bg" aria-hidden="true">
+        <img src="../image/hubs/05-casic-complex.png" alt="Trụ sở CASIC Complex Hub TP. Cần Thơ">
+      </div>
+      <div class="adm-login-brand__overlay" aria-hidden="true"></div>
+
+      <div class="adm-login-brand__content">
+        <div class="adm-login-logo">
+          <img src="../image/V2 Logo CASIC Final - Den Than.png" alt="Logo CASIC">
+          <span class="adm-login-logo__badge">Admin Portal</span>
+        </div>
+
+        <span class="adm-login-kicker">Trung tâm Khởi nghiệp &amp; ĐMST TP. Cần Thơ</span>
+        <h1>Hệ thống Quản trị tập trung CASIC ADMIN</h1>
+        <p>
+          Điều phối đặt phòng tại 05 cơ sở, phê duyệt yêu cầu đổi/hủy lịch, quản lý tư vấn chuyên gia, sự kiện, người
+          dùng, đối tác và nội dung cổng thông tin CASIC.
+        </p>
+
+        <ul class="adm-login-highlights">
+          <li>11 phân hệ quản trị đồng bộ dữ liệu demo tương tác thực tế</li>
+          <li>Kiểm tra xung đột phòng tự động ngay tại lớp Data Service</li>
+          <li>Liên kết hai chiều với trang đặt lịch &amp; hồ sơ người dùng (cùng trình duyệt)</li>
+          <li>Kiến trúc tách lớp sẵn sàng nâng cấp Backend &amp; PostgreSQL</li>
+        </ul>
+      </div>
+
+      <div class="adm-login-brand__foot">
+        <strong>CASIC TP. Cần Thơ</strong> — Trực thuộc Sở Khoa học và Công nghệ TP. Cần Thơ
+      </div>
+    </section>
+
+    <!-- CỘT PHẢI: BIỂU MẪU ĐĂNG NHẬP -->
+    <section class="adm-login-form-col" aria-label="Đăng nhập quản trị viên">
+      <div class="adm-login-card">
+        <div class="adm-login-card__head">
+          <h2>Đăng nhập quản trị</h2>
+          <p>Sử dụng tài khoản CASIC Administrator để truy cập bảng điều khiển.</p>
+        </div>
+
+        <div id="admLoginAlert" class="adm-alert adm-alert--danger" role="alert" hidden></div>
+
+        <form class="adm-login-form" id="admLoginForm" novalidate>
+          <div class="adm-field">
+            <label class="adm-label" for="admEmail">Email quản trị <span class="adm-req">*</span></label>
+            <input type="email" class="adm-input" id="admEmail" name="email" autocomplete="username"
+              placeholder="admin@gmail.com" required>
+            <span class="adm-field-err" id="errAdmEmail" role="alert"></span>
+          </div>
+
+          <div class="adm-field">
+            <label class="adm-label" for="admPassword">Mật khẩu <span class="adm-req">*</span></label>
+            <div class="adm-pw-wrap">
+              <input type="password" class="adm-input" id="admPassword" name="password" autocomplete="current-password"
+                placeholder="Nhập mật khẩu quản trị" required>
+              <button type="button" class="adm-pw-toggle" id="admTogglePw" aria-label="Hiện hoặc ẩn mật khẩu"
+                aria-pressed="false">
+                <svg id="admEyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+            <span class="adm-field-err" id="errAdmPassword" role="alert"></span>
+          </div>
+
+          <div class="adm-login-row">
+            <label class="adm-check-label">
+              <input type="checkbox" id="admRemember" checked>
+              <span>Ghi nhớ đăng nhập</span>
+            </label>
+            <span class="adm-badge adm-badge--info">Super Admin</span>
+          </div>
+
+          <button type="submit" class="adm-btn adm-btn--primary adm-login-submit" id="admLoginSubmit">
+            Đăng nhập vào CASIC Admin
+          </button>
+        </form>
+
+        <div class="adm-demo-box">
+          <div class="adm-demo-box__head">
+            <strong>Tài khoản demo kiểm thử</strong>
+            <button type="button" class="adm-btn adm-btn--outline adm-btn--xs" id="admQuickFillBtn">Điền nhanh</button>
+          </div>
+          <div class="adm-demo-box__creds">
+            <span>Email: <strong>admin@gmail.com</strong></span>
+            <span>Mật khẩu: <strong>Admin@123</strong></span>
+            <span>Vai trò: <strong>CASIC Administrator • Super Admin</strong></span>
+          </div>
+          <p class="adm-demo-box__warn">
+            Lưu ý: Chỉ sử dụng cho môi trường demo Frontend (localStorage). Không dùng cơ chế xác thực trình duyệt cho
+            môi trường vận hành production.
+          </p>
+        </div>
+
+        <div class="adm-login-back">
+          <a href="../index.html">← Quay về cổng thông tin người dùng CASIC.VN</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="services/admin-auth.js?v=20261213a"></script>
+  <script>
+    (function () {
+      'use strict';
+      var AUTH = window.CASIC_ADMIN_AUTH;
+      if (!AUTH) return;
+
+      function resolveSafeNextUrl(rawNext) {
+        var s = String(rawNext || '').trim();
+        if (/^[a-z0-9\-]+\.html(\?[a-zA-Z0-9=&_%+\-.]*)?(#[a-z0-9\-]+)?$/.test(s) && s.indexOf('login.html') !== 0) {
+          return s;
+        }
+        if (/^#[a-z0-9\-]+$/.test(s)) {
+          return 'index.html' + s;
+        }
+        return 'index.html';
+      }
+
+      // Nếu đã đăng nhập hợp lệ -> chuyển thẳng vào Dashboard hoặc trang đích
+      if (AUTH.isAuthenticated()) {
+        var existingNext = new URLSearchParams(window.location.search).get('next') || '';
+        window.location.replace(resolveSafeNextUrl(existingNext));
+        return;
+      }
+
+      var form = document.getElementById('admLoginForm');
+      var emailIn = document.getElementById('admEmail');
+      var pwIn = document.getElementById('admPassword');
+      var rememberIn = document.getElementById('admRemember');
+      var errEmail = document.getElementById('errAdmEmail');
+      var errPw = document.getElementById('errAdmPassword');
+      var alertBox = document.getElementById('admLoginAlert');
+      var togglePw = document.getElementById('admTogglePw');
+      var eyeIcon = document.getElementById('admEyeIcon');
+      var quickFillBtn = document.getElementById('admQuickFillBtn');
+
+      function clearErr() {
+        errEmail.textContent = '';
+        errPw.textContent = '';
+        alertBox.hidden = true;
+        alertBox.textContent = '';
+      }
+
+      togglePw.addEventListener('click', function () {
+        var isHidden = pwIn.type === 'password';
+        pwIn.type = isHidden ? 'text' : 'password';
+        togglePw.setAttribute('aria-pressed', String(isHidden));
+        eyeIcon.innerHTML = isHidden
+          ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>'
+          : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+      });
+
+      quickFillBtn.addEventListener('click', function () {
+        emailIn.value = 'admin@gmail.com';
+        pwIn.value = 'Admin@123';
+        clearErr();
+        emailIn.focus();
+      });
+
+      emailIn.addEventListener('input', clearErr);
+      pwIn.addEventListener('input', clearErr);
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        clearErr();
+        var res = AUTH.login(emailIn.value, pwIn.value, rememberIn.checked);
+        if (!res.ok) {
+          if (res.field === 'email') {
+            errEmail.textContent = res.message;
+            emailIn.focus();
+          } else if (res.field === 'password') {
+            errPw.textContent = res.message;
+            pwIn.focus();
+          } else {
+            alertBox.textContent = res.message;
+            alertBox.hidden = false;
+          }
+          return;
+        }
+        var nextParam = new URLSearchParams(window.location.search).get('next') || '';
+        window.location.replace(resolveSafeNextUrl(nextParam));
+      });
+    })();
+  </script>
+</body>
+
+</html>
