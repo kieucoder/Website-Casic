@@ -1,776 +1,295 @@
-/* ==========================================================================
-   CASIC.VN — Logic trang "Lịch hẹn của tôi" (js/my-bookings.js)
-   - Phân loại tự động "Sắp tới" và "Đã qua" bằng so sánh Date cục bộ.
-   - Hộp xác nhận hủy hiển thị ngay bên trong thẻ lịch hẹn.
-   - Khóa nút Đổi lịch / Hủy lịch kèm giải thích khi còn dưới 4 giờ.
-   - Toàn bộ dữ liệu người dùng hiển thị bằng textContent để chống XSS.
-   ========================================================================== */
-
 (function () {
-  'use strict';
-
+  'strict';
   const CONFIG = window.BOOKING_CONFIG;
   const STORE = window.CASIC_BOOKING_STORE;
-
   if (!CONFIG || !STORE) return;
 
-  const state = {
-    activeTab: 'upcoming',      // 'upcoming' | 'past'
-    confirmingCancelId: null,   // ID lịch đang mở hộp xác nhận hủy ngay trong thẻ
-    viewingChangeDetailId: null // ID lịch đang mở bảng xem chi tiết đề xuất đổi lịch
-  };
-
+  const state = { view: 'list', status: 'all', staff: 'all', search: '', drawerId: null };
   const el = {
-    tabUpcoming: document.getElementById('myTabUpcoming'),
-    tabPast: document.getElementById('myTabPast'),
-    upcomingCount: document.getElementById('myUpcomingCount'),
-    pastCount: document.getElementById('myPastCount'),
     list: document.getElementById('myBookingsList'),
-    banner: document.getElementById('myStatusBanner')
+    banner: document.getElementById('myStatusBanner'),
+    status: document.getElementById('myStatusFilter'),
+    staff: document.getElementById('myStaffFilter'),
+    search: document.getElementById('mySearchFilter'),
+    title: document.getElementById('myCalendarTitle')
+  };
+  const roomImages = {
+    'Phòng họp': 'https://estart.vn/uploads/files/369c8674ee084b2caede761b5db30027_photo_2026-09-15_09-42-02.jpg',
+    'CASIC Services Hub': 'https://estart.vn/uploads/files/369c8674ee084b2caede761b5db30027_photo_2026-09-15_09-42-02.jpg',
+    'CASIC Local Hub': 'https://estart.vn/uploads/files/7506be37e476-7ac-48a9-94ae-fb90e0bbd8a0_IMG_20260915_094533.jpg',
+    'Hội trường': 'https://estart.vn/uploads/files/b4681b2f796f4a19868d2e251ecc2a47_photo_2026-09-15_09-41-58.jpg'
   };
 
-  /**
-   * Hiển thị dòng thông báo phản hồi nhẹ ở đầu danh sách.
-   */
-  function showBanner(message, isError) {
-    el.banner.hidden = false;
-    el.banner.className = 'bk-banner ' + (isError ? 'bk-banner--error' : 'bk-banner--info');
-    el.banner.textContent = message;
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function dateOf(b) { return STORE.buildLocalDateTime(b.date, b.slot || '08:00'); }
+  function labelStatus(b) { return STORE.getStatusLabel(b.status); }
+  function roomImage(b) {
+    if (b.roomImage) return b.roomImage;
+    return roomImages[b.roomName] || roomImages['CASIC Services Hub'];
   }
 
-  /**
-   * Lấy số ngày (DD) và nhãn tháng (ThMM) cho ô ngày nền navy.
-   */
-  function getDateBlockParts(dateStr) {
-    const d = STORE.buildLocalDateTime(dateStr, '00:00');
-    if (!d) return { day: '--', month: 'Th--' };
-    return {
-      day: window.CASIC_BOOKING_HELPERS.pad2(d.getDate()),
-      month: 'Th' + window.CASIC_BOOKING_HELPERS.pad2(d.getMonth() + 1)
-    };
+  function getBookings() {
+    let bookings = STORE.getAllBookings();
+    const session = window.CASIC_AUTH_SESSION && window.CASIC_AUTH_SESSION.getSession
+      ? window.CASIC_AUTH_SESSION.getSession() : null;
+    if (session && session.role !== 'admin') bookings = bookings.filter(b => b.userId === session.id);
+    if (!session) bookings = bookings.filter(b => !b.userId);
+    return bookings;
   }
 
-  /**
-   * Lấy phiên đăng nhập hiện tại (nếu có).
-   */
-  function getActiveSession() {
-    if (window.CASIC_AUTH_SESSION && typeof window.CASIC_AUTH_SESSION.getSession === 'function') {
-      return window.CASIC_AUTH_SESSION.getSession();
-    }
-    return null;
-  }
-
-  /**
-   * Lọc danh sách lịch theo đúng quyền & chủ sở hữu tài khoản:
-   * - Admin: xem toàn bộ lịch hẹn
-   * - User đã đăng nhập: CHỈ xem lịch hẹn gắn với ID tài khoản của chính mình
-   * - Chưa đăng nhập (khách): chỉ xem lịch khách đặt ẩn danh (không lộ lịch riêng của tài khoản đã đăng xuất)
-   */
-  function filterBookingsForSession(allBookings, session) {
-    if (!Array.isArray(allBookings)) return [];
-    if (session && session.role === 'admin') {
-      return allBookings;
-    }
-    if (session && session.id) {
-      return allBookings.filter(function (b) {
-        return b && b.userId === session.id;
-      });
-    }
-    return allBookings.filter(function (b) {
-      return b && !b.userId;
+  function filteredBookings() {
+    const q = state.search.trim().toLowerCase();
+    return getBookings().filter(b => {
+      if (state.status !== 'all' && b.status !== state.status) return false;
+      if (state.staff !== 'all' && (b.staff || '') !== state.staff) return false;
+      if (!q) return true;
+      return [b.name, b.phone, b.code].some(v => String(v || '').toLowerCase().includes(q));
     });
   }
 
-  /**
-   * Dựng trạng thái trống khi không có lịch hẹn.
-   */
-  function createEmptyState(hasAnyBooking, session, hasHiddenAccountBookings) {
-    const wrap = document.createElement('div');
-    wrap.className = 'bk-empty';
-
-    const title = document.createElement('h2');
-    title.className = 'bk-empty__title';
-    title.textContent = session
-      ? 'Tài khoản của bạn chưa có lịch hẹn nào'
-      : 'Bạn chưa có lịch hẹn nào';
-
-    const desc = document.createElement('p');
-    desc.className = 'bk-empty__desc';
-    if (hasAnyBooking) {
-      desc.textContent = state.activeTab === 'upcoming'
-        ? 'Hiện chưa có lịch hẹn sắp tới nào. Bạn có thể chuyển sang tab Đã qua hoặc đặt lịch mới.'
-        : 'Chưa có lịch hẹn nào trong mục Đã qua.';
-    } else if (session) {
-      desc.textContent = 'Chưa có yêu cầu đặt lịch nào gắn với tài khoản ' + session.fullName + ' (@' + session.username + '). Hãy đặt phòng hoặc đăng ký tư vấn mới ngay.';
-    } else if (hasHiddenAccountBookings) {
-      desc.textContent = 'Bạn đã đăng xuất. Đăng nhập lại tài khoản để xem các lịch hẹn đã lưu của mình hoặc đặt lịch mới.';
-    } else {
-      desc.textContent = 'Chọn chủ đề và khung giờ phù hợp để kết nối cùng chuyên viên CASIC.';
-    }
-
-    const actionsRow = document.createElement('div');
-    actionsRow.style.display = 'flex';
-    actionsRow.style.flexWrap = 'wrap';
-    actionsRow.style.justifyContent = 'center';
-    actionsRow.style.gap = '0.65rem';
-
-    const cta = document.createElement('a');
-    cta.className = 'bk-btn bk-btn--primary';
-    cta.href = 'dat-lich.html';
-    cta.textContent = 'Đặt lịch mới';
-    actionsRow.appendChild(cta);
-
-    if (!session) {
-      const loginLink = document.createElement('a');
-      loginLink.className = 'bk-btn bk-btn--outline';
-      loginLink.href = 'tai-khoan.html?mode=login';
-      loginLink.textContent = 'Đăng nhập tài khoản';
-      actionsRow.appendChild(loginLink);
-    }
-
-    wrap.appendChild(title);
-    wrap.appendChild(desc);
-    wrap.appendChild(actionsRow);
-    return wrap;
+  function populateStaff() {
+    const names = [...new Set(getBookings().map(b => b.staff).filter(Boolean))].sort();
+    el.staff.innerHTML = '<option value="all">Tất cả nhân viên</option>';
+    names.forEach(name => el.staff.insertAdjacentHTML('beforeend', '<option value="' +
+      name.replace(/"/g, '&quot;') + '">' + name + '</option>'));
   }
 
-  /**
-   * Định dạng mốc ISO thành DD/MM/YYYY HH:mm.
-   */
-  function formatDateTimeVN(isoStr) {
-    if (!isoStr) return '—';
-    const d = new Date(isoStr);
-    if (Number.isNaN(d.getTime())) return String(isoStr);
-    const pad2 = window.CASIC_BOOKING_HELPERS.pad2;
-    return (
-      pad2(d.getDate()) + '/' +
-      pad2(d.getMonth() + 1) + '/' +
-      d.getFullYear() + ' ' +
-      pad2(d.getHours()) + ':' +
-      pad2(d.getMinutes())
-    );
+  function showSkeleton() {
+    el.list.innerHTML = '<div class="bk-skeleton"></div><div class="bk-skeleton"></div><div class="bk-skeleton"></div>';
   }
 
-  /**
-   * Đọc trạng thái thực tế của đề xuất đổi lịch (nếu có) gắn trên lịch đặt.
-   */
-  function getEffectiveChangeMeta(booking) {
-    if (!booking || !booking.changeRequest) return null;
-    if (booking.status === 'canceled' || booking.status === 'done') return null;
-
-    const cr = booking.changeRequest;
-    const st = String(cr.status || '').toUpperCase();
-
-    if (st === 'PENDING_CHANGE') {
-      return {
-        kind: 'pending',
-        request: cr,
-        badgeClass: 'bk-badge--pending-change',
-        boxClass: 'bk-change-box',
-        label: STORE.getStatusLabel('PENDING_CHANGE')
-      };
-    }
-    if (st === 'APPROVED_CHANGE' || st === 'APPROVED') {
-      return {
-        kind: 'approved',
-        request: cr,
-        badgeClass: 'bk-badge--approved-change',
-        boxClass: 'bk-change-box bk-change-box--approved',
-        label: STORE.getStatusLabel('APPROVED_CHANGE')
-      };
-    }
-    if (st === 'REJECTED_CHANGE' || st === 'REJECTED') {
-      return {
-        kind: 'rejected',
-        request: cr,
-        badgeClass: 'bk-badge--rejected-change',
-        boxClass: 'bk-change-box bk-change-box--rejected',
-        label: STORE.getStatusLabel('REJECTED_CHANGE')
-      };
-    }
-    return null;
+  function createBadge(status) {
+    const badge = document.createElement('span');
+    badge.className = 'bk-badge bk-badge--' + status;
+    badge.textContent = STORE.getStatusLabel(status);
+    return badge;
   }
 
-  /**
-   * Tạo khối tóm tắt đề xuất đổi lịch hiển thị trực tiếp bên trong thẻ lịch đặt.
-   */
-  function buildChangeSummaryBox(booking, changeMeta) {
-    const cr = changeMeta.request;
-    const box = document.createElement('div');
-    box.className = changeMeta.boxClass;
-    box.setAttribute('data-change-status', cr.status);
-
-    // Header
-    const head = document.createElement('div');
-    head.className = 'bk-change-box__head';
-
-    const title = document.createElement('span');
-    title.className = 'bk-change-box__title';
-    title.textContent = 'Đề xuất thay đổi lịch đặt phòng';
-
-    const timeMeta = document.createElement('span');
-    timeMeta.className = 'bk-change-box__time-meta';
-    timeMeta.textContent = 'Ngày gửi yêu cầu: ' + formatDateTimeVN(cr.requestedAt);
-
-    head.appendChild(title);
-    head.appendChild(timeMeta);
-    box.appendChild(head);
-
-    // Compare old vs new schedule
-    const compare = document.createElement('div');
-    compare.className = 'bk-change-compare';
-
-    const oldBox = document.createElement('div');
-    oldBox.className = 'bk-change-slot';
-    const oldLabel = document.createElement('span');
-    oldLabel.className = 'bk-change-slot__label';
-    oldLabel.textContent = 'Thời gian đăng ký ban đầu (giữ nguyên)';
-    const oldVal = document.createElement('span');
-    oldVal.className = 'bk-change-slot__value';
-    const origTime = cr.originalTimeRange || booking.timeRange || STORE.formatSlotRange(booking.slot);
-    const origDate = cr.originalDateDisplay || booking.dateDisplay || STORE.formatDisplayDate(booking.date);
-    oldVal.textContent = origTime + ' • Ngày ' + origDate;
-    oldBox.appendChild(oldLabel);
-    oldBox.appendChild(oldVal);
-
-    const newBox = document.createElement('div');
-    newBox.className = 'bk-change-slot bk-change-slot--new';
-    const newLabel = document.createElement('span');
-    newLabel.className = 'bk-change-slot__label';
-    newLabel.textContent = 'Thời gian đề xuất mới';
-    const newVal = document.createElement('span');
-    newVal.className = 'bk-change-slot__value';
-    newVal.textContent = (cr.proposedTimeRange || '') + ' • Ngày ' + (cr.proposedDateDisplay || STORE.formatDisplayDate(cr.proposedDate));
-    newBox.appendChild(newLabel);
-    newBox.appendChild(newVal);
-
-    compare.appendChild(oldBox);
-    compare.appendChild(newBox);
-    box.appendChild(compare);
-
-    // Meta lines: reason & processing status
-    const metaWrap = document.createElement('div');
-    metaWrap.className = 'bk-change-meta';
-
-    const reasonLine = document.createElement('div');
-    const reasonStrong = document.createElement('strong');
-    reasonStrong.textContent = 'Lý do đổi lịch: ';
-    reasonLine.appendChild(reasonStrong);
-    reasonLine.appendChild(document.createTextNode(cr.reason || '—'));
-    metaWrap.appendChild(reasonLine);
-
-    const statusLine = document.createElement('div');
-    const statusStrong = document.createElement('strong');
-    statusStrong.textContent = 'Trạng thái xử lý: ';
-    statusLine.appendChild(statusStrong);
-    statusLine.appendChild(document.createTextNode(changeMeta.label + ' (Lịch gốc: ' + STORE.getStatusLabel(booking.status) + ')'));
-    metaWrap.appendChild(statusLine);
-
-    if (cr.reviewNote) {
-      const reviewLine = document.createElement('div');
-      const reviewStrong = document.createElement('strong');
-      reviewStrong.textContent = 'Phản hồi CASIC: ';
-      reviewLine.appendChild(reviewStrong);
-      reviewLine.appendChild(document.createTextNode(cr.reviewNote));
-      metaWrap.appendChild(reviewLine);
-    }
-
-    box.appendChild(metaWrap);
-
-    // Mini 3-step timeline
-    const timeline = document.createElement('ol');
-    timeline.className = 'bk-change-timeline';
-    timeline.setAttribute('aria-label', 'Tiến độ xử lý yêu cầu đổi lịch');
-
-    const stepDefs = [
-      { label: 'Lịch gốc được giữ', stateClass: 'is-done' },
-      {
-        label: 'Đã gửi đề xuất đổi lịch',
-        stateClass: changeMeta.kind === 'pending' ? 'is-pending' : (changeMeta.kind === 'approved' ? 'is-done' : 'is-rejected')
-      },
-      {
-        label: changeMeta.kind === 'approved'
-          ? 'CASIC đã chấp nhận'
-          : (changeMeta.kind === 'rejected' ? 'CASIC từ chối' : 'Chờ CASIC xác nhận'),
-        stateClass: changeMeta.kind === 'approved' ? 'is-done' : (changeMeta.kind === 'rejected' ? 'is-rejected' : '')
-      }
-    ];
-
-    stepDefs.forEach(function (sd) {
-      const li = document.createElement('li');
-      li.className = 'bk-change-timeline__step' + (sd.stateClass ? ' ' + sd.stateClass : '');
-      const dot = document.createElement('span');
-      dot.className = 'bk-change-timeline__dot';
-      dot.setAttribute('aria-hidden', 'true');
-      const txt = document.createElement('span');
-      txt.textContent = sd.label;
-      li.appendChild(dot);
-      li.appendChild(txt);
-      timeline.appendChild(li);
-    });
-
-    box.appendChild(timeline);
-    return box;
-  }
-
-  /**
-   * Tạo bảng chi tiết đầy đủ yêu cầu đổi lịch khi khách nhấn "Xem chi tiết yêu cầu".
-   */
-  function buildChangeDetailPanel(booking, changeMeta) {
-    const cr = changeMeta.request;
-    const panel = document.createElement('div');
-    panel.className = 'bk-change-detail';
-    panel.setAttribute('role', 'region');
-    panel.setAttribute('aria-label', 'Chi tiết yêu cầu đổi lịch');
-
-    const head = document.createElement('div');
-    head.className = 'bk-change-detail__head';
-
-    const title = document.createElement('h3');
-    title.className = 'bk-change-detail__title';
-    title.textContent = 'Chi tiết yêu cầu đổi lịch (' + (cr.id || booking.code) + ')';
-
-    const closeBtn = document.createElement('button');
-    closeBtn.type = 'button';
-    closeBtn.className = 'bk-btn bk-btn--outline bk-btn--sm';
-    closeBtn.textContent = 'Đóng chi tiết';
-    closeBtn.addEventListener('click', function () {
-      state.viewingChangeDetailId = null;
-      render();
-    });
-
-    head.appendChild(title);
-    head.appendChild(closeBtn);
-    panel.appendChild(head);
-
-    const grid = document.createElement('dl');
-    grid.className = 'bk-change-detail__grid';
-
-    const rows = [
-      { label: 'Mã đặt phòng gốc', val: booking.code },
-      { label: 'Trạng thái yêu cầu', val: changeMeta.label },
-      { label: 'Cơ sở', val: cr.facilityName || booking.facilityName || '—' },
-      { label: 'Phòng / Không gian', val: cr.roomName || booking.roomName || '—' },
-      {
-        label: 'Thời gian ban đầu (đang giữ)',
-        val: (cr.originalTimeRange || booking.timeRange || STORE.formatSlotRange(booking.slot)) + ' • Ngày ' + (cr.originalDateDisplay || STORE.formatDisplayDate(booking.date))
-      },
-      {
-        label: 'Thời gian đề xuất mới',
-        val: (cr.proposedTimeRange || '') + ' • Ngày ' + (cr.proposedDateDisplay || STORE.formatDisplayDate(cr.proposedDate)) +
-          (cr.proposedDurationDisplay ? ' (' + cr.proposedDurationDisplay + ')' : '')
-      },
-      {
-        label: 'Người gửi yêu cầu',
-        val: (cr.requestedBy && cr.requestedBy.fullName ? cr.requestedBy.fullName : booking.name) +
-          (cr.requestedBy && cr.requestedBy.username ? ' (@' + cr.requestedBy.username + ')' : '')
-      },
-      { label: 'Thời điểm gửi yêu cầu', val: formatDateTimeVN(cr.requestedAt) },
-      { label: 'Lý do đổi lịch', val: cr.reason || '—', full: true }
-    ];
-
-    rows.forEach(function (row) {
-      const wrap = document.createElement('div');
-      wrap.className = 'bk-change-detail__item' + (row.full ? ' bk-change-detail__item--full' : '');
-      const dt = document.createElement('dt');
-      dt.textContent = row.label;
-      const dd = document.createElement('dd');
-      dd.textContent = row.val;
-      wrap.appendChild(dt);
-      wrap.appendChild(dd);
-      grid.appendChild(wrap);
-    });
-
-    panel.appendChild(grid);
-
-    const note = document.createElement('p');
-    note.className = 'bk-change-detail__note';
-    note.textContent =
-      'Phạm vi lưu trữ Frontend: Yêu cầu đổi lịch hiện được lưu cục bộ trên trình duyệt này (localStorage) gắn với mã lịch gốc ' +
-      booking.code +
-      '. Lịch đặt ban đầu không bị ghi đè hay xóa bỏ cho đến khi cán bộ CASIC xác nhận chính thức qua hệ thống quản trị.';
-    panel.appendChild(note);
-
-    return panel;
-  }
-
-  /**
-   * Tạo DOM thẻ lịch hẹn hoàn toàn bằng createElement + textContent (chống XSS tuyệt đối).
-   */
-  function createBookingCard(booking, nowDate) {
+  function createListCard(b) {
     const card = document.createElement('article');
     card.className = 'bk-my-card';
-    card.setAttribute('data-booking-id', booking.id);
-
-    const changeMeta = getEffectiveChangeMeta(booking);
-    const hasPendingChange = Boolean(changeMeta && changeMeta.kind === 'pending');
-
-    const mainRow = document.createElement('div');
-    mainRow.className = 'bk-my-card__main';
-
-    // Bên trái: Khối ngày + thông tin lịch
+    const main = document.createElement('div');
+    main.className = 'bk-my-card__main';
     const left = document.createElement('div');
     left.className = 'bk-my-card__left';
-
-    const dateParts = getDateBlockParts(booking.date);
-    const dateBlock = document.createElement('div');
-    dateBlock.className = 'bk-date-block';
-    dateBlock.setAttribute('aria-label', 'Ngày ' + STORE.formatDisplayDate(booking.date));
-
-    const daySpan = document.createElement('span');
-    daySpan.className = 'bk-date-block__day';
-    daySpan.textContent = dateParts.day;
-
-    const monthSpan = document.createElement('span');
-    monthSpan.className = 'bk-date-block__month';
-    monthSpan.textContent = dateParts.month;
-
-    dateBlock.appendChild(daySpan);
-    dateBlock.appendChild(monthSpan);
-
+    const d = dateOf(b);
+    const date = document.createElement('div');
+    date.className = 'bk-date-block';
+    date.innerHTML = '<span class="bk-date-block__day">' + pad(d.getDate()) +
+      '</span><span class="bk-date-block__month">Th' + pad(d.getMonth() + 1) + '</span>';
     const info = document.createElement('div');
     info.className = 'bk-my-card__info';
-
-    const topRow = document.createElement('div');
-    topRow.className = 'bk-my-card__top';
-
-    const topicEl = document.createElement('h2');
-    topicEl.className = 'bk-my-card__topic';
-    topicEl.textContent = booking.topic;
-
-    const badge = document.createElement('span');
-    if (changeMeta) {
-      badge.className = 'bk-badge ' + changeMeta.badgeClass;
-      badge.textContent = changeMeta.label;
-    } else {
-      badge.className = 'bk-badge bk-badge--' + (booking.status || 'pending');
-      badge.textContent = STORE.getStatusLabel(booking.status);
-    }
-
-    topRow.appendChild(topicEl);
-    topRow.appendChild(badge);
-
-    const modeInfo = STORE.getModeInfo(booking.mode);
-    const displayTime = booking.timeRange || (booking.serviceType === 'event' ? booking.dateDisplay : STORE.formatSlotRange(booking.slot));
-    const displayMode = booking.modeLabel || modeInfo.label;
-    const displayLocation = booking.locationText || modeInfo.locationText;
-    const metaParts = [displayTime, displayMode, displayLocation].filter(Boolean);
+    const top = document.createElement('div');
+    top.className = 'bk-my-card__top';
+    const h = document.createElement('h2');
+    h.className = 'bk-my-card__topic';
+    h.textContent = b.topic || b.roomName || 'Lịch tư vấn';
+    top.append(h, createBadge(b.status));
     const meta = document.createElement('div');
     meta.className = 'bk-my-card__meta';
-    meta.textContent = metaParts.join(' • ');
-
+    meta.textContent = pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() +
+      ' • ' + (b.timeRange || STORE.formatSlotRange(b.slot)) + ' • ' + (b.staff || 'Chưa phân công');
     const sub = document.createElement('div');
     sub.className = 'bk-my-card__sub';
-    const subParts = ['Mã: ' + booking.code, booking.name];
-    if (booking.unit) subParts.push(booking.unit);
-    sub.textContent = subParts.join(' • ');
-
-    info.appendChild(topRow);
-    info.appendChild(meta);
-    info.appendChild(sub);
-
-    if (booking.note) {
-      const noteLine = document.createElement('div');
-      noteLine.className = 'bk-my-card__sub';
-      noteLine.textContent = 'Nội dung: ' + booking.note;
-      info.appendChild(noteLine);
-    }
-
-    left.appendChild(dateBlock);
-    left.appendChild(info);
-    mainRow.appendChild(left);
-
-    // Bên phải: Nút thao tác
-    const isActiveUpcoming =
-      (booking.status === 'pending' || booking.status === 'confirmed') &&
-      STORE.isUpcomingBooking(booking, nowDate);
-
-    let lockReason = '';
-
-    if (isActiveUpcoming) {
-      const modCheck = STORE.canModifyBooking(booking, nowDate);
-      const actions = document.createElement('div');
-      actions.className = 'bk-my-card__actions';
-
-      if (modCheck.allowed) {
-        if (hasPendingChange) {
-          // Đang có yêu cầu đổi lịch chờ duyệt -> chỉ hiển thị Xem chi tiết yêu cầu (ngăn gửi trùng lặp) + Hủy lịch
-          const detailBtn = document.createElement('button');
-          detailBtn.type = 'button';
-          detailBtn.className = 'bk-btn bk-btn--outline bk-btn--sm';
-          detailBtn.setAttribute('data-action', 'view-change-detail');
-          detailBtn.setAttribute('aria-expanded', String(state.viewingChangeDetailId === booking.id));
-          detailBtn.textContent = state.viewingChangeDetailId === booking.id ? 'Ẩn chi tiết' : 'Xem chi tiết yêu cầu';
-          detailBtn.addEventListener('click', function () {
-            state.viewingChangeDetailId = state.viewingChangeDetailId === booking.id ? null : booking.id;
-            render();
-          });
-          actions.appendChild(detailBtn);
-        } else {
-          // Điều hướng động đến đúng cơ sở & phòng của lịch đặt
-          const editLink = document.createElement('a');
-          editLink.className = 'bk-btn bk-btn--outline bk-btn--sm';
-          editLink.setAttribute('data-action', 'reschedule');
-          editLink.setAttribute('data-booking-id', booking.id);
-          editLink.setAttribute('data-booking-code', booking.code || '');
-          editLink.href = typeof STORE.buildRescheduleUrl === 'function'
-            ? STORE.buildRescheduleUrl(booking)
-            : ('dat-lich.html?edit=' + encodeURIComponent(booking.id));
-          editLink.textContent = 'Đổi lịch';
-          actions.appendChild(editLink);
-
-          if (changeMeta) {
-            const detailBtn = document.createElement('button');
-            detailBtn.type = 'button';
-            detailBtn.className = 'bk-btn bk-btn--outline bk-btn--sm';
-            detailBtn.setAttribute('data-action', 'view-change-detail');
-            detailBtn.textContent = state.viewingChangeDetailId === booking.id ? 'Ẩn chi tiết' : 'Xem chi tiết yêu cầu';
-            detailBtn.addEventListener('click', function () {
-              state.viewingChangeDetailId = state.viewingChangeDetailId === booking.id ? null : booking.id;
-              render();
-            });
-            actions.appendChild(detailBtn);
-          }
-        }
-
-        const cancelBtn = document.createElement('button');
-        cancelBtn.type = 'button';
-        cancelBtn.className = 'bk-btn bk-btn--danger-outline bk-btn--sm';
-        cancelBtn.textContent = 'Hủy lịch';
-        cancelBtn.setAttribute('aria-expanded', String(state.confirmingCancelId === booking.id));
-        cancelBtn.addEventListener('click', function () {
-          state.confirmingCancelId = state.confirmingCancelId === booking.id ? null : booking.id;
-          render();
-        });
-
-        actions.appendChild(cancelBtn);
-      } else {
-        // Còn dưới 4 giờ: vô hiệu hóa nút kèm dòng giải thích
-        if (changeMeta) {
-          const detailBtn = document.createElement('button');
-          detailBtn.type = 'button';
-          detailBtn.className = 'bk-btn bk-btn--outline bk-btn--sm';
-          detailBtn.textContent = state.viewingChangeDetailId === booking.id ? 'Ẩn chi tiết' : 'Xem chi tiết yêu cầu';
-          detailBtn.addEventListener('click', function () {
-            state.viewingChangeDetailId = state.viewingChangeDetailId === booking.id ? null : booking.id;
-            render();
-          });
-          actions.appendChild(detailBtn);
-        } else {
-          const editDisabled = document.createElement('button');
-          editDisabled.type = 'button';
-          editDisabled.className = 'bk-btn bk-btn--outline bk-btn--sm';
-          editDisabled.disabled = true;
-          editDisabled.textContent = 'Đổi lịch';
-          actions.appendChild(editDisabled);
-        }
-
-        const cancelDisabled = document.createElement('button');
-        cancelDisabled.type = 'button';
-        cancelDisabled.className = 'bk-btn bk-btn--danger-outline bk-btn--sm';
-        cancelDisabled.disabled = true;
-        cancelDisabled.textContent = 'Hủy lịch';
-
-        actions.appendChild(cancelDisabled);
-        lockReason = modCheck.reason;
-      }
-
-      mainRow.appendChild(actions);
-    }
-
-    card.appendChild(mainRow);
-
-    // Hiển thị khối đề xuất đổi lịch & bảng chi tiết ngay bên dưới thông tin chính
-    if (changeMeta) {
-      card.appendChild(buildChangeSummaryBox(booking, changeMeta));
-      if (state.viewingChangeDetailId === booking.id) {
-        card.appendChild(buildChangeDetailPanel(booking, changeMeta));
-      }
-    }
-
-    if (lockReason) {
-      const lockNote = document.createElement('p');
-      lockNote.className = 'bk-my-card__lock-note';
-      lockNote.textContent = lockReason;
-      card.appendChild(lockNote);
-    }
-
-    // Hộp xác nhận hủy hiển thị ngay bên trong thẻ khi khách bấm "Hủy lịch"
-    if (isActiveUpcoming && state.confirmingCancelId === booking.id) {
-      const confirmBox = document.createElement('div');
-      confirmBox.className = 'bk-inline-confirm';
-      confirmBox.setAttribute('role', 'region');
-      confirmBox.setAttribute('aria-label', 'Xác nhận hủy lịch hẹn');
-
-      const msg = document.createElement('span');
-      msg.className = 'bk-inline-confirm__msg';
-      msg.textContent = 'Bạn chắc chắn muốn hủy lịch này?';
-
-      const btnWrap = document.createElement('div');
-      btnWrap.className = 'bk-inline-confirm__btns';
-
-      const keepBtn = document.createElement('button');
-      keepBtn.type = 'button';
-      keepBtn.className = 'bk-btn bk-btn--outline bk-btn--sm';
-      keepBtn.textContent = 'Giữ lịch';
-      keepBtn.addEventListener('click', function () {
-        state.confirmingCancelId = null;
-        render();
-      });
-
-      const confirmCancelBtn = document.createElement('button');
-      confirmCancelBtn.type = 'button';
-      confirmCancelBtn.className = 'bk-btn bk-btn--danger bk-btn--sm';
-      confirmCancelBtn.textContent = 'Hủy lịch';
-      confirmCancelBtn.addEventListener('click', function () {
-        const res = STORE.cancelBooking(booking.id);
-        state.confirmingCancelId = null;
-        if (!res.ok) {
-          showBanner(res.error || 'Không thể hủy lịch hẹn này.', true);
-        } else {
-          showBanner(
-            'Đã hủy lịch hẹn ' + booking.code + '. Khung giờ ' + booking.slot + ' ngày ' + STORE.formatDisplayDate(booking.date) + ' đã được mở lại.',
-            false
-          );
-        }
-        render();
-      });
-
-      btnWrap.appendChild(keepBtn);
-      btnWrap.appendChild(confirmCancelBtn);
-      confirmBox.appendChild(msg);
-      confirmBox.appendChild(btnWrap);
-      card.appendChild(confirmBox);
-    }
-
+    sub.textContent = 'Mã: ' + b.code + ' • ' + b.name + ' • ' + (b.phone || '') +
+      (b.roomName ? ' • ' + b.roomName : '');
+    info.append(top, meta, sub);
+    left.append(date, info);
+    const actions = document.createElement('div');
+    actions.className = 'bk-my-card__actions';
+    const detail = document.createElement('button');
+    detail.type = 'button';
+    detail.className = 'bk-btn bk-btn--outline bk-btn--sm';
+    detail.textContent = 'Xem chi tiết';
+    detail.onclick = () => openDrawer(b.id);
+    actions.append(detail);
+    main.append(left, actions);
+    card.append(main);
     return card;
   }
 
-  /**
-   * Vẽ toàn bộ danh sách lịch hẹn theo tab hiện tại ("Sắp tới" / "Đã qua").
-   */
-  function render() {
-    const now = new Date();
-    const session = getActiveSession();
-    const rawBookings = STORE.getAllBookings();
-    const allBookings = filterBookingsForSession(rawBookings, session).filter(function (b) {
-      if (!b) return false;
-      const st = String(b.status || '').trim().toLowerCase();
-      const lbl = String(STORE.getStatusLabel(b.status) || '').trim().toLowerCase();
-      // Không hiển thị các lịch đã xác nhận thành công trong trang Lịch hẹn của tôi
-      if (st === 'confirmed' || st === 'approved' || lbl === 'đã xác nhận') {
-        return false;
-      }
-      return true;
-    });
-    const hasHiddenAccountBookings = !session && rawBookings.some(function (b) { return b && Boolean(b.userId); });
-
-    // Cập nhật dòng định danh tài khoản hiện tại trên đầu trang
-    const eyebrowEl = document.querySelector('.bk-head .bk-eyebrow');
-    if (eyebrowEl) {
-      eyebrowEl.textContent = session
-        ? ('TÀI KHOẢN: ' + session.fullName.toUpperCase() + ' (@' + session.username + ')')
-        : 'TÀI KHOẢN CỦA BẠN';
-    }
-
-    const upcoming = [];
-    const past = [];
-
-    allBookings.forEach(function (booking) {
-      if (STORE.isUpcomingBooking(booking, now)) {
-        upcoming.push(booking);
-      } else {
-        past.push(booking);
-      }
-    });
-
-    // Sắp tới: gần nhất lên trước; Đã qua: mới nhất lên trước
-    upcoming.sort(function (a, b) {
-      const da = STORE.buildLocalDateTime(a.date, a.slot);
-      const db = STORE.buildLocalDateTime(b.date, b.slot);
-      return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
-    });
-
-    past.sort(function (a, b) {
-      const da = STORE.buildLocalDateTime(a.date, a.slot);
-      const db = STORE.buildLocalDateTime(b.date, b.slot);
-      return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
-    });
-
-    el.upcomingCount.textContent = '(' + upcoming.length + ')';
-    el.pastCount.textContent = '(' + past.length + ')';
-
-    el.tabUpcoming.setAttribute('aria-pressed', String(state.activeTab === 'upcoming'));
-    el.tabPast.setAttribute('aria-pressed', String(state.activeTab === 'past'));
-
-    const visibleList = state.activeTab === 'upcoming' ? upcoming : past;
-    el.list.textContent = '';
-
-    if (visibleList.length === 0) {
-      el.list.appendChild(createEmptyState(allBookings.length > 0, session, hasHiddenAccountBookings));
+  function renderList(bookings) {
+    el.title.textContent = 'Danh sách lịch hẹn';
+    el.list.innerHTML = '';
+    if (!bookings.length) {
+      el.list.innerHTML = '<div class="bk-empty"><h2 class="bk-empty__title">Không có lịch hẹn phù hợp</h2>' +
+        '<p class="bk-empty__desc">Thử thay đổi bộ lọc hoặc tìm kiếm khác.</p></div>';
       return;
     }
+    bookings.sort((a, b) => dateOf(a) - dateOf(b)).forEach(b => el.list.append(createListCard(b)));
+  }
 
-    visibleList.forEach(function (booking) {
-      el.list.appendChild(createBookingCard(booking, now));
+  function monthDays(anchor) {
+    const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+    const start = new Date(first);
+    start.setDate(first.getDate() - ((first.getDay() + 6) % 7));
+    return Array.from({ length: 42 }, (_, i) => {
+      const d = new Date(start); d.setDate(start.getDate() + i); return d;
     });
   }
 
-  function bindEvents() {
-    el.tabUpcoming.addEventListener('click', function () {
-      state.activeTab = 'upcoming';
-      state.confirmingCancelId = null;
-      render();
-    });
-
-    el.tabPast.addEventListener('click', function () {
-      state.activeTab = 'past';
-      state.confirmingCancelId = null;
-      render();
-    });
-
-    document.addEventListener('casic:bookings:updated', function () {
-      render();
-    });
-
-    window.addEventListener('casic:auth:changed', function () {
-      state.confirmingCancelId = null;
-      render();
-    });
-
-    window.addEventListener('storage', function (e) {
-      if (!e || !e.key) return;
-      if (
-        e.key === CONFIG.storageKey ||
-        e.key === 'casic_bookings' ||
-        e.key === 'casic_booking_change_requests_v1' ||
-        e.key === 'casic_admin_db_v1' ||
-        e.key === 'casic_demo_accounts_v1'
-      ) {
-        render();
-      }
-    });
+  function eventButton(b) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'bk-calendar-event';
+    button.textContent = (b.slot || '') + ' • ' + (b.name || b.topic);
+    button.onclick = () => openDrawer(b.id);
+    return button;
   }
 
-  function checkRedirectBanner() {
-    try {
-      const params = new URLSearchParams(window.location.search || '');
-      const rescheduledCode = (params.get('rescheduled') || '').trim();
-      if (rescheduledCode) {
-        showBanner(
-          'Đã gửi đề xuất đổi lịch cho mã ' + rescheduledCode + '. Yêu cầu đang ở trạng thái Chờ xác nhận đổi lịch — lịch đặt ban đầu vẫn được giữ nguyên cho đến khi CASIC xác nhận.',
-          false
-        );
-        if (window.history && typeof window.history.replaceState === 'function') {
-          params.delete('rescheduled');
-          const cleanSearch = params.toString();
-          window.history.replaceState({}, '', window.location.pathname + (cleanSearch ? '?' + cleanSearch : ''));
-        }
-      }
-    } catch (_) {}
+  function renderMonth(bookings) {
+    el.title.textContent = 'Lịch tháng';
+    el.list.innerHTML = '';
+    const grid = document.createElement('div');
+    grid.className = 'bk-calendar-grid';
+    monthDays(new Date()).forEach(d => {
+      const cell = document.createElement('div');
+      cell.className = 'bk-day-cell' + (d.getMonth() !== new Date().getMonth() ? ' is-outside' : '');
+      const head = document.createElement('div');
+      head.className = 'bk-day-cell__date';
+      head.innerHTML = '<span>' + d.getDate() + '</span><span>T' + (d.getMonth() + 1) + '</span>';
+      cell.append(head);
+      bookings.filter(b => b.date === iso(d)).forEach(b => cell.append(eventButton(b)));
+      grid.append(cell);
+    });
+    el.list.append(grid);
   }
 
-  bindEvents();
-  checkRedirectBanner();
+  function renderWeek(bookings) {
+    el.title.textContent = 'Lịch tuần';
+    el.list.innerHTML = '';
+    const today = new Date();
+    const monday = new Date(today);
+    monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+    const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(monday); d.setDate(monday.getDate() + i); return d; });
+    const grid = document.createElement('div');
+    grid.className = 'bk-week-grid';
+    grid.append(document.createElement('div'));
+    days.forEach(d => {
+      const h = document.createElement('div');
+      h.className = 'bk-day-cell__date';
+      h.innerHTML = '<span>' + ['T2','T3','T4','T5','T6','T7','CN'][days.indexOf(d)] + '</span><span>' + d.getDate() + '/' + (d.getMonth()+1) + '</span>';
+      grid.append(h);
+    });
+    (CONFIG.slots || []).forEach(slot => {
+      const time = document.createElement('div');
+      time.className = 'bk-week-time';
+      time.textContent = slot.time;
+      grid.append(time);
+      days.forEach(d => {
+        const cell = document.createElement('div');
+        cell.className = 'bk-week-slot';
+        bookings.filter(b => b.date === iso(d) && b.slot === slot.time).forEach(b => cell.append(eventButton(b)));
+        grid.append(cell);
+      });
+    });
+    el.list.append(grid);
+  }
+
+  function render() {
+    showSkeleton();
+    setTimeout(() => {
+      const bookings = filteredBookings();
+      if (state.view === 'month') renderMonth(bookings);
+      else if (state.view === 'week') renderWeek(bookings);
+      else renderList(bookings);
+    }, 180);
+  }
+
+  function openDrawer(id) {
+    const b = getBookings().find(x => x.id === id);
+    if (!b) return;
+    state.drawerId = id;
+    document.querySelector('.bk-drawer-backdrop')?.remove();
+    const backdrop = document.createElement('div');
+    backdrop.className = 'bk-drawer-backdrop';
+    const drawer = document.createElement('aside');
+    drawer.className = 'bk-drawer';
+    drawer.setAttribute('role', 'dialog');
+    drawer.setAttribute('aria-modal', 'true');
+    const conflict = getBookings().filter(x => x.id !== b.id && x.date === b.date && x.slot === b.slot);
+    drawer.innerHTML =
+      '<div class="bk-drawer__head"><div><span class="bk-eyebrow">CHI TIẾT LỊCH ' + b.code + '</span>' +
+      '<h2>' + (b.topic || b.roomName || 'Lịch tư vấn') + '</h2></div>' +
+      '<button type="button" class="bk-drawer__close" aria-label="Đóng">×</button></div>' +
+      '<img class="bk-drawer__room" src="' + roomImage(b) + '" alt="' + (b.roomName || 'Không gian đặt lịch') + '">' +
+      '<dl class="bk-drawer__grid"><div><dt>Khách hàng</dt><dd>' + b.name + '</dd></div>' +
+      '<div><dt>Số điện thoại</dt><dd>' + (b.phone || '—') + '</dd></div>' +
+      '<div><dt>Thời gian</dt><dd>' + STORE.formatDisplayDate(b.date) + ' • ' + STORE.formatSlotRange(b.slot) + '</dd></div>' +
+      '<div><dt>Hình thức</dt><dd>' + (b.mode === 'online' ? 'Online' : 'Trực tiếp') + '</dd></div>' +
+      '<div><dt>Tư vấn viên</dt><dd>' + (b.staff || 'Chưa phân công') + '</dd></div>' +
+      '<div><dt>Trạng thái</dt><dd>' + labelStatus(b) + '</dd></div>' +
+      '<div><dt>Không gian</dt><dd>' + (b.roomName || '—') + '</dd></div>' +
+      '<div><dt>Ghi chú</dt><dd>' + (b.note || '—') + '</dd></div></dl>' +
+      '<div class="bk-conflict ' + (conflict.length ? 'is-visible' : '') + '">Cảnh báo trùng lịch: khung giờ này còn lịch hẹn khác. Vui lòng kiểm tra trước khi xác nhận.</div>' +
+      '<div class="bk-drawer__actions">' +
+      '<button type="button" class="bk-action-primary" data-op="confirm">Xác nhận lịch</button>' +
+      '<button type="button" class="bk-action-warning" data-op="cancel-confirm">Xác nhận hủy</button>' +
+      '<button type="button" class="bk-action-danger" data-op="reject">Từ chối</button>' +
+      '<button type="button" class="bk-action-warning" data-op="reschedule">Dời lịch</button>' +
+      '<button type="button" class="bk-action-muted" data-op="archive">Lưu trữ</button>' +
+      '<button type="button" class="bk-action-danger" data-op="delete">Xóa lịch</button></div>';
+    backdrop.addEventListener('click', closeDrawer);
+    drawer.querySelector('.bk-drawer__close').onclick = closeDrawer;
+    drawer.querySelectorAll('[data-op]').forEach(button => button.onclick = () => handleAction(b, button.dataset.op));
+    document.body.append(backdrop, drawer);
+  }
+
+  function closeDrawer() {
+    state.drawerId = null;
+    document.querySelector('.bk-drawer')?.remove();
+    document.querySelector('.bk-drawer-backdrop')?.remove();
+  }
+
+  function toast(message, error) {
+    el.banner.hidden = false;
+    el.banner.className = 'bk-banner ' + (error ? 'bk-banner--error' : 'bk-banner--info');
+    el.banner.textContent = message;
+  }
+
+  function handleAction(b, op) {
+    if (op === 'reschedule') {
+      window.location.href = typeof STORE.buildRescheduleUrl === 'function'
+        ? STORE.buildRescheduleUrl(b) : ('dat-lich.html?edit=' + encodeURIComponent(b.id));
+      return;
+    }
+    if (op === 'delete' && !window.confirm('Xóa lịch hẹn ' + b.code + '? Hành động này không thể hoàn tác.')) return;
+    if (op === 'reject') {
+      const reason = window.prompt('Nhập lý do từ chối (bắt buộc):');
+      if (!reason || !reason.trim()) { toast('Cần nhập lý do ngắn trước khi từ chối lịch.', true); return; }
+    }
+    if (op === 'confirm') b.status = 'confirmed';
+    if (op === 'cancel-confirm') b.status = 'canceled';
+    if (op === 'reject') b.status = 'rejected';
+    if (op === 'archive') b.status = 'archived';
+    if (op === 'delete') {
+      const remaining = STORE.getAllBookings().filter(x => x.id !== b.id);
+      localStorage.setItem(CONFIG.storageKey, JSON.stringify(remaining));
+      document.dispatchEvent(new CustomEvent('casic:bookings:updated'));
+      closeDrawer(); toast('Đã xóa lịch hẹn ' + b.code + '.', false); render(); return;
+    }
+    const all = STORE.getAllBookings().map(x => x.id === b.id ? b : x);
+    localStorage.setItem(CONFIG.storageKey, JSON.stringify(all));
+    document.dispatchEvent(new CustomEvent('casic:bookings:updated'));
+    closeDrawer();
+    toast(op === 'reject' ? 'Đã từ chối lịch và lưu lý do.' : 'Đã cập nhật lịch hẹn ' + b.code + '.', false);
+    render();
+  }
+
+  document.querySelectorAll('.bk-view-btn').forEach(button => button.onclick = () => {
+    document.querySelectorAll('.bk-view-btn').forEach(b => { b.classList.remove('is-active'); b.setAttribute('aria-pressed', 'false'); });
+    button.classList.add('is-active');
+    button.setAttribute('aria-pressed', 'true');
+    state.view = button.dataset.view;
+    render();
+  });
+  el.status.onchange = () => { state.status = el.status.value; render(); };
+  el.staff.onchange = () => { state.staff = el.staff.value; render(); };
+  el.search.oninput = () => { state.search = el.search.value; render(); };
+  document.addEventListener('casic:bookings:updated', render);
+  window.addEventListener('storage', render);
+
+  populateStaff();
   render();
 })();

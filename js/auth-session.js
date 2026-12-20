@@ -9,7 +9,7 @@
    - Preserves immutable account metadata (id, role, status, created_at)
    - Supports Profile update & Password change strictly scoped to logged-in userId
    - Updates shared Header across ALL pages with Avatar (image or initials) + Name
-     + Account Menu (Hồ sơ cá nhân, Lịch đặt của tôi, [Admin only], Đăng xuất)
+     + Account Menu (Hồ sơ cá nhân, [Admin only], Đăng xuất)
    - Preserves all booking & activity data upon logout
    - Backend-ready abstraction: swap storage methods with fetch() API endpoints
      when connecting the real CASIC Backend + Database (never store plaintext
@@ -1062,7 +1062,7 @@
     head.appendChild(lgAvatar);
     head.appendChild(info);
 
-    // Menu Items: Hồ sơ cá nhân + Lịch đặt của tôi (+ Quản trị lịch hẹn for admin only) + Đăng xuất
+    // Menu Items: Hồ sơ cá nhân (+ Quản trị lịch hẹn for admin only) + Đăng xuất
     var list = document.createElement('div');
     list.className = 'hdr-user-menu__list';
 
@@ -1086,13 +1086,6 @@
       '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
       currentPath.endsWith('/ho-so.html') || currentPath === '/ho-so'
     );
-    addMenuLink(
-      'lich-cua-toi.html',
-      'Lịch hẹn',
-      '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/>',
-      currentPath.endsWith('/lich-cua-toi.html') || currentPath === '/lich-cua-toi'
-    );
-
     if (session.role === 'admin') {
       addMenuLink(
         'quan-tri-lich-hen.html',
@@ -1176,13 +1169,7 @@
     profileLink.href = (rootPath || '') + 'ho-so.html';
     profileLink.textContent = 'Hồ sơ';
 
-    var myLink = document.createElement('a');
-    myLink.className = 'm-drawer-user__btn';
-    myLink.href = (rootPath || '') + 'lich-cua-toi.html';
-    myLink.textContent = 'Lịch hẹn';
-
     actions.appendChild(profileLink);
-    actions.appendChild(myLink);
 
     box.appendChild(top);
     box.appendChild(actions);

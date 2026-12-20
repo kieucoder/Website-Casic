@@ -930,17 +930,23 @@ function createAppServer(options = {}) {
         if (!checkAdminAuth(req, res)) return;
         const parsed = await mediaService.parseMultipartRequest(req);
         const savedFiles = mediaService.saveUploadedFiles(parsed.files, parsed.fields);
+        const uploadFolder = savedFiles[0] ? (savedFiles[0].folder || 'general') : 'general';
         return sendJson(res, 201, {
           ok: true,
           file: savedFiles[0] || null,
           files: savedFiles,
-          uploadDir: 'uploads/news/'
+          uploadDir: 'uploads/' + uploadFolder + '/'
         });
       }
 
       if (pathname === '/api/admin/media' && method === 'GET') {
         if (!checkAdminAuth(req, res)) return;
         return sendJson(res, 200, { ok: true, items: mediaService.listMedia() });
+      }
+
+      if (pathname === '/api/admin/images' && method === 'GET') {
+        if (!checkAdminAuth(req, res)) return;
+        return sendJson(res, 200, { ok: true, images: mediaService.listMedia() });
       }
 
       const mediaItemMatch = pathname.match(/^\/api\/admin\/media\/([A-Za-z0-9_-]+)$/);
@@ -954,6 +960,14 @@ function createAppServer(options = {}) {
       if (mediaItemMatch && method === 'DELETE') {
         if (!checkAdminAuth(req, res)) return;
         const removed = mediaService.deleteMedia(mediaItemMatch[1]);
+        return sendJson(res, 200, { ok: true, removed });
+      }
+
+      const imageFilenameMatch = pathname.match(/^\/api\/admin\/images\/([^/?]+)$/);
+      if (imageFilenameMatch && method === 'DELETE') {
+        if (!checkAdminAuth(req, res)) return;
+        const filename = decodeURIComponent(imageFilenameMatch[1]);
+        const removed = mediaService.deleteMediaByFilename(filename);
         return sendJson(res, 200, { ok: true, removed });
       }
 

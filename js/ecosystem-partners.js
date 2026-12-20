@@ -500,9 +500,16 @@
       const catKey = store ? store.mapGroupToCategoryKey(ap.group) : (match ? match.category : 'business');
       const hasIdb = Boolean(ap.logoMediaKey || ap.imageMediaKey || String(ap.logo || '').indexOf('idb:') === 0);
       const mediaKey = hasIdb ? (ap.logoMediaKey || ap.imageMediaKey || ap.logo) : '';
-      const logoSrc = (ap.logo && String(ap.logo).indexOf('idb:') !== 0)
+      let logoSrc = (ap.logo && String(ap.logo).indexOf('idb:') !== 0)
         ? ap.logo
         : ((match && match.logo) || 'image/V2 Logo CASIC Final - Den Than.png');
+      if (/^uploads\//.test(String(logoSrc))) {
+        const apiStore = window.CASIC_MEDIA_STORE;
+        const apiBase = apiStore && typeof apiStore.getUploadApiBase === 'function'
+          ? apiStore.getUploadApiBase()
+          : '';
+        if (apiBase) logoSrc = apiBase + '/' + logoSrc.replace(/^\/+/, '');
+      }
 
       adminVisible.push({
         id: ap.id,

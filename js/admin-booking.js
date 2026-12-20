@@ -8,12 +8,15 @@
 (function () {
   'use strict';
 
-  const API_ORIGIN =
-    window.location.port === '3000' || window.location.pathname.startsWith('/api')
+  const API_ORIGIN = window.CASIC_API_BASE
+    ? String(window.CASIC_API_BASE).replace(/\/+$/, '')
+    : (window.location.port === '3000' || window.location.pathname.startsWith('/api')
       ? ''
-      : window.location.protocol === 'file:' || window.location.port === '5500' || window.location.port === '5501'
-        ? 'http://127.0.0.1:3000'
-        : '';
+      : (window.location.protocol === 'file:' ||
+         window.location.port === '5500' ||
+         window.location.port === '5501')
+        ? window.location.protocol + '//' + window.location.hostname + ':3000'
+        : '');
 
   const STATUS_META = {
     PENDING: { label: 'Chờ xác nhận', short: 'Chờ xác nhận' },
@@ -145,7 +148,7 @@
         const errBox = document.getElementById('admLoginError');
         errBox.style.display = 'block';
         errBox.textContent =
-          'Không thể kết nối máy chủ đặt lịch (http://127.0.0.1:3000). Vui lòng chạy lệnh "npm start" trong thư mục dự án.';
+          'Không thể kết nối máy chủ đặt lịch (' + (API_ORIGIN || window.location.origin) + '). Vui lòng chạy lệnh "npm start" trong thư mục dự án.';
       }
     }
   }

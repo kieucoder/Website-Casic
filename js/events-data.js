@@ -685,7 +685,12 @@
         if (adm.title) patch.title = adm.title;
         if (adm.location) patch.venue_name = adm.location;
         if (adm.capacity) patch.capacity = adm.capacity;
-        if (adm.description) patch.summary = adm.description;
+        if (adm.shortDescription) {
+          patch.summary = adm.shortDescription;
+        } else if (adm.description) {
+          patch.summary = adm.description;
+        }
+        if (Array.isArray(adm.scheduleDays)) patch.scheduleDays = adm.scheduleDays;
       }
       merged.push(Object.assign({}, ev, patch));
     });
@@ -696,14 +701,16 @@
       const sl = String(ae.slug).toLowerCase();
       if (existingSlugs.has(sl)) return;
       existingSlugs.add(sl);
-      const isoStart = (ae.date || '2026-12-20') + 'T08:00:00+07:00';
-      const isoEnd = (ae.date || '2026-12-20') + 'T17:00:00+07:00';
+      const startTime = String(ae.startTime || '08:00');
+      const endTime = String(ae.endTime || '11:30');
+      const isoStart = (ae.date || '2026-12-20') + 'T' + startTime + ':00+07:00';
+      const isoEnd = ((ae.endDate || ae.date) || '2026-12-20') + 'T' + endTime + ':00+07:00';
       merged.unshift({
         id: ae.id || (1000 + idx),
         slug: ae.slug,
         title: ae.title,
         short_title: ae.title,
-        summary: ae.description || 'Sự kiện chuyên đề thuộc hệ sinh thái đổi mới sáng tạo CASIC TP. Cần Thơ.',
+        summary: ae.shortDescription || ae.description || 'Sự kiện chuyên đề thuộc hệ sinh thái đổi mới sáng tạo CASIC TP. Cần Thơ.',
         description: ae.description || 'Sự kiện thuộc hệ sinh thái khởi nghiệp và đổi mới sáng tạo CASIC TP. Cần Thơ.',
         type: ae.category || 'Sự kiện CASIC',
         mode: 'offline',
@@ -722,6 +729,7 @@
         support_phone: '02923 824 031',
         support_email: 'casic@cantho.gov.vn',
         tags: ['CASIC', 'ĐMST'],
+        scheduleDays: Array.isArray(ae.scheduleDays) ? ae.scheduleDays : [],
         agenda: []
       });
     });
@@ -751,6 +759,21 @@
         if (res.ok) {
           const data = await res.json();
           if (data && data.ok && data.event) {
+            const targetSlug = String(slug || '').trim().toLowerCase();
+            const adminEvent = getAdminEventsOverride().find(function (ae) {
+              return ae && String(ae.slug || '').trim().toLowerCase() === targetSlug;
+            });
+            if (adminEvent) {
+              data.event.summary = adminEvent.shortDescription || adminEvent.description || data.event.summary;
+              data.event.description = adminEvent.description || data.event.description;
+              data.event.cover_image = (adminEvent.image && String(adminEvent.image).indexOf('idb:') !== 0)
+                ? adminEvent.image
+                : data.event.cover_image;
+              data.event.cover_media_key = adminEvent.imageMediaKey || data.event.cover_media_key;
+              data.event.scheduleDays = Array.isArray(adminEvent.scheduleDays) ? adminEvent.scheduleDays : [];
+              data.event.venue_name = adminEvent.location || data.event.venue_name;
+              data.event.capacity = adminEvent.capacity || data.event.capacity;
+            }
             return { event: data.event, related: data.related || [] };
           }
         }

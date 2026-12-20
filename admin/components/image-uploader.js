@@ -4,7 +4,7 @@
    Features:
    - Mode 1: Tải ảnh lên (Upload) — Click "Chọn hình ảnh" or Drag & Drop from computer
    - Mode 2: Lấy đường dẫn (URL) — Enter https:// URL or relative image/... path with auto live preview
-   - Strict validation: JPG, JPEG, PNG, WEBP only, max 5MB
+   - Strict validation: JPG, JPEG, PNG, WEBP, SVG an toàn; tối đa 10MB
    - Instant Live Preview (aspect ratio preserved), filename, size, pixel dimensions
    - Replace, Restore Original & Remove controls
    - Instance-scoped IDs (safe for multiple uploaders on one page & SPA navigation)
@@ -29,7 +29,9 @@
     var initialImage = String(o.initialImage || '').trim();
     var initialMediaKey = String(o.initialMediaKey || '').trim();
     var initialMeta = o.initialMeta || null;
+    var initialGallery = Array.isArray(o.initialGallery) ? o.initialGallery : [];
     var baseDir = String(o.baseDir || 'events').trim() || 'events';
+    var allowMultiple = Boolean(o.multiple);
     var entityLabel = String(o.entityLabel || 'hình ảnh').trim();
     var folderOptions = Array.isArray(o.folderOptions) ? o.folderOptions : [];
     var initialFolder = (initialMeta && initialMeta.folder) || (folderOptions[0] ? folderOptions[0].value : '');
@@ -41,6 +43,9 @@
       origMeta: initialMeta,
       pendingFile: null,
       pendingPreviewUrl: '',
+      gallery: initialGallery.map(function (item) {
+        return typeof item === 'string' ? { src: item, url: item } : item;
+      }),
       activeImage: initialImage,
       activeMediaKey: initialMediaKey,
       activeTargetPath: (initialMeta && initialMeta.targetPath) || (initialImage && initialImage.indexOf('idb:') !== 0 ? initialImage : ''),
@@ -105,18 +110,22 @@
 
       hostEl.innerHTML =
         '<div class="adm-uploader">' +
-          (folderOptions.length
-            ? '<div class="adm-uploader__top">' +
-                '<div class="adm-uploader__folder">' +
+          '<div class="adm-uploader__top">' +
+                '<div class="adm-uploader__modes" role="group" aria-label="Nguồn hình ảnh">' +
+                  '<button type="button" class="adm-uploader__mode-btn ' + (state.mode === 'upload' ? 'is-active' : '') + '" data-up-mode="upload">Tải ảnh lên (Upload)</button>' +
+                  '<button type="button" class="adm-uploader__mode-btn ' + (state.mode === 'url' ? 'is-active' : '') + '" data-up-mode="url">Lấy đường dẫn (URL)</button>' +
+                '</div>' +
+                (folderOptions.length
+                ? '<div class="adm-uploader__folder">' +
                   '<label for="' + uid + 'folder">Thư mục đích:</label>' +
                   '<select id="' + uid + 'folder" class="adm-select" data-up-el="folder" style="width:auto;padding:5px 10px;font-size:0.78rem;">' +
                     folderOptions.map(function (fo) {
                       return '<option value="' + UI.esc(fo.value) + '"' + (state.folder === fo.value ? ' selected' : '') + '>' + UI.esc(fo.label) + '</option>';
                     }).join('') +
                   '</select>' +
-                '</div>' +
-              '</div>'
-            : '') +
+                '</div>'
+                : '') +
+          '</div>' +
 
           (state.errorMsg ? '<div class="adm-alert adm-alert--danger" role="alert" style="margin-bottom:12px;">' + UI.esc(state.errorMsg) + '</div>' : '') +
 
@@ -132,7 +141,7 @@
               '</div>'
             : '') +
 
-          '<input type="file" id="' + uid + 'file" data-up-el="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>' +
+          '<input type="file" id="' + uid + 'file" data-up-el="file" accept=".jpg,.jpeg,.png,.webp,.svg,image/jpeg,image/png,image/webp,image/svg+xml"' + (allowMultiple ? ' multiple' : '') + ' hidden>' +
 
           (state.mode === 'upload'
             ? '<div class="adm-upload-dropzone' + (hasImg ? ' has-preview' : '') + '" data-up-el="dropzone" tabindex="0" role="button" aria-label="Kéo thả hoặc nhấn để tải ' + UI.esc(entityLabel) + '">' +
@@ -141,7 +150,7 @@
                 '</div>' +
                 '<div class="adm-upload-dropzone__text">' +
                   '<strong>Kéo thả hình ảnh vào đây hoặc nhấn chọn từ máy tính</strong>' +
-                  '<span>Hỗ trợ JPG, JPEG, PNG, WEBP</span>' +
+                  '<span>Hỗ trợ JPG, JPEG, PNG, WEBP, SVG an toàn • tối đa 10MB</span>' +
                 '</div>' +
                 '<button type="button" class="adm-btn adm-btn--primary adm-btn--sm" data-up-el="pick">Chọn hình ảnh</button>' +
               '</div>'
@@ -222,7 +231,15 @@
         return;
       }
       revokePendingUrl();
-      state.pendingFile = null;
+      state.pendingFile = file;
+      try {
+        state.pendingPreviewUrl = URL.createObjectURL(file);
+      } catch (_) {
+        state.pendingPreviewUrl = '';
+      }
+      state.removed = false;
+      state.activeFileName = file.name;
+      state.activeFileSize = file.size;
       state.uploading = true;
       state.uploadProgress = 5;
       render();
@@ -230,6 +247,7 @@
       var p = MS.uploadToServer([file], {
         titleHint: getTitleHint(),
         category: baseDir === 'news/featured' || baseDir === 'news' ? 'Tin tức' : 'Hệ thống',
+        folder: state.folder || baseDir,
         onProgress: function (pct) {
           state.uploadProgress = pct;
           var pctEl = hostEl.querySelector('[data-up-el="pct"]');
@@ -239,6 +257,8 @@
         }
       }).then(function (files) {
         var saved = files[0];
+        revokePendingUrl();
+        state.pendingFile = null;
         state.uploading = false;
         state.uploadProgress = 100;
         state.uploadPromise = null;
@@ -294,6 +314,59 @@
       p.catch(function () {});
     }
 
+    function handleSelectedFiles(files) {
+      if (!allowMultiple) return handleSelectedFile(files[0]);
+      var list = Array.prototype.slice.call(files || []);
+      if (!list.length) return;
+      var invalid = list.map(function (file) { return MS.validateImageFile(file); }).find(function (check) { return !check.ok; });
+      if (invalid) {
+        state.errorMsg = invalid.message;
+        render();
+        return;
+      }
+      state.errorMsg = '';
+      state.removed = false;
+      state.uploading = true;
+      state.uploadProgress = 5;
+      render();
+      MS.uploadToServer(list, {
+        titleHint: getTitleHint(),
+        category: baseDir.indexOf('news') === 0 ? 'Tin tức' : 'Hệ thống',
+        folder: state.folder || baseDir,
+        onProgress: function (pct) {
+          state.uploadProgress = pct;
+          var pctEl = hostEl.querySelector('[data-up-el="pct"]');
+          var barEl = hostEl.querySelector('[data-up-el="bar"]');
+          if (pctEl) pctEl.textContent = pct + '%';
+          if (barEl) barEl.style.width = pct + '%';
+        }
+      }).then(function (savedFiles) {
+        state.uploading = false;
+        state.uploadPromise = null;
+        state.gallery = savedFiles.map(function (saved) {
+          return {
+            src: saved.url,
+            url: saved.url,
+            fileName: saved.fileName,
+            sizeBytes: saved.sizeBytes,
+            serverStored: true
+          };
+        });
+        state.activeImage = state.gallery[0] ? state.gallery[0].url : '';
+        state.activeTargetPath = state.activeImage;
+        state.activeFileName = state.gallery.length + ' hình ảnh đã tải lên';
+        state.activeFileSize = state.gallery.reduce(function (sum, item) { return sum + (item.sizeBytes || 0); }, 0);
+        render();
+        if (UI && typeof UI.toast === 'function') UI.toast('Đã tải ' + state.gallery.length + ' hình ảnh lên máy chủ.', 'success');
+      }).catch(function (err) {
+        state.uploading = false;
+        state.uploadPromise = null;
+        state.errorMsg = (err && err.message) || 'Không thể tải nhiều hình ảnh.';
+        render();
+        if (UI && typeof UI.toast === 'function') UI.toast(state.errorMsg, 'danger');
+      });
+    }
+
     function applyUrlValue(rawVal, silentInvalid) {
       var val = String(rawVal || '').trim();
       state.errorMsg = '';
@@ -337,7 +410,9 @@
       var applyUrlBtn = hostEl.querySelector('[data-up-el="applyUrl"]');
 
       hostEl.querySelectorAll('[data-up-mode]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
           var nextMode = btn.getAttribute('data-up-mode');
           if (nextMode === state.mode) return;
           state.mode = nextMode;
@@ -361,9 +436,12 @@
       }
 
       if (fileInput) {
-        fileInput.addEventListener('change', function () {
+        fileInput.addEventListener('change', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
           if (fileInput.files && fileInput.files[0]) {
-            handleSelectedFile(fileInput.files[0]);
+            if (allowMultiple) handleSelectedFiles(fileInput.files);
+            else handleSelectedFile(fileInput.files[0]);
           }
           fileInput.value = '';
         });
@@ -371,17 +449,26 @@
 
       if (pickBtn && fileInput) {
         pickBtn.addEventListener('click', function (e) {
+          e.preventDefault();
           e.stopPropagation();
           fileInput.click();
         });
       }
 
       if (changeBtn && fileInput) {
-        changeBtn.addEventListener('click', function () { fileInput.click(); });
+        changeBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          fileInput.click();
+        });
       }
 
       if (dropzone && fileInput) {
-        dropzone.addEventListener('click', function () { fileInput.click(); });
+        dropzone.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          fileInput.click();
+        });
         dropzone.addEventListener('keydown', function (e) {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -404,12 +491,17 @@
         });
         dropzone.addEventListener('drop', function (e) {
           var files = e.dataTransfer && e.dataTransfer.files;
-          if (files && files[0]) handleSelectedFile(files[0]);
+          if (files && files[0]) {
+            if (allowMultiple) handleSelectedFiles(files);
+            else handleSelectedFile(files[0]);
+          }
         });
       }
 
       if (applyUrlBtn && urlIn) {
-        applyUrlBtn.addEventListener('click', function () {
+        applyUrlBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
           applyUrlValue(urlIn.value, false);
         });
         urlIn.addEventListener('keydown', function (e) {
@@ -483,7 +575,8 @@
           image: '',
           imageMediaKey: '',
           imageTargetPath: '',
-          imageMeta: null
+          imageMeta: null,
+          images: []
         });
       }
 
@@ -491,7 +584,8 @@
         image: state.activeImage,
         imageMediaKey: state.activeMediaKey,
         imageTargetPath: state.activeTargetPath,
-        imageMeta: state.origMeta
+        imageMeta: state.origMeta,
+        images: state.gallery.slice()
       });
     }
 

@@ -141,8 +141,13 @@
         try {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
+            const seeded = HELPERS.createInitialSeedBookings(new Date());
+            const byId = {};
+            parsed.forEach(function (item) { if (item && item.id) byId[item.id] = item; });
+            seeded.forEach(function (item) { if (!byId[item.id]) parsed.push(item); });
             memoryBookings = parsed;
             memorySeeded = true;
+            safeSetItem(CONFIG.storageKey, JSON.stringify(parsed));
             return;
           }
         } catch (_) {

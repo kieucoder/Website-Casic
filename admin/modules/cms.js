@@ -283,16 +283,39 @@
         '<div><h1 class="adm-page-title">' + (isEdit ? 'Chỉnh sửa bài viết' : 'Thêm bài viết mới') + '</h1><p class="adm-page-sub">Biên tập tiêu đề, danh mục, hình ảnh đại diện và nội dung tin tức CASIC.</p></div>' +
         '<div class="adm-page-actions"><a class="adm-btn adm-btn--outline" href="news.html">← Quay lại Tin tức</a></div>' +
       '</div>' +
-      '<form id="newsFormPage" class="adm-form-layout" novalidate>' +
+      '<form id="newsFormPage" class="adm-form-layout adm-news-editor-layout" novalidate>' +
         '<div id="newsFormErr" class="adm-alert adm-alert--danger" hidden></div>' +
-        '<div class="adm-form-card">' +
-          '<div class="adm-form-card__head"><h2 class="adm-form-card__title">Nội dung bài viết</h2></div>' +
+        '<div class="adm-news-editor-grid">' +
+        '<div class="adm-form-card adm-news-editor-main">' +
+          '<div class="adm-form-card__head"><h2 class="adm-form-card__title">1. Nội dung bài viết</h2></div>' +
           '<div class="adm-form-card__body"><div class="adm-form-grid">' +
-            '<div class="adm-field adm-field--full"><label class="adm-label">Tiêu đề bài viết <span class="adm-req">*</span></label><input class="adm-input" name="title" required value="' + UI.esc(a ? a.title : '') + '"></div>' +
-            '<div class="adm-field"><label class="adm-label">Danh mục</label><input class="adm-input" name="category" value="' + UI.esc(a ? a.category : 'Tin hoạt động') + '"></div>' +
-            '<div class="adm-field"><label class="adm-label">Tác giả</label><input class="adm-input" name="author" value="' + UI.esc(a ? a.author : 'Ban Biên tập CASIC') + '"></div>' +
-            '<div class="adm-field"><label class="adm-label">Ngày xuất bản</label><input class="adm-input" type="date" name="publishedAt" value="' + UI.esc(a ? a.publishedAt : new Date().toISOString().slice(0, 10)) + '"></div>' +
-            '<div class="adm-field"><label class="adm-label">Trạng thái</label><select class="adm-select" name="status">' +
+            '<div class="adm-field adm-field--full"><label class="adm-label">Tiêu đề bài viết <span class="adm-req">*</span></label><input class="adm-input" name="title" placeholder="Nhập tiêu đề bài viết" required value="' + UI.esc(a ? a.title : '') + '"></div>' +
+            '<div class="adm-field adm-field--full"><label class="adm-label">Đường dẫn bài viết (Slug)</label><input class="adm-input" name="slug" value="' + UI.esc(a ? (a.slug || '') : '') + '" placeholder="Tu dong tao tu tieu de neu de trong"></div>' +
+            '<div class="adm-field adm-field--full"><label class="adm-label">Mô tả ngắn (SEO)</label><textarea class="adm-textarea" name="excerpt" rows="3" placeholder="Tom tat ngan de hien thi trong danh sach va ket qua tim kiem">' + UI.esc(a ? (a.excerpt || '') : '') + '</textarea></div>' +
+            '<div class="adm-field adm-field--full"><label class="adm-label">Nội dung bài viết <span class="adm-req">*</span></label><div id="newsWordEditorHost"></div><input type="hidden" name="content" value=""></div>' +
+          '</div></div>' +
+        '</div>' +
+        '<aside class="adm-news-editor-side">' +
+        '<div class="adm-form-card adm-news-cover-card">' +
+          '<div class="adm-form-card__head"><div><h2 class="adm-form-card__title">Ảnh đại diện bài viết</h2><span class="adm-form-card__sub">Tải ảnh từ máy tính hoặc lấy đường dẫn</span></div></div>' +
+          '<div class="adm-form-card__body"><div id="newsImageUploaderHost"></div></div>' +
+        '</div>' +
+        '<div class="adm-form-card">' +
+          '<div class="adm-form-card__head"><div><h2 class="adm-form-card__title">Thư viện hình ảnh bài viết</h2><span class="adm-form-card__sub">Chọn một hoặc nhiều ảnh để hiển thị trong bài viết</span></div></div>' +
+          '<div class="adm-form-card__body"><div id="newsGalleryUploaderHost"></div></div>' +
+        '</div>' +
+        '<div class="adm-form-card">' +
+          '<div class="adm-form-card__head"><h2 class="adm-form-card__title">Thông tin xuất bản</h2></div>' +
+          '<div class="adm-form-card__body"><div class="adm-form-grid">' +
+            '<div class="adm-field adm-field--full"><label class="adm-label">Danh mục</label><select class="adm-select" name="category">' +
+              ['Tin hoạt động','Công nghệ DMST','Hợp tác phát triển','Sự kiện','Tin tức CASIC'].map(function (cat) {
+                return '<option value="' + UI.esc(cat) + '"' + ((a ? a.category : 'Tin hoạt động') === cat ? ' selected' : '') + '>' + UI.esc(cat) + '</option>';
+              }).join('') +
+            '</select></div>' +
+            '<div class="adm-field adm-field--full"><label class="adm-label">Tác giả</label><input class="adm-input" name="author" value="' + UI.esc(a ? a.author : 'Ban Biên tập CASIC') + '"></div>' +
+            '<div class="adm-field adm-field--full"><label class="adm-label">Ngày xuất bản</label><input class="adm-input" type="date" name="publishedAt" value="' + UI.esc(a ? a.publishedAt : new Date().toISOString().slice(0, 10)) + '"></div>' +
+            '<div class="adm-field adm-field--full"><label class="adm-label">Thẻ từ khóa</label><input class="adm-input" name="tags" value="' + UI.esc(a && Array.isArray(a.tags) ? a.tags.join(', ') : (a ? (a.tags || '') : '')) + '" placeholder="Tin tức, công nghệ, CASIC"></div>' +
+            '<div class="adm-field adm-field--full"><label class="adm-label">Trạng thái</label><select class="adm-select" name="status">' +
               '<option value="published"' + (!a || a.status === 'published' ? ' selected' : '') + '>Đã xuất bản (Hiển thị trên Website)</option>' +
               '<option value="draft"' + (a && a.status === 'draft' ? ' selected' : '') + '>Bản nháp (Không hiển thị công khai)</option>' +
               '<option value="hidden"' + (a && a.status === 'hidden' ? ' selected' : '') + '>Đang ẩn (Không hiển thị công khai)</option>' +
@@ -301,18 +324,26 @@
             '<div class="adm-field adm-field--full"><label style="display:inline-flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:600;color:var(--adm-navy);cursor:pointer;">' +
               '<input type="checkbox" name="featured" value="1"' + (a && a.featured ? ' checked' : '') + '> Ghim vào Tin tức nổi bật (Spotlight) trên Website' +
             '</label></div>' +
-            '<div class="adm-field adm-field--full"><label class="adm-label">Nội dung bài viết <span class="adm-req">*</span></label><textarea class="adm-textarea" style="min-height:150px;" name="content" required>' + UI.esc(a ? a.content : '') + '</textarea></div>' +
           '</div></div>' +
         '</div>' +
-        '<div class="adm-form-card">' +
-          '<div class="adm-form-card__head"><div><h2 class="adm-form-card__title">Ảnh đại diện bài viết</h2><span class="adm-form-card__sub">Tải ảnh trực tiếp từ máy tính (JPG, JPEG, PNG, WEBP)</span></div></div>' +
-          '<div class="adm-form-card__body"><div id="newsImageUploaderHost"></div></div>' +
+        '<div class="adm-form-card adm-news-seo-card">' +
+          '<div class="adm-form-card__head"><h2 class="adm-form-card__title">Cài đặt SEO (Mô tả)</h2><button type="button" class="adm-btn adm-btn--outline adm-btn--xs" id="newsSeoToggle" aria-expanded="true">Thu gọn</button></div>' +
+          '<div class="adm-form-card__body" id="newsSeoBody">' +
+            '<div class="adm-form-grid">' +
+              '<div class="adm-field adm-field--full"><label class="adm-label">Meta title</label><input class="adm-input" name="metaTitle" value="' + UI.esc(a ? (a.metaTitle || a.title || '') : '') + '" placeholder="Tiêu đề hiển thị khi chia sẻ"></div>' +
+              '<div class="adm-field adm-field--full"><label class="adm-label">Meta description</label><textarea class="adm-textarea" name="metaDescription" rows="3" placeholder="Mô tả ngắn 150-160 ký tự">' + UI.esc(a ? (a.metaDescription || a.excerpt || '') : '') + '</textarea></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '</aside>' +
         '</div>' +
         '<div class="adm-form-footer">' +
           '<span class="adm-field-hint">Bài viết ở trạng thái Đã xuất bản sẽ tự động hiển thị trên trang Tin tức CASIC cùng ảnh mới tải lên.</span>' +
           '<div class="adm-form-footer__actions">' +
             '<a class="adm-btn adm-btn--outline" href="' + (isEdit ? ('news-detail.html?id=' + encodeURIComponent(a.id)) : 'news.html') + '">Hủy bỏ</a>' +
-            '<button type="submit" class="adm-btn adm-btn--primary" id="newsFormSubmitBtn">' + (isEdit ? 'Lưu thay đổi' : 'Xuất bản / Lưu bài') + '</button>' +
+            '<button type="button" class="adm-btn adm-btn--outline" id="newsSaveDraftBtn">Lưu bản nháp</button>' +
+            '<button type="button" class="adm-btn adm-btn--success" id="newsPreviewBtn">Xem trước</button>' +
+            '<button type="submit" class="adm-btn adm-btn--primary" id="newsFormSubmitBtn">' + (isEdit ? 'Cập nhật' : 'Xuất bản') + '</button>' +
           '</div>' +
         '</div>' +
       '</form>';
@@ -328,18 +359,110 @@
       initialMeta: a ? (a.imageMeta || null) : null,
       getTitleHint: function () { return form.title ? form.title.value.trim() : ''; }
     });
+    var galleryUploader = global.CASIC_ADMIN_IMAGE_UPLOADER.mount(document.getElementById('newsGalleryUploaderHost'), {
+      baseDir: 'news/gallery',
+      multiple: true,
+      entityLabel: 'hình ảnh bài viết',
+      initialImage: '',
+      initialGallery: a && Array.isArray(a.gallery) ? a.gallery : [],
+      initialMeta: null,
+      getTitleHint: function () { return form.title ? form.title.value.trim() : ''; }
+    });
+    var wordEditor = global.CASIC_WORD_EDITOR
+      ? global.CASIC_WORD_EDITOR.mount(document.getElementById('newsWordEditorHost'), {
+          initialHtml: a ? (a.contentHtml || a.content || '') : '',
+          placeholder: 'Nhập nội dung bài viết, dán văn bản hoặc định dạng như Microsoft Word...',
+          autosaveKey: 'news-' + (a ? a.id : 'new'),
+          previewTitleGetter: function () { return form.title ? form.title.value.trim() : ''; }
+        })
+      : null;
+    var seoToggle = document.getElementById('newsSeoToggle');
+    var seoBody = document.getElementById('newsSeoBody');
+    if (seoToggle && seoBody) {
+      seoToggle.addEventListener('click', function (e) {
+        e.preventDefault();
+        var collapsed = seoBody.hidden;
+        seoBody.hidden = !collapsed;
+        seoToggle.setAttribute('aria-expanded', collapsed ? 'true' : 'false');
+        seoToggle.textContent = collapsed ? 'Thu gọn' : 'Mở rộng';
+      });
+    }
+    var previewBtn = document.getElementById('newsPreviewBtn');
+    if (previewBtn) {
+      previewBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var previewWindow = window.open('about:blank', '_blank');
+        if (previewWindow) previewWindow.document.title = 'Đang tạo bản xem trước...';
+        var contentHtml = wordEditor ? wordEditor.getHtml() : '';
+        var contentPlain = wordEditor ? wordEditor.getPlainText() : form.content.value.trim();
+        Promise.all([uploader.commit(), galleryUploader ? galleryUploader.commit() : Promise.resolve({ images: [] })]).then(function (results) {
+          var imgRes = results[0];
+          var galleryRes = results[1] || {};
+          var draft = {
+            id: 'preview-draft',
+            slug: form.slug ? (form.slug.value.trim() || 'ban-xem-truoc') : 'ban-xem-truoc',
+            title: form.title.value.trim() || 'Bản xem trước bài viết',
+            category: form.category.value.trim() || 'Tin hoạt động',
+            author: form.author.value.trim() || 'Ban Biên tập CASIC',
+            publishedAt: form.publishedAt.value || new Date().toISOString().slice(0, 10),
+            status: 'draft',
+            featured: Boolean(form.featured && form.featured.checked),
+            excerpt: form.excerpt ? form.excerpt.value.trim() : '',
+            metaTitle: form.metaTitle ? form.metaTitle.value.trim() : '',
+            metaDescription: form.metaDescription ? form.metaDescription.value.trim() : '',
+            tags: form.tags ? form.tags.value.split(',').map(function (tag) { return tag.trim(); }).filter(Boolean) : [],
+            content: contentPlain,
+            contentHtml: contentHtml,
+            image: imgRes.image || '',
+            imageMediaKey: imgRes.imageMediaKey || '',
+            imageTargetPath: imgRes.imageTargetPath || imgRes.image || '',
+            imageMeta: imgRes.imageMeta || null,
+            gallery: galleryRes.images || [],
+            isPreview: true
+          };
+          try {
+            localStorage.setItem('casic_news_preview_draft_v1', JSON.stringify(draft));
+          } catch (_) {}
+          var previewUrl = '../chi-tiet-tin-tuc.html?preview=draft';
+          if (previewWindow) previewWindow.location.href = previewUrl;
+          else window.location.href = previewUrl;
+        }).catch(function (err) {
+          if (previewWindow) previewWindow.close();
+          errEl.textContent = (err && err.message) || 'Không thể tạo bản xem trước.';
+          errEl.hidden = false;
+        });
+      });
+    }
+    var draftBtn = document.getElementById('newsSaveDraftBtn');
+    if (draftBtn) {
+      draftBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var statusSelect = form.status;
+        if (statusSelect) statusSelect.value = 'draft';
+        if (typeof form.requestSubmit === 'function') form.requestSubmit(submitBtn);
+        else form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      });
+    }
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       errEl.hidden = true;
+      var contentHtml = wordEditor ? wordEditor.getHtml() : form.content.value.trim();
+      var contentPlain = wordEditor ? wordEditor.getPlainText() : contentHtml;
       var basePayload = {
         title: form.title.value.trim(),
+        slug: form.slug ? form.slug.value.trim() : '',
+        excerpt: form.excerpt ? form.excerpt.value.trim() : '',
+        tags: form.tags ? form.tags.value.split(',').map(function (tag) { return tag.trim(); }).filter(Boolean) : [],
+        metaTitle: form.metaTitle ? form.metaTitle.value.trim() : '',
+        metaDescription: form.metaDescription ? form.metaDescription.value.trim() : '',
         category: form.category.value.trim() || 'Tin hoạt động',
         author: form.author.value.trim() || 'Ban Biên tập CASIC',
         publishedAt: form.publishedAt.value || new Date().toISOString().slice(0, 10),
         status: form.status.value,
         featured: Boolean(form.featured && form.featured.checked),
-        content: form.content.value.trim(),
+        content: contentPlain,
+        contentHtml: contentHtml,
         editedInAdmin: true
       };
       if (!basePayload.title || !basePayload.content) {
@@ -348,13 +471,16 @@
         return;
       }
       if (submitBtn) submitBtn.disabled = true;
-      uploader.commit().then(function (imgRes) {
+      Promise.all([uploader.commit(), galleryUploader ? galleryUploader.commit() : Promise.resolve({ images: [] })]).then(function (results) {
+        var imgRes = results[0];
+        var galleryRes = results[1] || {};
         var payload = Object.assign({}, basePayload, {
-          slug: (isEdit && a.slug) ? a.slug : (global.CASIC_STORAGE_SERVICE ? global.CASIC_STORAGE_SERVICE.slugifyVN(basePayload.title) : ('bai-viet-' + Date.now())),
+          slug: basePayload.slug || ((isEdit && a.slug) ? a.slug : (global.CASIC_STORAGE_SERVICE ? global.CASIC_STORAGE_SERVICE.slugifyVN(basePayload.title) : ('bai-viet-' + Date.now()))),
           image: imgRes.image || 'image/news/featured/f5-10.jpg',
           imageMediaKey: imgRes.imageMediaKey || '',
           imageTargetPath: imgRes.imageTargetPath || imgRes.image || '',
-          imageMeta: imgRes.imageMeta || null
+          imageMeta: imgRes.imageMeta || null,
+          gallery: galleryRes.images || []
         });
         DS.upsertItem('articles', isEdit ? a.id : null, payload, { module: 'CMS Tin tức', prefix: 'art', action: 'Thay đổi nội dung', detail: (isEdit ? 'Cập nhật bài ' : 'Thêm bài ') + payload.title });
         UI.go('news.html', isEdit ? 'Đã cập nhật bài viết.' : 'Đã thêm bài viết mới.', 'success');

@@ -780,11 +780,244 @@
 }
 
 /* ---------------- STANDALONE FORM, DETAIL & DELETE PAGES (ZERO MODALS) ---------------- */
+/* ---------------- EVENT SCHEDULE MANAGER (F) ---------------- */
+.esm-root {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.esm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 4px;
+}
+.esm-header h3 {
+  margin: 0;
+  color: var(--adm-navy);
+  font-family: var(--adm-font-head);
+  font-size: 1rem;
+}
+.esm-header p {
+  margin: 4px 0 0;
+  color: var(--adm-muted);
+  font-size: 0.78rem;
+}
+.esm-days {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.esm-day {
+  border: 1px solid var(--adm-border);
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+.esm-day__head {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--adm-surface-alt);
+  border-bottom: 1px solid var(--adm-border);
+}
+.esm-day.is-collapsed .esm-day__head {
+  border-bottom: 0;
+}
+.esm-day.is-collapsed .esm-day__body {
+  display: none;
+}
+.esm-day__toggle {
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--adm-navy);
+  font-family: var(--adm-font-head);
+  cursor: pointer;
+}
+.esm-day__caret {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: #e8eef7;
+  transform: rotate(90deg);
+  transition: transform 150ms ease;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.esm-day.is-collapsed .esm-day__caret {
+  transform: rotate(0);
+}
+.esm-day__count {
+  color: var(--adm-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: #edf3f9;
+  border-radius: 999px;
+  padding: 4px 8px;
+}
+.esm-day__actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.esm-day__body {
+  padding: 14px;
+}
+.esm-day-date {
+  max-width: 260px;
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  color: var(--adm-navy);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.esm-day-date input,
+.esm-field input,
+.esm-field textarea {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #ced8e5;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--adm-ink);
+  padding: 9px 10px;
+  font: inherit;
+}
+.esm-field textarea {
+  min-height: 82px;
+  resize: vertical;
+}
+.esm-field input:disabled,
+.esm-field textarea:disabled {
+  background: #f7f9fc;
+  color: #64748b;
+}
+.esm-error {
+  min-height: 14px;
+  color: #b91c1c;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.esm-activities {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.esm-activity {
+  border: 1px solid #dce5ef;
+  border-radius: 12px;
+  background: #fbfdff;
+  padding: 12px;
+}
+.esm-activity.is-editing {
+  border-color: #83a8d3;
+  box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.07);
+}
+.esm-activity__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.esm-activity__number {
+  color: var(--adm-navy);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.esm-activity__actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.esm-activity__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 12px;
+}
+.esm-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: var(--adm-navy);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.esm-field--full {
+  grid-column: 1 / -1;
+}
+.esm-add-activity {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 10px;
+  border: 1px dashed #91a9c5;
+  border-radius: 10px;
+  background: #f5f9fd;
+  color: var(--adm-blue);
+  font-weight: 800;
+  cursor: pointer;
+}
+.esm-empty {
+  padding: 16px;
+  border: 1px dashed var(--adm-border);
+  border-radius: 10px;
+  color: var(--adm-muted);
+  text-align: center;
+  font-size: 0.8rem;
+}
+@media (max-width: 720px) {
+  .esm-header,
+  .esm-day__head,
+  .esm-activity__head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .esm-day__actions,
+  .esm-activity__actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .esm-activity__grid {
+    grid-template-columns: 1fr;
+  }
+  .esm-field--full {
+    grid-column: auto;
+  }
+  .esm-day-date {
+    max-width: none;
+  }
+}
+
 .adm-form-layout {
   display: flex;
   flex-direction: column;
   gap: 18px;
   max-width: 1020px;
+}
+
+.adm-event-editor-layout {
+  max-width: 1180px;
+}
+.adm-event-editor-layout .adm-form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 720px) {
+  .adm-event-editor-layout .adm-form-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .adm-form-card {

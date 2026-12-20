@@ -15,6 +15,13 @@
 (function (global) {
   'use strict';
 
+  var DEPARTMENT_NAMES = [
+    'Ban giám đốc',
+    'Phòng Thông Tin',
+    'Phòng Dịch Vụ',
+    'Phòng Khởi Nghiệp - Đổi Mới Sáng Tạo'
+  ];
+
   var ICO_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
   var ICO_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
   var ICO_MORE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></svg>';
@@ -230,7 +237,15 @@
     var s = isEdit ? all.find(function (x) { return x.id === ctx.id; }) : null;
     if (isEdit && !s) { UI.renderNotFound(container, { backHref: 'staff.html', backLabel: 'Quay lại Nhân sự' }); return; }
 
-    var depts = (db.departments || []).filter(function (d) { return d && d.status !== 'inactive'; });
+    var depts = DEPARTMENT_NAMES.map(function (name, idx) {
+      var found = (db.departments || []).find(function (d) { return d && d.name === name; });
+      return found || {
+        id: 'dept-standard-' + (idx + 1),
+        code: 'PB-' + String(idx + 1).padStart(2, '0'),
+        name: name,
+        status: 'active'
+      };
+    });
     var positions = (db.positions || []).filter(function (p) { return p && p.status !== 'inactive'; });
     var suggestedCode = s ? s.staffCode : ('CASIC-NS-' + String(all.length + 1).padStart(3, '0'));
     var draftDocs = s && Array.isArray(s.documents) ? s.documents.slice() : [];

@@ -181,8 +181,54 @@
         : '';
 
       const agenda = Array.isArray(event.agenda) && event.agenda.length > 0 ? event.agenda : [];
-      const agendaTitle = agenda.length > 1 ? 'Chương trình ' + agenda.length + ' ngày' : 'Lịch trình chương trình';
-      const timelineHtml = agenda.length > 0
+      const scheduleDays = Array.isArray(event.scheduleDays)
+        ? event.scheduleDays.filter(function (day) {
+            return day && day.date && Array.isArray(day.activities) && day.activities.length > 0;
+          })
+        : [];
+      const agendaTitle = scheduleDays.length > 1
+        ? 'Chương trình ' + scheduleDays.length + ' ngày'
+        : (agenda.length > 1 ? 'Chương trình ' + agenda.length + ' ngày' : 'Lịch trình chương trình');
+      const timelineHtml = scheduleDays.length > 0
+        ? '<div class="ev-timeline ev-timeline--schedule">' +
+          scheduleDays.map(function (day, dayIndex) {
+            const dateParts = String(day.date || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            const validDate = Boolean(dateParts);
+            const dayNum = validDate ? dateParts[3] : '--';
+            const monthNum = validDate ? dateParts[2] : '--';
+            const yearNum = validDate ? dateParts[1] : '';
+            const monthLabel = validDate ? ('THÁNG ' + monthNum) : 'LỊCH';
+            const dateLabel = validDate
+              ? ('NGÀY ' + (dayIndex + 1) + ' – ' + dayNum + '/' + monthNum + '/' + yearNum)
+              : ('NGÀY ' + (dayIndex + 1));
+            const activities = (Array.isArray(day.activities) ? day.activities.slice() : []).sort(function (a, b) {
+              return String(a.startTime || '').localeCompare(String(b.startTime || ''));
+            });
+            const activityHtml = activities.length
+              ? activities.map(function (activity, activityIndex) {
+                  return (
+                    '<div class="ev-timeline__activity">' +
+                    '  <span class="ev-timeline__activity-time">' + UI.esc(activity.startTime || '') + (activity.endTime ? ' – ' + UI.esc(activity.endTime) : '') + '</span>' +
+                    '  <div><strong>' + UI.esc(activity.name || ('Hoạt động ' + (activityIndex + 1))) + '</strong>' +
+                    (activity.description ? '<p>' + UI.esc(activity.description) + '</p>' : '') +
+                    (activity.location ? '<span class="ev-timeline__activity-location">' + UI.esc(activity.location) + '</span>' : '') +
+                    '  </div>' +
+                    '</div>'
+                  );
+                }).join('')
+              : '<p class="ev-timeline__desc">Chưa cập nhật hoạt động.</p>';
+            return (
+              '<div class="ev-timeline__item ev-timeline__item--schedule">' +
+              '  <div class="ev-timeline__day"><strong>' + dayNum + '</strong><span>' + monthLabel + '</span></div>' +
+              '  <div><span class="ev-timeline__phase">' + UI.esc(dateLabel) + '</span>' +
+              '    <h3 class="ev-timeline__title">Chương trình ngày ' + (dayIndex + 1) + '</h3>' +
+              '    <div class="ev-timeline__activities">' + activityHtml + '</div>' +
+              '  </div>' +
+              '</div>'
+            );
+          }).join('') +
+        '</div>'
+        : agenda.length > 0
         ? '<div class="ev-timeline">' +
         agenda.map(function (item) {
           return (
@@ -200,7 +246,15 @@
           );
         }).join('') +
         '</div>'
-        : '<p class="ev-card__prose">[Cập nhật nội dung lịch trình chi tiết]</p>';
+        : '';
+
+      const timelineArticle = timelineHtml
+        ? '<article class="ev-card" id="chuong-trinh">' +
+          '  <span class="ed-eyebrow"><span class="ed-eyebrow__bar" aria-hidden="true"></span><span>LỊCH TRÌNH</span></span>' +
+          '  <h2 class="ev-card__heading">' + UI.esc(agendaTitle) + '</h2>' +
+          timelineHtml +
+          '</article>'
+        : '';
 
       const mapBtn = event.map_url
         ? '<a class="ed-btn ed-btn--ink ed-btn--sm" href="' + UI.esc(event.map_url) + '" target="_blank" rel="noopener noreferrer" style="margin-top: 1rem;"><span>Xem trên Google Maps</span>' + UI.ICONS.external + '</a>'
@@ -213,12 +267,7 @@
         '  <p class="ev-card__prose">' + UI.esc(event.description || event.summary || '[Cập nhật]') + '</p>' +
         tagsHtml +
         '</article>' +
-
-        '<article class="ev-card" id="chuong-trinh">' +
-        '  <span class="ed-eyebrow"><span class="ed-eyebrow__bar" aria-hidden="true"></span><span>LỊCH TRÌNH</span></span>' +
-        '  <h2 class="ev-card__heading">' + UI.esc(agendaTitle) + '</h2>' +
-        timelineHtml +
-        '</article>' +
+        timelineArticle +
 
         '<article class="ev-card" id="dia-diem">' +
         '  <div class="ev-venue-grid">' +

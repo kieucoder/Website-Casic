@@ -1105,7 +1105,6 @@
         '(<code>' + escapeHtml(session.username) + '</code>).</div>' +
         '<div class="auth-session-card__actions">' +
           '<a class="auth-session-card__btn" href="ho-so.html">Hồ sơ cá nhân</a>' +
-          '<a class="auth-session-card__btn auth-session-card__btn--outline" href="lich-cua-toi.html">Lịch đặt của tôi</a>' +
           '<button type="button" class="auth-session-card__btn auth-session-card__btn--danger" id="authInlineLogoutBtn">Đăng xuất</button>' +
         '</div>';
 

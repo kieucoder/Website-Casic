@@ -463,6 +463,28 @@
     if (!Array.isArray(db.positions)) { db.positions = []; changed = true; }
     if (!Array.isArray(db.staffWorkHistory)) { db.staffWorkHistory = []; changed = true; }
 
+    var standardDepartments = [
+      { code: 'PB-01', name: 'Ban giám đốc' },
+      { code: 'PB-02', name: 'Phòng Thông Tin' },
+      { code: 'PB-03', name: 'Phòng Dịch Vụ' },
+      { code: 'PB-04', name: 'Phòng Khởi Nghiệp - Đổi Mới Sáng Tạo' }
+    ];
+    standardDepartments.forEach(function (dept, idx) {
+      var exists = db.departments.some(function (d) { return d && d.name === dept.name; });
+      if (!exists) {
+        db.departments.push({
+          id: 'dept-standard-' + (idx + 1),
+          code: dept.code,
+          name: dept.name,
+          headName: '',
+          description: '',
+          status: 'active',
+          createdAt: new Date().toISOString()
+        });
+        changed = true;
+      }
+    });
+
     var existingDeptByName = {};
     db.departments.forEach(function (d) {
       if (d && d.name) existingDeptByName[String(d.name).trim().toLowerCase()] = d;

@@ -13,15 +13,25 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const MAX_FILE_BYTES = 25 * 1024 * 1024; // 25MB per image
-const MAX_BATCH_BYTES = 150 * 1024 * 1024; // 150MB per multipart batch
+const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10MB per image
+const MAX_BATCH_BYTES = 60 * 1024 * 1024; // 60MB per multipart batch
 
 const ALLOWED_EXT_MAP = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.png': 'image/png',
-  '.webp': 'image/webp'
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml'
 };
+
+const ALLOWED_FOLDERS = new Set([
+  'news', 'events', 'facilities', 'partners', 'staff', 'services', 'banner', 'general'
+]);
+
+function safeFolder(value) {
+  const folder = String(value || 'general').trim().toLowerCase();
+  return ALLOWED_FOLDERS.has(folder) ? folder : 'general';
+}
 
 function stripVietnamese(str) {
   return String(str || '')
@@ -59,6 +69,16 @@ function detectImageMagic(buf) {
     return { mime: 'image/webp', ext: '.webp', format: 'WEBP' };
   }
   return null;
+}
+
+function validateSvgBuffer(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length > MAX_FILE_BYTES) return false;
+  const text = buf.toString('utf8').slice(0, 500000).toLowerCase();
+  const looksSvg = text.trim().startsWith('<?xml') || text.trim().startsWith('<svg');
+  return looksSvg
+    && !/<script[\s>]/i.test(text)
+    && !/\son[a-z]+\s*=/i.test(text)
+    && !/(javascript\s*:|data\s*:.*script)/i.test(text);
 }
 
 /**
@@ -181,9 +201,12 @@ function parseMultipartRequest(req, maxBytes = MAX_BATCH_BYTES) {
 }
 
 function initMediaUploadService(projectRoot) {
-  const newsUploadsDir = path.join(projectRoot, 'uploads', 'news');
+  const uploadsRoot = path.join(projectRoot, 'uploads');
+  const newsUploadsDir = path.join(uploadsRoot, 'news');
   const manifestPath = path.join(projectRoot, 'server', 'data', 'media-manifest.json');
 
+  fs.mkdirSync(uploadsRoot, { recursive: true });
+  ALLOWED_FOLDERS.forEach((folder) => fs.mkdirSync(path.join(uploadsRoot, folder), { recursive: true }));
   fs.mkdirSync(newsUploadsDir, { recursive: true });
   fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
 
@@ -209,44 +232,50 @@ function initMediaUploadService(projectRoot) {
 
     manifest.forEach((item) => {
       if (!item || !item.storedName) return;
-      const fullPath = path.join(newsUploadsDir, path.basename(item.storedName));
+      const folder = safeFolder(item.folder);
+      const fullPath = path.join(uploadsRoot, folder, path.basename(item.storedName));
       if (fs.existsSync(fullPath)) {
         const stat = fs.statSync(fullPath);
         item.sizeBytes = stat.size;
+        item.folder = folder;
+        item.url = `uploads/${folder}/` + path.basename(item.storedName);
         byFileName[item.storedName] = true;
         valid.push(item);
       }
     });
 
-    // Auto-discover physical files in uploads/news/ not yet in manifest
+    // Auto-discover physical files in every managed uploads folder
     let changed = valid.length !== manifest.length;
-    try {
-      const diskFiles = fs.readdirSync(newsUploadsDir);
-      diskFiles.forEach((fname) => {
-        if (byFileName[fname]) return;
-        const ext = path.extname(fname).toLowerCase();
-        if (!ALLOWED_EXT_MAP[ext]) return;
-        const fullPath = path.join(newsUploadsDir, fname);
-        const stat = fs.statSync(fullPath);
-        if (!stat.isFile()) return;
-        valid.push({
-          id: 'med-srv-' + crypto.createHash('md5').update(fname).digest('hex').slice(0, 10),
-          title: fname.replace(/\.[^.]+$/, ''),
-          fileName: fname,
-          storedName: fname,
-          url: 'uploads/news/' + fname,
-          category: 'Tin tức',
-          format: ext === '.jpeg' ? 'JPG' : ext.slice(1).toUpperCase(),
-          mimeType: ALLOWED_EXT_MAP[ext],
-          sizeBytes: stat.size,
-          dimensions: '—',
-          uploadedAt: stat.mtime.toISOString().slice(0, 10),
-          createdAt: stat.mtime.toISOString(),
-          serverStored: true
+    ALLOWED_FOLDERS.forEach((folder) => {
+      const dir = path.join(uploadsRoot, folder);
+      try {
+        fs.readdirSync(dir).forEach((fname) => {
+          if (byFileName[fname]) return;
+          const ext = path.extname(fname).toLowerCase();
+          if (!ALLOWED_EXT_MAP[ext]) return;
+          const fullPath = path.join(dir, fname);
+          const stat = fs.statSync(fullPath);
+          if (!stat.isFile()) return;
+          valid.push({
+            id: 'med-srv-' + crypto.createHash('md5').update(folder + '/' + fname).digest('hex').slice(0, 10),
+            title: fname.replace(/\.[^.]+$/, ''),
+            fileName: fname,
+            storedName: fname,
+            folder,
+            url: 'uploads/' + folder + '/' + fname,
+            category: folder === 'news' ? 'Tin tức' : folder,
+            format: ext === '.jpeg' ? 'JPG' : ext === '.svg' ? 'SVG' : ext.slice(1).toUpperCase(),
+            mimeType: ALLOWED_EXT_MAP[ext],
+            sizeBytes: stat.size,
+            dimensions: '—',
+            uploadedAt: stat.mtime.toISOString().slice(0, 10),
+            createdAt: stat.mtime.toISOString(),
+            serverStored: true
+          });
+          changed = true;
         });
-        changed = true;
-      });
-    } catch (_) {}
+      } catch (_) {}
+    });
 
     valid.sort((a, b) => String(b.createdAt || b.uploadedAt || '').localeCompare(String(a.createdAt || a.uploadedAt || '')));
     if (changed) writeManifest(valid);
@@ -260,6 +289,7 @@ function initMediaUploadService(projectRoot) {
 
     const titleHint = String((fields && fields.title) || '').trim();
     const category = String((fields && fields.category) || 'Tin tức').trim();
+    const folder = safeFolder((fields && (fields.folder || fields.categoryFolder)) || category);
     const manifest = listMedia();
     const savedItems = [];
 
@@ -280,16 +310,25 @@ function initMediaUploadService(projectRoot) {
 
       if (f.buffer.length > MAX_FILE_BYTES) {
         throw Object.assign(
-          new Error(`Tệp "${origName}" (${(f.buffer.length / (1024 * 1024)).toFixed(2)} MB) vượt quá giới hạn 25MB/ảnh.`),
+          new Error(`Tệp "${origName}" (${(f.buffer.length / (1024 * 1024)).toFixed(2)} MB) vượt quá giới hạn 10MB/ảnh.`),
           { statusCode: 413 }
         );
       }
 
-      // Real magic-byte inspection
-      const magic = detectImageMagic(f.buffer);
+      // Real magic-byte / safe-SVG inspection
+      let magic = detectImageMagic(f.buffer);
+      if (origExt === '.svg') {
+        if (!validateSvgBuffer(f.buffer)) {
+          throw Object.assign(
+            new Error(`Tệp "${origName}" không phải SVG an toàn hợp lệ (không được chứa script hoặc event handler).`),
+            { statusCode: 400 }
+          );
+        }
+        magic = { mime: 'image/svg+xml', ext: '.svg', format: 'SVG' };
+      }
       if (!magic) {
         throw Object.assign(
-          new Error(`Tệp "${origName}" không phải là dữ liệu hình ảnh JPG/PNG/WEBP hợp lệ (từ chối vì lý do bảo mật).`),
+          new Error(`Tệp "${origName}" không phải là dữ liệu hình ảnh JPG/PNG/WEBP/SVG hợp lệ (từ chối vì lý do bảo mật).`),
           { statusCode: 400 }
         );
       }
@@ -299,7 +338,7 @@ function initMediaUploadService(projectRoot) {
       const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
       const uniq = crypto.randomBytes(4).toString('hex');
       const storedName = `${baseSlug}-${stamp}-${uniq}${magic.ext}`;
-      const fullPath = path.join(newsUploadsDir, storedName);
+      const fullPath = path.join(uploadsRoot, folder, storedName);
 
       // Write real physical file to disk
       fs.writeFileSync(fullPath, f.buffer);
@@ -317,7 +356,8 @@ function initMediaUploadService(projectRoot) {
         fileName: storedName,
         originalName: origName,
         storedName: storedName,
-        url: 'uploads/news/' + storedName,
+        folder,
+        url: 'uploads/' + folder + '/' + storedName,
         category: category,
         format: magic.format,
         mimeType: magic.mime,
@@ -358,7 +398,7 @@ function initMediaUploadService(projectRoot) {
       throw Object.assign(new Error('Không tìm thấy hình ảnh cần xóa.'), { statusCode: 404 });
     }
     const target = manifest[idx];
-    const fullPath = path.join(newsUploadsDir, path.basename(target.storedName));
+    const fullPath = path.join(uploadsRoot, safeFolder(target.folder), path.basename(target.storedName));
     if (fs.existsSync(fullPath)) {
       fs.unlinkSync(fullPath);
     }
@@ -367,13 +407,27 @@ function initMediaUploadService(projectRoot) {
     return target;
   }
 
+  function deleteMediaByFilename(filename) {
+    const manifest = listMedia();
+    const cleanName = path.basename(String(filename || '').trim());
+    const target = manifest.find((m) =>
+      m && (m.storedName === cleanName || m.fileName === cleanName)
+    );
+    if (!target) {
+      throw Object.assign(new Error('Không tìm thấy ảnh cần xóa.'), { statusCode: 404 });
+    }
+    return deleteMedia(target.id);
+  }
+
   return {
+    uploadsRoot,
     newsUploadsDir,
     parseMultipartRequest,
     listMedia,
     saveUploadedFiles,
     renameMedia,
-    deleteMedia
+    deleteMedia,
+    deleteMediaByFilename
   };
 }
 

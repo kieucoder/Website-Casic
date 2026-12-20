@@ -106,12 +106,13 @@
         '<div><h1 class="adm-page-title">' + (isEdit ? ('Chỉnh sửa sự kiện ' + UI.esc(ev.code)) : 'Tạo sự kiện mới') + '</h1><p class="adm-page-sub">Khai báo thông tin chi tiết, hình ảnh, thời gian và sức chứa của sự kiện CASIC.</p></div>' +
         '<div class="adm-page-actions"><a class="adm-btn adm-btn--outline" href="events.html">← Quay lại Sự kiện</a></div>' +
       '</div>' +
-      '<form id="evFormPage" class="adm-form-layout" novalidate>' +
+      '<form id="evFormPage" class="adm-form-layout adm-event-editor-layout" novalidate>' +
         '<div id="evFormErr" class="adm-alert adm-alert--danger" hidden></div>' +
         '<div class="adm-form-card">' +
           '<div class="adm-form-card__head"><div><h2 class="adm-form-card__title">1. Thông tin chung</h2><span class="adm-form-card__sub">Tên sự kiện, phân loại và trạng thái công bố</span></div></div>' +
           '<div class="adm-form-card__body"><div class="adm-form-grid">' +
             '<div class="adm-field adm-field--full"><label class="adm-label">Tên sự kiện <span class="adm-req">*</span></label><input class="adm-input" name="title" id="evTitleInput" required value="' + UI.esc(ev ? ev.title : '') + '"></div>' +
+            '<div class="adm-field adm-field--full"><label class="adm-label">Mô tả ngắn cho banner <span class="adm-req">*</span></label><textarea class="adm-textarea" name="shortDescription" rows="3" maxlength="220" placeholder="Mô tả ngắn, hấp dẫn hiển thị trên banner và danh sách sự kiện..." required>' + UI.esc(ev ? (ev.shortDescription || ev.summary || '') : '') + '</textarea><span class="adm-field-hint">Tối đa 220 ký tự. Trường này sẽ hiển thị đẹp trên banner trang sự kiện.</span></div>' +
             '<div class="adm-field"><label class="adm-label">Danh mục</label><input class="adm-input" name="category" value="' + UI.esc(ev ? ev.category : 'Hội thảo chuyên đề') + '"></div>' +
             '<div class="adm-field"><label class="adm-label">Trạng thái</label><select class="adm-select" name="status">' +
               '<option value="upcoming"' + (!ev || ev.status === 'upcoming' ? ' selected' : '') + '>Sắp diễn ra (Hiển thị công khai)</option>' +
@@ -135,12 +136,18 @@
           '<div class="adm-form-card__body"><div class="adm-form-grid">' +
             '<div class="adm-field"><label class="adm-label">Ngày bắt đầu <span class="adm-req">*</span></label><input class="adm-input" type="date" name="date" required value="' + UI.esc(ev ? ev.date : new Date().toISOString().slice(0, 10)) + '"></div>' +
             '<div class="adm-field"><label class="adm-label">Ngày kết thúc <span class="adm-req">*</span></label><input class="adm-input" type="date" name="endDate" required value="' + UI.esc(ev ? (ev.endDate || ev.date) : new Date().toISOString().slice(0, 10)) + '"><span class="adm-field-hint">Tự động chuyển sang Đã kết thúc sau ngày/giờ kết thúc</span></div>' +
-            '<div class="adm-field"><label class="adm-label">Khung giờ</label><input class="adm-input" name="time" value="' + UI.esc(ev ? ev.time : '08:00 – 11:30') + '"></div>' +
+            '<div class="adm-field"><label class="adm-label">Giờ bắt đầu</label><input class="adm-input" type="time" name="startTime" value="' + UI.esc(ev ? (ev.startTime || '08:00') : '08:00') + '"></div>' +
+            '<div class="adm-field"><label class="adm-label">Giờ kết thúc</label><input class="adm-input" type="time" name="endTime" value="' + UI.esc(ev ? (ev.endTime || '11:30') : '11:30') + '"></div>' +
+            '<div class="adm-field adm-field--full"><label style="display:inline-flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:600;color:var(--adm-navy);cursor:pointer;"><input type="checkbox" name="isMultiDay" value="1"' + (ev && (ev.isMultiDay || (ev.endDate && ev.endDate !== ev.date)) ? ' checked' : '') + '> Sự kiện diễn ra nhiều ngày</label></div>' +
             '<div class="adm-field"><label class="adm-label">Địa điểm <span class="adm-req">*</span></label><input class="adm-input" name="location" required value="' + UI.esc(ev ? ev.location : 'CASIC Complex Hub, P. Vị Tân') + '"></div>' +
             '<div class="adm-field"><label class="adm-label">Sức chứa tối đa</label><input class="adm-input" type="number" min="10" name="capacity" value="' + UI.esc(ev ? ev.capacity : 100) + '"></div>' +
             '<div class="adm-field adm-field--full"><label class="adm-label">Mô tả &amp; Nội dung chi tiết sự kiện</label><div id="evWordEditorHost"></div></div>' +
           '</div></div>' +
         '</div>' +
+          '<div class="adm-form-card">' +
+            '<div class="adm-form-card__head"><div><h2 class="adm-form-card__title">F. LỊCH TRÌNH CHƯƠNG TRÌNH</h2><span class="adm-form-card__sub">Quản lý thời gian và các hoạt động diễn ra trong từng ngày của sự kiện.</span></div></div>' +
+            '<div class="adm-form-card__body"><div id="evScheduleManagerHost"></div></div>' +
+          '</div>' +
         '<div class="adm-form-footer">' +
           '<span class="adm-field-hint">Hình ảnh sau khi lưu sẽ tự động đồng bộ trên Danh sách, Chi tiết sự kiện và Cổng thông tin CASIC (cùng trình duyệt).</span>' +
           '<div class="adm-form-footer__actions">' +
@@ -168,16 +175,33 @@
       initialMeta: ev ? (ev.imageMeta || null) : null,
       getTitleHint: function () { return form.title ? form.title.value.trim() : ''; }
     });
+    var scheduleManager = global.CASIC_EVENT_SCHEDULE_MANAGER
+      ? global.CASIC_EVENT_SCHEDULE_MANAGER.mount(document.getElementById('evScheduleManagerHost'), {
+          initialDays: ev ? ev.scheduleDays : null,
+          eventDate: ev ? ev.date : form.date.value
+        })
+      : null;
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       errEl.hidden = true;
+      if (scheduleManager && !scheduleManager.validate()) {
+        errEl.textContent = 'Vui lòng hoàn tất Ngày tổ chức và các trường bắt buộc trong Lịch trình chương trình.';
+        errEl.hidden = false;
+        var scheduleEl = document.getElementById('evScheduleManagerHost');
+        if (scheduleEl) scheduleEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
       var basePayload = {
         title: form.title.value.trim(),
+        shortDescription: form.shortDescription ? form.shortDescription.value.trim() : '',
         category: form.category.value.trim() || 'Sự kiện CASIC',
         date: form.date.value,
         endDate: (form.endDate && form.endDate.value) ? form.endDate.value : form.date.value,
-        time: form.time.value.trim() || '08:00 – 11:30',
+        startTime: form.startTime ? form.startTime.value : '08:00',
+        endTime: form.endTime ? form.endTime.value : '11:30',
+        time: ((form.startTime ? form.startTime.value : '08:00') + ' – ' + (form.endTime ? form.endTime.value : '11:30')),
+        isMultiDay: Boolean(form.isMultiDay && form.isMultiDay.checked),
         location: form.location.value.trim(),
         capacity: parseInt(form.capacity.value, 10) || 100,
         status: form.status.value,
@@ -185,8 +209,8 @@
         description: evEditor ? evEditor.getPlainText() : '',
         descriptionHtml: evEditor ? evEditor.getHtml() : ''
       };
-      if (!basePayload.title || !basePayload.date || !basePayload.location) {
-        errEl.textContent = 'Vui lòng nhập đầy đủ Tên sự kiện, Ngày bắt đầu và Địa điểm.';
+      if (!basePayload.title || !basePayload.shortDescription || !basePayload.date || !basePayload.location) {
+        errEl.textContent = 'Vui lòng nhập Tên sự kiện, Mô tả ngắn cho banner, Ngày bắt đầu và Địa điểm.';
         errEl.hidden = false;
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
@@ -212,7 +236,8 @@
           image: imgResult.image || '',
           imageMediaKey: imgResult.imageMediaKey || '',
           imageTargetPath: imgResult.imageTargetPath || imgResult.image || '',
-          imageMeta: imgResult.imageMeta || null
+          imageMeta: imgResult.imageMeta || null,
+          scheduleDays: scheduleManager ? scheduleManager.getDays() : []
         });
         if (!isEdit) {
           payload.code = 'SK-2026-' + String(db.events.length + 1).padStart(2, '0');
@@ -266,11 +291,12 @@
               '<dl class="adm-dl">' +
                 '<div class="adm-dl__item"><dt>Mã sự kiện</dt><dd><span class="adm-table__code">' + UI.esc(ev.code) + '</span></dd></div>' +
                 '<div class="adm-dl__item"><dt>Danh mục</dt><dd>' + UI.esc(ev.category) + '</dd></div>' +
-                '<div class="adm-dl__item"><dt>Thời gian</dt><dd>' + UI.formatDateVN(ev.date) + ' (' + UI.esc(ev.time) + ')</dd></div>' +
+                '<div class="adm-dl__item adm-dl__item--full"><dt>Thời gian</dt><dd>' + UI.formatDateVN(ev.date) + (ev.endDate && ev.endDate !== ev.date ? ' đến ' + UI.formatDateVN(ev.endDate) : '') + ' • ' + UI.esc(ev.time || ((ev.startTime || '08:00') + ' – ' + (ev.endTime || '11:30'))) + '</dd></div>' +
                 '<div class="adm-dl__item"><dt>Địa điểm</dt><dd>' + UI.esc(ev.location) + '</dd></div>' +
                 '<div class="adm-dl__item"><dt>Sức chứa</dt><dd>' + UI.esc(ev.capacity) + ' đại biểu</dd></div>' +
                 '<div class="adm-dl__item"><dt>Đăng ký / Điểm danh</dt><dd>' + regs.length + ' đăng ký • ' + checkedIn + ' đã điểm danh</dd></div>' +
-                '<div class="adm-dl__item adm-dl__item--full"><dt>Mô tả</dt><dd>' + UI.esc(ev.description || '—') + '</dd></div>' +
+                '<div class="adm-dl__item adm-dl__item--full"><dt>Mô tả ngắn banner</dt><dd>' + UI.esc(ev.shortDescription || ev.summary || '—') + '</dd></div>' +
+                '<div class="adm-dl__item adm-dl__item--full"><dt>Mô tả chi tiết</dt><dd>' + UI.esc(ev.description || '—') + '</dd></div>' +
               '</dl>' +
             '</div>' +
           '</div>' +

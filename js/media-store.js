@@ -4,7 +4,7 @@
      event-edit.html / event-detail.html) AND Public Website (su-kien.html).
    - Stores locally picked image Blobs in IndexedDB (casic_media_blob_db_v1)
      instead of bloating localStorage with Base64 strings.
-   - Strictly validates MIME type (JPG/JPEG/PNG/WEBP) & max file size (5MB).
+   - Strictly validates MIME type (JPG/JPEG/PNG/WEBP/SVG) & max file size (10MB).
    - Generates normalized collision-safe target paths under image/events/
      (featured / thumbnails / gallery) while remaining 100% transparent that
      files are held in browser temporary storage until Backend Upload API is wired.
@@ -16,9 +16,9 @@
   var DB_NAME = 'casic_media_blob_db_v1';
   var STORE_NAME = 'files';
   var DB_VERSION = 1;
-  var MAX_BYTES = 25 * 1024 * 1024; // 25MB per image
-  var ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'];
-  var ALLOWED_EXT = ['jpg', 'jpeg', 'png', 'webp'];
+  var MAX_BYTES = 10 * 1024 * 1024; // 10MB per image
+  var ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
+  var ALLOWED_EXT = ['jpg', 'jpeg', 'png', 'webp', 'svg'];
   var DEFAULT_PLACEHOLDER = 'image/hubs/05-casic-complex.png';
 
   var dbPromise = null;
@@ -87,7 +87,7 @@
       return {
         ok: false,
         code: 'INVALID_FORMAT',
-        message: 'Định dạng tệp không hợp lệ ("' + (file.name || 'không xác định') + '"). Chỉ chấp nhận ảnh JPG, JPEG, PNG hoặc WEBP.'
+        message: 'Định dạng tệp không hợp lệ ("' + (file.name || 'không xác định') + '"). Chỉ chấp nhận ảnh JPG, JPEG, PNG, WEBP hoặc SVG an toàn.'
       };
     }
 
@@ -99,7 +99,7 @@
       return {
         ok: false,
         code: 'FILE_TOO_LARGE',
-        message: 'Dung lượng ảnh (' + formatBytes(file.size) + ') vượt quá giới hạn tối đa 25MB/ảnh. Vui lòng nén hoặc chọn ảnh nhỏ hơn.'
+        message: 'Dung lượng ảnh (' + formatBytes(file.size) + ') vượt quá giới hạn tối đa 10MB/ảnh. Vui lòng nén hoặc chọn ảnh nhỏ hơn.'
       };
     }
 
@@ -239,12 +239,15 @@
       var custom = localStorage.getItem('casic_upload_api_base');
       if (custom) return String(custom).replace(/\/+$/, '');
     } catch (_) {}
+    if (global.CASIC_API_BASE) return String(global.CASIC_API_BASE).replace(/\/+$/, '');
+    var apiMeta = document.querySelector('meta[name="casic-api-base"]');
+    if (apiMeta && apiMeta.content) return String(apiMeta.content).replace(/\/+$/, '');
     var loc = global.location || {};
     var host = String(loc.hostname || '');
     var port = String(loc.port || '');
-    // When viewing static files via VS Code Live Server (5500/5501), route API calls to CASIC Node server on port 3000
+    // Khi chạy static server, tự trỏ đến Backend cùng hostname trên port 3000.
     if ((host === '127.0.0.1' || host === 'localhost') && (port === '5500' || port === '5501' || port === '5502')) {
-      return 'http://127.0.0.1:3000';
+      return loc.protocol + '//' + host + ':3000';
     }
     return '';
   }
@@ -280,38 +283,30 @@
     });
     if (opts.title || opts.titleHint) fd.append('title', String(opts.title || opts.titleHint).trim());
     if (opts.category) fd.append('category', String(opts.category).trim());
+    if (opts.folder) fd.append('folder', String(opts.folder).trim());
 
-    return new Promise(function (resolve, reject) {
-      var xhr = new XMLHttpRequest();
-      xhr.open('POST', endpoint, true);
-      xhr.setRequestHeader('X-Admin-Key', opts.adminKey || getAdminApiKey());
-
-      if (xhr.upload && typeof opts.onProgress === 'function') {
-        xhr.upload.addEventListener('progress', function (ev) {
-          if (ev.lengthComputable && ev.total > 0) {
-            var pct = Math.min(99, Math.round((ev.loaded / ev.total) * 100));
-            opts.onProgress(pct, ev.loaded, ev.total);
-          }
-        });
-      }
-
-      xhr.onload = function () {
+    if (typeof opts.onProgress === 'function') opts.onProgress(5, 0, 1);
+    return fetch(endpoint, {
+      method: 'POST',
+      headers: { 'X-Admin-Key': opts.adminKey || getAdminApiKey() },
+      body: fd,
+      credentials: 'same-origin'
+    }).then(function (response) {
+      return response.text().then(function (text) {
         var json = null;
-        try { json = JSON.parse(xhr.responseText || '{}'); } catch (_) {}
-        if (xhr.status >= 200 && xhr.status < 300 && json && json.ok && Array.isArray(json.files) && json.files.length) {
-          if (typeof opts.onProgress === 'function') opts.onProgress(100, 1, 1);
-          resolve(json.files);
-        } else {
-          var msg = (json && json.error) || ('Máy chủ từ chối tải ảnh lên (HTTP ' + xhr.status + ').');
-          reject(new Error(msg));
+        try { json = JSON.parse(text || '{}'); } catch (_) {}
+        if (!response.ok || !json || !json.ok || !Array.isArray(json.files) || !json.files.length) {
+          var msg = (json && json.error) || ('Máy chủ từ chối tải ảnh lên (HTTP ' + response.status + ').');
+          throw new Error(msg);
         }
-      };
-
-      xhr.onerror = function () {
-        reject(new Error('Không thể kết nối máy chủ upload ảnh CASIC (' + endpoint + '). Vui lòng khởi động server bằng lệnh "npm start".'));
-      };
-
-      xhr.send(fd);
+        if (typeof opts.onProgress === 'function') opts.onProgress(100, 1, 1);
+        return json.files;
+      });
+    }).catch(function (err) {
+      if (err && err.message && err.message.indexOf('Failed to fetch') !== -1) {
+        throw new Error('Không thể kết nối máy chủ upload ảnh CASIC (' + endpoint + '). Vui lòng khởi động server bằng lệnh "npm start".');
+      }
+      throw err;
     });
   }
 

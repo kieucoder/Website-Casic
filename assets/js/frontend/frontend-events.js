@@ -65,7 +65,7 @@
       slug: slug,
       title: ae.title || 'Sự kiện CASIC',
       short_title: ae.short_title || ae.title || 'Sự kiện CASIC',
-      summary: ae.description || 'Sự kiện thuộc hệ sinh thái khởi nghiệp và đổi mới sáng tạo TP. Cần Thơ (CASIC).',
+      summary: ae.shortDescription || ae.description || 'Sự kiện thuộc hệ sinh thái khởi nghiệp và đổi mới sáng tạo TP. Cần Thơ (CASIC).',
       description: ae.description || 'Sự kiện thuộc hệ sinh thái khởi nghiệp và đổi mới sáng tạo TP. Cần Thơ (CASIC).',
       type: ae.category || 'Sự kiện CASIC',
       mode: ae.mode || 'offline',
@@ -89,6 +89,7 @@
       support_email: 'casic@cantho.gov.vn',
       tags: ['CASIC', 'ĐMST', 'CanTho'],
       agenda: Array.isArray(ae.agenda) ? ae.agenda : [],
+      scheduleDays: Array.isArray(ae.scheduleDays) ? ae.scheduleDays : [],
       fromAdmin: true
     };
   }
@@ -148,12 +149,13 @@
           venue_name: adm.location || ev.venue_name,
           venue_address: adm.location || ev.venue_address,
           capacity: parseInt(adm.capacity, 10) || ev.capacity,
-          summary: adm.description || ev.summary,
+          summary: adm.shortDescription || adm.description || ev.summary,
           description: adm.description || ev.description,
           start_at: dates.start_at,
           end_at: dates.end_at,
           registration_deadline: dates.registration_deadline,
           is_featured: typeof adm.isFeatured === 'boolean' ? adm.isFeatured : ev.is_featured,
+          scheduleDays: Array.isArray(adm.scheduleDays) ? adm.scheduleDays : (Array.isArray(ev.scheduleDays) ? ev.scheduleDays : []),
           registered_count: Math.max((typeof ev.registered_count === 'number' ? ev.registered_count : 0) + extraLocal, regCountByEventId[adm.id] || 0),
           status: isHidden ? admStatus : 'published',
           adminStatus: admStatus

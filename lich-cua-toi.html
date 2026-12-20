@@ -42,15 +42,39 @@
       <div class="bk-banner bk-banner--info" id="myStatusBanner" role="status" aria-live="polite" hidden></div>
 
       <!-- Hai tab lọc Sắp tới / Đã qua dùng nút có aria-pressed -->
-      <div class="bk-tabs" role="group" aria-label="Phân loại lịch hẹn">
-        <button type="button" class="bk-tab" id="myTabUpcoming" data-tab="upcoming" aria-pressed="true">
-          <span>Sắp tới</span>
-          <span class="bk-tab__count" id="myUpcomingCount">(0)</span>
-        </button>
-        <button type="button" class="bk-tab" id="myTabPast" data-tab="past" aria-pressed="false">
-          <span>Đã qua</span>
-          <span class="bk-tab__count" id="myPastCount">(0)</span>
-        </button>
+      <section class="bk-calendar-toolbar" aria-label="Bộ lọc lịch hẹn">
+        <div class="bk-view-switch" role="group" aria-label="Chế độ xem">
+          <button type="button" class="bk-view-btn" data-view="month" aria-pressed="false">Tháng</button>
+          <button type="button" class="bk-view-btn" data-view="week" aria-pressed="false">Tuần</button>
+          <button type="button" class="bk-view-btn is-active" data-view="list" aria-pressed="true">Danh sách</button>
+        </div>
+        <label class="bk-filter-field">
+          <span>Trạng thái</span>
+          <select id="myStatusFilter">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="pending">Chờ xác nhận</option>
+            <option value="confirmed">Đã xác nhận</option>
+            <option value="cancel_pending">Chờ hủy</option>
+            <option value="canceled">Đã hủy</option>
+            <option value="done">Hoàn thành</option>
+            <option value="archived">Lưu trữ</option>
+          </select>
+        </label>
+        <label class="bk-filter-field">
+          <span>Tư vấn viên</span>
+          <select id="myStaffFilter">
+            <option value="all">Tất cả nhân viên</option>
+          </select>
+        </label>
+        <label class="bk-search-field">
+          <span>Tìm kiếm</span>
+          <input id="mySearchFilter" type="search" placeholder="Tên, SĐT hoặc mã lịch">
+        </label>
+      </section>
+
+      <div class="bk-calendar-meta">
+        <strong id="myCalendarTitle">Danh sách lịch hẹn</strong>
+        <span>Asia/Ho_Chi_Minh (GMT+7)</span>
       </div>
 
       <!-- Danh sách thẻ lịch hẹn -->
