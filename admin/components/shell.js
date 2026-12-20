@@ -28,28 +28,69 @@
     caret: '<svg class="adm-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>'
   };
 
-  // Flat Sidebar Navigation (Zero dropdowns; sub-views use in-page horizontal tabs)
+  // Nhóm điều hướng có dropdown, gom các tính năng liên quan để dễ tìm
   var NAV_GROUPS = [
     { section: 'TỔNG QUAN', id: 'dashboard', label: 'Dashboard', icon: 'dashboard', route: 'dashboard', href: 'index.html' },
-    { section: 'VẬN HÀNH DỊCH VỤ', id: 'bookings', label: 'Quản lý đặt lịch', icon: 'bookings', route: 'bookings', href: 'bookings.html', badgeKey: 'bookingsPending' },
-    { id: 'consulting', label: 'Quản lý tư vấn', icon: 'consulting', route: 'consulting', href: 'consulting.html', badgeKey: 'consultPending' },
-    { id: 'events', label: 'Quản lý sự kiện', icon: 'events', route: 'events', href: 'events.html' },
-    { section: 'TÀI NGUYÊN & CỘNG ĐỒNG', id: 'facilities', label: 'Quản lý cơ sở vật chất', icon: 'facilities', route: 'rooms', href: 'rooms.html' },
-    { id: 'hr', label: 'Quản lý nhân sự', icon: 'hr', route: 'staff', href: 'staff.html' },
-    { id: 'users', label: 'Quản lý người dùng', icon: 'users', route: 'users', href: 'users.html' },
-    { section: 'NỘI DUNG WEBSITE', id: 'news-cms', label: 'Quản lý tin tức', icon: 'cms', route: 'news', href: 'news.html' },
-    { section: 'ĐỐI TÁC & KẾT NỐI', id: 'partners', label: 'Quản lý đối tác', icon: 'partners', route: 'partners', href: 'partners.html' },
-    { id: 'notifications', label: 'Quản lý thông báo', icon: 'notifications', route: 'notifications', href: 'notifications.html', badgeKey: 'unreadNotifs' },
-    { id: 'contacts', label: 'Quản lý liên hệ', icon: 'contacts', route: 'contacts', href: 'contacts.html', badgeKey: 'newContacts' },
-    { section: 'HỆ THỐNG', id: 'system', label: 'Báo cáo, nhật ký & cài đặt', icon: 'reports', route: 'reports', href: 'reports.html' }
+    {
+      section: 'VẬN HÀNH DỊCH VỤ',
+      id: 'operations', label: 'Vận hành dịch vụ', icon: 'bookings', route: 'bookings',
+      badgeKey: 'bookingsPending',
+      children: [
+        { label: 'Quản lý đặt lịch', icon: 'bookings', route: 'bookings', href: 'bookings.html', badgeKey: 'bookingsPending' },
+        { label: 'Đổi / hủy lịch', route: 'bookings', href: 'reschedules.html' },
+        { label: 'Lịch phòng', route: 'bookings', href: 'room-calendar.html' },
+        { label: 'Quản lý tư vấn', route: 'consulting', href: 'consulting.html', badgeKey: 'consultPending' },
+        { label: 'Sự kiện & đăng ký', route: 'events', href: 'events.html' }
+      ]
+    },
+    {
+      section: 'TÀI NGUYÊN & CỘNG ĐỒNG',
+      id: 'community', label: 'Cơ sở & cộng đồng', icon: 'facilities', route: 'rooms',
+      children: [
+        { label: 'Cơ sở vật chất', route: 'rooms', href: 'rooms.html' },
+        { label: 'Quản lý nhân sự', route: 'staff', href: 'staff.html' },
+        { label: 'Người dùng', route: 'users', href: 'users.html' }
+      ]
+    },
+    {
+      section: 'NỘI DUNG WEBSITE',
+      id: 'cms', label: 'Nội dung website', icon: 'cms', route: 'news',
+      children: [
+        { label: 'Trang chủ', route: 'cms-home', href: 'cms-home.html' },
+        { label: 'Giới thiệu & Về CASIC', route: 'cms-about', href: 'cms-about.html' },
+        { label: 'Tin tức', route: 'news', href: 'news.html' },
+        { label: 'Danh mục tin tức', route: 'news', href: 'news-categories.html' },
+        { label: 'Dịch vụ & giải pháp', route: 'solutions', href: 'solutions.html' },
+        { label: 'Thư viện hình ảnh', route: 'media', href: 'media.html' },
+        { label: 'Thông tin liên hệ', route: 'cms-contact', href: 'cms-contact.html' }
+      ]
+    },
+    {
+      section: 'ĐỐI TÁC & KẾT NỐI',
+      id: 'connections', label: 'Đối tác & kết nối', icon: 'partners', route: 'partners',
+      children: [
+        { label: 'Quản lý đối tác', route: 'partners', href: 'partners.html' },
+        { label: 'Thông báo', route: 'notifications', href: 'notifications.html', badgeKey: 'unreadNotifs' },
+        { label: 'Liên hệ', route: 'contacts', href: 'contacts.html', badgeKey: 'newContacts' }
+      ]
+    },
+    {
+      section: 'HỆ THỐNG',
+      id: 'system', label: 'Hệ thống', icon: 'reports', route: 'reports',
+      children: [
+        { label: 'Báo cáo thống kê', route: 'reports', href: 'reports.html' },
+        { label: 'Nhật ký hoạt động', route: 'reports', href: 'logs.html' },
+        { label: 'Cài đặt & bảo mật', route: 'settings', href: 'settings.html' }
+      ]
+    }
   ];
 
   function loadOpenGroups() {
     try {
       var raw = global.sessionStorage.getItem(OPEN_GROUPS_KEY);
-      if (raw) return JSON.parse(raw) || { bookings: true };
+      if (raw) return JSON.parse(raw) || { operations: true };
     } catch (_) {}
-    return { bookings: true };
+    return { operations: true };
   }
 
   function saveOpenGroups(map) {
@@ -101,7 +142,7 @@
       }
 
       var triggerHtml = hasKids
-        ? '<button type="button" class="adm-nav-btn' + (isGroupActive ? ' is-active' : '') + '" data-toggle-group="' + g.id + '" title="' + UI.esc(g.label) + '">' +
+        ? '<button type="button" class="adm-nav-btn' + (isGroupActive ? ' is-active' : '') + '" data-toggle-group="' + g.id + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '" title="' + UI.esc(g.label) + '">' +
             '<span class="adm-nav-ico">' + (ICONS[g.icon] || ICONS.dashboard) + '</span>' +
             '<span class="adm-nav-label">' + UI.esc(g.label) + '</span>' +
             pillVal +
@@ -158,7 +199,11 @@
         }
         saveOpenGroups(openGroupIds);
         var wrap = btn.closest('.adm-nav-item');
-        if (wrap) wrap.classList.toggle('is-open', Boolean(openGroupIds[gid]));
+        if (wrap) {
+          var isOpen = Boolean(openGroupIds[gid]);
+          wrap.classList.toggle('is-open', isOpen);
+          btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
       });
     });
   }
@@ -389,11 +434,16 @@
       var hasKids = Array.isArray(g.children) && g.children.length > 0;
       var isGroupActive = g.route === activeNavKey || (hasKids && g.children.some(function (c) { return c.route === activeNavKey; }));
       var mainBtn = itemEl.querySelector('.adm-nav-btn');
-      if (mainBtn) mainBtn.classList.toggle('is-active', isGroupActive);
+      if (mainBtn) {
+        mainBtn.classList.toggle('is-active', isGroupActive);
+      }
       if (hasKids && isGroupActive) {
         openGroupIds[g.id] = true;
         saveOpenGroups(openGroupIds);
         itemEl.classList.add('is-open');
+      }
+      if (hasKids && mainBtn) {
+        mainBtn.setAttribute('aria-expanded', itemEl.classList.contains('is-open') ? 'true' : 'false');
       }
       if (hasKids) {
         itemEl.querySelectorAll('.adm-subnav__btn[data-nav-route]').forEach(function (subBtn) {
