@@ -33,14 +33,27 @@
     { section: 'TỔNG QUAN', id: 'dashboard', label: 'Dashboard', icon: 'dashboard', route: 'dashboard', href: 'index.html' },
     {
       section: 'VẬN HÀNH DỊCH VỤ',
-      id: 'operations', label: 'Vận hành dịch vụ', icon: 'bookings', route: 'bookings',
+      id: 'bookings', label: 'Quản lý đặt phòng', icon: 'bookings', route: 'bookings',
       badgeKey: 'bookingsPending',
       children: [
         { label: 'Quản lý đặt lịch', icon: 'bookings', route: 'bookings', href: 'bookings.html', badgeKey: 'bookingsPending' },
-        { label: 'Đổi / hủy lịch', route: 'bookings', href: 'reschedules.html' },
-        { label: 'Lịch phòng', route: 'bookings', href: 'room-calendar.html' },
-        { label: 'Quản lý tư vấn', route: 'consulting', href: 'consulting.html', badgeKey: 'consultPending' },
-        { label: 'Sự kiện & đăng ký', route: 'events', href: 'events.html' }
+        { label: 'Đổi lịch', route: 'reschedules', href: 'reschedules.html' },
+        { label: 'Hủy lịch', route: 'cancellations', href: 'cancellations.html' },
+        { label: 'Lịch phòng', route: 'room-calendar', href: 'room-calendar.html' }
+      ]
+    },
+    {
+      id: 'consulting', label: 'Quản lý tư vấn', icon: 'consulting', route: 'consulting',
+      badgeKey: 'consultPending',
+      children: [
+        { label: 'Danh sách tư vấn', route: 'consulting', href: 'consulting.html', badgeKey: 'consultPending' }
+      ]
+    },
+    {
+      id: 'events', label: 'Sự kiện & đăng ký', icon: 'events', route: 'events',
+      children: [
+        { label: 'Quản lý sự kiện', route: 'events', href: 'events.html' },
+        { label: 'Đăng ký tham gia', route: 'event-registrations', href: 'event-registrations.html' }
       ]
     },
     {
@@ -56,13 +69,7 @@
       section: 'NỘI DUNG WEBSITE',
       id: 'cms', label: 'Nội dung website', icon: 'cms', route: 'news',
       children: [
-        { label: 'Trang chủ', route: 'cms-home', href: 'cms-home.html' },
-        { label: 'Giới thiệu & Về CASIC', route: 'cms-about', href: 'cms-about.html' },
-        { label: 'Tin tức', route: 'news', href: 'news.html' },
-        { label: 'Danh mục tin tức', route: 'news', href: 'news-categories.html' },
-        { label: 'Dịch vụ & giải pháp', route: 'solutions', href: 'solutions.html' },
-        { label: 'Thư viện hình ảnh', route: 'media', href: 'media.html' },
-        { label: 'Thông tin liên hệ', route: 'cms-contact', href: 'cms-contact.html' }
+        { label: 'Tin tức', route: 'news', href: 'news.html' }
       ]
     },
     {
@@ -88,9 +95,14 @@
   function loadOpenGroups() {
     try {
       var raw = global.sessionStorage.getItem(OPEN_GROUPS_KEY);
-      if (raw) return JSON.parse(raw) || { operations: true };
+      var parsed = raw ? JSON.parse(raw) : null;
+      if (parsed) {
+        if (parsed.operations && !parsed.bookings) parsed.bookings = parsed.operations;
+        delete parsed.operations;
+        return parsed;
+      }
     } catch (_) {}
-    return { operations: true };
+    return { bookings: true };
   }
 
   function saveOpenGroups(map) {
@@ -142,7 +154,7 @@
       }
 
       var triggerHtml = hasKids
-        ? '<button type="button" class="adm-nav-btn' + (isGroupActive ? ' is-active' : '') + '" data-toggle-group="' + g.id + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '" title="' + UI.esc(g.label) + '">' +
+        ? '<button type="button" class="adm-nav-btn' + (isGroupActive ? ' is-active' : '') + '" data-toggle-group="' + g.id + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
             '<span class="adm-nav-ico">' + (ICONS[g.icon] || ICONS.dashboard) + '</span>' +
             '<span class="adm-nav-label">' + UI.esc(g.label) + '</span>' +
             pillVal +
@@ -204,6 +216,27 @@
           wrap.classList.toggle('is-open', isOpen);
           btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         }
+      });
+    });
+
+    host.querySelectorAll('.adm-nav-item').forEach(function (item) {
+      var mainBtn = item.querySelector(':scope > .adm-nav-btn');
+      if (mainBtn) {
+        mainBtn.addEventListener('mouseenter', function () {
+          item.classList.add('is-hovering-main');
+        });
+        mainBtn.addEventListener('mouseleave', function () {
+          item.classList.remove('is-hovering-main');
+        });
+      }
+
+      item.querySelectorAll(':scope > .adm-subnav .adm-subnav__btn').forEach(function (subBtn) {
+        subBtn.addEventListener('mouseenter', function () {
+          item.classList.add('is-hovering-sub');
+        });
+        subBtn.addEventListener('mouseleave', function () {
+          item.classList.remove('is-hovering-sub');
+        });
       });
     });
   }

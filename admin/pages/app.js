@@ -26,8 +26,6 @@
     'cms-about': 'cms-about.html',
     'cms-news': 'news.html',
     'news-categories': 'news-categories.html',
-    'news-media': 'news-media.html',
-    'cms-solutions': 'solutions.html',
     'cms-contact': 'cms-contact.html',
     'cms-media': 'media.html',
     staff: 'staff.html',
@@ -51,19 +49,19 @@
     'booking-delete': { title: 'Xác nhận xóa lịch đặt phòng', nav: 'bookings', crumbs: [{ label: 'Quản lý đặt lịch', href: 'bookings.html' }, { label: 'Đặt phòng', href: 'bookings.html' }, { label: 'Xóa' }] },
 
     // Đổi lịch
-    reschedules: { title: 'Quản lý Đổi lịch', nav: 'bookings', crumbs: [{ label: 'Quản lý đặt lịch', href: 'bookings.html' }, { label: 'Đổi lịch' }] },
-    'reschedule-create': { title: 'Tạo đề xuất đổi lịch', nav: 'bookings', crumbs: [{ label: 'Đổi lịch', href: 'reschedules.html' }, { label: 'Thêm mới' }] },
-    'reschedule-detail': { title: 'Chi tiết & Xử lý Đổi lịch', nav: 'bookings', crumbs: [{ label: 'Đổi lịch', href: 'reschedules.html' }, { label: 'Chi tiết' }] },
-    'reschedule-delete': { title: 'Xác nhận xóa yêu cầu đổi lịch', nav: 'bookings', crumbs: [{ label: 'Đổi lịch', href: 'reschedules.html' }, { label: 'Xóa' }] },
+    reschedules: { title: 'Quản lý Đổi lịch', nav: 'reschedules', crumbs: [{ label: 'Quản lý đặt lịch', href: 'bookings.html' }, { label: 'Đổi lịch' }] },
+    'reschedule-create': { title: 'Tạo đề xuất đổi lịch', nav: 'reschedules', crumbs: [{ label: 'Đổi lịch', href: 'reschedules.html' }, { label: 'Thêm mới' }] },
+    'reschedule-detail': { title: 'Chi tiết & Xử lý Đổi lịch', nav: 'reschedules', crumbs: [{ label: 'Đổi lịch', href: 'reschedules.html' }, { label: 'Chi tiết' }] },
+    'reschedule-delete': { title: 'Xác nhận xóa yêu cầu đổi lịch', nav: 'reschedules', crumbs: [{ label: 'Đổi lịch', href: 'reschedules.html' }, { label: 'Xóa' }] },
 
     // Hủy lịch
-    cancellations: { title: 'Quản lý Hủy lịch', nav: 'bookings', crumbs: [{ label: 'Quản lý đặt lịch', href: 'bookings.html' }, { label: 'Hủy lịch' }] },
-    'cancellation-create': { title: 'Tạo yêu cầu hủy lịch', nav: 'bookings', crumbs: [{ label: 'Hủy lịch', href: 'cancellations.html' }, { label: 'Thêm mới' }] },
-    'cancellation-detail': { title: 'Chi tiết & Xử lý Hủy lịch', nav: 'bookings', crumbs: [{ label: 'Hủy lịch', href: 'cancellations.html' }, { label: 'Chi tiết' }] },
-    'cancellation-delete': { title: 'Xác nhận xóa bản ghi hủy lịch', nav: 'bookings', crumbs: [{ label: 'Hủy lịch', href: 'cancellations.html' }, { label: 'Xóa' }] },
+    cancellations: { title: 'Quản lý Hủy lịch', nav: 'cancellations', crumbs: [{ label: 'Quản lý đặt lịch', href: 'bookings.html' }, { label: 'Hủy lịch' }] },
+    'cancellation-create': { title: 'Tạo yêu cầu hủy lịch', nav: 'cancellations', crumbs: [{ label: 'Hủy lịch', href: 'cancellations.html' }, { label: 'Thêm mới' }] },
+    'cancellation-detail': { title: 'Chi tiết & Xử lý Hủy lịch', nav: 'cancellations', crumbs: [{ label: 'Hủy lịch', href: 'cancellations.html' }, { label: 'Chi tiết' }] },
+    'cancellation-delete': { title: 'Xác nhận xóa bản ghi hủy lịch', nav: 'cancellations', crumbs: [{ label: 'Hủy lịch', href: 'cancellations.html' }, { label: 'Xóa' }] },
 
     // Lịch phòng
-    'room-calendar': { title: 'Lịch phòng trực quan', nav: 'bookings', crumbs: [{ label: 'Quản lý đặt lịch', href: 'bookings.html' }, { label: 'Lịch phòng' }] },
+    'room-calendar': { title: 'Lịch phòng trực quan', nav: 'room-calendar', crumbs: [{ label: 'Quản lý đặt lịch', href: 'bookings.html' }, { label: 'Lịch phòng' }] },
 
     // Tư vấn chuyên gia
     consulting: { title: 'Quản lý Tư vấn', nav: 'consulting', crumbs: [{ label: 'Quản lý tư vấn' }] },
@@ -80,19 +78,19 @@
     'event-delete': { title: 'Xác nhận xóa sự kiện', nav: 'events', crumbs: [{ label: 'Quản lý sự kiện', href: 'events.html' }, { label: 'Xóa' }] },
 
     // Đăng ký tham gia sự kiện
-    'event-registrations': { title: 'Đăng ký tham gia sự kiện', nav: 'events', crumbs: [{ label: 'Quản lý sự kiện', href: 'events.html' }, { label: 'Đăng ký tham gia' }] },
-    'event-registration-create': { title: 'Thêm người đăng ký sự kiện', nav: 'events', crumbs: [{ label: 'Đăng ký tham gia', href: 'event-registrations.html' }, { label: 'Thêm mới' }] },
-    'event-registration-edit': { title: 'Chỉnh sửa đăng ký sự kiện', nav: 'events', crumbs: [{ label: 'Đăng ký tham gia', href: 'event-registrations.html' }, { label: 'Chỉnh sửa' }] },
-    'event-registration-detail': { title: 'Chi tiết & Điểm danh đại biểu', nav: 'events', crumbs: [{ label: 'Đăng ký tham gia', href: 'event-registrations.html' }, { label: 'Chi tiết' }] },
-    'event-registration-delete': { title: 'Xác nhận xóa đăng ký sự kiện', nav: 'events', crumbs: [{ label: 'Đăng ký tham gia', href: 'event-registrations.html' }, { label: 'Xóa' }] },
+    'event-registrations': { title: 'Đăng ký tham gia sự kiện', nav: 'event-registrations', crumbs: [{ label: 'Quản lý sự kiện', href: 'events.html' }, { label: 'Đăng ký tham gia' }] },
+    'event-registration-create': { title: 'Thêm người đăng ký sự kiện', nav: 'event-registrations', crumbs: [{ label: 'Đăng ký tham gia', href: 'event-registrations.html' }, { label: 'Thêm mới' }] },
+    'event-registration-edit': { title: 'Chỉnh sửa đăng ký sự kiện', nav: 'event-registrations', crumbs: [{ label: 'Đăng ký tham gia', href: 'event-registrations.html' }, { label: 'Chỉnh sửa' }] },
+    'event-registration-detail': { title: 'Chi tiết & Điểm danh đại biểu', nav: 'event-registrations', crumbs: [{ label: 'Đăng ký tham gia', href: 'event-registrations.html' }, { label: 'Chi tiết' }] },
+    'event-registration-delete': { title: 'Xác nhận xóa đăng ký sự kiện', nav: 'event-registrations', crumbs: [{ label: 'Đăng ký tham gia', href: 'event-registrations.html' }, { label: 'Xóa' }] },
 
     // Cơ sở vật chất
     // Phòng họp
-    rooms: { title: 'Quản lý Phòng & Không gian', nav: 'facilities', crumbs: [{ label: 'Cơ sở vật chất', href: 'rooms.html' }, { label: 'Quản lý phòng' }] },
-    'room-create': { title: 'Thêm phòng mới', nav: 'facilities', crumbs: [{ label: 'Quản lý phòng', href: 'rooms.html' }, { label: 'Thêm mới' }] },
-    'room-edit': { title: 'Chỉnh sửa phòng', nav: 'facilities', crumbs: [{ label: 'Quản lý phòng', href: 'rooms.html' }, { label: 'Chỉnh sửa' }] },
-    'room-detail': { title: 'Chi tiết phòng & Lịch sử sử dụng', nav: 'facilities', crumbs: [{ label: 'Quản lý phòng', href: 'rooms.html' }, { label: 'Chi tiết' }] },
-    'room-delete': { title: 'Xác nhận xóa phòng', nav: 'facilities', crumbs: [{ label: 'Quản lý phòng', href: 'rooms.html' }, { label: 'Xóa' }] },
+    rooms: { title: 'Quản lý Phòng & Không gian', nav: 'rooms', crumbs: [{ label: 'Cơ sở vật chất', href: 'rooms.html' }, { label: 'Quản lý phòng' }] },
+    'room-create': { title: 'Thêm phòng mới', nav: 'rooms', crumbs: [{ label: 'Quản lý phòng', href: 'rooms.html' }, { label: 'Thêm mới' }] },
+    'room-edit': { title: 'Chỉnh sửa phòng', nav: 'rooms', crumbs: [{ label: 'Quản lý phòng', href: 'rooms.html' }, { label: 'Chỉnh sửa' }] },
+    'room-detail': { title: 'Chi tiết phòng & Lịch sử sử dụng', nav: 'rooms', crumbs: [{ label: 'Quản lý phòng', href: 'rooms.html' }, { label: 'Chi tiết' }] },
+    'room-delete': { title: 'Xác nhận xóa phòng', nav: 'rooms', crumbs: [{ label: 'Quản lý phòng', href: 'rooms.html' }, { label: 'Xóa' }] },
 
     // Người dùng
     users: { title: 'Quản lý Người dùng', nav: 'users', crumbs: [{ label: 'Quản lý người dùng' }] },
@@ -119,14 +117,6 @@
     'news-detail': { title: 'Chi tiết bài viết', nav: 'news', crumbs: [{ label: 'Quản lý tin tức', href: 'news.html' }, { label: 'Chi tiết bài viết' }] },
     'news-delete': { title: 'Xác nhận xóa bài viết', nav: 'news', crumbs: [{ label: 'Quản lý tin tức', href: 'news.html' }, { label: 'Xóa bài viết' }] },
     'news-categories': { title: 'Danh mục Tin tức', nav: 'news', crumbs: [{ label: 'Nội dung website', href: 'news.html' }, { label: 'Quản lý tin tức', href: 'news.html' }, { label: 'Danh mục tin tức' }] },
-    'news-media': { title: 'Thư viện Hình ảnh Tin tức', nav: 'news', crumbs: [{ label: 'Nội dung website', href: 'news.html' }, { label: 'Quản lý tin tức', href: 'news.html' }, { label: 'Thư viện hình ảnh' }] },
-
-    // Dịch vụ & Giải pháp
-    solutions: { title: 'Quản lý Dịch vụ & Giải pháp', nav: 'solutions', crumbs: [{ label: 'Nội dung website', href: 'cms-home.html' }, { label: 'Dịch vụ & Giải pháp' }] },
-    'solution-create': { title: 'Thêm mới dịch vụ / giải pháp', nav: 'solutions', crumbs: [{ label: 'Dịch vụ & Giải pháp', href: 'solutions.html' }, { label: 'Thêm mới' }] },
-    'solution-edit': { title: 'Chỉnh sửa dịch vụ / giải pháp', nav: 'solutions', crumbs: [{ label: 'Dịch vụ & Giải pháp', href: 'solutions.html' }, { label: 'Chỉnh sửa' }] },
-    'solution-detail': { title: 'Chi tiết dịch vụ / giải pháp', nav: 'solutions', crumbs: [{ label: 'Dịch vụ & Giải pháp', href: 'solutions.html' }, { label: 'Chi tiết' }] },
-    'solution-delete': { title: 'Xác nhận xóa dịch vụ / giải pháp', nav: 'solutions', crumbs: [{ label: 'Dịch vụ & Giải pháp', href: 'solutions.html' }, { label: 'Xóa' }] },
 
     // Thư viện hình ảnh & tài liệu
     media: { title: 'Thư viện hình ảnh & tài liệu', nav: 'media', crumbs: [{ label: 'Nội dung website', href: 'cms-home.html' }, { label: 'Thư viện hình ảnh' }] },
@@ -310,7 +300,7 @@
   }
 
   var wordEditorLoading = false;
-  var WORD_EDITOR_PAGES = /^(news-(create|edit)|notification-(create|edit)|event-(create|edit)|facility-(create|edit)|partner-(create|edit)|solution-(create|edit)|cms-about)$/;
+  var WORD_EDITOR_PAGES = /^(news-(create|edit)|notification-(create|edit)|event-(create|edit)|facility-(create|edit)|partner-(create|edit)|cms-about)$/;
   function ensureWordEditorAssets(onReady) {
     if (!document.querySelector('link[href*="admin-word-editor.css"]')) {
       var lk = document.createElement('link');

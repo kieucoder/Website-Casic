@@ -126,7 +126,7 @@
           '<h3 style="font-size:0.94rem;margin:12px 0 8px;">Bảng 3: Tổng hợp Tài khoản &amp; Nội dung Website (CMS)</h3>' +
           '<dl class="adm-dl">' +
             '<div class="adm-dl__item"><dt>Tài khoản người dùng</dt><dd>' + usrs.length + ' tài khoản (' + usrs.filter(function (u) { return u.status === 'ACTIVE'; }).length + ' hoạt động / ' + usrs.filter(function (u) { return u.status === 'LOCKED'; }).length + ' khóa)</dd></div>' +
-            '<div class="adm-dl__item"><dt>Nội dung Website (CMS)</dt><dd>' + db.articles.length + ' tin tức • ' + db.solutions.length + ' giải pháp • ' + db.partners.length + ' đối tác • ' + (db.cms.media || []).length + ' ảnh</dd></div>' +
+            '<div class="adm-dl__item"><dt>Nội dung Website (CMS)</dt><dd>' + db.articles.length + ' tin tức • ' + db.partners.length + ' đối tác • ' + (db.cms.media || []).length + ' ảnh</dd></div>' +
           '</dl>' +
         '</div>' +
       '</div>';

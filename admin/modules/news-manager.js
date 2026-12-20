@@ -81,11 +81,9 @@
 
   function renderNewsModuleTabs(activeKey, db) {
     var catsCount = getNewsCategories(db).length;
-    var mediaCount = ((db.cms && db.cms.media) || []).length;
     var tabs = [
       { key: 'news', href: 'news.html', label: 'Danh sách bài viết', count: (db.articles || []).length },
-      { key: 'news-categories', href: 'news-categories.html', label: 'Danh mục tin tức', count: catsCount },
-      { key: 'news-media', href: 'news-media.html', label: 'Thư viện hình ảnh', count: mediaCount }
+      { key: 'news-categories', href: 'news-categories.html', label: 'Danh mục tin tức', count: catsCount }
     ];
     return '<div class="adm-tabs">' + tabs.map(function (t) {
       return '<a class="adm-tab' + (t.key === activeKey ? ' is-active' : '') + '" href="' + t.href + '" style="text-decoration:none;">' +
@@ -1430,6 +1428,5 @@
   global.CASIC_ADMIN_MODULES['news-detail'] = { render: renderNewsDetail };
   global.CASIC_ADMIN_MODULES['news-delete'] = { render: renderNewsDelete };
   global.CASIC_ADMIN_MODULES['news-categories'] = { render: renderNewsCategories };
-  global.CASIC_ADMIN_MODULES['news-media'] = { render: renderNewsMedia };
   global.__CASIC_NEWS_MANAGER_LOADED__ = true;
 })(window);

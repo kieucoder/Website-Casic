@@ -179,8 +179,8 @@
 }
 
 .adm-nav-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #FFFFFF;
+  background: rgba(244, 201, 93, 0.16);
+  color: var(--adm-gold);
 }
 
 .adm-nav-btn.is-active {
@@ -283,13 +283,51 @@
 }
 
 .adm-subnav__btn:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: #FFFFFF;
+  background: rgba(244, 201, 93, 0.16);
+  color: var(--adm-gold);
 }
 
 .adm-subnav__btn.is-active {
-  background: rgba(21, 101, 192, 0.42);
-  color: #FFFFFF;
+  background: rgba(244, 201, 93, 0.16);
+  color: var(--adm-gold);
+  font-weight: 700;
+}
+
+/* Hover one menu level at a time: do not keep another active level highlighted. */
+.adm-nav-item.is-hovering-main .adm-subnav__btn.is-active {
+  background: transparent;
+  color: #B4C7DE;
+  font-weight: 500;
+}
+
+.adm-nav-item.is-hovering-sub > .adm-nav-btn.is-active {
+  background: transparent;
+  color: #D5E2F1;
+}
+
+.adm-nav-item.is-hovering-sub > .adm-nav-btn.is-active::before {
+  opacity: 0;
+}
+
+/* Nhóm Cơ sở & cộng đồng và Sự kiện & đăng ký: hover/active vàng rõ ràng */
+.adm-nav-item[data-group-id="community"] > .adm-nav-btn:hover,
+.adm-nav-item[data-group-id="events"] > .adm-nav-btn:hover {
+  background: rgba(244, 201, 93, 0.18);
+  color: var(--adm-gold);
+}
+
+.adm-nav-item[data-group-id="community"] > .adm-nav-btn.is-active,
+.adm-nav-item[data-group-id="events"] > .adm-nav-btn.is-active {
+  background: rgba(244, 201, 93, 0.18);
+  color: var(--adm-gold);
+}
+
+.adm-nav-item[data-group-id="community"] .adm-subnav__btn:hover,
+.adm-nav-item[data-group-id="events"] .adm-subnav__btn:hover,
+.adm-nav-item[data-group-id="community"] .adm-subnav__btn.is-active,
+.adm-nav-item[data-group-id="events"] .adm-subnav__btn.is-active {
+  background: rgba(244, 201, 93, 0.16);
+  color: var(--adm-gold);
   font-weight: 700;
 }
 

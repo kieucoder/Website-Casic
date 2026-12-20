@@ -3,7 +3,6 @@
    File: admin/modules/cms.js
    - CMS Pages: cms-home, cms-about (unified Giới thiệu & Về CASIC), cms-contact
    - Tin tức: news, news-create, news-edit, news-detail, news-delete
-   - Giải pháp/Dịch vụ: solutions, solution-create, solution-edit, solution-detail, solution-delete
    - Thư viện hình ảnh: media, media-create, media-edit, media-detail, media-delete
    ============================================================================ */
 
@@ -11,7 +10,6 @@
   'use strict';
 
   var newsState = { q: '', cat: 'all', status: 'all', page: 1 };
-  var solState = { q: '', page: 1 };
   var mediaState = { q: '', cat: 'all' };
 
   function renderCmsTabs(activeKey, db) {
@@ -20,7 +18,6 @@
       { key: 'cms-about', href: 'cms-about.html', label: 'Giới thiệu & Về CASIC' },
       { key: 'staff', href: 'staff.html', label: 'Đội ngũ nhân sự (' + (db.staff || []).length + ')' },
       { key: 'news', href: 'news.html', label: 'Tin tức (' + db.articles.length + ')' },
-      { key: 'solutions', href: 'solutions.html', label: 'Dịch vụ & Giải pháp (' + db.solutions.length + ')' },
       { key: 'cms-contact', href: 'cms-contact.html', label: 'Liên hệ (CMS)' },
       { key: 'media', href: 'media.html', label: 'Thư viện ảnh (' + ((db.cms && db.cms.media) || []).length + ')' }
     ];
@@ -421,224 +418,6 @@
     });
   }
 
-  /* ======================== 5. DỊCH VỤ & GIẢI PHÁP (5 PAGES) ======================== */
-  function renderSolutionsList(container, ctx) {
-    var DS = global.CASIC_ADMIN_DATA;
-    var UI = global.CASIC_ADMIN_UI;
-    var db = DS.getDb();
-
-    var filtered = db.solutions.filter(function (s) {
-      if (!solState.q) return true;
-      return (s.code + ' ' + s.title + ' ' + s.category + ' ' + s.content).toLowerCase().indexOf(solState.q.toLowerCase()) !== -1;
-    });
-    var pg = UI.paginate(filtered, solState.page, db.settings.defaultPageSize || 8);
-    solState.page = pg.page;
-
-    container.innerHTML =
-      '<div class="adm-page-head">' +
-        '<div><h1 class="adm-page-title">Quản lý Dịch vụ &amp; Giải pháp</h1><p class="adm-page-sub">Quản lý danh mục dịch vụ, nội dung giải pháp KH&amp;CN và hình ảnh minh họa của CASIC.</p></div>' +
-        '<div class="adm-page-actions"><a class="adm-btn adm-btn--primary" href="solution-create.html">+ Thêm dịch vụ / giải pháp</a></div>' +
-      '</div>' +
-      renderCmsTabs('solutions', db) +
-      '<div class="adm-card">' +
-        '<div class="adm-toolbar"><div class="adm-search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
-          '<input type="search" id="solSearchIn" placeholder="Tìm mã, tên dịch vụ/giải pháp, danh mục..." value="' + UI.esc(solState.q) + '">' +
-        '</div></div>' +
-        '<div class="adm-table-wrap"><table class="adm-table">' +
-          '<thead><tr><th>Ảnh</th><th>Mã &amp; Dịch vụ / Giải pháp</th><th>Danh mục</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>' +
-          '<tbody>' +
-            (pg.items.length ? pg.items.map(function (s) {
-              return '<tr>' +
-                '<td><img class="adm-table__thumb" src="' + UI.esc(UI.imgUrl(s.image)) + '"' + UI.mediaKeyAttr(s) + ' alt=""></td>' +
-                '<td><span class="adm-table__code">' + UI.esc(s.code) + '</span><span class="adm-table__primary" style="margin-top:4px;">' + UI.esc(s.title) + '</span><span class="adm-table__sub">' + UI.esc(s.content.slice(0, 95)) + '…</span></td>' +
-                '<td>' + UI.esc(s.category) + '</td>' +
-                '<td>' + UI.badge(s.status) + '</td>' +
-                '<td><div class="adm-row-actions">' +
-                  '<a class="adm-btn adm-btn--outline adm-btn--xs" href="solution-detail.html?id=' + encodeURIComponent(s.id) + '">Chi tiết</a>' +
-                  '<a class="adm-btn adm-btn--outline adm-btn--xs" href="solution-edit.html?id=' + encodeURIComponent(s.id) + '">Sửa</a>' +
-                  '<a class="adm-btn adm-btn--danger-outline adm-btn--xs" href="solution-delete.html?id=' + encodeURIComponent(s.id) + '">Xóa</a>' +
-                '</div></td>' +
-              '</tr>';
-            }).join('') : '<tr><td colspan="5"><div class="adm-empty"><div class="adm-empty__title">Không có dịch vụ / giải pháp phù hợp</div></div></td></tr>') +
-          '</tbody></table></div>' +
-        UI.renderPaginationHtml(pg) +
-      '</div>';
-
-    UI.bindPagination(container, function (p) { solState.page = p; renderSolutionsList(container, ctx); });
-    if (global.CASIC_MEDIA_STORE) global.CASIC_MEDIA_STORE.hydrateImages(container);
-    document.getElementById('solSearchIn').addEventListener('input', function (e) { solState.q = e.target.value; solState.page = 1; renderSolutionsList(container, ctx); });
-  }
-
-  function renderSolutionForm(container, ctx, isEdit) {
-    var DS = global.CASIC_ADMIN_DATA;
-    var UI = global.CASIC_ADMIN_UI;
-    var db = DS.getDb();
-    var s = isEdit ? db.solutions.find(function (x) { return x.id === ctx.id; }) : null;
-    if (isEdit && !s) { UI.renderNotFound(container, { backHref: 'solutions.html', backLabel: 'Quay lại Giải pháp' }); return; }
-
-    container.innerHTML =
-      '<div class="adm-page-head">' +
-        '<div><h1 class="adm-page-title">' + (isEdit ? ('Chỉnh sửa giải pháp ' + UI.esc(s.code)) : 'Thêm mới dịch vụ / giải pháp') + '</h1><p class="adm-page-sub">Khai báo mã giải pháp, nhóm danh mục, hình ảnh và mô tả dịch vụ.</p></div>' +
-        '<div class="adm-page-actions"><a class="adm-btn adm-btn--outline" href="solutions.html">← Quay lại Giải pháp</a></div>' +
-      '</div>' +
-      '<form id="solFormPage" class="adm-form-layout" novalidate>' +
-        '<div id="solFormErr" class="adm-alert adm-alert--danger" hidden></div>' +
-        '<div class="adm-form-card">' +
-          '<div class="adm-form-card__head"><h2 class="adm-form-card__title">Thông tin dịch vụ &amp; giải pháp</h2></div>' +
-          '<div class="adm-form-card__body"><div class="adm-form-grid">' +
-            '<div class="adm-field"><label class="adm-label">Mã giải pháp</label><input class="adm-input" name="code" value="' + UI.esc(s ? s.code : ('GP-0' + (db.solutions.length + 1))) + '"></div>' +
-            '<div class="adm-field"><label class="adm-label">Danh mục <span class="adm-req">*</span></label><input class="adm-input" name="category" required value="' + UI.esc(s ? s.category : '') + '"></div>' +
-            '<div class="adm-field adm-field--full"><label class="adm-label">Tên dịch vụ / giải pháp <span class="adm-req">*</span></label><input class="adm-input" name="title" required value="' + UI.esc(s ? s.title : '') + '"></div>' +
-            '<div class="adm-field"><label class="adm-label">Trạng thái</label><select class="adm-select" name="status">' +
-              '<option value="published"' + (!s || s.status === 'published' || s.status === 'active' ? ' selected' : '') + '>Đang hoạt động (Hiển thị &amp; cho phép đăng ký)</option>' +
-              '<option value="hidden"' + (s && s.status === 'hidden' ? ' selected' : '') + '>Đang ẩn (Không hiển thị trên Website)</option>' +
-              '<option value="inactive"' + (s && s.status === 'inactive' ? ' selected' : '') + '>Ngừng hoạt động (Khóa đăng ký)</option>' +
-              '<option value="draft"' + (s && s.status === 'draft' ? ' selected' : '') + '>Bản nháp</option>' +
-            '</select></div>' +
-            '<div class="adm-field adm-field--full"><label class="adm-label">Nội dung mô tả <span class="adm-req">*</span></label><textarea class="adm-textarea" style="min-height:130px;" name="content" required>' + UI.esc(s ? s.content : '') + '</textarea></div>' +
-          '</div></div>' +
-        '</div>' +
-        '<div class="adm-form-card">' +
-          '<div class="adm-form-card__head"><div><h2 class="adm-form-card__title">Hình ảnh dịch vụ / giải pháp</h2><span class="adm-form-card__sub">Tải ảnh trực tiếp từ máy tính (JPG, JPEG, PNG, WEBP)</span></div></div>' +
-          '<div class="adm-form-card__body"><div id="solImageUploaderHost"></div></div>' +
-        '</div>' +
-        '<div class="adm-form-footer">' +
-          '<span class="adm-field-hint">Thay đổi nội dung, ảnh và trạng thái sẽ tự động đồng bộ sang trang Giải pháp &amp; Đặt lịch tư vấn.</span>' +
-          '<div class="adm-form-footer__actions">' +
-            '<a class="adm-btn adm-btn--outline" href="' + (isEdit ? ('solution-detail.html?id=' + encodeURIComponent(s.id)) : 'solutions.html') + '">Hủy bỏ</a>' +
-            '<button type="submit" class="adm-btn adm-btn--primary" id="solFormSubmitBtn">' + (isEdit ? 'Lưu thay đổi' : 'Thêm giải pháp') + '</button>' +
-          '</div>' +
-        '</div>' +
-      '</form>';
-
-    var form = document.getElementById('solFormPage');
-    var errEl = document.getElementById('solFormErr');
-    var submitBtn = document.getElementById('solFormSubmitBtn');
-    var uploader = global.CASIC_ADMIN_IMAGE_UPLOADER.mount(document.getElementById('solImageUploaderHost'), {
-      baseDir: 'solutions',
-      entityLabel: 'hình ảnh dịch vụ',
-      initialImage: s ? (s.image || '') : '',
-      initialMediaKey: s ? (s.imageMediaKey || (String(s.image || '').indexOf('idb:') === 0 ? s.image : '')) : '',
-      initialMeta: s ? (s.imageMeta || null) : null,
-      getTitleHint: function () { return form.title ? form.title.value.trim() : ''; }
-    });
-
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      errEl.hidden = true;
-      var basePayload = {
-        code: form.code.value.trim() || ('GP-' + String(db.solutions.length + 1).padStart(2, '0')),
-        category: form.category.value.trim(),
-        title: form.title.value.trim(),
-        status: form.status.value,
-        content: form.content.value.trim(),
-        editedInAdmin: true
-      };
-      if (!basePayload.title || !basePayload.category || !basePayload.content) {
-        errEl.textContent = 'Vui lòng điền đầy đủ Danh mục, Tên dịch vụ/giải pháp và Nội dung.';
-        errEl.hidden = false;
-        return;
-      }
-      if (submitBtn) submitBtn.disabled = true;
-      uploader.commit().then(function (imgRes) {
-        var payload = Object.assign({}, basePayload, {
-          slug: (isEdit && s.slug) ? s.slug : (global.CASIC_STORAGE_SERVICE ? global.CASIC_STORAGE_SERVICE.slugifyVN(basePayload.title) : ('giai-phap-' + Date.now())),
-          image: imgRes.image || 'image/solutions/01-tai-san-tri-tue.jpg',
-          imageMediaKey: imgRes.imageMediaKey || '',
-          imageTargetPath: imgRes.imageTargetPath || imgRes.image || '',
-          imageMeta: imgRes.imageMeta || null
-        });
-        DS.upsertItem('solutions', isEdit ? s.id : null, payload, { module: 'CMS Giải pháp', prefix: 'sol', action: 'Thay đổi nội dung', detail: (isEdit ? 'Cập nhật giải pháp ' : 'Thêm giải pháp ') + payload.title });
-        UI.go('solutions.html', isEdit ? 'Đã cập nhật giải pháp.' : 'Đã thêm giải pháp mới.', 'success');
-      }).catch(function (err) {
-        if (submitBtn) submitBtn.disabled = false;
-        errEl.textContent = (err && err.message) || 'Không thể xử lý hình ảnh dịch vụ.';
-        errEl.hidden = false;
-      });
-    });
-  }
-
-  function renderSolutionDetail(container, ctx) {
-    var DS = global.CASIC_ADMIN_DATA;
-    var UI = global.CASIC_ADMIN_UI;
-    var db = DS.getDb();
-    var s = db.solutions.find(function (x) { return x.id === ctx.id; });
-    if (!s) { UI.renderNotFound(container, { backHref: 'solutions.html', backLabel: 'Quay lại Giải pháp' }); return; }
-
-    container.innerHTML =
-      '<div class="adm-page-head">' +
-        '<div><h1 class="adm-page-title">' + UI.esc(s.title) + '</h1><p class="adm-page-sub">' + UI.esc(s.code + ' • ' + s.category) + '</p></div>' +
-        '<div class="adm-page-actions">' +
-          '<a class="adm-btn adm-btn--outline" href="solutions.html">← Quay lại Giải pháp</a>' +
-          '<a class="adm-btn adm-btn--primary" href="solution-edit.html?id=' + encodeURIComponent(s.id) + '">Chỉnh sửa</a>' +
-          '<a class="adm-btn adm-btn--danger-outline" href="solution-delete.html?id=' + encodeURIComponent(s.id) + '">Xóa</a>' +
-        '</div>' +
-      '</div>' +
-      '<div class="adm-form-layout">' +
-        '<div class="adm-form-card">' +
-          '<div class="adm-form-card__head"><h2 class="adm-form-card__title">Chi tiết dịch vụ / giải pháp</h2>' + UI.badge(s.status) + '</div>' +
-          '<div class="adm-form-card__body">' +
-            '<img src="' + UI.esc(UI.imgUrl(s.image)) + '"' + UI.mediaKeyAttr(s) + ' alt="" style="width:100%;max-height:280px;object-fit:cover;border-radius:12px;border:1px solid var(--adm-border);margin-bottom:14px;">' +
-            '<dl class="adm-dl">' +
-              '<div class="adm-dl__item"><dt>Mã giải pháp</dt><dd><span class="adm-table__code">' + UI.esc(s.code) + '</span></dd></div>' +
-              '<div class="adm-dl__item"><dt>Danh mục</dt><dd>' + UI.esc(s.category) + '</dd></div>' +
-              '<div class="adm-dl__item adm-dl__item--full"><dt>Nội dung dịch vụ</dt><dd>' + UI.esc(s.content) + '</dd></div>' +
-            '</dl>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
-    if (global.CASIC_MEDIA_STORE) global.CASIC_MEDIA_STORE.hydrateImages(container);
-  }
-
-  function renderSolutionDelete(container, ctx) {
-    var DS = global.CASIC_ADMIN_DATA;
-    var UI = global.CASIC_ADMIN_UI;
-    var db = DS.getDb();
-    var s = db.solutions.find(function (x) { return x.id === ctx.id; });
-    if (!s) { UI.renderNotFound(container, { backHref: 'solutions.html', backLabel: 'Quay lại Giải pháp' }); return; }
-
-    var check = (global.CASIC_SERVICE_STORE && typeof global.CASIC_SERVICE_STORE.canDelete === 'function')
-      ? global.CASIC_SERVICE_STORE.canDelete(s.id)
-      : { ok: true, refCount: 0 };
-
-    UI.renderDeletePage(container, {
-      pageTitle: 'Xác nhận xóa dịch vụ / giải pháp',
-      backHref: 'solutions.html',
-      heading: 'Xóa giải pháp "' + s.title + '"?',
-      blockMessage: !check.ok ? check.reason : '',
-      summary: [
-        { label: 'Mã giải pháp', value: s.code },
-        { label: 'Danh mục', value: s.category },
-        { label: 'Trạng thái', rawHtml: UI.badge(s.status) },
-        { label: 'Lịch sử tư vấn liên quan', value: (check.refCount || 0) + ' yêu cầu' }
-      ],
-      altActionHtml:
-        '<button type="button" class="adm-btn adm-btn--gold" id="solHideInsteadBtn">Ẩn dịch vụ khỏi Website</button>' +
-        '<button type="button" class="adm-btn adm-btn--outline" id="solDeactInsteadBtn">Ngừng hoạt động</button>',
-      onMount: function () {
-        var hBtn = document.getElementById('solHideInsteadBtn');
-        if (hBtn) {
-          hBtn.addEventListener('click', function () {
-            DS.upsertItem('solutions', s.id, { status: 'hidden' }, { module: 'CMS Giải pháp', detail: 'Ẩn dịch vụ ' + s.title });
-            UI.go('solutions.html', 'Đã ẩn dịch vụ "' + s.title + '" khỏi Website.', 'info');
-          });
-        }
-        var dBtn = document.getElementById('solDeactInsteadBtn');
-        if (dBtn) {
-          dBtn.addEventListener('click', function () {
-            DS.upsertItem('solutions', s.id, { status: 'inactive' }, { module: 'CMS Giải pháp', detail: 'Ngừng hoạt động dịch vụ ' + s.title });
-            UI.go('solutions.html', 'Đã ngừng hoạt động dịch vụ "' + s.title + '".', 'info');
-          });
-        }
-      },
-      onConfirm: function () {
-        var res = DS.deleteItem('solutions', s.id, { module: 'CMS Giải pháp', detail: 'Xóa giải pháp ' + s.title });
-        if (!res.ok) { UI.toast(res.message, 'danger'); return; }
-        UI.go('solutions.html', 'Đã xóa giải pháp ' + s.code + '.', 'success');
-      }
-    });
-  }
-
   /* ======================== 6. THƯ VIỆN HÌNH ẢNH & TÀI LIỆU (5 PAGES) ======================== */
   function renderMediaList(container, ctx) {
     var DS = global.CASIC_ADMIN_DATA;
@@ -837,12 +616,6 @@
   global.CASIC_ADMIN_MODULES['news-edit'] = { render: function (c, ctx) { renderNewsForm(c, ctx, true); } };
   global.CASIC_ADMIN_MODULES['news-detail'] = { render: renderNewsDetail };
   global.CASIC_ADMIN_MODULES['news-delete'] = { render: renderNewsDelete };
-
-  global.CASIC_ADMIN_MODULES.solutions = { render: renderSolutionsList };
-  global.CASIC_ADMIN_MODULES['solution-create'] = { render: function (c, ctx) { renderSolutionForm(c, ctx, false); } };
-  global.CASIC_ADMIN_MODULES['solution-edit'] = { render: function (c, ctx) { renderSolutionForm(c, ctx, true); } };
-  global.CASIC_ADMIN_MODULES['solution-detail'] = { render: renderSolutionDetail };
-  global.CASIC_ADMIN_MODULES['solution-delete'] = { render: renderSolutionDelete };
 
   global.CASIC_ADMIN_MODULES.media = { render: renderMediaList };
   global.CASIC_ADMIN_MODULES['media-create'] = { render: function (c, ctx) { renderMediaForm(c, ctx, false); } };
