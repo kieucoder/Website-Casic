@@ -345,6 +345,73 @@
       mutated = true;
     }
 
+    // One-time cleanup: remove the 3 retired CASIC Complex Hub rooms & all related booking data
+    if (!db.removedLegacyCpxRooms20261228) {
+      var RETIRED_ROOM_IDS = ['cpx-event-hall', 'cpx-seminar-auditorium', 'cpx-training-lab', 'cpx-seminar', 'cpx-event'];
+      var isRetiredRoom = function (r) {
+        if (!r) return false;
+        var rid = String(r.id || r.roomId || '').trim().toLowerCase();
+        if (rid && RETIRED_ROOM_IDS.indexOf(rid) !== -1) return true;
+        var nm = String(r.name || r.roomName || '').trim().toLowerCase();
+        return (
+          nm.indexOf('đào tạo & chuyển giao công nghệ') !== -1 ||
+          nm.indexOf('hội trường hội thảo vùng đbscl') !== -1 ||
+          nm.indexOf('không gian tổ chức sự kiện') !== -1
+        );
+      };
+
+      if (Array.isArray(db.rooms)) {
+        db.rooms = db.rooms.filter(function (r) {
+          if (isRetiredRoom(r)) { recordDeletedInDb(db, 'rooms', r); return false; }
+          return true;
+        });
+      }
+      if (Array.isArray(db.roomBookings)) {
+        db.roomBookings = db.roomBookings.filter(function (b) {
+          if (isRetiredRoom(b)) { recordDeletedInDb(db, 'roomBookings', b); return false; }
+          return true;
+        });
+      }
+      if (Array.isArray(db.rescheduleRequests)) {
+        db.rescheduleRequests = db.rescheduleRequests.filter(function (x) { return !isRetiredRoom(x); });
+      }
+      if (Array.isArray(db.cancelRequests)) {
+        db.cancelRequests = db.cancelRequests.filter(function (x) { return !isRetiredRoom(x); });
+      }
+
+      // Also clean any existing public localStorage mirrors
+      try {
+        var pubBk = safeParse(safeGet(PUB_KEYS.bookings), null);
+        if (Array.isArray(pubBk)) {
+          var nextBk = pubBk.filter(function (b) { return !isRetiredRoom(b) && b.id !== 'bk-seed-hall'; });
+          if (nextBk.length !== pubBk.length) safeSet(PUB_KEYS.bookings, JSON.stringify(nextBk));
+        }
+        var pubRec = safeParse(safeGet(PUB_KEYS.receipts), null);
+        if (Array.isArray(pubRec)) {
+          var nextRec = pubRec.filter(function (r) {
+            return !isRetiredRoom(r) && !(r && r.location && isRetiredRoom({ roomId: r.location.roomId, roomName: r.location.roomName }));
+          });
+          if (nextRec.length !== pubRec.length) safeSet(PUB_KEYS.receipts, JSON.stringify(nextRec));
+        }
+        var pubSched = safeParse(safeGet(PUB_KEYS.roomSchedule), null);
+        if (pubSched && Array.isArray(pubSched.reservations)) {
+          var nextRes = pubSched.reservations.filter(function (r) { return !isRetiredRoom(r); });
+          if (nextRes.length !== pubSched.reservations.length) {
+            pubSched.reservations = nextRes;
+            safeSet(PUB_KEYS.roomSchedule, JSON.stringify(pubSched));
+          }
+        }
+        var pubChg = safeParse(safeGet(PUB_KEYS.changeRequests), null);
+        if (Array.isArray(pubChg)) {
+          var nextChg = pubChg.filter(function (c) { return !isRetiredRoom(c); });
+          if (nextChg.length !== pubChg.length) safeSet(PUB_KEYS.changeRequests, JSON.stringify(nextChg));
+        }
+      } catch (_) {}
+
+      db.removedLegacyCpxRooms20261228 = true;
+      mutated = true;
+    }
+
     if (mutated) {
       safeSet(ADMIN_DB_KEY, JSON.stringify(db));
       safeSet(SCHEMA_META_KEY, SCHEMA_VERSION);
@@ -487,7 +554,23 @@
 
   function extractTombstoneTokens(record) {
     if (!record || typeof record !== 'object') return [];
-    var raw = [record.id, record.slug, record.code, record.email, record.username];
+    var raw = [
+      record.id,
+      record.adminId,
+      record.publicBookingId,
+      record.publicChangeId,
+      record.slug,
+      record.code,
+      record.bookingCode,
+      record.email,
+      record.username
+    ];
+    if (record.phone) {
+      var digits = String(record.phone).replace(/[\s.\-()]/g, '').trim();
+      if (digits.indexOf('+84') === 0) digits = '0' + digits.slice(3);
+      else if (digits.indexOf('84') === 0 && digits.length >= 10) digits = '0' + digits.slice(2);
+      if (digits) raw.push('phone:' + digits);
+    }
     if (record.title) raw.push(slugifyVN(record.title));
     if (record.name) raw.push(slugifyVN(record.name));
     if (record.shortName) raw.push(slugifyVN(record.shortName));

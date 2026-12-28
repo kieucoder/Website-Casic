@@ -232,8 +232,39 @@
     var stored = safeParse(safeGet(global.localStorage, ACCOUNTS_KEY), []);
     if (!Array.isArray(stored)) stored = [];
 
-    var seeds = getSeedAccounts();
+    var deletedUsers = [];
+    try {
+      var admDbRaw = safeGet(global.localStorage, 'casic_admin_db_v1');
+      var admDb = safeParse(admDbRaw, null);
+      if (admDb && admDb._deleted && Array.isArray(admDb._deleted.users)) {
+        deletedUsers = admDb._deleted.users.map(function (t) { return String(t || '').trim().toLowerCase(); });
+      }
+    } catch (_) {}
+
+    function isAccountDeletedInAdmin(acc) {
+      if (!acc || !deletedUsers.length) return false;
+      var idLow = String(acc.id || '').trim().toLowerCase();
+      var userLow = String(acc.username || '').trim().toLowerCase();
+      var emailLow = String(acc.email || '').trim().toLowerCase();
+      var phoneCanon = canonicalPhoneForLogin(acc.phone || '');
+      return (
+        (idLow && deletedUsers.indexOf(idLow) !== -1) ||
+        (userLow && deletedUsers.indexOf(userLow) !== -1) ||
+        (emailLow && deletedUsers.indexOf(emailLow) !== -1) ||
+        (phoneCanon && deletedUsers.indexOf('phone:' + phoneCanon) !== -1)
+      );
+    }
+
     var changed = false;
+    if (deletedUsers.length && stored.length) {
+      var filteredStored = stored.filter(function (acc) { return acc && !isAccountDeletedInAdmin(acc); });
+      if (filteredStored.length !== stored.length) {
+        stored = filteredStored;
+        changed = true;
+      }
+    }
+
+    var seeds = getSeedAccounts();
 
     seeds.forEach(function (seed) {
       var seedUserLower = String(seed.username || '').trim().toLowerCase();
@@ -248,20 +279,8 @@
         );
       });
 
-      var deletedUsers = [];
-      try {
-        var admDbRaw = safeGet(global.localStorage, 'casic_admin_db_v1');
-        var admDb = safeParse(admDbRaw, null);
-        if (admDb && admDb._deleted && Array.isArray(admDb._deleted.users)) {
-          deletedUsers = admDb._deleted.users;
-        }
-      } catch (_) {}
-
       if (existingIdx === -1) {
-        var wasDeleted = deletedUsers.indexOf(String(seed.id || '').toLowerCase()) !== -1 ||
-          deletedUsers.indexOf(seedUserLower) !== -1 ||
-          deletedUsers.indexOf(seedEmailLower) !== -1;
-        if (wasDeleted) return;
+        if (isAccountDeletedInAdmin(seed)) return;
         var cloned = Object.assign({}, seed);
         if (!cloned.created_at && cloned.createdAt) cloned.created_at = cloned.createdAt;
         stored.push(cloned);
@@ -1339,13 +1358,17 @@
     mountHeader(rp);
   });
 
-  // Synchronize login/logout session across all open browser tabs in real time
+  // Synchronize login/logout & Admin user deletion across all open browser tabs in real time
   global.addEventListener('storage', function (e) {
-    if (!e || e.key !== SESSION_KEY) return;
-    if (e.newValue) {
-      safeSet(global.sessionStorage, SESSION_KEY, e.newValue);
-    } else {
-      safeRemove(global.sessionStorage, SESSION_KEY);
+    if (!e || !e.key) return;
+    if (e.key === SESSION_KEY) {
+      if (e.newValue) {
+        safeSet(global.sessionStorage, SESSION_KEY, e.newValue);
+      } else {
+        safeRemove(global.sessionStorage, SESSION_KEY);
+      }
+    } else if (e.key !== ACCOUNTS_KEY && e.key !== 'casic_admin_db_v1') {
+      return;
     }
     var synced = getSession();
     mountHeader(headerRootPath);

@@ -35,11 +35,34 @@
     }, 2600);
   }
 
-  const params = new URLSearchParams(window.location.search || '');
-  const slugParam = params.get('id') || '';
-  const item = api.getBySlug(slugParam);
+  function sanitizeRichHtml(rawHtml) {
+    if (!rawHtml) return '';
+    return String(rawHtml)
+      .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+      .replace(/<iframe[\s\S]*?>[\s\S]*?<\/iframe>/gi, '')
+      .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+      .replace(/javascript:/gi, '');
+  }
 
-  if (!item) return;
+  const params = new URLSearchParams(window.location.search || '');
+  const idParam = params.get('id') || '';
+  const item = idParam ? (api.getById ? api.getById(idParam) : api.getBySlug(idParam)) : api.getBySlug('');
+  const articleSlot = document.getElementById('ntfDetailArticle');
+
+  if (!item) {
+    document.title = 'Thông báo không còn khả dụng — CASIC.VN';
+    if (articleSlot) {
+      articleSlot.innerHTML =
+        '<div class="ntf-detail-card" style="text-align:center;padding:48px 24px;">' +
+        '  <h1 class="ntf-detail-title" style="margin-bottom:12px;">Thông báo không tồn tại hoặc đã được thu hồi</h1>' +
+        '  <p class="ntf-detail-lead" style="max-width:560px;margin:0 auto 24px;">Thông báo bạn đang truy cập có thể đã được quản trị viên thu hồi, hết hạn hiển thị hoặc thuộc quyền riêng tư của tài khoản khác.</p>' +
+        '  <a class="btn btn--outline" href="thong-bao.html">← Quay lại Trung tâm thông báo</a>' +
+        '</div>';
+    }
+    const relatedBand = document.querySelector('.ntf-related-band');
+    if (relatedBand) relatedBand.style.display = 'none';
+    return;
+  }
 
   // Automatically mark read on visit & update document metadata
   api.markAsRead(item.id);
@@ -57,7 +80,6 @@
   }
 
   // Build Detail Article HTML
-  const articleSlot = document.getElementById('ntfDetailArticle');
   const calSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
   const pinSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
   const srcSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>';
@@ -163,7 +185,9 @@
       (item.imageCaption ? '    <figcaption>' + escapeHtml(item.imageCaption) + '</figcaption>' : '') +
       '  </figure>' +
       '  <div class="ntf-detail-prose">' +
-      (Array.isArray(item.content) ? item.content : []).map(function (p) { return '<p>' + escapeHtml(p) + '</p>'; }).join('') +
+      (item.contentHtml && String(item.contentHtml).trim()
+        ? sanitizeRichHtml(item.contentHtml)
+        : (Array.isArray(item.content) ? item.content : []).map(function (p) { return '<p>' + escapeHtml(p) + '</p>'; }).join('')) +
       '  </div>' +
       highlightsHtml +
       galleryHtml +
@@ -219,7 +243,7 @@
     relatedGrid.innerHTML = others
       .map(function (rel) {
         const rCat = rel.categoryMeta;
-        const href = 'chi-tiet-thong-bao.html?id=' + encodeURIComponent(rel.slug);
+        const href = 'chi-tiet-thong-bao.html?id=' + encodeURIComponent(rel.id);
         return (
           '<article class="ntf-card ' + (rel.isRead ? 'is-read' : 'is-unread') + '">' +
           '  <a class="ntf-card__media" href="' + escapeHtml(href) + '" data-open-notif="' + escapeHtml(rel.id) + '">' +
@@ -377,19 +401,25 @@
     window.CASIC_MEDIA_STORE.hydrateImages(document.body);
   }
 
-  // Live reload when Admin edits, hides, or deletes this notification in another tab
+  // Live reload when Admin edits, withdraws, or deletes this notification in another tab
   if (typeof api.subscribe === 'function') {
     api.subscribe(function (detail) {
-      if (!detail || (detail.reason !== 'storage-sync' && detail.reason !== 'new-notification')) return;
-      const fresh = api.getBySlug(slugParam);
+      if (!detail || (detail.reason !== 'storage-sync' && detail.reason !== 'new-notification' && detail.reason !== 'auth-changed')) return;
+      const fresh = idParam ? (api.getById ? api.getById(idParam) : api.getBySlug(idParam)) : api.getBySlug('');
       if (!fresh && articleSlot) {
         articleSlot.innerHTML =
           '<div class="ntf-detail-card" style="text-align:center;padding:42px 24px;">' +
-            '<h1 class="ntf-detail-title">Thông báo không còn hiển thị công khai</h1>' +
-            '<p class="ntf-detail-lead">Thông báo này đã được quản trị viên ẩn hoặc gỡ bỏ khỏi hệ thống.</p>' +
+            '<h1 class="ntf-detail-title">Thông báo không tồn tại hoặc đã được thu hồi</h1>' +
+            '<p class="ntf-detail-lead">Thông báo này đã được quản trị viên thu hồi, ẩn hoặc hết hạn hiển thị.</p>' +
             '<a class="btn btn--outline" href="thong-bao.html">← Quay lại Trung tâm thông báo</a>' +
           '</div>';
-      } else if (fresh && (fresh.title !== item.title || fresh.summary !== item.summary || fresh.image !== item.image || fresh.imageMediaKey !== item.imageMediaKey)) {
+      } else if (fresh && (
+        fresh.title !== item.title ||
+        fresh.summary !== item.summary ||
+        fresh.image !== item.image ||
+        fresh.imageMediaKey !== item.imageMediaKey ||
+        fresh.contentHtml !== item.contentHtml
+      )) {
         window.location.reload();
       }
     });

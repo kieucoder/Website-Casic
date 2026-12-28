@@ -29,7 +29,7 @@
   let lastUnreadCount = null;
   let globalEventsBound = false;
 
-  const POPUP_MAX_ITEMS = 8;
+  const POPUP_MAX_ITEMS = 6;
 
   function initHeaderNotificationWidget(rootPath) {
     const api = window.CASIC_NOTIFICATIONS_API;
@@ -186,18 +186,24 @@
           const cat = item.categoryMeta || api.getCategoryMeta(item.category);
           const detailUrl = item.customUrl
             ? root + item.customUrl
-            : root + 'chi-tiet-thong-bao.html?id=' + encodeURIComponent(item.slug);
+            : root + 'chi-tiet-thong-bao.html?id=' + encodeURIComponent(item.id);
           const styleVars =
             '--cat-color:' + escapeHtml(cat.accent) +
             ';--cat-bg:' + escapeHtml(cat.softBg) +
             ';--cat-border:' + escapeHtml(cat.border) + ';';
 
           const bellMediaAttr = item.imageMediaKey ? (' data-media-key="' + escapeHtml(item.imageMediaKey) + '"') : '';
+          var bellRawImg = String(item.image || 'image/hubs/01-casic-hub.jpg').trim();
+          var bellImgSrc = /^(https?:|blob:|data:|\/)/i.test(bellRawImg)
+            ? bellRawImg
+            : (bellRawImg.indexOf('uploads/') === 0 && window.CASIC_MEDIA_STORE && typeof window.CASIC_MEDIA_STORE.resolveRelativePath === 'function'
+              ? window.CASIC_MEDIA_STORE.resolveRelativePath(bellRawImg, false)
+              : (root + bellRawImg));
           const mediaHtml = (item.image || item.imageMediaKey)
             ? '<span class="notif-item__media">' +
-              '  <span class="notif-item__thumb"><img src="' + escapeHtml(root + (item.image || 'image/hubs/01-casic-hub.jpg')) + '"' + bellMediaAttr + ' alt="" loading="lazy"></span>' +
-              '  <span class="notif-item__cat-icon" style="' + styleVars + '" aria-hidden="true">' + cat.icon + '</span>' +
-              '</span>'
+            '  <span class="notif-item__thumb"><img src="' + escapeHtml(bellImgSrc) + '"' + bellMediaAttr + ' alt="" loading="lazy"></span>' +
+            '  <span class="notif-item__cat-icon" style="' + styleVars + '" aria-hidden="true">' + cat.icon + '</span>' +
+            '</span>'
             : '<span class="notif-item__media notif-item__media--icon">' +
             '  <span class="notif-item__cat-icon notif-item__cat-icon--lg" style="' + styleVars + '" aria-hidden="true">' + cat.icon + '</span>' +
             '</span>';

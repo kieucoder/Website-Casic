@@ -61,7 +61,8 @@
           <h1 class="ntf-hero__title" id="ntfHeroTitle">TRUNG TÂM <span>THÔNG BÁO</span></h1>
           <p class="ntf-hero__subtitle">Theo dõi các thông tin, hoạt động và cập nhật mới nhất từ CASIC.</p>
           <p class="ntf-hero__desc">
-            Tổng hợp các thông báo chính thức từ CASIC, tin tức hoạt động, lịch sự kiện – hội thảo, tiến bộ công nghệ đổi
+            Tổng hợp các thông báo chính thức từ CASIC, tin tức hoạt động, lịch sự kiện – hội thảo, tiến bộ công nghệ
+            đổi
             mới sáng tạo và hướng dẫn đặt lịch làm việc, tư vấn tại TP. Cần Thơ.
           </p>
         </div>
@@ -120,6 +121,10 @@
                 <span>Đã đọc</span>
                 <span class="ntf-status-tab__count" id="ntfTabReadCount">8</span>
               </button>
+              <button type="button" class="ntf-status-tab" data-status-tab="important" aria-pressed="false">
+                <span>Quan trọng</span>
+                <span class="ntf-status-tab__count" id="ntfTabImportantCount">0</span>
+              </button>
             </div>
 
             <div class="ntf-controls-tabs-actions">
@@ -176,7 +181,8 @@
           </div>
 
           <!-- Row 3: Quick Category Pills -->
-          <div class="ntf-cat-pills" id="ntfCatPills" role="group" aria-label="Lọc nhanh theo phân loại thông báo"></div>
+          <div class="ntf-cat-pills" id="ntfCatPills" role="group" aria-label="Lọc nhanh theo phân loại thông báo">
+          </div>
         </div>
 
         <div class="ntf-status-bar">
@@ -236,8 +242,9 @@
   <!-- Shared Footer Component (Untouched) -->
   <div id="footer-placeholder"></div>
 
+  <script src="js/auth-session.js?v=20261228d"></script>
   <script src="js/media-store.js?v=20261215b"></script>
-  <script src="assets/js/data/storage-service.js?v=20261215b"></script>
+  <script src="assets/js/data/storage-service.js?v=20261228g"></script>
   <script src="assets/js/data/data-store.js?v=20261215b"></script>
   <script src="assets/js/data/notification-store.js?v=20261215b"></script>
   <script src="js/notifications-data.js?v=20261215b"></script>

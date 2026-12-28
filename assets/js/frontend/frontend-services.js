@@ -65,7 +65,11 @@
     var includeHidden = Boolean(o.includeHidden);
     var base = Array.isArray(baseSolutions) ? baseSolutions : [];
     var db = Storage ? Storage.readDb() : null;
-    if (!db || !Array.isArray(db.solutions) || !db.solutions.length) {
+    if (!db || !Array.isArray(db.solutions)) {
+      return base.slice();
+    }
+    if (!db.solutions.length) {
+      if (db._deleted && Array.isArray(db._deleted.solutions) && db._deleted.solutions.length) return [];
       return base.slice();
     }
 

@@ -681,18 +681,29 @@
   const PERSONAL_STORAGE_KEY = 'casic_notif_personal_v1';
   let personalMemoryCache = [];
 
+  function isRemovedRequestNotification(item) {
+    if (!item) return true;
+    var title = String(item.title || '').trim().toLowerCase();
+    var id = String(item.id || '').trim().toLowerCase();
+    return title.indexOf('đã gửi yêu cầu') === 0 || id.indexOf('ntf-bk-') === 0;
+  }
+
   function readPersonalNotifications() {
     try {
       const raw = window.localStorage.getItem(PERSONAL_STORAGE_KEY);
       if (raw !== null) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
-          personalMemoryCache = parsed;
-          return parsed;
+          const cleaned = parsed.filter(function (it) { return !isRemovedRequestNotification(it); });
+          if (cleaned.length !== parsed.length) {
+            window.localStorage.setItem(PERSONAL_STORAGE_KEY, JSON.stringify(cleaned));
+          }
+          personalMemoryCache = cleaned;
+          return cleaned;
         }
       }
     } catch (_) {}
-    return personalMemoryCache.slice();
+    return personalMemoryCache.filter(function (it) { return !isRemovedRequestNotification(it); });
   }
 
   function writePersonalNotifications(items) {
@@ -702,9 +713,39 @@
     } catch (_) {}
   }
 
+  function getActiveUserObj() {
+    if (config.userId) {
+      return { id: String(config.userId) };
+    }
+    if (window.CASIC_AUTH_SESSION && typeof window.CASIC_AUTH_SESSION.getSession === 'function') {
+      var sess = window.CASIC_AUTH_SESSION.getSession();
+      if (sess && sess.id) return sess;
+    }
+    if (window.CASIC_CURRENT_USER && window.CASIC_CURRENT_USER.id) {
+      return window.CASIC_CURRENT_USER;
+    }
+    try {
+      var rawTab = window.sessionStorage.getItem('casic_auth_session_v1');
+      var rawLoc = window.localStorage.getItem('casic_auth_session_v1');
+      var parsed = JSON.parse(rawTab || rawLoc || 'null');
+      if (parsed && parsed.id) return parsed;
+    } catch (_) {}
+    try {
+      const storedUser = window.localStorage.getItem('casic_user_id');
+      if (storedUser && storedUser.trim()) return { id: storedUser.trim() };
+    } catch (_) {}
+    return null;
+  }
+
+  function getActiveUserId() {
+    var u = getActiveUserObj();
+    return u && u.id ? String(u.id) : null;
+  }
+
   function getAdminPublishedNotifications() {
+    var activeUser = getActiveUserObj();
     if (window.CASIC_NOTIFICATION_STORE && typeof window.CASIC_NOTIFICATION_STORE.getPublicFeedItems === 'function') {
-      return window.CASIC_NOTIFICATION_STORE.getPublicFeedItems();
+      return window.CASIC_NOTIFICATION_STORE.getPublicFeedItems({ activeUser: activeUser });
     }
     return [];
   }
@@ -719,32 +760,76 @@
   };
   const listeners = new Set();
 
+  function isDeletedNotificationInAdmin(item) {
+    if (!item) return true;
+    try {
+      var rawDb = window.localStorage.getItem('casic_admin_db_v1');
+      if (!rawDb) return false;
+      var admDb = JSON.parse(rawDb);
+      if (!admDb || !admDb._deleted || !Array.isArray(admDb._deleted.notifications) || !admDb._deleted.notifications.length) {
+        return false;
+      }
+      if (window.CASIC_STORAGE_SERVICE && typeof window.CASIC_STORAGE_SERVICE.isDeletedInDb === 'function') {
+        if (window.CASIC_STORAGE_SERVICE.isDeletedInDb(admDb, 'notifications', item)) return true;
+      }
+      var delList = admDb._deleted.notifications;
+      var slugify = function (str) {
+        return String(str || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/Đ/g, 'D')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+      };
+      var checks = [
+        item.id,
+        item.adminId,
+        String(item.id || '').replace(/^adm-pub-/, ''),
+        item.slug,
+        item.title ? slugify(item.title) : ''
+      ];
+      return checks.some(function (val) {
+        var s = String(val == null ? '' : val).trim().toLowerCase();
+        return Boolean(s) && delList.indexOf(s) !== -1;
+      });
+    } catch (_) {
+      return false;
+    }
+  }
+
   function refreshMergedNotifications() {
+    const activeUser = getActiveUserObj();
     const adminPub = getAdminPublishedNotifications();
-    const personal = readPersonalNotifications();
-    const seen = new Set();
+    const personal = readPersonalNotifications().filter(function (item) {
+      if (isDeletedNotificationInAdmin(item)) return false;
+      // Respect PRIVATE audience scoping on personal items too
+      if (item.audience === 'PRIVATE' && item.userId) {
+        return Boolean(activeUser && String(activeUser.id) === String(item.userId));
+      }
+      return true;
+    });
+    const activeBase = baseNotifications.filter(function (item) {
+      return !isDeletedNotificationInAdmin(item);
+    });
+    const seenIds = new Set();
+    const seenSlugs = new Set();
     const combined = [];
-    adminPub.concat(personal).concat(baseNotifications).forEach(function (item) {
-      if (!item || !item.id || seen.has(item.id)) return;
-      seen.add(item.id);
+    adminPub.concat(personal).concat(activeBase).forEach(function (item) {
+      if (!item || !item.id) return;
+      var idKey = String(item.id).toLowerCase();
+      var slugKey = item.slug ? String(item.slug).toLowerCase() : '';
+      if (seenIds.has(idKey)) return;
+      if (slugKey && seenSlugs.has(slugKey)) return;
+      seenIds.add(idKey);
+      if (slugKey) seenSlugs.add(slugKey);
       combined.push(item);
     });
     notifications = combined;
   }
 
   refreshMergedNotifications();
-
-  function getActiveUserId() {
-    if (config.userId) return String(config.userId);
-    if (window.CASIC_CURRENT_USER && window.CASIC_CURRENT_USER.id) {
-      return String(window.CASIC_CURRENT_USER.id);
-    }
-    try {
-      const storedUser = window.localStorage.getItem('casic_user_id');
-      if (storedUser && storedUser.trim()) return storedUser.trim();
-    } catch (_) {}
-    return null;
-  }
 
   function getStorageKey() {
     const uid = getActiveUserId();
@@ -834,35 +919,54 @@
     },
 
     getAll: function () {
+      // Always re-evaluate time windows (startAt/endAt) and active user audience live!
+      refreshMergedNotifications();
       const readSet = readStateFromStorage();
       return notifications
         .slice()
         .sort(function (a, b) {
+          var pinDiff = (b.isPinned ? 1 : 0) - (a.isPinned ? 1 : 0);
+          if (pinDiff !== 0) return pinDiff;
           return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
         })
         .map(function (item) {
           const normCat = normalizeCategoryKey(item.category);
           return Object.assign({}, item, {
             category: normCat,
-            isRead: readSet.has(item.id),
+            isRead: readSet.has(item.id) || readSet.has('adm-pub-' + item.id),
             categoryMeta: api.getCategoryMeta(normCat)
           });
         });
     },
 
     getLatest: function (limit) {
-      return api.getAll().slice(0, limit || 5);
+      return api.getAll().slice(0, limit || 6);
+    },
+
+    getById: function (idOrSlug) {
+      const all = api.getAll();
+      if (!idOrSlug) return null;
+      const target = String(idOrSlug).trim().toLowerCase();
+      const targetNoPrefix = target.replace(/^adm-pub-/, '');
+      return (
+        all.find(function (n) {
+          return (
+            String(n.id || '').toLowerCase() === target ||
+            String(n.id || '').toLowerCase() === targetNoPrefix ||
+            String(n.adminId || '').toLowerCase() === target ||
+            String(n.adminId || '').toLowerCase() === targetNoPrefix ||
+            String(n.slug || '').toLowerCase() === target
+          );
+        }) || null
+      );
     },
 
     getBySlug: function (slugOrId) {
-      const all = api.getAll();
-      if (!slugOrId) return all[0] || null;
-      const target = String(slugOrId).trim().toLowerCase();
-      return (
-        all.find(function (n) {
-          return n.slug.toLowerCase() === target || n.id.toLowerCase() === target;
-        }) || all[0] || null
-      );
+      if (!slugOrId) {
+        const all = api.getAll();
+        return all[0] || null;
+      }
+      return api.getById(slugOrId);
     },
 
     isRead: function (id) {
@@ -870,10 +974,11 @@
     },
 
     getUnreadCount: function () {
+      refreshMergedNotifications();
       const readSet = readStateFromStorage();
       let count = 0;
       notifications.forEach(function (n) {
-        if (!readSet.has(n.id)) count += 1;
+        if (!readSet.has(n.id) && !readSet.has('adm-pub-' + n.id)) count += 1;
       });
       return count;
     },
@@ -963,13 +1068,18 @@
   };
 
   window.addEventListener('storage', function (e) {
-    if (e.key === PERSONAL_STORAGE_KEY || e.key === 'casic_admin_db_v1') {
+    if (e.key === PERSONAL_STORAGE_KEY || e.key === 'casic_admin_db_v1' || e.key === 'casic_auth_session_v1') {
       const prevLen = notifications.length;
       refreshMergedNotifications();
       emitChange(notifications.length > prevLen ? 'new-notification' : 'storage-sync');
     } else if (e.key && e.key.indexOf('casic_notif_read_') === 0) {
       emitChange('storage-sync');
     }
+  });
+
+  window.addEventListener('casic:auth:changed', function () {
+    refreshMergedNotifications();
+    emitChange('auth-changed');
   });
 
   if (window.CASIC_NOTIFICATION_STORE && typeof window.CASIC_NOTIFICATION_STORE.subscribe === 'function') {

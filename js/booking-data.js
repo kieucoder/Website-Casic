@@ -226,28 +226,6 @@
         isDemoData: true
       },
       {
-        id: 'cpx-seminar',
-        type: 'Phòng hội thảo',
-        name: 'Hội trường hội thảo chuyên đề',
-        capacityRef: 'Tham khảo: 60 – 120 người (dữ liệu mẫu)',
-        maxPeopleHint: 120,
-        amenities: ['Hệ thống âm thanh hội trường', 'Màn hình trình chiếu lớn', 'Sân khấu tọa đàm', 'Wi-Fi'],
-        shortDesc: 'Phục vụ hội nghị khoa học, tọa đàm cấp thành phố và các chương trình kết nối vùng ĐBSCL.',
-        image: 'image/solutions/06-to-chuc-su-kien.jpg',
-        isDemoData: true
-      },
-      {
-        id: 'cpx-event',
-        type: 'Không gian tổ chức sự kiện',
-        name: 'Không gian tổ chức sự kiện & triển lãm',
-        capacityRef: 'Tham khảo: 100 – 250 người (dữ liệu mẫu)',
-        maxPeopleHint: 250,
-        amenities: ['Khu vực trưng bày sản phẩm', 'Sảnh đón tiếp rộng', 'Nguồn điện sự kiện', 'Bãi đỗ xe'],
-        shortDesc: 'Khu vực tổ chức ngày hội khởi nghiệp, trình diễn công nghệ (Tech Showcase) và sự kiện quy mô lớn.',
-        image: 'image/hubs/05-casic-complex.png',
-        isDemoData: true
-      },
-      {
         id: 'cpx-meeting',
         type: 'Phòng họp',
         name: 'Phòng họp đoàn công tác',

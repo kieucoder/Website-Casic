@@ -267,24 +267,6 @@
         createdAt: createdDone
       },
       {
-        id: 'bk-seed-hall',
-        code: makeCode(confirmedDateObj, '6233'),
-        topic: 'Tổ chức hội thảo công nghệ',
-        mode: 'direct',
-        date: formatIsoDate(confirmedDateObj),
-        slot: '14:00',
-        name: 'Đặng Thị Ngọc',
-        phone: '0988111222',
-        email: 'ngoc.dang@forum.vn',
-        unit: 'Cần Thơ Tech Forum',
-        note: 'Đặt hội trường tổ chức tọa đàm công nghệ.',
-        status: 'confirmed',
-        staff: 'Vũ Hương',
-        roomName: 'CASIC Complex Hub - Hội trường lớn',
-        roomImage: 'https://estart.vn/uploads/files/369c8674ee084b2caede761b5db30027_photo_2026-09-15_09-42-02.jpg',
-        createdAt: createdConfirmed
-      },
-      {
         id: 'bk-seed-local-hub',
         code: makeCode(pendingDateObj, '7344'),
         topic: 'Họp đối tác địa phương',

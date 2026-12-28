@@ -240,12 +240,36 @@
       }
     }
 
+    var admDb = safeParse(safeGet(KEYS.adminDb), null);
+    function isRecordDeletedInAdmin(collection, rec) {
+      if (!admDb || !admDb._deleted || !Array.isArray(admDb._deleted[collection]) || !admDb._deleted[collection].length) {
+        return false;
+      }
+      if (global.CASIC_STORAGE_SERVICE && typeof global.CASIC_STORAGE_SERVICE.isDeletedInDb === 'function') {
+        if (global.CASIC_STORAGE_SERVICE.isDeletedInDb(admDb, collection, rec)) return true;
+      }
+      var delList = admDb._deleted[collection];
+      var checks = [
+        rec && rec.id,
+        rec && rec.code,
+        rec && rec.registration_code,
+        rec && rec.ticket_code,
+        rec && rec.publicBookingId
+      ];
+      return checks.some(function (v) {
+        var s = String(v == null ? '' : v).trim().toLowerCase();
+        return Boolean(s) && delList.indexOf(s) !== -1;
+      });
+    }
+
     // 1. Read casic_bookings (Room, Consulting, synced Events) — STRICTLY matching userId
     var pubBookings = safeParse(safeGet(KEYS.bookings), []);
     if (Array.isArray(pubBookings)) {
       pubBookings.forEach(function (b) {
         if (!b || String(b.userId || '').trim() !== uid) return;
         var type = normalizeServiceType(b.serviceType, b);
+        var colName = type === 'room' ? 'roomBookings' : (type === 'event' ? 'eventRegistrations' : 'consultings');
+        if (isRecordDeletedInAdmin(colName, b)) return;
         var code = String(b.code || b.id || '').trim();
         if (!code) return;
         var times = splitTimeRange(b.timeRange, b.startTime || b.slot, b.endTime);
@@ -298,6 +322,7 @@
     if (Array.isArray(localEvRegs)) {
       localEvRegs.forEach(function (r) {
         if (!r || String(r.userId || '').trim() !== uid) return;
+        if (isRecordDeletedInAdmin('eventRegistrations', r)) return;
         var code = String(r.registration_code || r.ticket_code || r.code || r.id || '').trim();
         if (!code) return;
         var evDate = r.event_date || '';
@@ -326,7 +351,6 @@
     }
 
     // 3. Enrich & merge from casic_admin_db_v1 (strictly for this userId OR already-owned codes)
-    var admDb = safeParse(safeGet(KEYS.adminDb), null);
     if (admDb && typeof admDb === 'object') {
       // 3A. Room bookings in Admin DB
       if (Array.isArray(admDb.roomBookings)) {

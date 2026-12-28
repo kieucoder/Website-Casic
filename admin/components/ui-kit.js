@@ -461,6 +461,99 @@
     });
   }
 
+  /* ==========================================================================
+     UNIVERSAL SEARCH BAR ENHANCER (ALL ADMIN PAGES)
+     - Fixes 1-character focus-loss bug when modules re-render container.innerHTML
+     - Lets Admin type full Vietnamese multi-word queries smoothly (IME-safe)
+     - Injects a consistent "Tìm" button inside every .adm-search-field
+     - Commits search on clicking "Tìm", pressing Enter, or clearing via (×)
+     ========================================================================== */
+  function commitSearchInput(rootEl, input) {
+    if (!input) return;
+    var inputId = input.id || '';
+    var selStart = typeof input.selectionStart === 'number' ? input.selectionStart : input.value.length;
+    var selEnd = typeof input.selectionEnd === 'number' ? input.selectionEnd : input.value.length;
+
+    input.__admSearchCommit = true;
+    try {
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    } finally {
+      input.__admSearchCommit = false;
+    }
+
+    // Restore focus & caret after synchronous re-render
+    if (inputId && rootEl) {
+      var fresh = rootEl.querySelector('#' + inputId);
+      if (fresh && fresh !== input) {
+        try {
+          fresh.focus({ preventScroll: true });
+          if (typeof fresh.setSelectionRange === 'function') {
+            var len = fresh.value.length;
+            fresh.setSelectionRange(Math.min(selStart, len), Math.min(selEnd, len));
+          }
+        } catch (_) {}
+      }
+    }
+  }
+
+  function upgradeSearchFields(rootEl) {
+    var root = rootEl || document;
+
+    // Bind capture-phase guards ONCE per root container
+    if (!root.__admSearchGuardsBound) {
+      root.__admSearchGuardsBound = true;
+
+      // Prevent per-keystroke container.innerHTML destruction while typing
+      root.addEventListener('input', function (e) {
+        var inp = e.target;
+        if (!inp || inp.tagName !== 'INPUT') return;
+        if (!inp.closest || !inp.closest('.adm-search-field')) return;
+        if (inp.__admSearchCommit) return;
+        e.stopImmediatePropagation();
+      }, true);
+
+      // Commit on Enter key (ignoring Vietnamese IME composition Enter)
+      root.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' || e.isComposing) return;
+        var inp = e.target;
+        if (!inp || inp.tagName !== 'INPUT') return;
+        if (!inp.closest || !inp.closest('.adm-search-field')) return;
+        e.preventDefault();
+        commitSearchInput(root, inp);
+      }, true);
+
+      // Commit when user clicks the native (x) clear button on <input type="search">
+      root.addEventListener('search', function (e) {
+        var inp = e.target;
+        if (!inp || inp.tagName !== 'INPUT') return;
+        if (!inp.closest || !inp.closest('.adm-search-field')) return;
+        commitSearchInput(root, inp);
+      }, true);
+    }
+
+    // Inject "Tìm" button into every .adm-search-field
+    var fields = root.querySelectorAll('.adm-search-field');
+    fields.forEach(function (field) {
+      if (field.getAttribute('data-search-upgraded') === '1') return;
+      var input = field.querySelector('input');
+      if (!input) return;
+      field.setAttribute('data-search-upgraded', '1');
+
+      if (!field.querySelector('.adm-search-btn')) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'adm-search-btn';
+        btn.setAttribute('aria-label', 'Tìm kiếm');
+        btn.textContent = 'Tìm';
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          commitSearchInput(root, input);
+        });
+        field.appendChild(btn);
+      }
+    });
+  }
+
   global.CASIC_ADMIN_UI = {
     esc: esc,
     pad2: pad2,
@@ -481,6 +574,7 @@
     bindPagination: bindPagination,
     exportToExcelCsv: exportToExcelCsv,
     printReportPdf: printReportPdf,
-    upgradeRowActions: upgradeRowActions
+    upgradeRowActions: upgradeRowActions,
+    upgradeSearchFields: upgradeSearchFields
   };
 })(window);

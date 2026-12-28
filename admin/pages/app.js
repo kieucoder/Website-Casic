@@ -421,12 +421,19 @@
       global.CASIC_MEDIA_STORE.hydrateImages(main);
     }
 
+    if (global.CASIC_ADMIN_UI && typeof global.CASIC_ADMIN_UI.upgradeSearchFields === 'function') {
+      global.CASIC_ADMIN_UI.upgradeSearchFields(main);
+    }
+
     if (global.CASIC_ADMIN_UI && typeof global.CASIC_ADMIN_UI.upgradeRowActions === 'function') {
       global.CASIC_ADMIN_UI.upgradeRowActions(main);
       if (!main.__admRowActionsObserved && typeof MutationObserver === 'function') {
         main.__admRowActionsObserved = true;
         new MutationObserver(function () {
           global.CASIC_ADMIN_UI.upgradeRowActions(main);
+          if (typeof global.CASIC_ADMIN_UI.upgradeSearchFields === 'function') {
+            global.CASIC_ADMIN_UI.upgradeSearchFields(main);
+          }
         }).observe(main, { childList: true, subtree: true });
       }
     }

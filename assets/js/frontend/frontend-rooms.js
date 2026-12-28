@@ -38,7 +38,11 @@
     var includeInactive = Boolean(o.includeInactive);
     var base = Array.isArray(baseFacilities) ? baseFacilities : [];
     var db = Storage ? Storage.readDb() : null;
-    if (!db || !Array.isArray(db.facilities) || !db.facilities.length) {
+    if (!db || !Array.isArray(db.facilities)) {
+      return base.slice();
+    }
+    if (!db.facilities.length) {
+      if (db._deleted && Array.isArray(db._deleted.facilities) && db._deleted.facilities.length) return [];
       return base.slice();
     }
 

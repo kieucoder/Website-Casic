@@ -34,6 +34,7 @@
   const tabAllCountEl = document.getElementById('ntfTabAllCount');
   const tabUnreadCountEl = document.getElementById('ntfTabUnreadCount');
   const tabReadCountEl = document.getElementById('ntfTabReadCount');
+  const tabImportantCountEl = document.getElementById('ntfTabImportantCount');
   const searchInput = document.getElementById('ntfSearchInput');
   const searchClear = document.getElementById('ntfSearchClear');
   const categorySelect = document.getElementById('ntfCategorySelect');
@@ -95,6 +96,7 @@
       if (state.category !== 'all' && item.category !== state.category) return false;
       if (state.statusFilter === 'unread' && item.isRead) return false;
       if (state.statusFilter === 'read' && !item.isRead) return false;
+      if (state.statusFilter === 'important' && !item.isImportant && !item.isPinned && !item.featured) return false;
       if (qNorm) {
         const hay = normalizeText(
           item.title + ' ' + item.summary + ' ' + (item.location || '') + ' ' + (item.sourceLabel || '') + ' ' + item.categoryMeta.label
@@ -167,7 +169,7 @@
 
     featuredSection.classList.remove('is-hidden');
     const cat = feat.categoryMeta;
-    const detailHref = feat.customUrl ? feat.customUrl : 'chi-tiet-thong-bao.html?id=' + encodeURIComponent(feat.slug);
+    const detailHref = feat.customUrl ? feat.customUrl : 'chi-tiet-thong-bao.html?id=' + encodeURIComponent(feat.id);
     const calSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
     const arrSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
 
@@ -215,7 +217,7 @@
 
   function renderCard(item) {
     const cat = item.categoryMeta;
-    const detailHref = item.customUrl ? item.customUrl : 'chi-tiet-thong-bao.html?id=' + encodeURIComponent(item.slug);
+    const detailHref = item.customUrl ? item.customUrl : 'chi-tiet-thong-bao.html?id=' + encodeURIComponent(item.id);
     const calSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
     const arrSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
 
@@ -303,6 +305,7 @@
     const allItems = api.getAll();
     const unreadCount = allItems.filter(function (n) { return !n.isRead; }).length;
     const readCount = allItems.length - unreadCount;
+    const importantCount = allItems.filter(function (n) { return Boolean(n.isImportant || n.isPinned || n.featured); }).length;
     const filtered = getFilteredItems(allItems);
 
     // Update Hero KPI Stats & Mark-all buttons
@@ -319,6 +322,7 @@
     if (tabAllCountEl) tabAllCountEl.textContent = String(allItems.length);
     if (tabUnreadCountEl) tabUnreadCountEl.textContent = String(unreadCount);
     if (tabReadCountEl) tabReadCountEl.textContent = String(readCount);
+    if (tabImportantCountEl) tabImportantCountEl.textContent = String(importantCount);
     statusTabBtns.forEach(function (btn) {
       const key = btn.getAttribute('data-status-tab');
       const active = key === state.statusFilter;
@@ -348,6 +352,8 @@
         listHeading.textContent = 'Thông báo chưa đọc';
       } else if (state.statusFilter === 'read') {
         listHeading.textContent = 'Thông báo đã đọc';
+      } else if (state.statusFilter === 'important') {
+        listHeading.textContent = 'Thông báo quan trọng & nổi bật';
       } else if (state.query.trim()) {
         listHeading.textContent = 'Kết quả tìm kiếm';
       } else {

@@ -89,7 +89,7 @@
       shortName: 'Complex Hub',
       area: 'P. Vị Tân',
       address: 'Đường Nguyễn Huệ, P. Vị Tân, TP. Cần Thơ',
-      shortDesc: 'Khu phức hợp đổi mới sáng tạo quy mô lớn gồm Không gian STEAM/STEM, Không gian Chuyển đổi số, Không gian Sáng tạo, hội thảo vùng ĐBSCL và triển lãm công nghệ.',
+      shortDesc: 'Khu phức hợp đổi mới sáng tạo quy mô lớn gồm Không gian STEAM/STEM, Không gian Chuyển đổi số và Không gian Sáng tạo.',
       image: 'image/hubs/05-casic-complex.png',
       alt: 'CASIC Complex Hub tại đường Nguyễn Huệ, P. Vị Tân, TP. Cần Thơ',
       mapsUrl: 'https://www.google.com/maps/search/?api=1&query=%C4%90%C6%B0%E1%BB%9Dng+Nguy%E1%BB%85n+Hu%E1%BB%87,+V%E1%BB%8B+T%C3%A2n,+C%E1%BA%A7n+Th%C6%A1'
@@ -103,7 +103,6 @@
     'Phòng họp',
     'Phòng hội thảo',
     'Phòng đào tạo',
-    'Không gian tổ chức sự kiện',
     'Không gian làm việc chung',
     'Chỗ ngồi cá nhân'
   ];
@@ -563,109 +562,6 @@
       ],
       isDemoData: true,
       demoNote: 'Hình ảnh thực tế tại CASIC Complex Hub; cách bố trí phòng và số lượng chỗ ngồi sẽ được CASIC xác nhận theo nhu cầu đăng ký.'
-    },
-    {
-      id: 'cpx-event-hall',
-      facilityId: 'casic-complex',
-      name: 'Không gian Tổ chức Sự kiện & Triển lãm Công nghệ',
-      category: 'Không gian tổ chức sự kiện',
-      capacityLabel: '100 – 250 người (tham khảo)',
-      minCap: 100,
-      maxCap: 250,
-      defaultAttendees: 120,
-      purposes: ['su-kien-trien-lam', 'hoi-thao-dao-tao'],
-      purposeLabels: ['Sự kiện & triển lãm', 'Hội thảo & đào tạo'],
-      featuredAmenities: ['Khu trưng bày gian hàng', 'Sảnh đón tiếp quy mô lớn', 'Nguồn điện sự kiện', 'Bãi đỗ xe rộng'],
-      shortDesc: 'Không gian sự kiện quy mô lớn tại Khu phức hợp CASIC Complex Hub phục vụ ngày hội khởi nghiệp, Tech Showcase và triển lãm công nghệ.',
-      functionalDesc: [
-        'Không gian Tổ chức Sự kiện & Triển lãm tại CASIC Complex Hub sở hữu khuôn viên thoáng rộng, sảnh đón tiếp quy mô lớn và khu vực bố trí gian hàng trưng bày sản phẩm khoa học công nghệ – đổi mới sáng tạo.',
-        'Phù hợp cho các sự kiện cấp thành phố và vùng Đồng bằng sông Cửu Long như ngày hội khởi nghiệp, hội chợ công nghệ, lễ ký kết hợp tác chiến lược và triển lãm chuyên ngành.'
-      ],
-      equipmentList: [
-        { icon: 'layout', label: 'Sảnh sự kiện & khu vực bố trí gian hàng triển lãm (minh họa)' },
-        { icon: 'mic', label: 'Hạ tầng hỗ trợ sân khấu, âm thanh & ánh sáng sự kiện' },
-        { icon: 'screen', label: 'Vị trí lắp đặt màn hình LED / backdrop quy mô lớn' },
-        { icon: 'power', label: 'Hệ thống nguồn điện phục vụ trưng bày thiết bị công nghệ' },
-        { icon: 'wifi', label: 'Hạ tầng kết nối Internet sự kiện' },
-        { icon: 'ac', label: 'Khuôn viên thoáng rộng & bãi đỗ xe thuận tiện cho đoàn khách' }
-      ],
-      coverImage: 'image/hubs/05-casic-complex.png',
-      gallery: [
-        { src: 'image/hubs/05-casic-complex.png', caption: 'Toàn cảnh Khu phức hợp CASIC Complex Hub trên đường Nguyễn Huệ' },
-        { src: 'image/news/articles/sk170726-leramat.jpg', caption: 'Không gian tổ chức lễ ra mắt và sự kiện hệ sinh thái đổi mới sáng tạo' },
-        { src: 'image/news/articles/f4-2.jpg', caption: 'Khu vực triển lãm, gian hàng trưng bày công nghệ và kết nối đối tác thực tế' },
-        { src: 'image/news/articles/casic-complex-hub-02.jpg', caption: 'Kiến trúc hiện đại và khuôn viên xanh tại CASIC Complex Hub' }
-      ],
-      isDemoData: true,
-      demoNote: 'Thông số quy mô và điều kiện tổ chức sự kiện là dữ liệu minh họa Frontend, cần làm việc trực tiếp cùng CASIC để thống nhất phương án vận hành.'
-    },
-    {
-      id: 'cpx-seminar-auditorium',
-      facilityId: 'casic-complex',
-      name: 'Hội trường Hội thảo Vùng ĐBSCL',
-      category: 'Phòng hội thảo',
-      capacityLabel: '60 – 120 người (tham khảo)',
-      minCap: 60,
-      maxCap: 120,
-      defaultAttendees: 80,
-      purposes: ['hoi-thao-dao-tao', 'su-kien-trien-lam'],
-      purposeLabels: ['Hội thảo & đào tạo', 'Sự kiện & triển lãm'],
-      featuredAmenities: ['Âm thanh hội trường', 'Màn hình trình chiếu lớn', 'Sân khấu tọa đàm', 'Wi-Fi băng thông cao'],
-      shortDesc: 'Hội trường tiêu chuẩn dành cho diễn đàn đổi mới sáng tạo, hội nghị khoa học cấp thành phố và các phiên tọa đàm chuyên gia liên vùng.',
-      functionalDesc: [
-        'Hội trường Hội thảo Vùng ĐBSCL đáp ứng các hội nghị khoa học, diễn đàn khởi nghiệp, tọa đàm chính sách và phiên đối thoại giữa cơ quan quản lý, viện – trường, doanh nghiệp và nhà đầu tư.',
-        'Thiết kế tầm nhìn thoáng rộng, hỗ trợ bố trí khu vực tọa đàm (panel discussion) và kết nối truyền thông đa phương tiện.'
-      ],
-      equipmentList: [
-        { icon: 'screen', label: 'Màn hình trình chiếu hội trường khổ rộng (minh họa)' },
-        { icon: 'mic', label: 'Hệ thống âm thanh hội trường & nhiều micro tọa đàm' },
-        { icon: 'layout', label: 'Khu vực sân khấu panel discussion & hàng ghế đại biểu' },
-        { icon: 'video', label: 'Hỗ trợ kết nối cầu truyền hình / livestream hội thảo' },
-        { icon: 'wifi', label: 'Mạng Wi-Fi phục vụ đại biểu & báo chí' },
-        { icon: 'ac', label: 'Hệ thống điều hòa công suất lớn & sảnh check-in riêng' }
-      ],
-      coverImage: 'image/news/articles/ht-10-06-2026-mo-hinh-tt-dmst-tpct-2.jpg',
-      gallery: [
-        { src: 'image/news/articles/ht-10-06-2026-mo-hinh-tt-dmst-tpct-2.jpg', caption: 'Hội nghị chuyên đề về mô hình Trung tâm Đổi mới sáng tạo TP. Cần Thơ' },
-        { src: 'image/news/articles/sk170726-thaoluan.jpg', caption: 'Phiên tọa đàm chuyên gia và lãnh đạo hệ sinh thái' },
-        { src: 'image/news/articles/sk170726-kyket1.jpg', caption: 'Không gian tổ chức nghi thức ký kết hợp tác chiến lược' },
-        { src: 'image/hubs/05-casic-complex.png', caption: 'Khu phức hợp CASIC Complex Hub tại đường Nguyễn Huệ, P. Vị Tân' }
-      ],
-      isDemoData: true,
-      demoNote: 'Dữ liệu minh họa giai đoạn Frontend — sức chứa và trang thiết bị thực tế được xác nhận theo kế hoạch vận hành.'
-    },
-    {
-      id: 'cpx-training-lab',
-      facilityId: 'casic-complex',
-      name: 'Phòng Đào tạo & Chuyển giao Công nghệ',
-      category: 'Phòng đào tạo',
-      capacityLabel: '20 – 45 người (tham khảo)',
-      minCap: 20,
-      maxCap: 45,
-      defaultAttendees: 30,
-      purposes: ['hoi-thao-dao-tao', 'hop-nhom'],
-      purposeLabels: ['Hội thảo & đào tạo', 'Họp & làm việc nhóm'],
-      featuredAmenities: ['Màn hình trình chiếu', 'Cụm bàn thực hành', 'Ổ điện đa điểm', 'Wi-Fi tốc độ cao'],
-      shortDesc: 'Không gian đào tạo chuyên sâu, thực hành ứng dụng công nghệ mới và workshop phát triển sản phẩm tại Khu phức hợp CASIC.',
-      functionalDesc: [
-        'Phòng Đào tạo & Chuyển giao Công nghệ được định hướng phục vụ các chương trình huấn luyện thực hành chuyên môn, khóa bootcamp khởi nghiệp, đào tạo chuyển đổi số và chuyển giao quy trình công nghệ.',
-        'Bố trí khoa học với hệ thống ổ điện thuận tiện cho học viên sử dụng máy tính xách tay và thiết bị thực hành.'
-      ],
-      equipmentList: [
-        { icon: 'screen', label: 'Màn hình trình chiếu giảng dạy trực quan (minh họa)' },
-        { icon: 'layout', label: 'Bàn ghế đào tạo linh hoạt theo nhóm thực hành' },
-        { icon: 'power', label: 'Hệ thống ổ điện đa điểm cho thiết bị học viên' },
-        { icon: 'wifi', label: 'Wi-Fi tốc độ cao' },
-        { icon: 'board', label: 'Bảng viết & khu vực trưng bày mô hình' }
-      ],
-      coverImage: 'image/news/articles/1-ban-giao-tru-so.jpg',
-      gallery: [
-        { src: 'image/news/articles/1-ban-giao-tru-so.jpg', caption: 'Không gian làm việc & đào tạo thuộc Khu phức hợp CASIC Complex Hub' },
-        { src: 'image/news/articles/chtrdaotaonq57-1.jpg', caption: 'Hoạt động đào tạo và bồi dưỡng kiến thức khoa học công nghệ' },
-        { src: 'image/hubs/05-casic-complex.png', caption: 'Toàn cảnh CASIC Complex Hub tại đường Nguyễn Huệ, P. Vị Tân' }
-      ],
-      isDemoData: true,
-      demoNote: 'Dữ liệu minh họa giai đoạn Frontend; vui lòng gửi yêu cầu để CASIC xác nhận tình trạng và cấu hình thực tế.'
     }
   ];
 

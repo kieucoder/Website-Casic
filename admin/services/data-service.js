@@ -341,6 +341,7 @@
     if (Array.isArray(pubChanges)) {
       pubChanges.forEach(function (cr) {
         if (!cr || !cr.id) return;
+        if (Storage && Storage.isDeletedInDb && Storage.isDeletedInDb(db, 'rescheduleRequests', { id: cr.id, publicChangeId: cr.id, bookingCode: cr.bookingCode })) return;
         var exists = db.rescheduleRequests.find(function (x) { return x.id === cr.id || x.publicChangeId === cr.id; });
         if (!exists) {
           db.rescheduleRequests.unshift({
@@ -421,6 +422,7 @@
       db.contacts = Array.isArray(db.contacts) ? db.contacts : [];
       pubContacts.forEach(function (pc) {
         if (!pc || (!pc.code && !pc.id)) return;
+        if (Storage && Storage.isDeletedInDb && Storage.isDeletedInDb(db, 'contacts', pc)) return;
         var exists = db.contacts.find(function (x) {
           return (pc.code && x.code === pc.code) || (pc.id && x.id === pc.id);
         });
@@ -1086,6 +1088,13 @@
     var nowIso = new Date().toISOString();
     var userEmailLower = String(user.email || '').trim().toLowerCase();
     var userNameLower = String(user.username || '').trim().toLowerCase();
+    var normPhone = function (p) {
+      var d = String(p || '').replace(/[\s.\-()]/g, '').trim();
+      if (d.indexOf('+84') === 0) d = '0' + d.slice(3);
+      else if (d.indexOf('84') === 0 && d.length >= 10) d = '0' + d.slice(2);
+      return d;
+    };
+    var userPhoneCanon = normPhone(user.phone);
 
     if (act === 'delete') {
       pubAccounts = pubAccounts.filter(function (acc) {
@@ -1093,14 +1102,40 @@
         if (acc.id === user.id) return false;
         if (userEmailLower && String(acc.email || '').trim().toLowerCase() === userEmailLower) return false;
         if (userNameLower && String(acc.username || '').trim().toLowerCase() === userNameLower) return false;
+        if (userPhoneCanon && normPhone(acc.phone) === userPhoneCanon) return false;
         return true;
       });
       safeSet(PUB_KEYS.accounts, JSON.stringify(pubAccounts));
 
-      // Clear active public session if this deleted user was logged in
+      // Clear active public session (both localStorage & sessionStorage) if this deleted user was logged in
+      var matchSession = function (sess) {
+        if (!sess) return false;
+        return (
+          String(sess.id || '') === String(user.id || '') ||
+          (userNameLower && String(sess.username || '').trim().toLowerCase() === userNameLower) ||
+          (userEmailLower && String(sess.email || '').trim().toLowerCase() === userEmailLower) ||
+          (userPhoneCanon && normPhone(sess.phone) === userPhoneCanon)
+        );
+      };
       var curSessDel = safeParse(safeGet(PUB_KEYS.session), null);
-      if (curSessDel && (curSessDel.id === user.id || (userNameLower && String(curSessDel.username || '').toLowerCase() === userNameLower))) {
+      if (matchSession(curSessDel)) {
         try { global.localStorage.removeItem(PUB_KEYS.session); } catch (_) {}
+      }
+      try {
+        var tabSessDel = safeParse(global.sessionStorage.getItem(PUB_KEYS.session), null);
+        if (matchSession(tabSessDel)) global.sessionStorage.removeItem(PUB_KEYS.session);
+      } catch (_) {}
+      try {
+        if (String(global.localStorage.getItem('casic_user_id') || '') === String(user.id || '')) {
+          global.localStorage.removeItem('casic_user_id');
+        }
+      } catch (_) {}
+
+      // Remove user's personal activity log entries
+      var pubActs = safeParse(safeGet(PUB_KEYS.activities), null);
+      if (Array.isArray(pubActs)) {
+        pubActs = pubActs.filter(function (a) { return a && String(a.userId || '') !== String(user.id || ''); });
+        safeSet(PUB_KEYS.activities, JSON.stringify(pubActs));
       }
       return;
     }
@@ -1178,6 +1213,11 @@
     if (act === 'delete') {
       pubBookings = pubBookings.filter(function (b) { return !bkMatchFn(b); });
       safeSet(PUB_KEYS.bookings, JSON.stringify(pubBookings));
+      var evReceipts = safeParse(safeGet(PUB_KEYS.receipts), null);
+      if (Array.isArray(evReceipts)) {
+        evReceipts = evReceipts.filter(function (r) { return !r || String(r.code || '').toUpperCase() !== codeUpper; });
+        safeSet(PUB_KEYS.receipts, JSON.stringify(evReceipts));
+      }
     } else {
       var pubObj = {
         id: booking.publicBookingId || ('adm-sync-' + booking.id),
@@ -1328,6 +1368,11 @@
     if (act === 'delete') {
       pubBookings = pubBookings.filter(function (b) { return !matchFn(b); });
       safeSet(PUB_KEYS.bookings, JSON.stringify(pubBookings));
+      var conReceipts = safeParse(safeGet(PUB_KEYS.receipts), null);
+      if (Array.isArray(conReceipts)) {
+        conReceipts = conReceipts.filter(function (r) { return !r || String(r.code || '').toUpperCase() !== codeUpper; });
+        safeSet(PUB_KEYS.receipts, JSON.stringify(conReceipts));
+      }
       return;
     }
 
@@ -1438,6 +1483,11 @@
     if (act === 'delete') {
       pubBookings = pubBookings.filter(function (b) { return !bkMatchFn(b); });
       safeSet(PUB_KEYS.bookings, JSON.stringify(pubBookings));
+      var evReceipts = safeParse(safeGet(PUB_KEYS.receipts), null);
+      if (Array.isArray(evReceipts)) {
+        evReceipts = evReceipts.filter(function (r) { return !r || String(r.code || '').toUpperCase() !== codeUpper; });
+        safeSet(PUB_KEYS.receipts, JSON.stringify(evReceipts));
+      }
     } else if (reg.userId || pubBookings.some(bkMatchFn)) {
       var bIdx = pubBookings.findIndex(bkMatchFn);
       var existingBk = bIdx !== -1 ? (pubBookings[bIdx] || {}) : {};
@@ -1649,18 +1699,37 @@
       : 'Sửa dữ liệu';
     addLogInternal(db, actionLabel, 'Đặt phòng', next.code, 'Cập nhật lịch đặt phòng -> trạng thái: ' + next.status + (next.adminNote ? ' (' + next.adminNote + ')' : ''));
 
-    // Auto-create admin notification on decision
+    // Auto-create PRIVATE deduplicated notification on decision (never leaked to public feed!)
     if (patch.status && patch.status !== current.status) {
-      db.notifications.unshift({
-        id: genId('ntf'),
-        recipient: next.customerName || 'Người đăng ký',
-        type: 'Đặt phòng',
-        title: (next.status === 'confirmed' ? 'Đã xác nhận ' : (next.status === 'rejected' ? 'Từ chối ' : 'Cập nhật ')) + next.code,
-        content: getRoomName(db, next.roomId) + ' ngày ' + formatDateVN(next.date) + ' (' + next.startTime + ' – ' + next.endTime + ').' + (next.adminNote ? ' Lý do: ' + next.adminNote : ''),
-        sentAt: next.updatedAt,
-        status: 'internal',
-        isRead: false
-      });
+      var dedupeKey = 'room-status:' + next.code + ':' + next.status;
+      var dupExists = db.notifications.some(function (n) { return n && n.dedupeKey === dedupeKey; });
+      if (!dupExists) {
+        var stTitle = next.status === 'confirmed'
+          ? ('Đã xác nhận đặt phòng ' + next.code)
+          : (next.status === 'rejected' ? ('Từ chối yêu cầu đặt phòng ' + next.code) : ('Cập nhật lịch đặt phòng ' + next.code));
+        var stBody = getRoomName(db, next.roomId) + ' ngày ' + formatDateVN(next.date) + ' (' + next.startTime + ' – ' + next.endTime + ').' + (next.adminNote ? ' Ghi chú: ' + next.adminNote : '');
+        db.notifications.unshift({
+          id: genId('ntf'),
+          code: 'TB-' + next.code,
+          dedupeKey: dedupeKey,
+          audience: 'PRIVATE',
+          recipient: next.customerName || next.email || 'Người đăng ký',
+          recipientUserIds: [next.userId, next.email].filter(Boolean),
+          type: 'Đặt phòng',
+          category: 'lich-hen',
+          priority: next.status === 'rejected' ? 'important' : 'normal',
+          title: stTitle,
+          summary: stBody,
+          content: stBody,
+          relatedUrl: 'ho-so.html?tab=rooms',
+          sentAt: next.updatedAt,
+          publishedAt: next.updatedAt,
+          status: next.userId || next.email ? 'published' : 'internal',
+          source: 'module-room-booking',
+          createdBy: getActorName(),
+          isRead: false
+        });
+      }
     }
 
     saveDb(db, { collection: 'roomBookings', action: 'update', id: next.id, record: next });
@@ -1971,8 +2040,33 @@
     saveDb(db, { collection: collection, action: 'delete', id: id, record: target });
 
     if (collection === 'users') syncUserToPublic(target, 'delete');
+    if (collection === 'roomBookings') syncRoomBookingToPublic(target, 'delete', db);
     if (collection === 'consultings') syncConsultingToPublic(target, 'delete', db);
     if (collection === 'eventRegistrations') syncEventRegToPublic(target, 'delete', db);
+    if (collection === 'notifications') {
+      var pubPersonalNtf = safeParse(safeGet('casic_notif_personal_v1'), null);
+      if (Array.isArray(pubPersonalNtf)) {
+        var delTitleLower = String(target.title || '').trim().toLowerCase();
+        var delSlugLower = String(target.slug || '').trim().toLowerCase();
+        pubPersonalNtf = pubPersonalNtf.filter(function (n) {
+          if (!n) return false;
+          if (n.id === target.id || n.adminId === target.id || n.id === ('adm-pub-' + target.id)) return false;
+          if (delSlugLower && String(n.slug || '').trim().toLowerCase() === delSlugLower) return false;
+          if (delTitleLower && String(n.title || '').trim().toLowerCase() === delTitleLower) return false;
+          return true;
+        });
+        safeSet('casic_notif_personal_v1', JSON.stringify(pubPersonalNtf));
+      }
+    }
+    if (collection === 'contacts') {
+      var pubCt = safeParse(safeGet(PUB_KEYS.publicContacts), null);
+      if (Array.isArray(pubCt)) {
+        pubCt = pubCt.filter(function (c) {
+          return c && c.id !== target.id && (!target.code || c.code !== target.code);
+        });
+        safeSet(PUB_KEYS.publicContacts, JSON.stringify(pubCt));
+      }
+    }
     if (collection === 'rescheduleRequests') {
       var pubChg = safeParse(safeGet(PUB_KEYS.changeRequests), null);
       if (Array.isArray(pubChg)) {

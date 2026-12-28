@@ -4,7 +4,7 @@
   const STORE = window.CASIC_BOOKING_STORE;
   if (!CONFIG || !STORE) return;
 
-  const state = { view: 'list', status: 'all', staff: 'all', search: '', drawerId: null };
+  const state = { view: 'list', status: 'all', staff: 'all', search: '' };
   const el = {
     list: document.getElementById('myBookingsList'),
     banner: document.getElementById('myStatusBanner'),
@@ -96,15 +96,7 @@
       (b.roomName ? ' • ' + b.roomName : '');
     info.append(top, meta, sub);
     left.append(date, info);
-    const actions = document.createElement('div');
-    actions.className = 'bk-my-card__actions';
-    const detail = document.createElement('button');
-    detail.type = 'button';
-    detail.className = 'bk-btn bk-btn--outline bk-btn--sm';
-    detail.textContent = 'Xem chi tiết';
-    detail.onclick = () => openDrawer(b.id);
-    actions.append(detail);
-    main.append(left, actions);
+    main.append(left);
     card.append(main);
     return card;
   }
@@ -130,12 +122,10 @@
   }
 
   function eventButton(b) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'bk-calendar-event';
-    button.textContent = (b.slot || '') + ' • ' + (b.name || b.topic);
-    button.onclick = () => openDrawer(b.id);
-    return button;
+    const item = document.createElement('div');
+    item.className = 'bk-calendar-event';
+    item.textContent = (b.slot || '') + ' • ' + (b.name || b.topic);
+    return item;
   }
 
   function renderMonth(bookings) {
@@ -195,86 +185,6 @@
       else if (state.view === 'week') renderWeek(bookings);
       else renderList(bookings);
     }, 180);
-  }
-
-  function openDrawer(id) {
-    const b = getBookings().find(x => x.id === id);
-    if (!b) return;
-    state.drawerId = id;
-    document.querySelector('.bk-drawer-backdrop')?.remove();
-    const backdrop = document.createElement('div');
-    backdrop.className = 'bk-drawer-backdrop';
-    const drawer = document.createElement('aside');
-    drawer.className = 'bk-drawer';
-    drawer.setAttribute('role', 'dialog');
-    drawer.setAttribute('aria-modal', 'true');
-    const conflict = getBookings().filter(x => x.id !== b.id && x.date === b.date && x.slot === b.slot);
-    drawer.innerHTML =
-      '<div class="bk-drawer__head"><div><span class="bk-eyebrow">CHI TIẾT LỊCH ' + b.code + '</span>' +
-      '<h2>' + (b.topic || b.roomName || 'Lịch tư vấn') + '</h2></div>' +
-      '<button type="button" class="bk-drawer__close" aria-label="Đóng">×</button></div>' +
-      '<img class="bk-drawer__room" src="' + roomImage(b) + '" alt="' + (b.roomName || 'Không gian đặt lịch') + '">' +
-      '<dl class="bk-drawer__grid"><div><dt>Khách hàng</dt><dd>' + b.name + '</dd></div>' +
-      '<div><dt>Số điện thoại</dt><dd>' + (b.phone || '—') + '</dd></div>' +
-      '<div><dt>Thời gian</dt><dd>' + STORE.formatDisplayDate(b.date) + ' • ' + STORE.formatSlotRange(b.slot) + '</dd></div>' +
-      '<div><dt>Hình thức</dt><dd>' + (b.mode === 'online' ? 'Online' : 'Trực tiếp') + '</dd></div>' +
-      '<div><dt>Tư vấn viên</dt><dd>' + (b.staff || 'Chưa phân công') + '</dd></div>' +
-      '<div><dt>Trạng thái</dt><dd>' + labelStatus(b) + '</dd></div>' +
-      '<div><dt>Không gian</dt><dd>' + (b.roomName || '—') + '</dd></div>' +
-      '<div><dt>Ghi chú</dt><dd>' + (b.note || '—') + '</dd></div></dl>' +
-      '<div class="bk-conflict ' + (conflict.length ? 'is-visible' : '') + '">Cảnh báo trùng lịch: khung giờ này còn lịch hẹn khác. Vui lòng kiểm tra trước khi xác nhận.</div>' +
-      '<div class="bk-drawer__actions">' +
-      '<button type="button" class="bk-action-primary" data-op="confirm">Xác nhận lịch</button>' +
-      '<button type="button" class="bk-action-warning" data-op="cancel-confirm">Xác nhận hủy</button>' +
-      '<button type="button" class="bk-action-danger" data-op="reject">Từ chối</button>' +
-      '<button type="button" class="bk-action-warning" data-op="reschedule">Dời lịch</button>' +
-      '<button type="button" class="bk-action-muted" data-op="archive">Lưu trữ</button>' +
-      '<button type="button" class="bk-action-danger" data-op="delete">Xóa lịch</button></div>';
-    backdrop.addEventListener('click', closeDrawer);
-    drawer.querySelector('.bk-drawer__close').onclick = closeDrawer;
-    drawer.querySelectorAll('[data-op]').forEach(button => button.onclick = () => handleAction(b, button.dataset.op));
-    document.body.append(backdrop, drawer);
-  }
-
-  function closeDrawer() {
-    state.drawerId = null;
-    document.querySelector('.bk-drawer')?.remove();
-    document.querySelector('.bk-drawer-backdrop')?.remove();
-  }
-
-  function toast(message, error) {
-    el.banner.hidden = false;
-    el.banner.className = 'bk-banner ' + (error ? 'bk-banner--error' : 'bk-banner--info');
-    el.banner.textContent = message;
-  }
-
-  function handleAction(b, op) {
-    if (op === 'reschedule') {
-      window.location.href = typeof STORE.buildRescheduleUrl === 'function'
-        ? STORE.buildRescheduleUrl(b) : ('dat-lich.html?edit=' + encodeURIComponent(b.id));
-      return;
-    }
-    if (op === 'delete' && !window.confirm('Xóa lịch hẹn ' + b.code + '? Hành động này không thể hoàn tác.')) return;
-    if (op === 'reject') {
-      const reason = window.prompt('Nhập lý do từ chối (bắt buộc):');
-      if (!reason || !reason.trim()) { toast('Cần nhập lý do ngắn trước khi từ chối lịch.', true); return; }
-    }
-    if (op === 'confirm') b.status = 'confirmed';
-    if (op === 'cancel-confirm') b.status = 'canceled';
-    if (op === 'reject') b.status = 'rejected';
-    if (op === 'archive') b.status = 'archived';
-    if (op === 'delete') {
-      const remaining = STORE.getAllBookings().filter(x => x.id !== b.id);
-      localStorage.setItem(CONFIG.storageKey, JSON.stringify(remaining));
-      document.dispatchEvent(new CustomEvent('casic:bookings:updated'));
-      closeDrawer(); toast('Đã xóa lịch hẹn ' + b.code + '.', false); render(); return;
-    }
-    const all = STORE.getAllBookings().map(x => x.id === b.id ? b : x);
-    localStorage.setItem(CONFIG.storageKey, JSON.stringify(all));
-    document.dispatchEvent(new CustomEvent('casic:bookings:updated'));
-    closeDrawer();
-    toast(op === 'reject' ? 'Đã từ chối lịch và lưu lý do.' : 'Đã cập nhật lịch hẹn ' + b.code + '.', false);
-    render();
   }
 
   document.querySelectorAll('.bk-view-btn').forEach(button => button.onclick = () => {

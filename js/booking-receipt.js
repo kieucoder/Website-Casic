@@ -479,26 +479,8 @@
   /**
    * Push confirmation entry into the shared Header Notification Bell if loaded.
    */
-  function pushBellNotification(receipt) {
-    var api = global.CASIC_NOTIFICATIONS_API;
-    if (!api || typeof api.pushNotification !== 'function') return;
-    try {
-      var summaryParts = [receipt.serviceLabel];
-      if (receipt.schedule.dateDisplay) summaryParts.push(receipt.schedule.dateDisplay);
-      if (receipt.schedule.timeDisplay) summaryParts.push(receipt.schedule.timeDisplay);
-      summaryParts.push('Trạng thái: Đang chờ xác nhận');
-
-      api.pushNotification({
-        id: 'ntf-bk-' + receipt.code + '-' + Date.now(),
-        category: receipt.serviceType === 'event' ? 'su-kien' : 'lich-hen',
-        title: 'Đã gửi yêu cầu ' + receipt.code,
-        summary: summaryParts.join(' • '),
-        sourceLabel: receipt.serviceLabel + ' • CASIC',
-        customUrl: buildSuccessUrl(receipt.code),
-        image: receipt.serviceType === 'event' ? 'image/news/featured/f5-10.jpg' : 'image/hubs/02-casic-coworking.png',
-        persist: true
-      });
-    } catch (_) {}
+  function pushBellNotification() {
+    // Disabled: do not push "Đã gửi yêu cầu ..." items into the public notification bell.
   }
 
   /**

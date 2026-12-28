@@ -345,19 +345,28 @@
 .adm-search-field {
   position: relative;
   flex: 1;
-  min-width: 210px;
-  max-width: 340px;
+  min-width: 240px;
+  max-width: 400px;
+  display: flex;
+  align-items: center;
 }
 
 .adm-search-field input {
   width: 100%;
   height: 36px;
-  padding: 0 12px 0 34px;
+  padding: 0 72px 0 34px;
   border: 1px solid var(--adm-border-strong);
   border-radius: 8px;
   background: var(--adm-surface);
   color: var(--adm-ink);
   font-size: 0.83rem;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.adm-search-field input:focus {
+  outline: none;
+  border-color: var(--adm-blue, #1565C0);
+  box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.12);
 }
 
 .adm-search-field svg {
@@ -368,6 +377,38 @@
   width: 15px;
   height: 15px;
   color: var(--adm-muted);
+  pointer-events: none;
+}
+
+.adm-search-btn {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 28px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 6px;
+  background: var(--adm-navy, #0B2A4A);
+  color: #FFFFFF;
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: background 0.16s ease, transform 0.12s ease;
+  white-space: nowrap;
+}
+
+.adm-search-btn:hover {
+  background: var(--adm-blue, #1565C0);
+}
+
+.adm-search-btn:active {
+  transform: translateY(-50%) scale(0.97);
 }
 
 .adm-filter-select,
