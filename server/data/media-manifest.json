@@ -1,5 +1,519 @@
 [
   {
+    "id": "med-srv-my2sry25-7d2ea90e",
+    "title": "6b2dea163e990dc45d3351a4",
+    "fileName": "6b2dea163e990dc45d3351a4-20261225-7d2ea90e.jpg",
+    "originalName": "6b2dea163e990dc45d3351a4.jpg",
+    "storedName": "6b2dea163e990dc45d3351a4-20261225-7d2ea90e.jpg",
+    "url": "uploads/media/images/news/6b2dea163e990dc45d3351a4-20261225-7d2ea90e.jpg",
+    "mediaType": "image",
+    "folder": "images/news",
+    "category": "news/featured",
+    "format": "JPG",
+    "mimeType": "image/jpeg",
+    "sizeBytes": 196555,
+    "dimensions": "1319 × 879 px",
+    "duration": "",
+    "alt": "",
+    "description": "",
+    "archived": false,
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T09:37:54.989Z",
+    "serverStored": true
+  },
+  {
+    "id": "med-srv-my2srp1l-45dcf7a0",
+    "title": "TP Cần Thơ đưa đổi mới sáng tạo trở thành động lực tăng trưởng của vùng",
+    "fileName": "tp-can-tho-dua-doi-moi-sang-tao-tro-thanh-dong-luc-tang-truo-20261225-45dcf7a0.jpg",
+    "originalName": "6b2dea163e990dc45d3351a4.jpg",
+    "storedName": "tp-can-tho-dua-doi-moi-sang-tao-tro-thanh-dong-luc-tang-truo-20261225-45dcf7a0.jpg",
+    "url": "uploads/media/images/news/tp-can-tho-dua-doi-moi-sang-tao-tro-thanh-dong-luc-tang-truo-20261225-45dcf7a0.jpg",
+    "mediaType": "image",
+    "folder": "images/news",
+    "category": "news/featured",
+    "format": "JPG",
+    "mimeType": "image/jpeg",
+    "sizeBytes": 196555,
+    "dimensions": "1319 × 879 px",
+    "duration": "",
+    "alt": "",
+    "description": "",
+    "archived": false,
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T09:37:43.303Z",
+    "serverStored": true
+  },
+  {
+    "id": "med-srv-my2soj2h-d20551b6",
+    "title": "0 Backdrop CASTID",
+    "fileName": "0-backdrop-castid-20261225-d20551b6.png",
+    "originalName": "0 Backdrop CASTID.png",
+    "storedName": "0-backdrop-castid-20261225-d20551b6.png",
+    "url": "uploads/media/images/news/0-backdrop-castid-20261225-d20551b6.png",
+    "mediaType": "image",
+    "folder": "images/news",
+    "category": "Thư viện",
+    "format": "PNG",
+    "mimeType": "image/png",
+    "sizeBytes": 7234194,
+    "dimensions": "4803 × 2703 px",
+    "duration": "",
+    "alt": "",
+    "description": "",
+    "archived": false,
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T09:35:15.590Z",
+    "serverStored": true
+  },
+  {
+    "id": "med-srv-my2olqqr-63a18d9f",
+    "title": "health-care-center",
+    "fileName": "health-care-center-20261225-63a18d9f.png",
+    "originalName": "health-care-center.png",
+    "storedName": "health-care-center-20261225-63a18d9f.png",
+    "url": "uploads/media/staff/health-care-center-20261225-63a18d9f.png",
+    "mediaType": "image",
+    "folder": "staff",
+    "category": "Hệ thống",
+    "format": "PNG",
+    "mimeType": "image/png",
+    "sizeBytes": 15087,
+    "dimensions": "192 × 192 px",
+    "duration": "",
+    "alt": "",
+    "description": "",
+    "archived": false,
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T07:41:07.104Z",
+    "serverStored": true
+  },
+  {
+    "id": "med-srv-my2olnif-0f943757",
+    "title": "health-care-center",
+    "fileName": "health-care-center-20261225-0f943757.png",
+    "originalName": "health-care-center.png",
+    "storedName": "health-care-center-20261225-0f943757.png",
+    "url": "uploads/media/staff/health-care-center-20261225-0f943757.png",
+    "mediaType": "image",
+    "folder": "staff",
+    "category": "Hệ thống",
+    "format": "PNG",
+    "mimeType": "image/png",
+    "sizeBytes": 15087,
+    "dimensions": "192 × 192 px",
+    "duration": "",
+    "alt": "",
+    "description": "",
+    "archived": false,
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T07:41:02.918Z",
+    "serverStored": true
+  },
+  {
+    "id": "med-srv-my2oisz3-fca9f100",
+    "title": "âfa",
+    "fileName": "afa-20261225-fca9f100.webp",
+    "originalName": "t4-2.webp",
+    "storedName": "afa-20261225-fca9f100.webp",
+    "url": "uploads/media/news/featured/afa-20261225-fca9f100.webp",
+    "mediaType": "image",
+    "folder": "news/featured",
+    "category": "Tin tức",
+    "format": "WEBP",
+    "mimeType": "image/webp",
+    "sizeBytes": 1282090,
+    "dimensions": "—",
+    "duration": "",
+    "alt": "",
+    "description": "",
+    "archived": false,
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T07:38:50.029Z",
+    "serverStored": true
+  },
+  {
+    "id": "med-srv-my2oi9y8-4a54b654",
+    "title": "health-care-center",
+    "fileName": "health-care-center-20261225-4a54b654.png",
+    "originalName": "health-care-center.png",
+    "storedName": "health-care-center-20261225-4a54b654.png",
+    "url": "uploads/news/health-care-center-20261225-4a54b654.png",
+    "mediaType": "image",
+    "folder": "news",
+    "category": "Tin tức",
+    "format": "PNG",
+    "mimeType": "image/png",
+    "sizeBytes": 15087,
+    "dimensions": "192 × 192 px",
+    "duration": "",
+    "alt": "",
+    "description": "",
+    "archived": false,
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T07:38:25.376Z",
+    "serverStored": true
+  },
+  {
+    "id": "med-srv-my2oi9y8-ee732afc",
+    "title": "health-care-center (1)",
+    "fileName": "health-care-center-1-20261225-ee732afc.png",
+    "originalName": "health-care-center (1).png",
+    "storedName": "health-care-center-1-20261225-ee732afc.png",
+    "url": "uploads/news/health-care-center-1-20261225-ee732afc.png",
+    "mediaType": "image",
+    "folder": "news",
+    "category": "Tin tức",
+    "format": "PNG",
+    "mimeType": "image/png",
+    "sizeBytes": 16648,
+    "dimensions": "192 × 192 px",
+    "duration": "",
+    "alt": "",
+    "description": "",
+    "archived": false,
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T07:38:25.375Z",
+    "serverStored": true
+  },
+  {
+    "id": "med-srv-my2oi9y7-a6837c52",
+    "title": "t4-2",
+    "fileName": "t4-2-20261225-a6837c52.webp",
+    "originalName": "t4-2.webp",
+    "storedName": "t4-2-20261225-a6837c52.webp",
+    "url": "uploads/news/t4-2-20261225-a6837c52.webp",
+    "mediaType": "image",
+    "folder": "news",
+    "category": "Tin tức",
+    "format": "WEBP",
+    "mimeType": "image/webp",
+    "sizeBytes": 1282090,
+    "dimensions": "—",
+    "duration": "",
+    "alt": "",
+    "description": "",
+    "archived": false,
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T07:38:25.373Z",
+    "serverStored": true
+  },
+  {
+    "id": "med-srv-my2oi9y5-68dfcdf5",
+    "title": "Sơ đồ gian hàng · Mường Thanh@2x",
+    "fileName": "so-do-gian-hang-muong-thanh-2x-20261225-68dfcdf5.png",
+    "originalName": "Sơ đồ gian hàng · Mường Thanh@2x.png",
+    "storedName": "so-do-gian-hang-muong-thanh-2x-20261225-68dfcdf5.png",
+    "url": "uploads/news/so-do-gian-hang-muong-thanh-2x-20261225-68dfcdf5.png",
+    "mediaType": "image",
+    "folder": "news",
+    "category": "Tin tức",
+    "format": "PNG",
+    "mimeType": "image/png",
+    "sizeBytes": 1007728,
+    "dimensions": "4864 × 2782 px",
+    "duration": "",
+    "alt": "",
+    "description": "",
+    "archived": false,
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T07:38:25.372Z",
+    "serverStored": true
+  },
+  {
+    "id": "med-srv-my2oi2ys-f6c35690",
+    "title": "logo (1)",
+    "fileName": "logo-1-20261225-f6c35690.png",
+    "originalName": "logo (1).png",
+    "storedName": "logo-1-20261225-f6c35690.png",
+    "url": "uploads/news/logo-1-20261225-f6c35690.png",
+    "mediaType": "image",
+    "folder": "news",
+    "category": "Tin tức",
+    "format": "PNG",
+    "mimeType": "image/png",
+    "sizeBytes": 75140,
+    "dimensions": "447 × 447 px",
+    "duration": "",
+    "alt": "",
+    "description": "",
+    "archived": false,
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T07:38:16.323Z",
+    "serverStored": true
+  },
+  {
+    "id": "med-srv-my2oi2yr-bbe609ab",
+    "title": "spaxe-vortex_logo",
+    "fileName": "spaxe-vortex-logo-20261225-bbe609ab.png",
+    "originalName": "spaxe-vortex_logo.png",
+    "storedName": "spaxe-vortex-logo-20261225-bbe609ab.png",
+    "url": "uploads/news/spaxe-vortex-logo-20261225-bbe609ab.png",
+    "mediaType": "image",
+    "folder": "news",
+    "category": "Tin tức",
+    "format": "PNG",
+    "mimeType": "image/png",
+    "sizeBytes": 32288,
+    "dimensions": "520 × 72 px",
+    "duration": "",
+    "alt": "",
+    "description": "",
+    "archived": false,
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T07:38:16.323Z",
+    "serverStored": true
+  },
+  {
+    "id": "med-srv-my2oi2yq-c3dc5334",
+    "title": "health-care-center",
+    "fileName": "health-care-center-20261225-c3dc5334.png",
+    "originalName": "health-care-center.png",
+    "storedName": "health-care-center-20261225-c3dc5334.png",
+    "url": "uploads/news/health-care-center-20261225-c3dc5334.png",
+    "mediaType": "image",
+    "folder": "news",
+    "category": "Tin tức",
+    "format": "PNG",
+    "mimeType": "image/png",
+    "sizeBytes": 15087,
+    "dimensions": "192 × 192 px",
+    "duration": "",
+    "alt": "",
+    "description": "",
+    "archived": false,
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T07:38:16.322Z",
+    "serverStored": true
+  },
+  {
+    "id": "med-srv-my2oi2yq-a099c251",
+    "title": "health-care-center (1)",
+    "fileName": "health-care-center-1-20261225-a099c251.png",
+    "originalName": "health-care-center (1).png",
+    "storedName": "health-care-center-1-20261225-a099c251.png",
+    "url": "uploads/news/health-care-center-1-20261225-a099c251.png",
+    "mediaType": "image",
+    "folder": "news",
+    "category": "Tin tức",
+    "format": "PNG",
+    "mimeType": "image/png",
+    "sizeBytes": 16648,
+    "dimensions": "192 × 192 px",
+    "duration": "",
+    "alt": "",
+    "description": "",
+    "archived": false,
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T07:38:16.321Z",
+    "serverStored": true
+  },
+  {
+    "id": "med-srv-my2oi2yp-599dc808",
+    "title": "t4-2",
+    "fileName": "t4-2-20261225-599dc808.webp",
+    "originalName": "t4-2.webp",
+    "storedName": "t4-2-20261225-599dc808.webp",
+    "url": "uploads/news/t4-2-20261225-599dc808.webp",
+    "mediaType": "image",
+    "folder": "news",
+    "category": "Tin tức",
+    "format": "WEBP",
+    "mimeType": "image/webp",
+    "sizeBytes": 1282090,
+    "dimensions": "—",
+    "duration": "",
+    "alt": "",
+    "description": "",
+    "archived": false,
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T07:38:16.319Z",
+    "serverStored": true
+  },
+  {
+    "id": "med-srv-my2ogqd6-bcc54240",
+    "title": "Tin tức test",
+    "fileName": "tin-tuc-test-20261225-bcc54240.png",
+    "originalName": "0 Backdrop CASTID.png",
+    "storedName": "tin-tuc-test-20261225-bcc54240.png",
+    "url": "uploads/media/news/featured/tin-tuc-test-20261225-bcc54240.png",
+    "mediaType": "image",
+    "folder": "news/featured",
+    "category": "Tin tức",
+    "format": "PNG",
+    "mimeType": "image/png",
+    "sizeBytes": 7234194,
+    "dimensions": "4803 × 2703 px",
+    "duration": "",
+    "alt": "",
+    "description": "",
+    "archived": false,
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T07:37:13.333Z",
+    "serverStored": true
+  },
+  {
+    "id": "med-srv-my2lrlj3-1c5a59dd",
+    "title": "spaxe-vortex_logo",
+    "fileName": "spaxe-vortex-logo-20261225-1c5a59dd.png",
+    "originalName": "spaxe-vortex_logo.png",
+    "storedName": "spaxe-vortex-logo-20261225-1c5a59dd.png",
+    "folder": "news",
+    "url": "uploads/news/spaxe-vortex-logo-20261225-1c5a59dd.png",
+    "category": "Tin tức",
+    "format": "PNG",
+    "mimeType": "image/png",
+    "sizeBytes": 32288,
+    "dimensions": "520 × 72 px",
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T06:21:41.439Z",
+    "serverStored": true,
+    "mediaType": "image"
+  },
+  {
+    "id": "med-srv-my2lrlj3-94e28952",
+    "title": "health-care-center",
+    "fileName": "health-care-center-20261225-94e28952.png",
+    "originalName": "health-care-center.png",
+    "storedName": "health-care-center-20261225-94e28952.png",
+    "folder": "news",
+    "url": "uploads/news/health-care-center-20261225-94e28952.png",
+    "category": "Tin tức",
+    "format": "PNG",
+    "mimeType": "image/png",
+    "sizeBytes": 15087,
+    "dimensions": "192 × 192 px",
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T06:21:41.438Z",
+    "serverStored": true,
+    "mediaType": "image"
+  },
+  {
+    "id": "med-srv-my2lrlj2-9c59acd5",
+    "title": "health-care-center (1)",
+    "fileName": "health-care-center-1-20261225-9c59acd5.png",
+    "originalName": "health-care-center (1).png",
+    "storedName": "health-care-center-1-20261225-9c59acd5.png",
+    "folder": "news",
+    "url": "uploads/news/health-care-center-1-20261225-9c59acd5.png",
+    "category": "Tin tức",
+    "format": "PNG",
+    "mimeType": "image/png",
+    "sizeBytes": 16648,
+    "dimensions": "192 × 192 px",
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T06:21:41.437Z",
+    "serverStored": true,
+    "mediaType": "image"
+  },
+  {
+    "id": "med-srv-my2lrlj1-e2c47741",
+    "title": "t4-2",
+    "fileName": "t4-2-20261225-e2c47741.webp",
+    "originalName": "t4-2.webp",
+    "storedName": "t4-2-20261225-e2c47741.webp",
+    "folder": "news",
+    "url": "uploads/news/t4-2-20261225-e2c47741.webp",
+    "category": "Tin tức",
+    "format": "WEBP",
+    "mimeType": "image/webp",
+    "sizeBytes": 1282090,
+    "dimensions": "—",
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T06:21:41.436Z",
+    "serverStored": true,
+    "mediaType": "image"
+  },
+  {
+    "id": "med-srv-my2loxwt-8aa3537d",
+    "title": "logo (1)",
+    "fileName": "logo-1-20261225-8aa3537d.png",
+    "originalName": "logo (1).png",
+    "storedName": "logo-1-20261225-8aa3537d.png",
+    "folder": "news",
+    "url": "uploads/news/logo-1-20261225-8aa3537d.png",
+    "category": "Tin tức",
+    "format": "PNG",
+    "mimeType": "image/png",
+    "sizeBytes": 75140,
+    "dimensions": "447 × 447 px",
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T06:19:37.516Z",
+    "serverStored": true,
+    "mediaType": "image"
+  },
+  {
+    "id": "med-srv-my2loxws-c9ecf0d2",
+    "title": "spaxe-vortex_logo",
+    "fileName": "spaxe-vortex-logo-20261225-c9ecf0d2.png",
+    "originalName": "spaxe-vortex_logo.png",
+    "storedName": "spaxe-vortex-logo-20261225-c9ecf0d2.png",
+    "folder": "news",
+    "url": "uploads/news/spaxe-vortex-logo-20261225-c9ecf0d2.png",
+    "category": "Tin tức",
+    "format": "PNG",
+    "mimeType": "image/png",
+    "sizeBytes": 32288,
+    "dimensions": "520 × 72 px",
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T06:19:37.516Z",
+    "serverStored": true,
+    "mediaType": "image"
+  },
+  {
+    "id": "med-srv-my2loxws-d8fa45d5",
+    "title": "health-care-center",
+    "fileName": "health-care-center-20261225-d8fa45d5.png",
+    "originalName": "health-care-center.png",
+    "storedName": "health-care-center-20261225-d8fa45d5.png",
+    "folder": "news",
+    "url": "uploads/news/health-care-center-20261225-d8fa45d5.png",
+    "category": "Tin tức",
+    "format": "PNG",
+    "mimeType": "image/png",
+    "sizeBytes": 15087,
+    "dimensions": "192 × 192 px",
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T06:19:37.516Z",
+    "serverStored": true,
+    "mediaType": "image"
+  },
+  {
+    "id": "med-srv-my2loxws-e2c7f129",
+    "title": "health-care-center (1)",
+    "fileName": "health-care-center-1-20261225-e2c7f129.png",
+    "originalName": "health-care-center (1).png",
+    "storedName": "health-care-center-1-20261225-e2c7f129.png",
+    "folder": "news",
+    "url": "uploads/news/health-care-center-1-20261225-e2c7f129.png",
+    "category": "Tin tức",
+    "format": "PNG",
+    "mimeType": "image/png",
+    "sizeBytes": 16648,
+    "dimensions": "192 × 192 px",
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T06:19:37.515Z",
+    "serverStored": true,
+    "mediaType": "image"
+  },
+  {
+    "id": "med-srv-my2loxwr-aed8d0e8",
+    "title": "t4-2",
+    "fileName": "t4-2-20261225-aed8d0e8.webp",
+    "originalName": "t4-2.webp",
+    "storedName": "t4-2-20261225-aed8d0e8.webp",
+    "folder": "news",
+    "url": "uploads/news/t4-2-20261225-aed8d0e8.webp",
+    "category": "Tin tức",
+    "format": "WEBP",
+    "mimeType": "image/webp",
+    "sizeBytes": 1282090,
+    "dimensions": "—",
+    "uploadedAt": "2026-12-25",
+    "createdAt": "2026-12-25T06:19:37.513Z",
+    "serverStored": true,
+    "mediaType": "image"
+  },
+  {
     "id": "med-srv-mxvp0cda-00064241",
     "title": "t4-2",
     "fileName": "t4-2-20261220-00064241.webp",
@@ -14,7 +528,8 @@
     "dimensions": "—",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T10:18:05.083Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvoajc4-53e964c5",
@@ -31,7 +546,8 @@
     "dimensions": "—",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T09:58:01.059Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvnxirg-9cc5d626",
@@ -48,7 +564,8 @@
     "dimensions": "520 × 72 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T09:47:53.787Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvnxfwm-3cd7fc8b",
@@ -65,7 +582,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T09:47:50.085Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvm74gx-73878a66",
@@ -82,7 +600,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T08:59:22.590Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvlblld-c452cddc",
@@ -99,7 +618,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T08:34:51.790Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvlaepj-d26729ed",
@@ -116,7 +636,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T08:33:56.213Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvkpy1l-0a33932a",
@@ -133,7 +654,8 @@
     "dimensions": "520 × 72 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T08:18:01.496Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvkpv1v-0d7464d7",
@@ -150,7 +672,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T08:17:57.618Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvkmc3l-51e127fa",
@@ -167,7 +690,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T08:15:13.088Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvkkz1a-7a5b91a9",
@@ -184,7 +708,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T08:14:09.500Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvk4cz6-0af8577d",
@@ -201,7 +726,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T08:01:14.417Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvk48sy-d6a07974",
@@ -218,7 +744,8 @@
     "dimensions": "520 × 72 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T08:01:09.009Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvk33kn-69e7a676",
@@ -235,7 +762,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T08:00:15.574Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvk2wwt-2e98868a",
@@ -252,7 +780,8 @@
     "dimensions": "520 × 72 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T08:00:06.940Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvk2ml4-c13d61cb",
@@ -269,7 +798,8 @@
     "dimensions": "216 × 294 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:59:53.560Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvjztuo-34442767",
@@ -286,7 +816,8 @@
     "dimensions": "2484 × 3510 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:57:43.006Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvjzqov-a3f7a9c7",
@@ -303,7 +834,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:57:38.911Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvjzdj6-6c8d8344",
@@ -320,7 +852,8 @@
     "dimensions": "520 × 72 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:57:21.858Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvjzaku-07aa2eff",
@@ -337,7 +870,8 @@
     "dimensions": "520 × 72 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:57:18.030Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvjvdpz-227dc7b9",
@@ -354,7 +888,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:54:15.478Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvjv830-355f3168",
@@ -371,7 +906,8 @@
     "dimensions": "447 × 447 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:54:08.171Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvjv42w-c9abd8b6",
@@ -388,7 +924,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:54:02.983Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvjuyiw-1a0e195f",
@@ -405,7 +942,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:53:55.783Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvjuqug-82262ad9",
@@ -422,7 +960,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:53:45.830Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvjumds-7d1f5f66",
@@ -439,7 +978,8 @@
     "dimensions": "2484 × 3510 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:53:40.046Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvjuisa-c2dc5d5d",
@@ -456,7 +996,8 @@
     "dimensions": "520 × 72 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:53:35.385Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvjueqn-4a2255da",
@@ -473,7 +1014,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:53:30.142Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvjto6y-52a41103",
@@ -490,7 +1032,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:52:55.737Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvjrf29-00a1015d",
@@ -507,7 +1050,8 @@
     "dimensions": "2484 × 3510 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:51:10.591Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvjr9it-897bfa70",
@@ -524,7 +1068,8 @@
     "dimensions": "800 × 450 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:51:03.412Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvjr3gr-5d0217b9",
@@ -541,7 +1086,8 @@
     "dimensions": "800 × 450 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:50:55.561Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvjjol5-81ffe91e",
@@ -558,7 +1104,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:45:09.688Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvjf0es-98f78ff1",
@@ -575,7 +1122,8 @@
     "dimensions": "—",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:41:31.730Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvizu09-1a4fd840",
@@ -592,7 +1140,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:29:43.593Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvizorf-1178d59c",
@@ -609,7 +1158,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:29:36.795Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvixwbr-e7840907",
@@ -626,7 +1176,8 @@
     "dimensions": "447 × 447 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:28:13.286Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvixq5i-f397a5d6",
@@ -643,7 +1194,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:28:05.285Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvixndj-a6c896bc",
@@ -660,7 +1212,8 @@
     "dimensions": "1671 × 941 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:28:01.686Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvixkuv-2f6f999b",
@@ -677,7 +1230,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:27:58.423Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvixfxf-0746787c",
@@ -694,7 +1248,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:27:52.034Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvixbrm-dd8d79c6",
@@ -711,7 +1266,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:27:46.642Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxvivbxk-fe88a5b6",
@@ -728,7 +1284,8 @@
     "dimensions": "520 × 72 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:26:13.543Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxviv4cz-32859a16",
@@ -745,7 +1302,8 @@
     "dimensions": "520 × 72 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:26:03.730Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxviv06o-9ebb4663",
@@ -762,7 +1320,8 @@
     "dimensions": "192 × 192 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:25:58.319Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxviudj4-5727a663",
@@ -779,7 +1338,8 @@
     "dimensions": "520 × 72 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:25:28.959Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-mxviuaem-19178284",
@@ -796,7 +1356,8 @@
     "dimensions": "520 × 72 px",
     "uploadedAt": "2026-12-20",
     "createdAt": "2026-12-20T07:25:24.909Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-8f9ab2b494",
@@ -812,7 +1373,8 @@
     "dimensions": "—",
     "uploadedAt": "2026-12-17",
     "createdAt": "2026-12-17T04:24:50.633Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-0a544174ab",
@@ -828,7 +1390,8 @@
     "dimensions": "—",
     "uploadedAt": "2026-12-17",
     "createdAt": "2026-12-17T04:24:45.632Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-a219b446e0",
@@ -844,7 +1407,8 @@
     "dimensions": "—",
     "uploadedAt": "2026-12-17",
     "createdAt": "2026-12-17T04:24:39.889Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-0641a86318",
@@ -860,7 +1424,8 @@
     "dimensions": "—",
     "uploadedAt": "2026-12-17",
     "createdAt": "2026-12-17T04:22:24.417Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-99a1e66c09",
@@ -876,7 +1441,8 @@
     "dimensions": "—",
     "uploadedAt": "2026-12-17",
     "createdAt": "2026-12-17T04:22:24.417Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-921eff1a5f",
@@ -892,7 +1458,8 @@
     "dimensions": "—",
     "uploadedAt": "2026-12-17",
     "createdAt": "2026-12-17T04:22:24.417Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-b97bdaea6f",
@@ -908,7 +1475,8 @@
     "dimensions": "—",
     "uploadedAt": "2026-12-17",
     "createdAt": "2026-12-17T04:22:24.417Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-a101eaf4fc",
@@ -924,7 +1492,8 @@
     "dimensions": "—",
     "uploadedAt": "2026-12-17",
     "createdAt": "2026-12-17T04:22:24.417Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-9b0954a679",
@@ -940,7 +1509,8 @@
     "dimensions": "—",
     "uploadedAt": "2026-12-17",
     "createdAt": "2026-12-17T04:22:16.566Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-eb96645ef6",
@@ -956,7 +1526,8 @@
     "dimensions": "—",
     "uploadedAt": "2026-12-17",
     "createdAt": "2026-12-17T04:22:16.566Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-57064738ee",
@@ -972,7 +1543,8 @@
     "dimensions": "—",
     "uploadedAt": "2026-12-17",
     "createdAt": "2026-12-17T04:22:16.566Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-6350066692",
@@ -988,7 +1560,8 @@
     "dimensions": "—",
     "uploadedAt": "2026-12-17",
     "createdAt": "2026-12-17T04:22:16.566Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-555eb5404c",
@@ -1004,7 +1577,8 @@
     "dimensions": "—",
     "uploadedAt": "2026-12-17",
     "createdAt": "2026-12-17T04:22:16.566Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-ed6dd983fa",
@@ -1020,7 +1594,8 @@
     "dimensions": "—",
     "uploadedAt": "2026-12-17",
     "createdAt": "2026-12-17T04:22:16.566Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-f03ec68a03",
@@ -1036,7 +1611,8 @@
     "dimensions": "—",
     "uploadedAt": "2026-12-17",
     "createdAt": "2026-12-17T04:22:16.566Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-11a6c7b9f1",
@@ -1052,7 +1628,8 @@
     "dimensions": "—",
     "uploadedAt": "2026-12-17",
     "createdAt": "2026-12-17T04:22:16.566Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   },
   {
     "id": "med-srv-c5eef0aa72",
@@ -1068,6 +1645,7 @@
     "dimensions": "—",
     "uploadedAt": "2026-12-17",
     "createdAt": "2026-12-17T04:22:16.566Z",
-    "serverStored": true
+    "serverStored": true,
+    "mediaType": "image"
   }
 ]

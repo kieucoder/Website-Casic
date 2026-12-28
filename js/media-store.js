@@ -16,9 +16,30 @@
   var DB_NAME = 'casic_media_blob_db_v1';
   var STORE_NAME = 'files';
   var DB_VERSION = 1;
-  var MAX_BYTES = 10 * 1024 * 1024; // 10MB per image
-  var ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
-  var ALLOWED_EXT = ['jpg', 'jpeg', 'png', 'webp', 'svg'];
+  var MAX_BYTES = 25 * 1024 * 1024; // 25MB per image
+  var MEDIA_LIMITS = {
+    image: 25 * 1024 * 1024,
+    audio: 50 * 1024 * 1024,
+    video: 150 * 1024 * 1024
+  };
+  var ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'];
+  var ALLOWED_EXT = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'];
+  var MEDIA_EXT_MAP = {
+    jpg:  { type: 'image', format: 'JPG',  mime: 'image/jpeg' },
+    jpeg: { type: 'image', format: 'JPG',  mime: 'image/jpeg' },
+    png:  { type: 'image', format: 'PNG',  mime: 'image/png' },
+    webp: { type: 'image', format: 'WEBP', mime: 'image/webp' },
+    gif:  { type: 'image', format: 'GIF',  mime: 'image/gif' },
+    svg:  { type: 'image', format: 'SVG',  mime: 'image/svg+xml' },
+    mp3:  { type: 'audio', format: 'MP3',  mime: 'audio/mpeg' },
+    wav:  { type: 'audio', format: 'WAV',  mime: 'audio/wav' },
+    m4a:  { type: 'audio', format: 'M4A',  mime: 'audio/mp4' },
+    aac:  { type: 'audio', format: 'AAC',  mime: 'audio/aac' },
+    ogg:  { type: 'audio', format: 'OGG',  mime: 'audio/ogg' },
+    mp4:  { type: 'video', format: 'MP4',  mime: 'video/mp4' },
+    webm: { type: 'video', format: 'WEBM', mime: 'video/webm' },
+    mov:  { type: 'video', format: 'MOV',  mime: 'video/quicktime' }
+  };
   var DEFAULT_PLACEHOLDER = 'image/hubs/05-casic-complex.png';
 
   var dbPromise = null;
@@ -104,6 +125,148 @@
     }
 
     return { ok: true, mime: mime, ext: ext === 'jpeg' ? 'jpg' : ext };
+  }
+
+  function validateMediaFile(file) {
+    if (!file) return { ok: false, code: 'NO_FILE', message: 'Không có tệp nào được chọn.' };
+    var extMatch = String(file.name || '').toLowerCase().match(/\.([a-z0-9]+)$/);
+    var ext = extMatch ? extMatch[1] : '';
+    var info = MEDIA_EXT_MAP[ext];
+    if (!info) {
+      return {
+        ok: false,
+        code: 'INVALID_FORMAT',
+        message: 'Định dạng tệp "' + (file.name || '') + '" không được hỗ trợ. Chỉ chấp nhận Ảnh (JPG, PNG, WEBP, GIF, SVG), Âm thanh (MP3, WAV, M4A, AAC, OGG) hoặc Video (MP4, WEBM, MOV).'
+      };
+    }
+    if (file.size <= 0) {
+      return { ok: false, code: 'EMPTY_FILE', message: 'Tệp "' + file.name + '" bị rỗng (0 byte).' };
+    }
+    var lim = MEDIA_LIMITS[info.type] || MAX_BYTES;
+    if (file.size > lim) {
+      return {
+        ok: false,
+        code: 'FILE_TOO_LARGE',
+        message: 'Dung lượng tệp "' + file.name + '" (' + formatBytes(file.size) + ') vượt quá giới hạn ' + Math.round(lim / (1024 * 1024)) + 'MB.'
+      };
+    }
+    return { ok: true, mediaType: info.type, format: info.format, mime: file.type || info.mime, ext: ext };
+  }
+
+  function saveTempMediaFile(file, options) {
+    var opts = options || {};
+    var v = validateMediaFile(file);
+    if (!v.ok) return Promise.reject(new Error(v.message));
+    var mediaKey = 'idb:' + v.mediaType.slice(0, 3) + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+    var record = {
+      id: mediaKey,
+      blob: file,
+      fileName: file.name,
+      fileSize: file.size,
+      mimeType: v.mime,
+      mediaType: v.mediaType,
+      folder: opts.folder || (v.mediaType === 'audio' ? 'audio/introductions' : (v.mediaType === 'video' ? 'videos/introductions' : 'images/news')),
+      storageMode: 'browser_indexeddb_temp',
+      backendSaved: false,
+      createdAt: new Date().toISOString()
+    };
+    return openDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(record);
+        tx.oncomplete = function () {
+          var url = URL.createObjectURL(file);
+          blobUrlCache[mediaKey] = url;
+          resolve(Object.assign({ ok: true, mediaKey: mediaKey, blobUrl: url }, record));
+        };
+        tx.onerror = function () { reject(tx.error || new Error('Không thể lưu tệp vào IndexedDB.')); };
+      });
+    });
+  }
+
+  function uploadMediaToServer(filesOrFile, options) {
+    var opts = options || {};
+    var fileList = Array.isArray(filesOrFile) ? filesOrFile : (filesOrFile ? [filesOrFile] : []);
+    if (!fileList.length) return Promise.reject(new Error('Vui lòng chọn ít nhất một tệp để tải lên.'));
+    for (var i = 0; i < fileList.length; i++) {
+      var chk = validateMediaFile(fileList[i]);
+      if (!chk.ok) return Promise.reject(new Error(chk.message));
+    }
+    var endpoint = (opts.apiBaseUrl ? String(opts.apiBaseUrl).replace(/\/+$/, '') : getUploadApiBase()) + '/api/admin/upload-media';
+    var fd = new FormData();
+    fileList.forEach(function (f) { fd.append('files', f, f.name); });
+    if (opts.title || opts.titleHint) fd.append('title', String(opts.title || opts.titleHint).trim());
+    if (opts.folder) fd.append('folder', String(opts.folder).trim());
+    if (opts.category) fd.append('category', String(opts.category).trim());
+
+    return new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', endpoint, true);
+      xhr.setRequestHeader('X-Admin-Key', opts.adminKey || getAdminApiKey());
+      if (xhr.upload && typeof opts.onProgress === 'function') {
+        xhr.upload.addEventListener('progress', function (ev) {
+          if (ev.lengthComputable && ev.total > 0) {
+            opts.onProgress(Math.min(99, Math.round((ev.loaded / ev.total) * 100)), ev.loaded, ev.total);
+          }
+        });
+      }
+      xhr.onload = function () {
+        var json = null;
+        try { json = JSON.parse(xhr.responseText || '{}'); } catch (_) {}
+        if (xhr.status >= 200 && xhr.status < 300 && json && json.ok && Array.isArray(json.files) && json.files.length) {
+          if (typeof opts.onProgress === 'function') opts.onProgress(100, 1, 1);
+          resolve(json.files);
+        } else {
+          reject(new Error((json && json.error) || ('Máy chủ từ chối tải tệp lên (HTTP ' + xhr.status + ').')));
+        }
+      };
+      xhr.onerror = function () {
+        Promise.all(fileList.map(function (f) {
+          var v = validateMediaFile(f);
+          return saveTempMediaFile(f, { folder: opts.folder }).then(function (saved) {
+            return {
+              id: 'med-idb-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+              title: (opts.title || opts.titleHint || f.name.replace(/\.[^.]+$/, '')),
+              fileName: saved.fileName,
+              url: saved.mediaKey,
+              imageMediaKey: saved.mediaKey,
+              mediaType: v.mediaType,
+              folder: saved.folder,
+              category: opts.category || 'Thư viện',
+              format: v.format,
+              mimeType: v.mime,
+              sizeBytes: saved.fileSize,
+              dimensions: '—',
+              duration: '',
+              alt: '',
+              description: '',
+              archived: false,
+              uploadedAt: new Date().toISOString().slice(0, 10),
+              createdAt: new Date().toISOString(),
+              serverStored: false
+            };
+          });
+        })).then(function (fb) {
+          if (typeof opts.onProgress === 'function') opts.onProgress(100, 1, 1);
+          resolve(fb);
+        }).catch(reject);
+      };
+      xhr.send(fd);
+    });
+  }
+
+  function updateServerMedia(id, patch) {
+    var endpoint = getUploadApiBase() + '/api/admin/media/' + encodeURIComponent(id);
+    return fetch(endpoint, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Key': getAdminApiKey() },
+      body: JSON.stringify(patch || {})
+    }).then(function (res) {
+      return res.json().then(function (data) {
+        if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || 'Không thể cập nhật thông tin tệp.');
+        return data.item;
+      });
+    });
   }
 
   function buildNormalizedTargetPath(rawFileName, titleHint, folder, baseDir) {
@@ -213,13 +376,30 @@
     if (!s || s.indexOf('idb:') === 0) {
       return (isAdminSubdir ? '../' : '') + DEFAULT_PLACEHOLDER;
     }
-    if (/^(https?:|blob:|data:|\/|\.\.\/)/i.test(s)) return s;
-    return (isAdminSubdir ? '../' : '') + s.replace(/^\/+/, '');
+    if (/^(https?:|blob:|data:)/i.test(s)) return s;
+    var clean = s.replace(/^(\.\.\/)+/, '').replace(/^\/+/, '');
+    if (clean.indexOf('uploads/') === 0) {
+      var apiBase = getUploadApiBase();
+      if (apiBase) return apiBase + '/' + clean;
+      return (isAdminSubdir ? '../' : '') + clean;
+    }
+    if (/^(\/|\.\.\/)/.test(s)) return s;
+    return (isAdminSubdir ? '../' : '') + clean;
   }
 
   function hydrateImages(rootEl) {
     var root = rootEl || document;
-    var imgs = root.querySelectorAll('img[data-media-key]');
+    var apiBase = getUploadApiBase();
+    if (apiBase) {
+      root.querySelectorAll('img, video, audio, source').forEach(function (el) {
+        var rawSrc = el.getAttribute('src') || '';
+        var clean = rawSrc.replace(/^(\.\.\/)+/, '').replace(/^\/+/, '');
+        if (clean.indexOf('uploads/') === 0) {
+          el.setAttribute('src', apiBase + '/' + clean);
+        }
+      });
+    }
+    var imgs = root.querySelectorAll('img[data-media-key], audio[data-media-key], video[data-media-key], source[data-media-key]');
     if (!imgs.length) return Promise.resolve();
     var tasks = Array.prototype.slice.call(imgs).map(function (img) {
       var key = img.getAttribute('data-media-key');
@@ -303,8 +483,35 @@
         return json.files;
       });
     }).catch(function (err) {
-      if (err && err.message && err.message.indexOf('Failed to fetch') !== -1) {
-        throw new Error('Không thể kết nối máy chủ upload ảnh CASIC (' + endpoint + '). Vui lòng khởi động server bằng lệnh "npm start".');
+      var msg = String((err && err.message) || '');
+      var isNetworkErr = !msg || /failed to fetch|networkerror|load failed|kết nối/i.test(msg);
+      if (isNetworkErr) {
+        return Promise.all(fileList.map(function (f) {
+          return saveTempFile(f, {
+            baseDir: 'news',
+            folder: 'uploads',
+            titleHint: opts.title || opts.titleHint || ''
+          }).then(function (saved) {
+            var ext = getFileExtension(f.name, f.type).toUpperCase();
+            return {
+              id: 'med-idb-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+              title: (opts.title || opts.titleHint || f.name.replace(/\.[^.]+$/, '')),
+              fileName: saved.fileName,
+              url: saved.mediaKey,
+              imageMediaKey: saved.mediaKey,
+              category: opts.category || 'Tin tức',
+              format: ext === 'JPEG' ? 'JPG' : ext,
+              mimeType: saved.mimeType,
+              sizeBytes: saved.fileSize,
+              dimensions: '—',
+              uploadedAt: new Date().toISOString().slice(0, 10),
+              serverStored: false
+            };
+          });
+        })).then(function (fallbackFiles) {
+          if (typeof opts.onProgress === 'function') opts.onProgress(100, 1, 1);
+          return fallbackFiles;
+        });
       }
       throw err;
     });
@@ -378,15 +585,21 @@
     stripVietnamese: stripVietnamese,
     formatBytes: formatBytes,
     validateImageFile: validateImageFile,
+    validateMediaFile: validateMediaFile,
+    MEDIA_LIMITS: MEDIA_LIMITS,
+    MEDIA_EXT_MAP: MEDIA_EXT_MAP,
     buildNormalizedTargetPath: buildNormalizedTargetPath,
     getUploadApiBase: getUploadApiBase,
     getAdminApiKey: getAdminApiKey,
     uploadToServer: uploadToServer,
+    uploadMediaToServer: uploadMediaToServer,
     saveFile: saveFile,
     fetchServerMedia: fetchServerMedia,
     renameServerMedia: renameServerMedia,
+    updateServerMedia: updateServerMedia,
     deleteServerMedia: deleteServerMedia,
     saveTempFile: saveTempFile,
+    saveTempMediaFile: saveTempMediaFile,
     getRecord: getRecord,
     getBlobUrl: getBlobUrl,
     deleteTempFile: deleteTempFile,

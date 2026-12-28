@@ -25,6 +25,9 @@
     var imgPath = (admArt.image && String(admArt.image).indexOf('idb:') !== 0)
       ? admArt.image
       : ((matchedStatic && matchedStatic.image) || 'image/news/featured/f5-10.jpg');
+    if (String(imgPath).indexOf('uploads/') === 0 && global.CASIC_MEDIA_STORE && typeof global.CASIC_MEDIA_STORE.resolveRelativePath === 'function') {
+      imgPath = global.CASIC_MEDIA_STORE.resolveRelativePath(imgPath, false);
+    }
     var mediaKey = admArt.imageMediaKey || (String(admArt.image || '').indexOf('idb:') === 0 ? admArt.image : '');
     var slug = admArt.slug || normTitle(admArt.title) || admArt.id;
 
@@ -54,7 +57,7 @@
       date: dateDMY || (matchedStatic && matchedStatic.date) || '15/12/2026',
       year: yearNum,
       location: admArt.location || (matchedStatic && matchedStatic.location) || 'TP. Cần Thơ',
-      sourceLabel: admArt.author || (matchedStatic && matchedStatic.sourceLabel) || 'Ban Biên tập CASIC',
+      sourceLabel: admArt.publisherUnit || admArt.author || (matchedStatic && matchedStatic.sourceLabel) || 'Ban Biên tập CASIC',
       sourceUrl: admArt.sourceUrl || (matchedStatic && matchedStatic.sourceUrl) || '',
       tags: Array.isArray(admArt.tags) ? admArt.tags : (matchedStatic ? matchedStatic.tags : ['CASIC', 'TinTuc']),
       featured: typeof admArt.featured === 'boolean' ? admArt.featured : (matchedStatic ? Boolean(matchedStatic.featured) : idx === 0),
@@ -66,6 +69,9 @@
   }
 
   function getMergedArticles(baseStaticNews) {
+    if (NewsStore && typeof NewsStore.syncScheduledArticles === 'function') {
+      NewsStore.syncScheduledArticles({ silent: true });
+    }
     var baseList = Array.isArray(baseStaticNews) ? baseStaticNews.slice() : (Array.isArray(global.CASIC_NEWS_DATA) ? global.CASIC_NEWS_DATA.slice() : []);
     var db = Storage ? Storage.readDb() : null;
     if (!db || !Array.isArray(db.articles)) return baseList;
@@ -102,6 +108,9 @@
   }
 
   function getArticleForDetailPage(idOrSlug, opts) {
+    if (NewsStore && typeof NewsStore.syncScheduledArticles === 'function') {
+      NewsStore.syncScheduledArticles({ silent: true });
+    }
     var o = opts || {};
     var key = String(idOrSlug || '').trim();
     if (!key) return null;

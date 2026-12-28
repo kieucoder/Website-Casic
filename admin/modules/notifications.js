@@ -8,7 +8,8 @@
 (function (global) {
   'use strict';
 
-  var NOTIF_TYPES = ['Đặt phòng', 'Đổi lịch', 'Hủy lịch', 'Tư vấn', 'Sự kiện', 'Hệ thống', 'Tài khoản'];
+  var NOTIF_TYPES = ['Sự kiện', 'Tin tức', 'Đặt phòng', 'Đổi lịch', 'Hủy lịch', 'Tư vấn', 'Hệ thống', 'Tài khoản'];
+  var FORM_NOTIF_TYPES = ['Sự kiện', 'Tin tức'];
   var st = { q: '', type: 'all', read: 'all', page: 1 };
 
   function renderList(container, ctx) {
@@ -128,7 +129,7 @@
           '<div class="adm-form-card__body"><div class="adm-form-grid">' +
             '<div class="adm-field"><label class="adm-label">Người nhận <span class="adm-req">*</span></label><input class="adm-input" name="recipient" required value="' + UI.esc(n ? n.recipient : 'Tất cả người dùng') + '"></div>' +
             '<div class="adm-field"><label class="adm-label">Loại thông báo</label><select class="adm-select" name="type">' +
-              NOTIF_TYPES.map(function (t) { return '<option value="' + UI.esc(t) + '"' + (n && n.type === t ? ' selected' : '') + '>' + UI.esc(t) + '</option>'; }).join('') +
+              FORM_NOTIF_TYPES.map(function (t) { return '<option value="' + UI.esc(t) + '"' + ((n && n.type === t) || (!n && t === 'Sự kiện') ? ' selected' : '') + '>' + UI.esc(t) + '</option>'; }).join('') +
             '</select></div>' +
             '<div class="adm-field adm-field--full"><label class="adm-label">Tiêu đề thông báo <span class="adm-req">*</span></label><input class="adm-input" name="title" required value="' + UI.esc(n ? n.title : '') + '"></div>' +
             '<div class="adm-field adm-field--full"><label class="adm-label">Nội dung chi tiết <span class="adm-req">*</span></label><div id="ntfWordEditorHost"></div></div>' +

@@ -665,11 +665,31 @@
         });
       } else if (kind === 'video') {
         popBar.innerHTML =
-          '<strong>Chèn video (YouTube / Vimeo):</strong>' +
-          '<input type="url" data-vid-url placeholder="https://www.youtube.com/watch?v=..." style="min-width:280px;">' +
-          '<button type="button" class="adm-btn adm-btn--primary adm-btn--xs" data-vid-apply>Nhúng video</button>' +
+          '<strong>Chèn video (Thư viện Media / YouTube / Vimeo):</strong>' +
+          '<button type="button" class="adm-btn adm-btn--primary adm-btn--xs" data-vid-pick-lib>Chọn Video từ Thư viện</button>' +
+          '<input type="url" data-vid-url placeholder="Hoặc dán liên kết YouTube / Vimeo..." style="min-width:240px;">' +
+          '<button type="button" class="adm-btn adm-btn--outline adm-btn--xs" data-vid-apply>Nhúng liên kết</button>' +
           '<button type="button" class="adm-btn adm-btn--outline adm-btn--xs" data-pop-close>Đóng</button>';
         popBar.hidden = false;
+        popBar.querySelector('[data-vid-pick-lib]').addEventListener('click', function () {
+          if (!global.CASIC_MEDIA_PICKER || typeof global.CASIC_MEDIA_PICKER.open !== 'function') {
+            if (global.CASIC_ADMIN_UI) global.CASIC_ADMIN_UI.toast('Chưa tải được Thư viện Đa phương tiện.', 'info');
+            return;
+          }
+          global.CASIC_MEDIA_PICKER.open({
+            type: 'video',
+            lockType: true,
+            multiple: false,
+            title: 'Chọn Video từ Thư viện Đa phương tiện',
+            onSelect: function (med) {
+              if (!med) return;
+              var cleanSrc = String(med.url || '').replace(/^(\.\.\/)+/, '');
+              var mkAttr = med.imageMediaKey ? (' data-media-key="' + esc(med.imageMediaKey) + '"') : '';
+              insertHtmlAtCursor('<figure style="text-align:center;"><video controls preload="metadata" src="' + esc(imgDisplayUrl(cleanSrc)) + '"' + mkAttr + ' style="width:100%;max-width:760px;border-radius:10px;background:#000;"></video>' + (med.title ? '<figcaption>' + esc(med.title) + '</figcaption>' : '') + '</figure><p><br></p>');
+              popBar.hidden = true;
+            }
+          });
+        });
         popBar.querySelector('[data-vid-apply]').addEventListener('click', function () {
           var emb = toEmbedVideoUrl(popBar.querySelector('[data-vid-url]').value);
           if (!emb) {
@@ -685,7 +705,8 @@
         popBar.innerHTML =
           '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%;">' +
             '<strong>Chèn hình ảnh:</strong>' +
-            '<label class="adm-btn adm-btn--primary adm-btn--xs" style="cursor:pointer;">+ Tải ảnh từ máy<input type="file" accept="image/jpeg,image/png,image/webp" data-img-file multiple hidden></label>' +
+            '<label class="adm-btn adm-btn--primary adm-btn--xs" style="cursor:pointer;">+ Tải ảnh từ máy<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml" data-img-file multiple hidden></label>' +
+            '<button type="button" class="adm-btn adm-btn--outline adm-btn--xs" data-img-open-lib>Chọn từ Thư viện</button>' +
             '<input type="text" data-img-url placeholder="Hoặc dán URL hình ảnh..." style="min-width:190px;">' +
             '<input type="text" data-img-cap-in placeholder="Chú thích ảnh (tùy chọn)" style="min-width:160px;">' +
             '<input type="text" data-img-tags-in placeholder="Hashtag ảnh (vd: #CASIC #CanTho)" value="#CASIC #CanTho" style="min-width:195px;">' +
@@ -716,8 +737,13 @@
           popBar.hidden = true;
         };
 
-        popBar.querySelector('[data-img-file]').addEventListener('change', function (e) {
+        var editorImgFile = popBar.querySelector('[data-img-file]');
+        editorImgFile.addEventListener('click', function (e) { e.stopPropagation(); editorImgFile.value = ''; });
+        editorImgFile.addEventListener('change', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
           var files = Array.from((e.target && e.target.files) || []);
+          e.target.value = '';
           if (!files.length) return;
           var cap = popBar.querySelector('[data-img-cap-in]').value.trim();
           var tagsRaw = popBar.querySelector('[data-img-tags-in]').value.trim();
@@ -766,6 +792,28 @@
           });
           e.target.value = '';
         });
+
+        var openLibBtn = popBar.querySelector('[data-img-open-lib]');
+        if (openLibBtn) {
+          openLibBtn.addEventListener('click', function () {
+            if (!global.CASIC_MEDIA_PICKER || typeof global.CASIC_MEDIA_PICKER.open !== 'function') return;
+            var cap = popBar.querySelector('[data-img-cap-in]').value.trim();
+            var tagsRaw = popBar.querySelector('[data-img-tags-in]').value.trim();
+            global.CASIC_MEDIA_PICKER.open({
+              type: 'image',
+              lockType: true,
+              multiple: true,
+              title: 'Chọn hình ảnh từ Thư viện Đa phương tiện',
+              onSelect: function (meds) {
+                var arr = Array.isArray(meds) ? meds : (meds ? [meds] : []);
+                arr.forEach(function (m) {
+                  var mk = m.imageMediaKey || (String(m.url || '').indexOf('idb:') === 0 ? m.url : '');
+                  insertFigure(m.url || mk, mk, cap || m.alt || m.title || '', tagsRaw);
+                });
+              }
+            });
+          });
+        }
 
         popBar.querySelector('[data-img-url-add]').addEventListener('click', function () {
           var url = popBar.querySelector('[data-img-url]').value.trim();

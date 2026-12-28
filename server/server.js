@@ -127,8 +127,17 @@ const MIME_TYPES = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.gif': 'image/gif',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.m4a': 'audio/mp4',
+  '.aac': 'audio/aac',
+  '.ogg': 'audio/ogg',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mov': 'video/quicktime',
   '.pdf': 'application/pdf',
   '.txt': 'text/plain; charset=utf-8',
   '.doc': 'application/msword',
@@ -925,17 +934,17 @@ function createAppServer(options = {}) {
         return;
       }
 
-      // ---------------------- ADMIN REAL IMAGE UPLOAD & MEDIA LIBRARY API ----------------------
-      if (pathname === '/api/admin/upload-image' && method === 'POST') {
+      // ---------------------- ADMIN REAL MULTIMEDIA UPLOAD & MEDIA LIBRARY API ----------------------
+      if ((pathname === '/api/admin/upload-image' || pathname === '/api/admin/upload-media') && method === 'POST') {
         if (!checkAdminAuth(req, res)) return;
         const parsed = await mediaService.parseMultipartRequest(req);
         const savedFiles = mediaService.saveUploadedFiles(parsed.files, parsed.fields);
-        const uploadFolder = savedFiles[0] ? (savedFiles[0].folder || 'general') : 'general';
+        const uploadFolder = savedFiles[0] ? (savedFiles[0].folder || 'images/news') : 'images/news';
         return sendJson(res, 201, {
           ok: true,
           file: savedFiles[0] || null,
           files: savedFiles,
-          uploadDir: 'uploads/' + uploadFolder + '/'
+          uploadDir: 'uploads/media/' + uploadFolder + '/'
         });
       }
 
@@ -953,7 +962,7 @@ function createAppServer(options = {}) {
       if (mediaItemMatch && method === 'PATCH') {
         if (!checkAdminAuth(req, res)) return;
         const body = await readJsonBody(req);
-        const updated = mediaService.renameMedia(mediaItemMatch[1], body.title);
+        const updated = mediaService.updateMediaMeta(mediaItemMatch[1], body || {});
         return sendJson(res, 200, { ok: true, item: updated });
       }
 
@@ -1004,6 +1013,27 @@ function createAppServer(options = {}) {
           description: ev ? ev.summary : 'Thông tin chi tiết và đăng ký tham dự sự kiện tại CASIC TP. Cần Thơ.',
           image: ev && ev.cover_image ? ev.cover_image : 'image/news/articles/f1.png'
         });
+      }
+
+      // Serve uploaded media files from external storage (prevents Live Server reload!)
+      if (pathname.startsWith('/uploads/') && (method === 'GET' || method === 'HEAD')) {
+        const diskFile = mediaService.resolveDiskPath(decodeURIComponent(pathname.replace(/^\/+/, '')));
+        if (!diskFile) {
+          res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+          res.end('404 Not Found');
+          return;
+        }
+        const ext = path.extname(diskFile).toLowerCase();
+        const stat = fs.statSync(diskFile);
+        res.writeHead(200, {
+          'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+          'Content-Length': stat.size,
+          'Access-Control-Allow-Origin': '*',
+          'Cache-Control': 'public, max-age=3600'
+        });
+        if (method === 'HEAD') { res.end(); return; }
+        fs.createReadStream(diskFile).pipe(res);
+        return;
       }
 
       // Static Website Files

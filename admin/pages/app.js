@@ -118,12 +118,16 @@
     'news-delete': { title: 'Xác nhận xóa bài viết', nav: 'news', crumbs: [{ label: 'Quản lý tin tức', href: 'news.html' }, { label: 'Xóa bài viết' }] },
     'news-categories': { title: 'Danh mục Tin tức', nav: 'news', crumbs: [{ label: 'Nội dung website', href: 'news.html' }, { label: 'Quản lý tin tức', href: 'news.html' }, { label: 'Danh mục tin tức' }] },
 
-    // Thư viện hình ảnh & tài liệu
-    media: { title: 'Thư viện hình ảnh & tài liệu', nav: 'media', crumbs: [{ label: 'Nội dung website', href: 'cms-home.html' }, { label: 'Thư viện hình ảnh' }] },
-    'media-create': { title: 'Thêm hình ảnh / tài liệu', nav: 'media', crumbs: [{ label: 'Thư viện hình ảnh', href: 'media.html' }, { label: 'Thêm mới' }] },
-    'media-edit': { title: 'Chỉnh sửa hình ảnh / tài liệu', nav: 'media', crumbs: [{ label: 'Thư viện hình ảnh', href: 'media.html' }, { label: 'Chỉnh sửa' }] },
-    'media-detail': { title: 'Chi tiết hình ảnh / tài liệu', nav: 'media', crumbs: [{ label: 'Thư viện hình ảnh', href: 'media.html' }, { label: 'Chi tiết' }] },
-    'media-delete': { title: 'Xác nhận xóa hình ảnh / tài liệu', nav: 'media', crumbs: [{ label: 'Thư viện hình ảnh', href: 'media.html' }, { label: 'Xóa' }] },
+    // Thư viện đa phương tiện (Media Library)
+    media: { title: 'Thư viện đa phương tiện', nav: 'media', crumbs: [{ label: 'Thư viện đa phương tiện', href: 'media.html' }, { label: 'Tất cả tệp' }] },
+    'media-images': { title: 'Quản lý Hình ảnh', nav: 'media-images', crumbs: [{ label: 'Thư viện đa phương tiện', href: 'media.html' }, { label: 'Hình ảnh' }] },
+    'media-audio': { title: 'Quản lý Âm thanh', nav: 'media-audio', crumbs: [{ label: 'Thư viện đa phương tiện', href: 'media.html' }, { label: 'Âm thanh' }] },
+    'media-videos': { title: 'Quản lý Video', nav: 'media-videos', crumbs: [{ label: 'Thư viện đa phương tiện', href: 'media.html' }, { label: 'Video' }] },
+    'media-folders': { title: 'Quản lý Thư mục Media', nav: 'media-folders', crumbs: [{ label: 'Thư viện đa phương tiện', href: 'media.html' }, { label: 'Quản lý thư mục' }] },
+    'media-create': { title: 'Thêm hình ảnh / tài liệu', nav: 'media', crumbs: [{ label: 'Thư viện đa phương tiện', href: 'media.html' }, { label: 'Thêm mới' }] },
+    'media-edit': { title: 'Chỉnh sửa hình ảnh / tài liệu', nav: 'media', crumbs: [{ label: 'Thư viện đa phương tiện', href: 'media.html' }, { label: 'Chỉnh sửa' }] },
+    'media-detail': { title: 'Chi tiết hình ảnh / tài liệu', nav: 'media', crumbs: [{ label: 'Thư viện đa phương tiện', href: 'media.html' }, { label: 'Chi tiết' }] },
+    'media-delete': { title: 'Xác nhận xóa hình ảnh / tài liệu', nav: 'media', crumbs: [{ label: 'Thư viện đa phương tiện', href: 'media.html' }, { label: 'Xóa' }] },
 
     // Đối tác
     partners: { title: 'Quản lý Đối tác CASIC', nav: 'partners', crumbs: [{ label: 'Quản lý đối tác' }] },
@@ -268,7 +272,7 @@
     if (!document.querySelector('link[href*="admin-news.css"]')) {
       var lk = document.createElement('link');
       lk.rel = 'stylesheet';
-      lk.href = 'css/admin-news.css?v=20261216a';
+      lk.href = 'css/admin-news.css?v=20261225a';
       document.head.appendChild(lk);
     }
     if (global.__CASIC_NEWS_MANAGER_LOADED__) {
@@ -278,7 +282,7 @@
     if (newsModuleLoading) return;
     newsModuleLoading = true;
     var sc = document.createElement('script');
-    sc.src = 'modules/news-manager.js?v=20261216a';
+    sc.src = 'modules/news-manager.js?v=20261225a';
     sc.onload = function () {
       newsModuleLoading = false;
       onReady();
@@ -321,10 +325,42 @@
     document.body.appendChild(sc);
   }
 
+  var mediaLibLoading = false;
+  function ensureMediaLibraryAssets(onReady) {
+    if (!document.querySelector('link[href*="admin-media-library.css"]')) {
+      var lk = document.createElement('link');
+      lk.rel = 'stylesheet';
+      lk.href = 'css/admin-media-library.css?v=20261225b';
+      document.head.appendChild(lk);
+    }
+    if (global.__CASIC_MEDIA_LIBRARY_LOADED__) {
+      if (typeof onReady === 'function') onReady();
+      return;
+    }
+    if (mediaLibLoading) return;
+    mediaLibLoading = true;
+    var sc = document.createElement('script');
+    sc.src = 'modules/media-library.js?v=20261225b';
+    sc.onload = function () { mediaLibLoading = false; if (typeof onReady === 'function') onReady(); };
+    sc.onerror = function () { mediaLibLoading = false; if (typeof onReady === 'function') onReady(); };
+    document.body.appendChild(sc);
+  }
+
   function renderCurrent(opts) {
     var o = opts || {};
     var AUTH = global.CASIC_ADMIN_AUTH;
     if (!AUTH || !AUTH.requireAuth()) return;
+
+    if (/^media($|-)/.test(currentPage) && !global.__CASIC_MEDIA_LIBRARY_LOADED__) {
+      ensureMediaLibraryAssets(function () {
+        renderCurrent(o);
+      });
+      return;
+    }
+    // Preload Media Library Picker in background so ALL modules have instant "Chọn từ thư viện"
+    if (!global.__CASIC_MEDIA_LIBRARY_LOADED__) {
+      ensureMediaLibraryAssets();
+    }
 
     if (/^staff($|-)/.test(currentPage)) {
       ensureHrAssets();

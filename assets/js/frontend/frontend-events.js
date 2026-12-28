@@ -51,6 +51,9 @@
     var slug = String(ae.slug || (Storage ? Storage.slugifyVN(ae.title) : ('su-kien-' + idx)));
     var hasIdb = Boolean(ae.imageMediaKey || String(ae.image || '').indexOf('idb:') === 0);
     var coverImg = (ae.image && String(ae.image).indexOf('idb:') !== 0) ? ae.image : 'image/hubs/05-casic-complex.png';
+    if (String(coverImg).indexOf('uploads/') === 0 && global.CASIC_MEDIA_STORE && typeof global.CASIC_MEDIA_STORE.resolveRelativePath === 'function') {
+      coverImg = global.CASIC_MEDIA_STORE.resolveRelativePath(coverImg, false);
+    }
     var mediaKey = ae.imageMediaKey || (String(ae.image || '').indexOf('idb:') === 0 ? ae.image : '');
     var st = String(ae.status || 'upcoming').toLowerCase();
     if (HIDDEN_STATUSES.indexOf(st) === -1 && Date.parse(dates.end_at) <= Date.now()) {

@@ -46,6 +46,9 @@
   }
 
   function imgUrl(pathStr) {
+    if (global.CASIC_MEDIA_STORE && typeof global.CASIC_MEDIA_STORE.resolveRelativePath === 'function') {
+      return global.CASIC_MEDIA_STORE.resolveRelativePath(pathStr, true);
+    }
     if (!pathStr || String(pathStr).indexOf('idb:') === 0) return '../image/hubs/05-casic-complex.png';
     var s = String(pathStr).trim();
     if (/^(https?:|blob:|data:|\/|\.\.\/)/i.test(s)) return s;

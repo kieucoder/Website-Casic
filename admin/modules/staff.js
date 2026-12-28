@@ -122,14 +122,6 @@
         '</div>' +
       '</div>' +
 
-      // 4 KPI Cards (real data only)
-      '<div class="adm-kpi-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px;">' +
-        '<div class="adm-kpi adm-kpi--blue"><div class="adm-kpi__top"><span class="adm-kpi__label">Tổng số nhân sự</span></div><div class="adm-kpi__val">' + totalCount + '</div><div class="adm-kpi__sub">Hồ sơ đang lưu trữ</div></div>' +
-        '<div class="adm-kpi adm-kpi--green"><div class="adm-kpi__top"><span class="adm-kpi__label">Đang công tác</span></div><div class="adm-kpi__val">' + activeCount + '</div><div class="adm-kpi__sub">Nhân sự làm việc chính thức</div></div>' +
-        '<div class="adm-kpi adm-kpi--gold"><div class="adm-kpi__top"><span class="adm-kpi__label">Tạm nghỉ</span></div><div class="adm-kpi__val">' + leaveCount + '</div><div class="adm-kpi__sub">Nghỉ phép dài hạn / tạm hoãn</div></div>' +
-        '<div class="adm-kpi adm-kpi--red"><div class="adm-kpi__top"><span class="adm-kpi__label">Đã nghỉ việc</span></div><div class="adm-kpi__val">' + resignedCount + '</div><div class="adm-kpi__sub">Vẫn giữ lịch sử công tác</div></div>' +
-      '</div>' +
-
       '<div class="adm-card">' +
         '<div class="adm-toolbar" style="flex-wrap:wrap;">' +
           '<div class="adm-search-field" style="min-width:230px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +

@@ -583,18 +583,347 @@
   cursor: pointer;
 }
 
+/* ==========================================================================
+   UPGRADED 4-CARD RIGHT SIDEBAR: SCHEDULE, TOGGLE, ACCORDION & CHIP TAGS
+   ========================================================================== */
+.anm-card-head-ico {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.anm-card-head-ico svg {
+  width: 16px;
+  height: 16px;
+  color: #1565C0;
+  flex-shrink: 0;
+}
+
+/* Accordion Toggle Header for Sidebar Cards */
+.anm-acc-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  color: #0B2A4A;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.15s ease;
+}
+.anm-acc-btn:hover {
+  background: #F8FAFC;
+}
+.anm-acc-btn[aria-expanded="true"] {
+  border-bottom-color: var(--adm-border);
+}
+.anm-acc-chevron {
+  width: 16px;
+  height: 16px;
+  color: #64748B;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+.anm-acc-btn[aria-expanded="true"] .anm-acc-chevron {
+  transform: rotate(180deg);
+}
+
+/* Segmented 2-Mode Publish Switch (Đăng ngay / Hẹn giờ đăng) */
+.anm-mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+}
+.anm-mode-opt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #475569;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.anm-mode-opt svg {
+  width: 14px;
+  height: 14px;
+}
+.anm-mode-opt.is-active {
+  background: #0B2A4A;
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(11, 42, 74, 0.18);
+}
+
+/* Date + Time Picker 2-Column Row */
+.anm-dt-row {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 8px;
+}
+.anm-dt-box {
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: #F7F9FC;
+  border: 1px solid #E2E8F0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Toggle Switch (Hẹn giờ ẩn bài viết) */
+.anm-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #F7F9FC;
+  border: 1px solid #E2E8F0;
+}
+.anm-switch-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.anm-switch-row__text strong {
+  font-size: 0.83rem;
+  color: #0B2A4A;
+}
+.anm-switch-row__text span {
+  font-size: 0.74rem;
+  color: #64748B;
+  line-height: 1.35;
+}
+.anm-toggle {
+  position: relative;
+  display: inline-block;
+  width: 42px;
+  height: 24px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.anm-toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.anm-toggle__slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #CBD5E1;
+  transition: background-color 0.2s ease;
+}
+.anm-toggle__slider::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+  transition: transform 0.2s ease;
+}
+.anm-toggle input:checked + .anm-toggle__slider {
+  background: #1565C0;
+}
+.anm-toggle input:checked + .anm-toggle__slider::before {
+  transform: translateX(18px);
+}
+
+/* Live Schedule Status Indicator */
+.anm-schedule-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  border: 1px solid #BFDBFE;
+  background: #EFF6FF;
+  color: #1E3A8A;
+}
+.anm-schedule-status.is-scheduled {
+  border-color: #FDE68A;
+  background: #FFFBEB;
+  color: #92400E;
+}
+.anm-schedule-status.is-error {
+  border-color: #FECACA;
+  background: #FEF2F2;
+  color: #991B1B;
+}
+.anm-schedule-status svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Chip Tag Input & Reusable Suggestions */
+.anm-tag-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 7px 10px;
+  border: 1px solid var(--adm-border);
+  border-radius: 10px;
+  background: #FFFFFF;
+  cursor: text;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.anm-tag-box:focus-within {
+  border-color: #1565C0;
+  box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.12);
+}
+.anm-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px 4px 10px;
+  border-radius: 999px;
+  background: #EEF4FF;
+  border: 1px solid #BFDBFE;
+  color: #0B2A4A;
+  font-size: 0.77rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.anm-tag-chip__rm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(11, 42, 74, 0.1);
+  color: #0B2A4A;
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+.anm-tag-chip__rm:hover {
+  background: #EF4444;
+  color: #FFFFFF;
+}
+.anm-tag-input {
+  flex: 1 1 110px;
+  min-width: 90px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.82rem;
+  color: #0B2A4A;
+  padding: 3px 2px;
+}
+.anm-tag-suggest-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+.anm-tag-suggest-label {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: #64748B;
+}
+.anm-tag-suggest-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.anm-tag-suggest-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px dashed #CBD5E1;
+  background: #F8FAFC;
+  color: #334155;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.anm-tag-suggest-pill:hover {
+  border-style: solid;
+  border-color: #1565C0;
+  background: #EFF6FF;
+  color: #1565C0;
+}
+.anm-tag-suggest-pill--create {
+  border-color: #F59E0B;
+  background: #FFFBEB;
+  color: #92400E;
+  font-weight: 600;
+}
+
+/* Sticky Bottom Action Footer */
+.anm-sticky-footer {
+  position: sticky;
+  bottom: 12px;
+  z-index: 20;
+  margin-top: 20px;
+  box-shadow: 0 8px 28px rgba(11, 42, 74, 0.1);
+}
+.anm-sticky-footer .adm-btn {
+  min-height: 40px;
+}
+
 /* Responsive */
 @media (max-width: 1080px) {
   .anm-editor-grid {
     grid-template-columns: 1fr;
   }
+  .anm-sticky-footer {
+    position: static;
+  }
 }
 
 @media (max-width: 640px) {
+  .anm-dt-row {
+    grid-template-columns: 1fr;
+  }
   .anm-gallery-row {
     grid-template-columns: 64px minmax(0, 1fr);
   }
   .anm-gallery-row__actions {
     grid-column: 1 / -1;
+  }
+  .anm-sticky-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .anm-sticky-footer .adm-form-footer__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
   }
 }

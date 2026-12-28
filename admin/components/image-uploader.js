@@ -1,14 +1,16 @@
 /* ============================================================================
-   CASIC ADMIN — UNIFIED IMAGE UPLOADER COMPONENT (admin/components/image-uploader.js)
-   ZERO POPUPS / ZERO MODALS — Rendered inline inside ALL Admin Form Cards.
-   Features:
-   - Mode 1: Tải ảnh lên (Upload) — Click "Chọn hình ảnh" or Drag & Drop from computer
-   - Mode 2: Lấy đường dẫn (URL) — Enter https:// URL or relative image/... path with auto live preview
-   - Strict validation: JPG, JPEG, PNG, WEBP, SVG an toàn; tối đa 10MB
-   - Instant Live Preview (aspect ratio preserved), filename, size, pixel dimensions
-   - Replace, Restore Original & Remove controls
-   - Instance-scoped IDs (safe for multiple uploaders on one page & SPA navigation)
-   - Saves uploaded files as binary Blob in browser IndexedDB (CASIC_MEDIA_STORE)
+   CASIC ADMIN — UNIFIED IMAGE UPLOADER COMPONENT (CASICImageUploader)
+   File: admin/components/image-uploader.js
+   Exports:
+     - window.CASICImageUploader.mount(hostEl, options)
+     - window.CASIC_ADMIN_IMAGE_UPLOADER.mount(hostEl, options) (backward alias)
+   Guarantees:
+     - Zero page reload (all buttons type="button", strict stopPropagation/preventDefault)
+     - Allows re-selecting the exact same file (resets fileInput.value before & after)
+     - 6 explicit states: empty | validating | selected | uploading | success | error (+ Retry)
+     - Preserves existing image & all form fields if a replacement upload fails
+     - Integrates directly with CASIC_MEDIA_PICKER (Media Library)
+     - Portable relative URLs (uploads/media/...), never stores localhost or blob: URLs
    ============================================================================ */
 
 (function (global) {
@@ -16,123 +18,177 @@
 
   var instanceSeq = 0;
 
-  var ICON_UPLOAD = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-2px;margin-right:5px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
-  var ICON_LINK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-2px;margin-right:5px;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+  var FOLDER_BY_BASE = {
+    'news/featured': 'images/news',
+    news: 'images/news',
+    events: 'images/events',
+    hubs: 'images/hubs',
+    rooms: 'images/hubs',
+    partners: 'images/partners',
+    staff: 'images/hubs',
+    banners: 'images/banners',
+    solutions: 'images/products',
+    notifications: 'images/news',
+    media: 'images/news'
+  };
+
+  function getFormatFromName(name) {
+    var m = String(name || '').toLowerCase().match(/\.([a-z0-9]+)$/);
+    if (!m) return 'JPG';
+    return m[1] === 'jpeg' ? 'JPG' : m[1].toUpperCase();
+  }
+
+  function extractDimensionsFromFile(file) {
+    return new Promise(function (resolve) {
+      var u = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth || 0;
+        var h = img.naturalHeight || 0;
+        URL.revokeObjectURL(u);
+        resolve({ width: w, height: h, label: w && h ? (w + ' × ' + h + ' px') : '—' });
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(u);
+        resolve({ width: 0, height: 0, label: '—' });
+      };
+      img.src = u;
+    });
+  }
 
   function mount(hostEl, opts) {
     if (!hostEl) return null;
     var UI = global.CASIC_ADMIN_UI;
     var MS = global.CASIC_MEDIA_STORE;
     var o = opts || {};
-    var uid = 'admUp' + (++instanceSeq) + '_';
+    var uid = 'casicUp' + (++instanceSeq) + '_';
 
     var initialImage = String(o.initialImage || '').trim();
     var initialMediaKey = String(o.initialMediaKey || '').trim();
     var initialMeta = o.initialMeta || null;
-    var initialGallery = Array.isArray(o.initialGallery) ? o.initialGallery : [];
     var baseDir = String(o.baseDir || 'events').trim() || 'events';
+    var targetFolder = String(o.folder || FOLDER_BY_BASE[baseDir] || 'images/news').replace(/^\/+|\/+$/g, '');
+    if (targetFolder.indexOf('image/') === 0) targetFolder = 'images/' + targetFolder.slice(6).replace(/\/+$/, '');
     var allowMultiple = Boolean(o.multiple);
-    var entityLabel = String(o.entityLabel || 'hình ảnh').trim();
-    var folderOptions = Array.isArray(o.folderOptions) ? o.folderOptions : [];
-    var initialFolder = (initialMeta && initialMeta.folder) || (folderOptions[0] ? folderOptions[0].value : '');
+    var showMetaDetails = Boolean(o.showMetaDetails);
+    var enableAltCaption = Boolean(o.enableAltCaption);
+    var hideLibraryBtn = Boolean(o.hideLibraryBtn);
+    var entityLabel = String(o.entityLabel || o.label || 'hình ảnh').trim();
+    var moduleName = String(o.moduleName || baseDir).trim();
+    var recommendedSize = String(o.recommendedSize || '').trim();
+    var aspectRatio = String(o.aspectRatio || '').trim();
+    var maxSizeMB = Number(o.maxSizeMB) > 0 ? Number(o.maxSizeMB) : 25;
+    var allowedExt = Array.isArray(o.allowedExt) && o.allowedExt.length ? o.allowedExt : ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'];
+    var acceptAttr = allowedExt.map(function (e) { return '.' + e; }).join(',') + ',image/jpeg,image/png,image/webp,image/gif,image/svg+xml';
+
+    var hasInit = Boolean(initialImage || initialMediaKey);
     var state = {
-      mode: 'upload',
-      folder: initialFolder,
+      phase: hasInit ? 'success' : 'empty', // empty | validating | selected | uploading | success | error
       origImage: initialImage,
       origMediaKey: initialMediaKey,
       origMeta: initialMeta,
-      pendingFile: null,
-      pendingPreviewUrl: '',
-      gallery: initialGallery.map(function (item) {
-        return typeof item === 'string' ? { src: item, url: item } : item;
-      }),
       activeImage: initialImage,
       activeMediaKey: initialMediaKey,
       activeTargetPath: (initialMeta && initialMeta.targetPath) || (initialImage && initialImage.indexOf('idb:') !== 0 ? initialImage : ''),
-      activeFileName: (initialMeta && initialMeta.fileName) || (initialImage && initialImage.indexOf('idb:') !== 0 ? initialImage.split('/').pop() : ''),
+      activeFileName: (initialMeta && (initialMeta.fileName || initialMeta.originalName)) || (initialImage && initialImage.indexOf('idb:') !== 0 ? initialImage.split('/').pop() : ''),
+      activeFormat: (initialMeta && initialMeta.format) || getFormatFromName(initialImage),
       activeFileSize: (initialMeta && initialMeta.fileSize) || 0,
-      uploading: false,
+      activeDims: (initialMeta && initialMeta.dimensions) || '',
+      activeAlt: String(o.initialAlt || (initialMeta && initialMeta.alt) || ''),
+      activeCaption: String(o.initialCaption || (initialMeta && initialMeta.caption) || ''),
+      serverStored: initialMeta ? Boolean(initialMeta.serverStored !== false && initialMeta.backendSaved !== false) : (Boolean(initialImage) && initialImage.indexOf('idb:') !== 0),
+      tempPreviewUrl: '',
+      lastFailedFiles: null,
       uploadProgress: 0,
       uploadPromise: null,
       removed: false,
-      errorMsg: ''
+      errorMsg: '',
+      gallery: Array.isArray(o.initialGallery) ? o.initialGallery.slice() : []
     };
 
-    var urlDebounceTimer = null;
-
     function getTitleHint() {
-      if (typeof o.getTitleHint === 'function') return o.getTitleHint();
-      return '';
+      return typeof o.getTitleHint === 'function' ? o.getTitleHint() : '';
     }
 
-    function revokePendingUrl() {
-      if (state.pendingPreviewUrl) {
-        try { URL.revokeObjectURL(state.pendingPreviewUrl); } catch (_) {}
-        state.pendingPreviewUrl = '';
+    function revokeTempPreview() {
+      if (state.tempPreviewUrl) {
+        try { URL.revokeObjectURL(state.tempPreviewUrl); } catch (_) {}
+        state.tempPreviewUrl = '';
       }
-    }
-
-    function getCurrentPreviewSrc() {
-      if (state.removed) return '';
-      if (state.pendingPreviewUrl) return state.pendingPreviewUrl;
-      if (state.activeMediaKey && state.activeMediaKey.indexOf('idb:') === 0 && !state.pendingFile && state.mode === 'upload') return '';
-      if (state.activeImage && state.activeImage.indexOf('idb:') !== 0) {
-        return MS.resolveRelativePath(state.activeImage, true);
-      }
-      return '';
     }
 
     function hasActiveVisual() {
       if (state.removed) return false;
-      return Boolean(state.pendingPreviewUrl || state.activeMediaKey || state.activeImage);
+      return Boolean(state.tempPreviewUrl || state.activeMediaKey || state.activeImage);
     }
 
-    function isValidUrlOrPath(val) {
-      return /^(https?:\/\/|image\/|\.\.\/image\/|\/image\/|data:image\/)/i.test(val);
+    function getPreviewSrc() {
+      if (state.removed) return '';
+      if (state.tempPreviewUrl) return state.tempPreviewUrl;
+      if (state.activeMediaKey && state.activeMediaKey.indexOf('idb:') === 0) return '';
+      if (state.activeImage && state.activeImage.indexOf('idb:') !== 0) {
+        return MS ? MS.resolveRelativePath(state.activeImage, true) : ('../' + state.activeImage.replace(/^(\.\.\/)+/, ''));
+      }
+      return '';
+    }
+
+    function validateClientFile(file) {
+      if (!file) return { ok: false, message: 'Không có tệp nào được chọn.' };
+      var m = String(file.name || '').toLowerCase().match(/\.([a-z0-9]+)$/);
+      var ext = m ? m[1] : '';
+      if (allowedExt.indexOf(ext) === -1) {
+        return { ok: false, message: 'Định dạng "' + file.name + '" không được hỗ trợ. Chỉ chấp nhận ' + allowedExt.join(', ').toUpperCase() + '.' };
+      }
+      if (file.size <= 0) return { ok: false, message: 'Tệp "' + file.name + '" bị rỗng (0 byte).' };
+      if (file.size > maxSizeMB * 1024 * 1024) {
+        return { ok: false, message: 'Dung lượng "' + file.name + '" (' + (MS ? MS.formatBytes(file.size) : (file.size + ' B')) + ') vượt quá giới hạn ' + maxSizeMB + 'MB.' };
+      }
+      return { ok: true, format: ext === 'jpeg' ? 'JPG' : ext.toUpperCase() };
+    }
+
+    function buildStatusBadge() {
+      if (state.phase === 'validating') return '<span class="adm-badge adm-badge--info">Đang kiểm tra tệp...</span>';
+      if (state.phase === 'uploading') return '<span class="adm-badge adm-badge--pending">Đang tải lên hệ thống (' + state.uploadProgress + '%)</span>';
+      if (state.phase === 'error') return '<span class="adm-badge adm-badge--rejected">Upload thất bại</span>';
+      if (state.phase === 'success' && hasActiveVisual()) {
+        if (!state.serverStored && state.activeMediaKey) {
+          return '<span class="adm-badge adm-badge--teal">Đã lưu tạm trình duyệt (IndexedDB)</span>';
+        }
+        return '<span class="adm-badge adm-badge--confirmed">Ảnh xem trước hợp lệ (Dự án / Máy chủ)</span>';
+      }
+      return '';
     }
 
     function render() {
       var hasImg = hasActiveVisual();
-      var previewSrc = getCurrentPreviewSrc();
-      var isLocalPending = Boolean(state.pendingFile);
-      var isStoredTemp = !isLocalPending && Boolean(state.activeMediaKey && state.activeMediaKey.indexOf('idb:') === 0 && (state.mode === 'upload' || !state.activeImage || state.activeImage.indexOf('idb:') === 0));
-      var pathDisplay = state.removed
-        ? ''
-        : (state.mode === 'url'
-          ? (state.activeImage && state.activeImage.indexOf('idb:') !== 0 ? state.activeImage : '')
-          : (state.activeTargetPath || (state.activeImage && state.activeImage.indexOf('idb:') !== 0 ? state.activeImage : '') || ''));
+      var previewSrc = getPreviewSrc();
+      var isStoredIdb = Boolean(!state.tempPreviewUrl && state.activeMediaKey && state.activeMediaKey.indexOf('idb:') === 0);
+      var pathDisplay = state.removed ? '' : (state.activeTargetPath || (state.activeImage && state.activeImage.indexOf('idb:') !== 0 ? state.activeImage : ''));
+      var canRestoreOrig = Boolean((state.origImage || state.origMediaKey) && (state.removed || state.activeImage !== state.origImage));
+      var badgeHtml = buildStatusBadge();
+      var mediaStyle = aspectRatio ? (' style="aspect-ratio:' + UI.esc(aspectRatio) + ';"') : '';
 
-      var urlInputVal = state.removed
-        ? ''
-        : (state.activeImage && state.activeImage.indexOf('idb:') !== 0 ? state.activeImage : (state.activeTargetPath || ''));
-
-      var canRestoreOrig = Boolean((state.origImage || state.origMediaKey) && (state.removed || state.pendingFile || state.activeImage !== state.origImage));
+      var refNoticeHtml = '';
+      if (hasImg && global.CASIC_MEDIA_PICKER && typeof global.CASIC_MEDIA_PICKER.findReferences === 'function' && global.CASIC_ADMIN_DATA) {
+        var refs = global.CASIC_MEDIA_PICKER.findReferences(global.CASIC_ADMIN_DATA.getDb(), { url: state.activeImage, imageMediaKey: state.activeMediaKey });
+        if (refs.length > 1) {
+          refNoticeHtml = '<div style="font-size:0.74rem;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:6px 9px;margin-top:6px;">Ảnh này đang được dùng chung tại <strong>' + refs.length + '</strong> vị trí (xóa tại đây chỉ gỡ khỏi biểu mẫu hiện tại, không làm mất ảnh ở trang khác).</div>';
+        }
+      }
 
       hostEl.innerHTML =
-        '<div class="adm-uploader">' +
-          '<div class="adm-uploader__top">' +
-                '<div class="adm-uploader__modes" role="group" aria-label="Nguồn hình ảnh">' +
-                  '<button type="button" class="adm-uploader__mode-btn ' + (state.mode === 'upload' ? 'is-active' : '') + '" data-up-mode="upload">Tải ảnh lên (Upload)</button>' +
-                  '<button type="button" class="adm-uploader__mode-btn ' + (state.mode === 'url' ? 'is-active' : '') + '" data-up-mode="url">Lấy đường dẫn (URL)</button>' +
-                '</div>' +
-                (folderOptions.length
-                ? '<div class="adm-uploader__folder">' +
-                  '<label for="' + uid + 'folder">Thư mục đích:</label>' +
-                  '<select id="' + uid + 'folder" class="adm-select" data-up-el="folder" style="width:auto;padding:5px 10px;font-size:0.78rem;">' +
-                    folderOptions.map(function (fo) {
-                      return '<option value="' + UI.esc(fo.value) + '"' + (state.folder === fo.value ? ' selected' : '') + '>' + UI.esc(fo.label) + '</option>';
-                    }).join('') +
-                  '</select>' +
-                '</div>'
-                : '') +
-          '</div>' +
+        '<div class="adm-uploader" data-phase="' + UI.esc(state.phase) + '">' +
+          (state.errorMsg
+            ? '<div class="adm-alert adm-alert--danger" role="alert" style="margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+                '<span>' + UI.esc(state.errorMsg) + '</span>' +
+                (state.lastFailedFiles ? '<button type="button" class="adm-btn adm-btn--outline adm-btn--xs" data-up-el="retry">Thử lại</button>' : '') +
+              '</div>'
+            : '') +
 
-          (state.errorMsg ? '<div class="adm-alert adm-alert--danger" role="alert" style="margin-bottom:12px;">' + UI.esc(state.errorMsg) + '</div>' : '') +
-
-          (state.uploading
+          (state.phase === 'uploading' || state.phase === 'validating'
             ? '<div class="adm-upload-progress" style="margin-bottom:12px;padding:10px 12px;border-radius:10px;background:#EFF6FF;border:1px solid #BFDBFE;">' +
                 '<div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:600;color:#1E40AF;margin-bottom:6px;">' +
-                  '<span>Đang tải hình ảnh lên máy chủ CASIC...</span>' +
+                  '<span>' + (state.phase === 'validating' ? 'Đang kiểm tra định dạng &amp; dung lượng...' : 'Đang tải hình ảnh lên hệ thống CASIC...') + '</span>' +
                   '<span data-up-el="pct">' + state.uploadProgress + '%</span>' +
                 '</div>' +
                 '<div style="height:6px;background:#DBEAFE;border-radius:999px;overflow:hidden;">' +
@@ -141,59 +197,70 @@
               '</div>'
             : '') +
 
-          '<input type="file" id="' + uid + 'file" data-up-el="file" accept=".jpg,.jpeg,.png,.webp,.svg,image/jpeg,image/png,image/webp,image/svg+xml"' + (allowMultiple ? ' multiple' : '') + ' hidden>' +
+          '<input type="file" id="' + uid + 'file" data-up-el="file" accept="' + UI.esc(acceptAttr) + '"' + (allowMultiple ? ' multiple' : '') + ' hidden>' +
 
-          (state.mode === 'upload'
-            ? '<div class="adm-upload-dropzone' + (hasImg ? ' has-preview' : '') + '" data-up-el="dropzone" tabindex="0" role="button" aria-label="Kéo thả hoặc nhấn để tải ' + UI.esc(entityLabel) + '">' +
-                '<div class="adm-upload-dropzone__ico" aria-hidden="true">' +
-                  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>' +
-                '</div>' +
-                '<div class="adm-upload-dropzone__text">' +
-                  '<strong>Kéo thả hình ảnh vào đây hoặc nhấn chọn từ máy tính</strong>' +
-                  '<span>Hỗ trợ JPG, JPEG, PNG, WEBP, SVG an toàn • tối đa 10MB</span>' +
-                '</div>' +
-                '<button type="button" class="adm-btn adm-btn--primary adm-btn--sm" data-up-el="pick">Chọn hình ảnh</button>' +
-              '</div>'
-            : '<div class="adm-field" style="margin-bottom:12px;">' +
-                '<label class="adm-label" for="' + uid + 'url">Nhập đường dẫn dự án hoặc URL hình ảnh bên ngoài</label>' +
-                '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-                  '<input type="text" class="adm-input" id="' + uid + 'url" data-up-el="url" style="flex:1;min-width:220px;" placeholder="https://... hoặc image/' + UI.esc(baseDir) + '/ten-hinh-anh.jpg" value="' + UI.esc(urlInputVal) + '">' +
-                  '<button type="button" class="adm-btn adm-btn--primary adm-btn--sm" data-up-el="applyUrl">Xem trước ảnh</button>' +
-                '</div>' +
-                '<span class="adm-field-hint">Hỗ trợ URL ảnh công khai (https://...) hoặc ảnh có sẵn trong dự án (ví dụ: image/hubs/05-casic-complex.png). Ảnh xem trước tự cập nhật ngay sau khi nhập.</span>' +
-              '</div>') +
+          '<div class="adm-upload-dropzone' + (hasImg ? ' has-preview' : '') + '" data-up-el="dropzone" tabindex="0" role="button" aria-label="Kéo thả hoặc nhấn để tải ' + UI.esc(entityLabel) + '">' +
+            '<div class="adm-upload-dropzone__ico" aria-hidden="true">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>' +
+            '</div>' +
+            '<div class="adm-upload-dropzone__text">' +
+              '<strong>Kéo thả hình ảnh vào đây hoặc nhấn chọn từ máy tính</strong>' +
+              '<span>Hỗ trợ JPG, JPEG, PNG, WEBP' + (recommendedSize ? (' • Đề xuất ' + UI.esc(recommendedSize)) : '') + '</span>' +
+            '</div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">' +
+              '<button type="button" class="adm-btn adm-btn--primary adm-btn--sm" data-up-el="pick">Chọn hình ảnh</button>' +
+              (!hideLibraryBtn ? '<button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-up-el="pickLib">Chọn từ thư viện</button>' : '') +
+            '</div>' +
+          '</div>' +
 
           (hasImg
             ? '<div class="adm-upload-preview" data-up-el="preview">' +
-                '<div class="adm-upload-preview__media">' +
-                  '<img data-up-el="previewImg" src="' + UI.esc(previewSrc || '../' + MS.DEFAULT_PLACEHOLDER) + '"' +
-                    (isStoredTemp ? (' data-media-key="' + UI.esc(state.activeMediaKey) + '"') : '') +
-                    ' alt="Xem trước ' + UI.esc(entityLabel) + '">' +
+                '<div class="adm-upload-preview__media"' + mediaStyle + '>' +
+                  '<img data-up-el="previewImg" src="' + UI.esc(previewSrc || '../' + (MS ? MS.DEFAULT_PLACEHOLDER : 'image/hubs/05-casic-complex.png')) + '"' +
+                    (isStoredIdb ? (' data-media-key="' + UI.esc(state.activeMediaKey) + '"') : '') +
+                    ' alt="' + UI.esc(state.activeAlt || ('Xem trước ' + entityLabel)) + '">' +
                 '</div>' +
                 '<div class="adm-upload-preview__meta">' +
+                  ((showMetaDetails || state.phase === 'uploading' || state.phase === 'error') && badgeHtml ? '<div style="margin-bottom:4px;">' + badgeHtml + '</div>' : '') +
                   '<div class="adm-upload-preview__file">' +
                     '<strong>' + UI.esc(state.activeFileName || ('Xem trước ' + entityLabel)) + '</strong>' +
                     '<span data-up-el="dims">' +
-                      (state.activeFileSize > 0 ? ('Dung lượng: ' + UI.esc(MS.formatBytes(state.activeFileSize))) : 'Tệp trong dự án / Liên kết URL') +
+                      [
+                        state.activeFormat ? state.activeFormat : '',
+                        state.activeFileSize > 0 ? ('Dung lượng: ' + (MS ? MS.formatBytes(state.activeFileSize) : (state.activeFileSize + ' B'))) : '',
+                        state.activeDims ? ('Kích thước: ' + state.activeDims) : ''
+                      ].filter(Boolean).join(' • ') +
                     '</span>' +
                   '</div>' +
+                  refNoticeHtml +
                   '<div class="adm-upload-preview__actions">' +
-                    (state.mode === 'upload'
-                      ? '<button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-up-el="change">Thay đổi ảnh</button>'
-                      : '<button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-up-mode="upload">Tải ảnh từ máy</button>') +
-                    (canRestoreOrig
-                      ? '<button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-up-el="restore">Giữ ảnh gốc</button>'
-                      : '') +
+                    '<button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-up-el="change">Thay đổi ảnh</button>' +
+                    (canRestoreOrig ? '<button type="button" class="adm-btn adm-btn--outline adm-btn--sm" data-up-el="restore">Giữ ảnh gốc</button>' : '') +
                     '<button type="button" class="adm-btn adm-btn--danger-outline adm-btn--sm" data-up-el="remove">Xóa ảnh</button>' +
                   '</div>' +
                 '</div>' +
               '</div>'
-            : '<div class="adm-upload-empty-note">Chưa có ' + UI.esc(entityLabel) + ' được chọn. Hãy tải ảnh lên từ máy tính.</div>') +
+            : '<div class="adm-upload-empty-note">Chưa có ' + UI.esc(entityLabel) + ' được chọn. Hãy tải ảnh lên từ máy tính hoặc chọn từ Thư viện.</div>') +
+
+          (enableAltCaption && hasImg
+            ? '<div class="adm-form-grid" style="margin-top:10px;gap:10px;">' +
+                '<div class="adm-field"><label class="adm-label">Văn bản thay thế (ALT)</label><input type="text" class="adm-input" data-up-el="alt" placeholder="Mô tả ảnh cho SEO..." value="' + UI.esc(state.activeAlt) + '"></div>' +
+                '<div class="adm-field"><label class="adm-label">Chú thích ảnh</label><input type="text" class="adm-input" data-up-el="caption" placeholder="Chú thích hiển thị dưới ảnh..." value="' + UI.esc(state.activeCaption) + '"></div>' +
+              '</div>'
+            : '') +
+
+          (showMetaDetails && hasImg
+            ? '<div class="adm-field" style="margin-top:12px;">' +
+                '<label class="adm-label" for="' + uid + 'autoPath">Đường dẫn ảnh đang áp dụng</label>' +
+                '<input type="text" class="adm-input" id="' + uid + 'autoPath" readonly value="' + UI.esc(pathDisplay) + '" placeholder="Tự động cập nhật sau khi chọn ảnh..." style="background:var(--adm-surface-alt);color:var(--adm-navy);font-family:monospace;font-size:0.8rem;">' +
+                '<span class="adm-field-hint">Tự động chuẩn hóa đường dẫn tương đối ổn định (tương thích hoàn toàn khi triển khai hosting).</span>' +
+              '</div>'
+            : '') +
         '</div>';
 
       bindEvents();
 
-      if (isStoredTemp) {
+      if (isStoredIdb && MS && typeof MS.hydrateImages === 'function') {
         MS.hydrateImages(hostEl);
       }
 
@@ -201,249 +268,192 @@
       var dimsEl = hostEl.querySelector('[data-up-el="dims"]');
       if (previewImg && dimsEl) {
         previewImg.addEventListener('load', function () {
-          if (previewImg.naturalWidth > 0 && previewImg.naturalHeight > 0) {
-            var base = state.activeFileSize > 0 ? ('Dung lượng: ' + MS.formatBytes(state.activeFileSize) + ' • ') : '';
-            dimsEl.textContent = base + 'Kích thước: ' + previewImg.naturalWidth + ' × ' + previewImg.naturalHeight + ' px';
-          }
-        });
-        previewImg.addEventListener('error', function () {
-          if (state.mode === 'url' && state.activeImage) {
-            state.errorMsg = 'Không tải được hình ảnh từ đường dẫn/URL đã nhập. Vui lòng kiểm tra lại liên kết.';
-            render();
+          if (previewImg.naturalWidth > 0 && previewImg.naturalHeight > 0 && !state.activeDims) {
+            state.activeDims = previewImg.naturalWidth + ' × ' + previewImg.naturalHeight + ' px';
+            var parts = [];
+            if (state.activeFormat) parts.push(state.activeFormat);
+            if (state.activeFileSize > 0) parts.push('Dung lượng: ' + (MS ? MS.formatBytes(state.activeFileSize) : state.activeFileSize));
+            parts.push('Kích thước: ' + state.activeDims);
+            dimsEl.textContent = parts.join(' • ');
           }
         });
       }
     }
 
-    function handleSelectedFile(file) {
-      if (!file) return;
+    function processFiles(fileList) {
+      var files = Array.from(fileList || []);
+      if (!files.length) return;
+      var listToUpload = allowMultiple ? files : [files[0]];
+
+      state.phase = 'validating';
       state.errorMsg = '';
-      var check = MS.validateImageFile(file);
-      if (!check.ok) {
-        state.errorMsg = check.message;
-        render();
-        return;
-      }
-      if (!MS || typeof MS.uploadToServer !== 'function') {
-        state.errorMsg = 'Phiên bản trình duyệt đang lưu cache cũ của media-store.js. Vui lòng nhấn Ctrl+F5 để tải lại trang.';
-        render();
-        if (UI && typeof UI.toast === 'function') UI.toast(state.errorMsg, 'danger');
-        return;
-      }
-      revokePendingUrl();
-      state.pendingFile = file;
-      try {
-        state.pendingPreviewUrl = URL.createObjectURL(file);
-      } catch (_) {
-        state.pendingPreviewUrl = '';
-      }
-      state.removed = false;
-      state.activeFileName = file.name;
-      state.activeFileSize = file.size;
-      state.uploading = true;
-      state.uploadProgress = 5;
+      state.uploadProgress = 2;
       render();
 
-      var p = MS.uploadToServer([file], {
-        titleHint: getTitleHint(),
-        category: baseDir === 'news/featured' || baseDir === 'news' ? 'Tin tức' : 'Hệ thống',
-        folder: state.folder || baseDir,
-        onProgress: function (pct) {
-          state.uploadProgress = pct;
-          var pctEl = hostEl.querySelector('[data-up-el="pct"]');
-          var barEl = hostEl.querySelector('[data-up-el="bar"]');
-          if (pctEl) pctEl.textContent = pct + '%';
-          if (barEl) barEl.style.width = pct + '%';
+      for (var i = 0; i < listToUpload.length; i++) {
+        var chk = validateClientFile(listToUpload[i]);
+        if (!chk.ok) {
+          state.phase = 'error';
+          state.errorMsg = chk.message;
+          state.lastFailedFiles = null;
+          render();
+          if (UI && typeof UI.toast === 'function') UI.toast(chk.message, 'danger');
+          return;
         }
-      }).then(function (files) {
-        var saved = files[0];
-        revokePendingUrl();
-        state.pendingFile = null;
-        state.uploading = false;
-        state.uploadProgress = 100;
-        state.uploadPromise = null;
-        state.removed = false;
-        state.activeImage = saved.url;
-        state.activeMediaKey = '';
-        state.activeTargetPath = saved.url;
-        state.activeFileName = saved.fileName || file.name;
-        state.activeFileSize = saved.sizeBytes || file.size;
-        state.origMeta = {
-          id: saved.id,
-          fileName: saved.fileName,
-          fileSize: saved.sizeBytes,
-          mimeType: saved.mimeType,
-          dimensions: saved.dimensions,
-          targetPath: saved.url,
-          storageMode: 'server_disk',
-          backendSaved: true,
-          serverStored: true
-        };
-        if (global.CASIC_ADMIN_DATA && typeof global.CASIC_ADMIN_DATA.registerMediaAsset === 'function') {
-          global.CASIC_ADMIN_DATA.registerMediaAsset({
-            id: saved.id,
-            title: saved.title || file.name.replace(/\.[^.]+$/, ''),
-            fileName: saved.fileName,
-            url: saved.url,
-            imageMediaKey: '',
-            category: saved.category || 'Tin tức',
-            format: saved.format || 'JPG',
-            sizeBytes: saved.sizeBytes || file.size,
-            dimensions: saved.dimensions || '—',
-            uploadedAt: saved.uploadedAt,
-            serverStored: true
-          });
-        }
+      }
+
+      if (!MS || typeof MS.uploadMediaToServer !== 'function') {
+        state.phase = 'error';
+        state.errorMsg = 'Chưa tải được module lưu trữ CASIC_MEDIA_STORE. Vui lòng nhấn Ctrl+F5.';
+        state.lastFailedFiles = listToUpload;
         render();
-        if (UI && typeof UI.toast === 'function') {
-          UI.toast('Đã tải hình ảnh lên máy chủ CASIC thành công (' + saved.url + ').', 'success');
-        }
-        return saved;
+        return;
+      }
+
+      // Temporary preview while uploading (revoked immediately on finish/fail)
+      revokeTempPreview();
+      state.tempPreviewUrl = URL.createObjectURL(listToUpload[0]);
+      state.phase = 'uploading';
+      state.uploadProgress = 8;
+      state.lastFailedFiles = null;
+      render();
+
+      var uploaderFn = typeof MS.uploadMediaToServer === 'function' ? MS.uploadMediaToServer : MS.uploadToServer;
+      var p = Promise.all(listToUpload.map(extractDimensionsFromFile)).then(function (dimsArr) {
+        return uploaderFn(listToUpload, {
+          titleHint: getTitleHint(),
+          folder: targetFolder,
+          category: moduleName,
+          onProgress: function (pct) {
+            state.uploadProgress = pct;
+            var pctEl = hostEl.querySelector('[data-up-el="pct"]');
+            var barEl = hostEl.querySelector('[data-up-el="bar"]');
+            if (pctEl) pctEl.textContent = pct + '%';
+            if (barEl) barEl.style.width = pct + '%';
+          }
+        }).then(function (savedList) {
+          revokeTempPreview();
+          var saved = savedList[0];
+          var d0 = dimsArr[0] || { label: '' };
+          state.phase = 'success';
+          state.uploadProgress = 100;
+          state.uploadPromise = null;
+          state.removed = false;
+          state.errorMsg = '';
+          state.lastFailedFiles = null;
+          state.activeImage = saved.url;
+          state.activeMediaKey = saved.imageMediaKey || (String(saved.url || '').indexOf('idb:') === 0 ? saved.url : '');
+          state.activeTargetPath = saved.url;
+          state.activeFileName = saved.fileName || listToUpload[0].name;
+          state.activeFormat = saved.format || getFormatFromName(listToUpload[0].name);
+          state.activeFileSize = saved.sizeBytes || listToUpload[0].size;
+          state.activeDims = (saved.dimensions && saved.dimensions !== '—') ? saved.dimensions : d0.label;
+          state.serverStored = saved.serverStored !== false;
+          state.origMeta = {
+            id: saved.id,
+            originalName: listToUpload[0].name,
+            fileName: state.activeFileName,
+            fileSize: state.activeFileSize,
+            format: state.activeFormat,
+            mimeType: saved.mimeType || listToUpload[0].type,
+            dimensions: state.activeDims,
+            targetPath: saved.url,
+            moduleName: moduleName,
+            uploadedAt: saved.uploadedAt || new Date().toISOString().slice(0, 10),
+            storageMode: state.serverStored ? 'server_disk' : 'browser_indexeddb_temp',
+            backendSaved: state.serverStored,
+            serverStored: state.serverStored
+          };
+
+          if (allowMultiple) {
+            savedList.forEach(function (sv, idx) {
+              var di = dimsArr[idx] || { label: '' };
+              state.gallery.push({
+                id: sv.id,
+                url: sv.url,
+                mediaKey: sv.imageMediaKey || '',
+                fileName: sv.fileName,
+                dimensions: (sv.dimensions && sv.dimensions !== '—') ? sv.dimensions : di.label
+              });
+            });
+          }
+
+          if (global.CASIC_ADMIN_DATA && typeof global.CASIC_ADMIN_DATA.registerMediaAsset === 'function') {
+            savedList.forEach(function (sv, idx) {
+              var di = dimsArr[idx] || { label: '' };
+              global.CASIC_ADMIN_DATA.registerMediaAsset({
+                id: sv.id,
+                title: sv.title || listToUpload[idx].name.replace(/\.[^.]+$/, ''),
+                fileName: sv.fileName,
+                originalName: listToUpload[idx].name,
+                url: sv.url,
+                imageMediaKey: sv.imageMediaKey || (String(sv.url || '').indexOf('idb:') === 0 ? sv.url : ''),
+                mediaType: 'image',
+                folder: sv.folder || targetFolder,
+                category: moduleName,
+                format: sv.format || getFormatFromName(listToUpload[idx].name),
+                sizeBytes: sv.sizeBytes || listToUpload[idx].size,
+                dimensions: (sv.dimensions && sv.dimensions !== '—') ? sv.dimensions : di.label,
+                uploadedAt: sv.uploadedAt || new Date().toISOString().slice(0, 10),
+                serverStored: sv.serverStored !== false
+              });
+            });
+          }
+
+          render();
+          if (typeof o.onChange === 'function') o.onChange(getPublicResult());
+          if (UI && typeof UI.toast === 'function') {
+            UI.toast(
+              state.serverStored
+                ? ('Upload thành công ' + savedList.length + ' ảnh lên hệ thống CASIC.')
+                : ('Đã lưu tạm ' + savedList.length + ' ảnh vào trình duyệt (IndexedDB).'),
+              'success'
+            );
+          }
+          return saved;
+        });
       }).catch(function (err) {
-        state.uploading = false;
+        revokeTempPreview();
+        state.phase = 'error';
         state.uploadProgress = 0;
         state.uploadPromise = null;
-        state.errorMsg = (err && err.message) || 'Không thể tải hình ảnh lên máy chủ.';
+        state.lastFailedFiles = listToUpload;
+        state.errorMsg = (err && err.message) || 'Upload hình ảnh thất bại. Vui lòng thử lại.';
         render();
-        if (UI && typeof UI.toast === 'function') {
-          UI.toast(state.errorMsg, 'danger');
-        }
+        if (UI && typeof UI.toast === 'function') UI.toast(state.errorMsg, 'danger');
         throw err;
       });
+
       state.uploadPromise = p;
       p.catch(function () {});
     }
 
-    function handleSelectedFiles(files) {
-      if (!allowMultiple) return handleSelectedFile(files[0]);
-      var list = Array.prototype.slice.call(files || []);
-      if (!list.length) return;
-      var invalid = list.map(function (file) { return MS.validateImageFile(file); }).find(function (check) { return !check.ok; });
-      if (invalid) {
-        state.errorMsg = invalid.message;
-        render();
-        return;
-      }
-      state.errorMsg = '';
-      state.removed = false;
-      state.uploading = true;
-      state.uploadProgress = 5;
-      render();
-      MS.uploadToServer(list, {
-        titleHint: getTitleHint(),
-        category: baseDir.indexOf('news') === 0 ? 'Tin tức' : 'Hệ thống',
-        folder: state.folder || baseDir,
-        onProgress: function (pct) {
-          state.uploadProgress = pct;
-          var pctEl = hostEl.querySelector('[data-up-el="pct"]');
-          var barEl = hostEl.querySelector('[data-up-el="bar"]');
-          if (pctEl) pctEl.textContent = pct + '%';
-          if (barEl) barEl.style.width = pct + '%';
-        }
-      }).then(function (savedFiles) {
-        state.uploading = false;
-        state.uploadPromise = null;
-        state.gallery = savedFiles.map(function (saved) {
-          return {
-            src: saved.url,
-            url: saved.url,
-            fileName: saved.fileName,
-            sizeBytes: saved.sizeBytes,
-            serverStored: true
-          };
-        });
-        state.activeImage = state.gallery[0] ? state.gallery[0].url : '';
-        state.activeTargetPath = state.activeImage;
-        state.activeFileName = state.gallery.length + ' hình ảnh đã tải lên';
-        state.activeFileSize = state.gallery.reduce(function (sum, item) { return sum + (item.sizeBytes || 0); }, 0);
-        render();
-        if (UI && typeof UI.toast === 'function') UI.toast('Đã tải ' + state.gallery.length + ' hình ảnh lên máy chủ.', 'success');
-      }).catch(function (err) {
-        state.uploading = false;
-        state.uploadPromise = null;
-        state.errorMsg = (err && err.message) || 'Không thể tải nhiều hình ảnh.';
-        render();
-        if (UI && typeof UI.toast === 'function') UI.toast(state.errorMsg, 'danger');
-      });
-    }
-
-    function applyUrlValue(rawVal, silentInvalid) {
-      var val = String(rawVal || '').trim();
-      state.errorMsg = '';
-      if (!val) {
-        state.removed = true;
-        state.activeImage = '';
-        state.activeMediaKey = '';
-        state.activeTargetPath = '';
-        revokePendingUrl();
-        state.pendingFile = null;
-        render();
-        return;
-      }
-      if (!isValidUrlOrPath(val)) {
-        if (!silentInvalid) {
-          state.errorMsg = 'URL phải bắt đầu bằng https://, http:// hoặc đường dẫn hợp lệ trong thư mục image/.';
-          render();
-        }
-        return;
-      }
-      revokePendingUrl();
-      state.pendingFile = null;
-      state.removed = false;
-      state.activeMediaKey = '';
-      state.activeImage = val;
-      state.activeTargetPath = val;
-      state.activeFileName = val.split('/').pop() || 'Ảnh từ URL';
-      state.activeFileSize = 0;
-      render();
+    function openFileDialog(fileInput) {
+      if (!fileInput) return;
+      fileInput.value = ''; // Always allow re-selecting the exact same image!
+      fileInput.click();
     }
 
     function bindEvents() {
       var fileInput = hostEl.querySelector('[data-up-el="file"]');
       var dropzone = hostEl.querySelector('[data-up-el="dropzone"]');
       var pickBtn = hostEl.querySelector('[data-up-el="pick"]');
+      var pickLibBtn = hostEl.querySelector('[data-up-el="pickLib"]');
       var changeBtn = hostEl.querySelector('[data-up-el="change"]');
       var removeBtn = hostEl.querySelector('[data-up-el="remove"]');
       var restoreBtn = hostEl.querySelector('[data-up-el="restore"]');
-      var folderSel = hostEl.querySelector('[data-up-el="folder"]');
-      var urlIn = hostEl.querySelector('[data-up-el="url"]');
-      var applyUrlBtn = hostEl.querySelector('[data-up-el="applyUrl"]');
-
-      hostEl.querySelectorAll('[data-up-mode]').forEach(function (btn) {
-        btn.addEventListener('click', function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-          var nextMode = btn.getAttribute('data-up-mode');
-          if (nextMode === state.mode) return;
-          state.mode = nextMode;
-          state.errorMsg = '';
-          render();
-          if (nextMode === 'url') {
-            var nextUrlIn = hostEl.querySelector('[data-up-el="url"]');
-            if (nextUrlIn) nextUrlIn.focus();
-          }
-        });
-      });
-
-      if (folderSel) {
-        folderSel.addEventListener('change', function () {
-          state.folder = folderSel.value;
-          if (state.pendingFile) {
-            state.activeTargetPath = MS.buildNormalizedTargetPath(state.pendingFile.name, getTitleHint(), state.folder, baseDir);
-            render();
-          }
-        });
-      }
+      var retryBtn = hostEl.querySelector('[data-up-el="retry"]');
+      var altIn = hostEl.querySelector('[data-up-el="alt"]');
+      var capIn = hostEl.querySelector('[data-up-el="caption"]');
 
       if (fileInput) {
+        fileInput.addEventListener('click', function (e) { e.stopPropagation(); });
         fileInput.addEventListener('change', function (e) {
           e.preventDefault();
           e.stopPropagation();
-          if (fileInput.files && fileInput.files[0]) {
-            if (allowMultiple) handleSelectedFiles(fileInput.files);
-            else handleSelectedFile(fileInput.files[0]);
-          }
+          var picked = fileInput.files ? Array.from(fileInput.files) : [];
           fileInput.value = '';
+          if (picked.length) processFiles(picked);
         });
       }
 
@@ -451,7 +461,7 @@
         pickBtn.addEventListener('click', function (e) {
           e.preventDefault();
           e.stopPropagation();
-          fileInput.click();
+          openFileDialog(fileInput);
         });
       }
 
@@ -459,20 +469,78 @@
         changeBtn.addEventListener('click', function (e) {
           e.preventDefault();
           e.stopPropagation();
-          fileInput.click();
+          openFileDialog(fileInput);
+        });
+      }
+
+      if (retryBtn) {
+        retryBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (state.lastFailedFiles) processFiles(state.lastFailedFiles);
+        });
+      }
+
+      if (pickLibBtn) {
+        pickLibBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!global.CASIC_MEDIA_PICKER || typeof global.CASIC_MEDIA_PICKER.open !== 'function') {
+            if (UI && typeof UI.toast === 'function') UI.toast('Đang tải Thư viện đa phương tiện, vui lòng thử lại.', 'info');
+            return;
+          }
+          global.CASIC_MEDIA_PICKER.open({
+            type: 'image',
+            lockType: true,
+            multiple: false,
+            title: 'Chọn ' + entityLabel + ' từ Thư viện Đa phương tiện',
+            onSelect: function (med) {
+              if (!med) return;
+              revokeTempPreview();
+              state.phase = 'success';
+              state.removed = false;
+              state.errorMsg = '';
+              state.lastFailedFiles = null;
+              state.activeImage = med.url || med.imageMediaKey || '';
+              state.activeMediaKey = med.imageMediaKey || (String(med.url || '').indexOf('idb:') === 0 ? med.url : '');
+              state.activeTargetPath = med.url || '';
+              state.activeFileName = med.fileName || med.title || 'Ảnh từ thư viện';
+              state.activeFormat = med.format || getFormatFromName(med.fileName || med.url);
+              state.activeFileSize = Number(med.sizeBytes) || 0;
+              state.activeDims = med.dimensions && med.dimensions !== '—' ? med.dimensions : '';
+              state.activeAlt = med.alt || state.activeAlt;
+              state.serverStored = med.serverStored !== false;
+              state.origMeta = {
+                id: med.id,
+                fileName: state.activeFileName,
+                fileSize: state.activeFileSize,
+                format: state.activeFormat,
+                dimensions: state.activeDims,
+                targetPath: state.activeTargetPath,
+                moduleName: moduleName,
+                storageMode: state.serverStored ? 'server_disk' : 'browser_indexeddb_temp',
+                backendSaved: state.serverStored,
+                serverStored: state.serverStored
+              };
+              render();
+              if (typeof o.onChange === 'function') o.onChange(getPublicResult());
+              if (UI && typeof UI.toast === 'function') UI.toast('Đã chọn "' + (med.title || med.fileName) + '" từ Thư viện Đa phương tiện.', 'success');
+            }
+          });
         });
       }
 
       if (dropzone && fileInput) {
         dropzone.addEventListener('click', function (e) {
+          if (e.target.closest('button')) return;
           e.preventDefault();
           e.stopPropagation();
-          fileInput.click();
+          openFileDialog(fileInput);
         });
         dropzone.addEventListener('keydown', function (e) {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            fileInput.click();
+            openFileDialog(fileInput);
           }
         });
         ['dragenter', 'dragover'].forEach(function (evtName) {
@@ -491,114 +559,94 @@
         });
         dropzone.addEventListener('drop', function (e) {
           var files = e.dataTransfer && e.dataTransfer.files;
-          if (files && files[0]) {
-            if (allowMultiple) handleSelectedFiles(files);
-            else handleSelectedFile(files[0]);
-          }
-        });
-      }
-
-      if (applyUrlBtn && urlIn) {
-        applyUrlBtn.addEventListener('click', function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-          applyUrlValue(urlIn.value, false);
-        });
-        urlIn.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            applyUrlValue(urlIn.value, false);
-          }
-        });
-        urlIn.addEventListener('input', function () {
-          if (urlDebounceTimer) clearTimeout(urlDebounceTimer);
-          var typed = urlIn.value.trim();
-          if (typed && isValidUrlOrPath(typed)) {
-            urlDebounceTimer = setTimeout(function () {
-              // Update preview smoothly without stealing focus/caret
-              var caretStart = urlIn.selectionStart;
-              var caretEnd = urlIn.selectionEnd;
-              applyUrlValue(typed, true);
-              var reUrlIn = hostEl.querySelector('[data-up-el="url"]');
-              if (reUrlIn) {
-                reUrlIn.focus();
-                try { reUrlIn.setSelectionRange(caretStart, caretEnd); } catch (_) {}
-              }
-            }, 450);
-          }
+          if (files && files.length) processFiles(files);
         });
       }
 
       if (removeBtn) {
-        removeBtn.addEventListener('click', function () {
-          revokePendingUrl();
-          state.pendingFile = null;
+        removeBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          revokeTempPreview();
+          state.phase = 'empty';
           state.removed = true;
           state.activeImage = '';
           state.activeMediaKey = '';
           state.activeTargetPath = '';
           state.activeFileName = '';
           state.activeFileSize = 0;
+          state.activeDims = '';
           state.errorMsg = '';
+          state.lastFailedFiles = null;
           render();
+          if (typeof o.onChange === 'function') o.onChange(getPublicResult());
         });
       }
 
       if (restoreBtn) {
-        restoreBtn.addEventListener('click', function () {
-          revokePendingUrl();
-          state.pendingFile = null;
+        restoreBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          revokeTempPreview();
+          state.phase = 'success';
           state.removed = false;
           state.activeImage = state.origImage;
           state.activeMediaKey = state.origMediaKey;
           state.activeTargetPath = (state.origMeta && state.origMeta.targetPath) || (state.origImage && state.origImage.indexOf('idb:') !== 0 ? state.origImage : '');
           state.activeFileName = (state.origMeta && state.origMeta.fileName) || (state.origImage && state.origImage.indexOf('idb:') !== 0 ? state.origImage.split('/').pop() : '');
           state.activeFileSize = (state.origMeta && state.origMeta.fileSize) || 0;
+          state.activeDims = (state.origMeta && state.origMeta.dimensions) || '';
           state.errorMsg = '';
+          state.lastFailedFiles = null;
           render();
+          if (typeof o.onChange === 'function') o.onChange(getPublicResult());
         });
+      }
+
+      if (altIn) {
+        altIn.addEventListener('input', function () { state.activeAlt = altIn.value; });
+      }
+      if (capIn) {
+        capIn.addEventListener('input', function () { state.activeCaption = capIn.value; });
       }
     }
 
-    function commit() {
-      if (state.uploadPromise) {
-        return state.uploadPromise.then(function () {
-          return commit();
-        });
-      }
-      if (state.errorMsg) {
-        return Promise.reject(new Error(state.errorMsg));
-      }
-
+    function getPublicResult() {
       if (state.removed) {
-        return Promise.resolve({
-          image: '',
-          imageMediaKey: '',
-          imageTargetPath: '',
-          imageMeta: null,
-          images: []
-        });
+        return { image: '', imageMediaKey: '', imageTargetPath: '', imageMeta: null, alt: '', caption: '', gallery: [] };
       }
-
-      return Promise.resolve({
+      return {
         image: state.activeImage,
         imageMediaKey: state.activeMediaKey,
         imageTargetPath: state.activeTargetPath,
         imageMeta: state.origMeta,
-        images: state.gallery.slice()
-      });
+        alt: state.activeAlt,
+        caption: state.activeCaption,
+        gallery: state.gallery.slice()
+      };
+    }
+
+    function commit() {
+      if (state.uploadPromise) {
+        return state.uploadPromise.then(function () { return commit(); });
+      }
+      if (state.phase === 'error' && state.errorMsg && !hasActiveVisual()) {
+        return Promise.reject(new Error(state.errorMsg));
+      }
+      return Promise.resolve(getPublicResult());
     }
 
     render();
 
     return {
       commit: commit,
-      handleSelectedFile: handleSelectedFile,
+      handleSelectedFile: function (f) { processFiles([f]); },
+      handleSelectedFiles: processFiles,
       getState: function () { return Object.assign({}, state); }
     };
   }
 
-  global.CASIC_ADMIN_IMAGE_UPLOADER = {
-    mount: mount
-  };
+  var api = { mount: mount };
+  global.CASICImageUploader = api;
+  global.CASIC_ADMIN_IMAGE_UPLOADER = api;
 })(window);

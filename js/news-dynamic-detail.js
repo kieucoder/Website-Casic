@@ -163,8 +163,12 @@
     var s = String(src || '').trim();
     if (!s) return '';
     s = s.replace(/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//i, '');
-    if (/^(https?:\/\/|data:|blob:|\/)/i.test(s)) return s;
-    return s.replace(/^(\.\.\/)+/, '');
+    if (/^(https?:\/\/|data:|blob:)/i.test(s)) return s;
+    var clean = s.replace(/^(\.\.\/)+/, '').replace(/^\/+/, '');
+    if (clean.indexOf('uploads/') === 0 && window.CASIC_MEDIA_STORE && typeof window.CASIC_MEDIA_STORE.resolveRelativePath === 'function') {
+      return window.CASIC_MEDIA_STORE.resolveRelativePath(clean, false);
+    }
+    return clean;
   }
 
   function sanitizeRichHtml(rawHtml) {
