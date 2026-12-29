@@ -97,7 +97,7 @@
       id: 'system', label: 'Hệ thống', icon: 'reports', route: 'reports',
       children: [
         { label: 'Báo cáo thống kê', route: 'reports', href: 'reports.html' },
-        { label: 'Nhật ký hoạt động', route: 'reports', href: 'logs.html' },
+        { label: 'Nhật ký hoạt động', route: 'logs', href: 'logs.html' },
         { label: 'Cài đặt & bảo mật', route: 'settings', href: 'settings.html' }
       ]
     }
@@ -194,13 +194,6 @@
           '<span class="adm-sidebar__brand-sub">Cổng quản trị ĐMST</span>' +
         '</div>' +
       '</a>' +
-      '<div class="adm-sidebar__profile">' +
-        '<span class="adm-avatar-circle">' + UI.esc(sess.initials || 'CA') + '</span>' +
-        '<div class="adm-sidebar__profile-info">' +
-          '<span class="adm-sidebar__profile-name">' + UI.esc(sess.fullName) + '</span>' +
-          '<span class="adm-sidebar__profile-role">' + UI.esc(sess.role) + '</span>' +
-        '</div>' +
-      '</div>' +
       '<nav class="adm-sidebar__nav">' + navHtml + '</nav>' +
       '<div class="adm-sidebar__foot">' +
         '<a class="adm-sidebar__public-link" href="../index.html" target="_blank" rel="noopener" title="Mở Website CASIC.VN">' +

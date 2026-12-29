@@ -77,16 +77,8 @@
     }).join('');
   }
 
-  function renderNewsModuleTabs(activeKey, db) {
-    var catsCount = getNewsCategories(db).length;
-    var tabs = [
-      { key: 'news', href: 'news.html', label: 'Danh sách bài viết', count: (db.articles || []).length },
-      { key: 'news-categories', href: 'news-categories.html', label: 'Danh mục tin tức', count: catsCount }
-    ];
-    return '<div class="adm-tabs">' + tabs.map(function (t) {
-      return '<a class="adm-tab' + (t.key === activeKey ? ' is-active' : '') + '" href="' + t.href + '" style="text-decoration:none;">' +
-        t.label + ' <span class="adm-tab__count">' + t.count + '</span></a>';
-    }).join('') + '</div>';
+  function renderNewsModuleTabs() {
+    return '';
   }
 
   function syncServerMediaToStore(DS) {
@@ -1366,29 +1358,6 @@
     });
   }
 
-  function renderNewsCategories(container, ctx) {
-    var DS = global.CASIC_ADMIN_DATA;
-    var UI = global.CASIC_ADMIN_UI;
-    var db = DS.getDb();
-    var cats = getNewsCategories(db);
-    var articles = Array.isArray(db.articles) ? db.articles : [];
-
-    container.innerHTML =
-      '<div class="adm-page-head">' +
-        '<div><h1 class="adm-page-title">Danh mục tin tức</h1><p class="adm-page-sub">Quản lý nhóm danh mục bài viết hiển thị trên cổng tin tức CASIC.</p></div>' +
-        '<div class="adm-page-actions"><a class="adm-btn adm-btn--outline" href="news.html">← Danh sách bài viết</a></div>' +
-      '</div>' +
-      renderNewsModuleTabs('news-categories', db) +
-      '<div class="adm-card"><div class="adm-table-wrap"><table class="adm-table">' +
-        '<thead><tr><th>Tên danh mục</th><th>Slug</th><th>Số bài viết</th><th>Trạng thái</th></tr></thead>' +
-        '<tbody>' +
-          cats.map(function (c) {
-            var cnt = articles.filter(function (a) { return a && a.category === c.name; }).length;
-            return '<tr><td><strong>' + UI.esc(c.name) + '</strong></td><td><code>' + UI.esc(c.slug || slugify(c.name)) + '</code></td><td>' + cnt + ' bài</td><td>' + UI.badge(c.status || 'active') + '</td></tr>';
-          }).join('') +
-        '</tbody></table></div></div>';
-  }
-
   // Register complete dedicated News Management routes (2-column composer matching reference UI)
   global.CASIC_ADMIN_MODULES = global.CASIC_ADMIN_MODULES || {};
   global.CASIC_ADMIN_MODULES.news = { render: renderNewsList };
@@ -1396,6 +1365,5 @@
   global.CASIC_ADMIN_MODULES['news-edit'] = { render: renderNewsComposer };
   global.CASIC_ADMIN_MODULES['news-detail'] = { render: renderNewsDetail };
   global.CASIC_ADMIN_MODULES['news-delete'] = { render: renderNewsDelete };
-  global.CASIC_ADMIN_MODULES['news-categories'] = { render: renderNewsCategories };
   global.__CASIC_NEWS_MANAGER_LOADED__ = true;
 })(window);

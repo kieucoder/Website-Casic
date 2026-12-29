@@ -1,6 +1,6 @@
 /* ==========================================================================
-   CASIC.VN — Authentic News & Events Registry (37 Verified Articles)
-   Synced directly from official CASIC portal: http://casic.vn/news/
+   CASIC.VN — Authentic News & Events Registry (46 Verified Articles)
+   Synced directly from official CASIC portal: http://casic.vn/casic-list-news.html
    Every title, date, source link, and local photo is verified from source.
    ========================================================================== */
 
@@ -32,6 +32,213 @@ window.CASIC_NEWS_CATEGORIES = [
 ];
 
 window.CASIC_NEWS_DATA = [
+  {
+    "id": 38,
+    "order": -3,
+    "slug": "can-tho-khang-dinh-vai-tro-trung-tam-doi-moi-sang-tao-vung-dong-bang-son",
+    "url": "chi-tiet-tin-tuc.html?slug=can-tho-khang-dinh-vai-tro-trung-tam-doi-moi-sang-tao-vung-dong-bang-son",
+    "title": "Cần Thơ khẳng định vai trò trung tâm đổi mới sáng tạo vùng Đồng bằng sông Cửu Long với hơn 1.000 giải pháp công nghệ chiến lược được trình diễn",
+    "summary": "Ngày 25-12, UBND TP Cần Thơ phối hợp với Bộ Khoa học và Công nghệ tổ chức chương trình “Dấu ấn Tuần lễ khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số TP Cần Thơ năm 2026”.",
+    "content": "Ngày 25-12, UBND TP Cần Thơ phối hợp với Bộ Khoa học và Công nghệ tổ chức chương trình “Dấu ấn Tuần lễ khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số TP Cần Thơ năm 2026”.\n\nTrong khuôn khổ tuần lễ, hơn 16 sự kiện quy mô đã được triển khai đồng bộ, tạo nên chuỗi hoạt động sôi nổi và chuyên sâu. Nổi bật là Triển lãm khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số; chuỗi hội thảo, hội nghị chuyên đề về các lĩnh vực xu hướng như kinh tế sáng tạo, kinh tế lượng tử, thành phố đổi mới sáng tạo, công nghệ y tế và sức khỏe thông minh, nông nghiệp xanh, giáo dục STEM. Bên cạnh đó còn có hội nghị hợp tác công nghệ, hội nghị bàn tròn lãnh đạo các trung tâm đổi mới sáng tạo và chương trình trải nghiệm “Chạm công nghệ - Mở tương lai” dành cho học sinh, sinh viên.\n\nKhông gian quy tụ hơn 200 đơn vị trưng bày và trình diễn hơn 1.000 sản phẩm, công nghệ và giải pháp thuộc các lĩnh vực công nghệ chiến lược.\n\nTập trung vào các lĩnh vực xu hướng công nghệ mới và phát triển bền vững:\n\nHội nghị hợp tác công nghệ và hội nghị bàn tròn lãnh đạo các trung tâm đổi mới sáng tạo trong nước và quốc tế.\n\nChương trình trải nghiệm thực tế dành riêng cho học sinh, sinh viên, khơi dậy đam mê nghiên cứu khoa học và sáng tạo.\n\nNhững con số biết nói đã khẳng định sức hút mạnh mẽ của sự kiện: hơn 200 đơn vị tham gia trưng bày và trình diễn hơn 1.000 sản phẩm, công nghệ và giải pháp thuộc các lĩnh vực công nghệ chiến lược; hơn 80 chuyên gia, diễn giả là các nhà quản lý, nhà khoa học, doanh nhân và nhà đầu tư trong nước, quốc tế cùng góp mặt. Sự kiện đã thu hút khoảng 5.000 lượt đại biểu, khách tham quan và người dân, trong đó có 200 lượt học sinh, sinh viên được trực tiếp trải nghiệm công nghệ. Đặc biệt, hơn 20 biên bản ghi nhớ, thỏa thuận hợp tác đã được ký kết, mở ra nhiều cơ hội trong nghiên cứu, chuyển giao, ứng dụng và thương mại hóa công nghệ.\n\nTriển khai đồng bộ, sôi nổi & chuyên sâu\n\nKhách tham quan (200 lượt HSSV trải nghiệm)\n\nPhát biểu tại chương trình, đồng chí Nguyễn Văn Khởi, Phó chủ tịch UBND TP Cần Thơ nhấn mạnh: Từ những kết quả đạt được của tuần lễ, TP Cần Thơ tiếp tục khẳng định quyết tâm phát triển khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số theo hướng lấy doanh nghiệp làm trung tâm của hệ sinh thái . Thành phố sẽ tạo mọi điều kiện thuận lợi để doanh nghiệp, hợp tác xã và người sản xuất chủ động đầu tư nghiên cứu, ứng dụng công nghệ mới và chuyển đổi số, qua đó nâng cao năng suất, chất lượng và năng lực cạnh tranh.\n\nĐánh giá về chiều sâu của sự kiện, Ban tổ chức cho biết tuần lễ không chỉ là không gian giới thiệu thành tựu, sản phẩm công nghệ mà còn là diễn đàn kết nối hiệu quả giữa \"4 nhà\": cơ quan quản lý nhà nước, nhà khoa học, doanh nghiệp và nhà đầu tư. Giá trị lớn nhất đọng lại chính là những mối liên kết được hình thành, các cơ hội hợp tác được mở ra và những kết quả cụ thể sẽ tiếp tục được hiện thực hóa sau khi sự kiện khép lại.\n\nGhi nhận những thành tựu nổi bật qua tuần lễ, đồng chí Trần Trung Tính, Thứ trưởng Bộ Khoa học và Công nghệ đề nghị TP Cần Thơ tiếp tục phát huy kết quả đã đạt được, đồng thời tập trung triển khai quyết liệt, thực chất Nghị quyết số 57-NQ/TW. Theo đó, cần xác định rõ khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số là động lực trung tâm trong chuyển đổi mô hình tăng trưởng; gắn chặt hoạt động nghiên cứu, ứng dụng công nghệ với các mục tiêu, nhiệm vụ phát triển kinh tế - xã hội của địa phương.",
+    "category": "cong-nghe-dmst",
+    "date": "25/12/2026",
+    "year": 2026,
+    "location": "TP. Cần Thơ (CASTID 2026)",
+    "sourceLabel": "Sở KH&CN TP. Cần Thơ • CASIC",
+    "sourceUrl": "http://casic.vn/news/detail_castid2026-11.html",
+    "tags": [
+      "CASTID2026",
+      "CASIC",
+      "CanTho",
+      "DoiMoiSangTao"
+    ],
+    "featured": true,
+    "image": "image/news/castid-2026/detail_castid2026-11-01.jpg"
+  },
+  {
+    "id": 39,
+    "order": -4,
+    "slug": "can-tho-ra-mat-khu-phuc-hop-khoi-nghiep-va-doi-moi-sang-tao",
+    "url": "chi-tiet-tin-tuc.html?slug=can-tho-ra-mat-khu-phuc-hop-khoi-nghiep-va-doi-moi-sang-tao",
+    "title": "Cần Thơ ra mắt Khu phức hợp Khởi nghiệp và Đổi mới sáng tạo",
+    "summary": "Sáng 25/12, chương trình Dấu ấn Tuần lễ Khoa học công nghệ, Đổi mới sáng tạo và Chuyển đổi số TP. Cần Thơ năm 2026 (CASTID 2026) diễn ra tại Cần Thơ. Tuần lễ do UBND TP. Cần Thơ và Bộ Khoa học và Công nghệ chỉ đạo, có chủ đề “Khát vọng Tây Đô”.",
+    "content": "Sáng 25/12, chương trình Dấu ấn Tuần lễ Khoa học công nghệ, Đổi mới sáng tạo và Chuyển đổi số TP. Cần Thơ năm 2026 (CASTID 2026) diễn ra tại Cần Thơ. Tuần lễ do UBND TP. Cần Thơ và Bộ Khoa học và Công nghệ chỉ đạo, có chủ đề “Khát vọng Tây Đô”.\n\nTheo Phó Chủ tịch UBND TP. Cần Thơ Nguyễn Văn Khởi, Tuần lễ diễn ra trong 4 ngày (22-25/12) với hơn 16 sự kiện, thu hút trên 200 đơn vị tham gia. Trên 1.000 sản phẩm, công nghệ và giải pháp thuộc các lĩnh vực công nghệ chiến lược được trưng bày, trình diễn. Tuần lễ có sự tham gia của trên 80 chuyên gia, diễn giả trong nước và quốc tế, thu hút khoảng 5.000 lượt đại biểu, khách tham quan và người dân. Hơn 20 biên bản ghi nhớ, thỏa thuận hợp tác được ký kết, mở ra cơ hội nghiên cứu, chuyển giao, ứng dụng và thương mại hóa công nghệ.\n\nCASTID 2026 đánh dấu sự ra mắt Khu phức hợp Khởi nghiệp và Đổi mới sáng tạo TP. Cần Thơ (CASIC Complex Hub), tạo không gian và hạ tầng kết nối tập trung các nhà khoa học, doanh nghiệp, nhà đầu tư, dự án khởi nghiệp và tổ chức hỗ trợ đổi mới sáng tạo của thành phố và toàn vùng.\n\nCũng tại Tuần lễ, lần đầu tiên TP. Cần Thơ giới thiệu Mạng lưới Đổi mới sáng tạo công nghệ lượng tử (Quantum Innovation Network - QIN), một hướng tiếp cận sớm công nghệ chiến lược của Cần Thơ và ĐBSCL.\n\nCác hoạt động kết nối cung - cầu công nghệ giúp nhiều dự án khởi nghiệp tiếp cận nhà đầu tư và thị trường. Tuần lễ ghi nhận 200 lượt học sinh, sinh viên trực tiếp trải nghiệm công nghệ thông qua các hoạt động trình diễn robot, trí tuệ nhân tạo, thiết bị bay không người lái.\n\nĐánh giá cao việc Cần Thơ ra mắt Khu phức hợp Khởi nghiệp và Đổi mới sáng tạo, Thứ trưởng Bộ Khoa học và Công nghệ Trần Trung Tính kỳ vọng đây sẽ là nơi hội tụ tri thức, công nghệ, nguồn lực và thị trường. Khu phức hợp cần nuôi dưỡng ý tưởng, hỗ trợ ứng dụng và thương mại hóa kết quả nghiên cứu, ươm tạo dự án khởi nghiệp và kết nối đầu tư.\n\n“Hình thành Khu phức hợp là bước khởi đầu quan trọng, nhưng tổ chức vận hành hiệu quả, tạo ra giá trị thực chất và phát triển bền vững mới là yếu tố quyết định thành công.”\n\nThứ trưởng đề nghị lãnh đạo TP. Cần Thơ dành sự quan tâm đặc biệt cho Khu phức hợp, có định hướng phát triển dài hạn, ưu tiên nguồn lực phù hợp, xây dựng cơ chế quản lý, vận hành linh hoạt, chuyên nghiệp; tăng cường kết nối với các viện nghiên cứu, trường đại học, doanh nghiệp công nghệ, quỹ đầu tư và tổ chức hỗ trợ đổi mới sáng tạo trong nước và quốc tế.\n\nPhó Chủ tịch UBND TP. Cần Thơ Nguyễn Văn Khởi khẳng định, thành phố tiếp tục lấy doanh nghiệp làm trung tâm của hệ sinh thái đổi mới sáng tạo, tạo điều kiện để doanh nghiệp, hợp tác xã và người sản xuất chủ động đầu tư nghiên cứu, ứng dụng công nghệ mới, chuyển đổi số, nâng cao năng suất, chất lượng và năng lực cạnh tranh.\n\nTổng hợp, tiếp thu các đề xuất, kiến nghị của chuyên gia, doanh nghiệp, nhà khoa học làm cơ sở hoàn thiện cơ chế; theo dõi, đôn đốc thực hiện các MOU thành dự án cụ thể.\n\nKhai thác, vận hành hiệu quả CASIC Complex Hub, phát triển thị trường khoa học và công nghệ, hỗ trợ khởi nghiệp sáng tạo, đào tạo nguồn nhân lực chất lượng cao.\n\nUBND thành phố giao Sở KH&CN phối hợp tổng kết, đánh giá kết quả, tiếp tục tham mưu để CASTID trở thành sự kiện thường niên mang thương hiệu Cần Thơ, lan tỏa trong vùng và khu vực.",
+    "category": "cong-nghe-dmst",
+    "date": "25/12/2026",
+    "year": 2026,
+    "location": "TP. Cần Thơ (CASTID 2026)",
+    "sourceLabel": "Sở KH&CN TP. Cần Thơ • CASIC",
+    "sourceUrl": "http://casic.vn/news/detail_castid2026-12.html",
+    "tags": [
+      "CASTID2026",
+      "CASIC",
+      "CanTho",
+      "DoiMoiSangTao"
+    ],
+    "featured": true,
+    "image": "image/news/castid-2026/detail_castid2026-12-01.jpg"
+  },
+  {
+    "id": 40,
+    "order": -5,
+    "slug": "20-bien-ban-ghi-nho-thoa-thuan-hop-tac-duoc-ky-ket-tai-castid-2026",
+    "url": "chi-tiet-tin-tuc.html?slug=20-bien-ban-ghi-nho-thoa-thuan-hop-tac-duoc-ky-ket-tai-castid-2026",
+    "title": "20 biên bản ghi nhớ, thỏa thuận hợp tác được ký kết tại CASTID 2026",
+    "summary": "Sáng 25-12, Sở Khoa học và Công nghệ phối hợp Đại học Cần Thơ và Trung tâm Đổi mới sáng tạo quốc gia (NIC) tổ chức chương trình “Dấu ấn Tuần lễ Khoa học công nghệ, Đổi mới sáng tạo và Chuyển đổi số TP Cần Thơ năm 2026 - CASTID 2026” với chủ đề “Khát vọng Tây Đ",
+    "content": "Sáng 25-12, Sở Khoa học và Công nghệ phối hợp Đại học Cần Thơ và Trung tâm Đổi mới sáng tạo quốc gia (NIC) tổ chức chương trình “Dấu ấn Tuần lễ Khoa học công nghệ, Đổi mới sáng tạo và Chuyển đổi số TP Cần Thơ năm 2026 - CASTID 2026” với chủ đề “Khát vọng Tây Đô”.\n\n“Với vị thế là đô thị trung tâm của vùng ĐBSCL, Cần Thơ không chỉ thúc đẩy phát triển kinh tế - xã hội của thành phố mà còn mang sứ mệnh kết nối, dẫn dắt và lan tỏa động lực tăng trưởng cho toàn vùng. Cần Thơ cần phát huy mạnh mẽ vai trò của khoa học, công nghệ và đổi mới sáng tạo nhằm nâng cao năng suất, giá trị gia tăng và năng lực cạnh tranh. Trong đó, đào tạo nguồn nhân lực, nghiên cứu và chuyển giao công nghệ là những nền tảng quan trọng thành phố cần tiếp tục phát huy trên cơ sở những kết quả đã đạt được. Tôi mong rằng “Khát vọng Tây Đô” không chỉ dừng lại ở chủ đề của một tuần lễ mà sẽ trở thành tinh thần hành động, khát vọng đổi mới và động lực vươn lên mạnh mẽ của TP Cần Thơ trong kỷ nguyên mới.”\n\nTheo ông Nguyễn Văn Khởi, Phó Chủ tịch UBND TP Cần Thơ, CASTID 2026 được tổ chức vừa là bước cụ thể hóa các chủ trương lớn của Đảng và nhà nước, vừa khẳng định quyết tâm của thành phố trong việc đưa khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số làm động lực tăng trưởng chủ yếu. Những kết nối, thông điệp và cam kết được hình thành từ Tuần lễ sẽ tiếp tục được duy trì và cụ thể hóa bằng những hành động thiết thực sau sự kiện.\n\nTrong khuôn khổ CASTID 2026, hơn 16 sự kiện đã được tổ chức, tạo nên không gian kết nối liên tục giữa nhà quản lý, viện - trường, doanh nghiệp và cộng đồng khởi nghiệp.\n\nTuần lễ thu hút trên 200 đơn vị tham gia, trưng bày và trình diễn trên 1.000 sản phẩm, công nghệ và giải pháp thuộc các lĩnh vực công nghệ chiến lược; có sự tham gia của trên 80 chuyên gia, diễn giả là các nhà quản lý, nhà khoa học, doanh nhân, nhà đầu tư trong nước và quốc tế; ghi nhận khoảng 5.000 lượt đại biểu, khách tham quan và người dân tham dự. Đặc biệt, trong khuôn khổ CASTID 2026 có hơn 20 biên bản ghi nhớ, thỏa thuận hợp tác được ký kết, mở ra nhiều cơ hội hợp tác trong nghiên cứu, chuyển giao, ứng dụng và thương mại hóa công nghệ.\n\nGhi nhận tinh thần nghiên cứu, sáng tạo và khả năng ứng dụng thực tiễn của thế hệ trẻ.\n\nDịp này, Ban tổ chức vinh danh Top 1 CASTID Technology Cup 2026 với dự án Ứng dụng mạng cảm biến E-Sensor IoT và AI trong nuôi trồng thủy sản của Công ty TNHH MTV Công nghệ Eplusi và 10 dự án khởi nghiệp sáng tạo tiêu biểu của sinh viên.",
+    "category": "hop-tac-phat-trien",
+    "date": "25/12/2026",
+    "year": 2026,
+    "location": "TP. Cần Thơ (CASTID 2026)",
+    "sourceLabel": "Sở KH&CN TP. Cần Thơ • CASIC",
+    "sourceUrl": "http://casic.vn/news/detail_castid2026-13.html",
+    "tags": [
+      "CASTID2026",
+      "CASIC",
+      "CanTho",
+      "DoiMoiSangTao"
+    ],
+    "featured": true,
+    "image": "image/news/castid-2026/detail_castid2026-13-01.jpg"
+  },
+  {
+    "id": 41,
+    "order": -6,
+    "slug": "can-tho-thuc-day-giao-duc-stem-gan-khoa-hoc-cong-nghe-sang-tao",
+    "url": "chi-tiet-tin-tuc.html?slug=can-tho-thuc-day-giao-duc-stem-gan-khoa-hoc-cong-nghe-sang-tao",
+    "title": "Cần Thơ thúc đẩy giáo dục STEM gắn khoa học, công nghệ, sáng tạo",
+    "summary": "Ngày 23/12, tại Khu Phức hợp Khởi nghiệp và Đổi mới sáng tạo thành phố Cần Thơ (CASIC Complex Hub), Sở Khoa học và Công nghệ (KH&CN) phối hợp Sở Giáo dục và Đào tạo, Đại học Cần Thơ cùng các đơn vị liên quan tổ chức Hội thảo khoa học “Thúc đẩy giáo dục STEM gắ",
+    "content": "Ngày 23/12, tại Khu Phức hợp Khởi nghiệp và Đổi mới sáng tạo thành phố Cần Thơ (CASIC Complex Hub), Sở Khoa học và Công nghệ (KH&CN) phối hợp Sở Giáo dục và Đào tạo, Đại học Cần Thơ cùng các đơn vị liên quan tổ chức Hội thảo khoa học “Thúc đẩy giáo dục STEM gắn với khoa học, công nghệ và đổi mới sáng tạo”. Hội thảo nằm trong khuôn khổ Tuần lễ KHCN, Đổi mới sáng tạo và Chuyển đổi số TP. Cần Thơ năm 2026.\n\nPhát biểu khai mạc, bà Lê Mỹ Hạnh, Phó giám đốc Sở KH&CN TP. Cần Thơ, nhấn mạnh vai trò của giáo dục STEM trong chuẩn bị nguồn nhân lực chất lượng cao. STEM là phương thức giáo dục tích hợp khoa học, công nghệ, kĩ thuật và toán học; kết nối kiến thức với thực tiễn, khuyến khích người học chủ động khám phá, thực hành, nghiên cứu và sáng tạo.\n\nThông qua hoạt động STEM, học sinh, sinh viên có cơ hội tiếp cận sớm với KHCN; phát triển tư duy phản biện, năng lực làm việc nhóm, kĩ năng thiết kế, chế tạo sản phẩm và niềm đam mê nghiên cứu. Người học không chỉ tiếp nhận kiến thức mà còn được tìm hiểu vấn đề, thử nghiệm phương án và vận dụng điều đã học để tạo ra sản phẩm hoặc lời giải.\n\nĐối với Cần Thơ, trung tâm vùng Đồng bằng sông Cửu Long, thúc đẩy STEM còn là cách phát huy lợi thế của hệ thống trường đại học, viện nghiên cứu, cơ sở giáo dục, đội ngũ chuyên gia và cộng đồng doanh nghiệp. Kết nối nguồn lực sẽ góp phần chuẩn bị nhân lực khoa học, công nghệ và đổi mới sáng tạo, đáp ứng yêu cầu phát triển của thành phố và toàn vùng.\n\nTại hội thảo, đại biểu nghe ba tham luận chuyên đề:\n\nChuyên đề đặt vấn đề chuẩn bị năng lực cho người học trước sự thay đổi nhanh chóng của KHCN.\n\nGiám đốc Trung tâm Công nghệ và Giáo dục STEM Milestones, thuộc Hệ thống Giáo dục Quốc tế Milestones\n\nNội dung gợi mở vai trò của công nghệ số, trí tuệ nhân tạo và môi trường thực hành sáng tạo trong mở rộng cơ hội học tập, trải nghiệm, nghiên cứu của học sinh.\n\nTrưởng phòng Giải pháp - Đào tạo và Marketing, Sao Mai Education Group\n\nChủ đề nhấn mạnh yêu cầu đưa STEM vào hoạt động giáo dục, nghiên cứu và đổi mới sáng tạo tại cơ sở giáo dục, tạo liên thông giữa kiến thức học đường với vấn đề thực tiễn.\n\nPhó giám đốc Sở Giáo dục và Đào tạo TP. Cần Thơ\n\nPhiên thảo luận tập trung vào thực trạng, khó khăn và giải pháp triển khai STEM tại các cơ sở giáo dục ở Cần Thơ; phát hiện, bồi dưỡng học sinh có năng khiếu khoa học kĩ thuật và công nghệ; ứng dụng STEM giải quyết vấn đề thực tiễn. Đại biểu cũng trao đổi việc xây dựng phòng thực hành STEM (STEM Lab), không gian sáng tạo (Maker Space) trong trường học.",
+    "category": "cong-nghe-dmst",
+    "date": "23/12/2026",
+    "year": 2026,
+    "location": "TP. Cần Thơ (CASTID 2026)",
+    "sourceLabel": "Sở KH&CN TP. Cần Thơ • CASIC",
+    "sourceUrl": "http://casic.vn/news/detail_castid2026-08.html",
+    "tags": [
+      "CASTID2026",
+      "CASIC",
+      "CanTho",
+      "DoiMoiSangTao"
+    ],
+    "featured": false,
+    "image": "image/news/castid-2026/detail_castid2026-08-01.jpg"
+  },
+  {
+    "id": 42,
+    "order": -7,
+    "slug": "hoi-thao-khoa-hoc-sang-kien-thanh-pho-doi-moi-sang-tao",
+    "url": "chi-tiet-tin-tuc.html?slug=hoi-thao-khoa-hoc-sang-kien-thanh-pho-doi-moi-sang-tao",
+    "title": "Hội thảo khoa học “Sáng kiến thành phố đổi mới sáng tạo”",
+    "summary": "Tuần lễ KH&CN, ĐMST & CĐS TP. Cần Thơ 2026 (CASTID 2026) Báo Cần Thơ (CTO) Hội thảo khoa học “Sáng kiến thành phố đổi mới sáng tạo” Sở Khoa học và Công nghệ TP Cần Thơ Đại học Cần Thơ Trung tâm Đổi mới sáng tạo Quốc gia (NIC) (CTO) - Trong khuôn khổ Tuần lễ Kh",
+    "content": "Tuần lễ KH&CN, ĐMST & CĐS TP. Cần Thơ 2026 (CASTID 2026) Báo Cần Thơ (CTO) Hội thảo khoa học “Sáng kiến thành phố đổi mới sáng tạo” Sở Khoa học và Công nghệ TP Cần Thơ Đại học Cần Thơ Trung tâm Đổi mới sáng tạo Quốc gia (NIC) (CTO) - Trong khuôn khổ Tuần lễ Khoa học công nghệ, Đổi mới sáng tạo và Chuyển đổi số TP Cần Thơ năm 2026 (CASTID 2026), Sở Khoa học và Công nghệ TP Cần Thơ phối hợp Đại học Cần Thơ, Trung tâm Đổi mới sáng tạo Quốc gia (NIC) tổ chức hội thảo khoa học “Sáng kiến thành phố đổi mới sáng tạo”. Ông Dương Văn Nhân, Phó Giám đốc Sở Khoa học và Công nghệ TP Cần Thơ, phát biểu khai mạc sự kiện. 01 Kiến tạo môi trường thúc đẩy sáng tạo từ thực tiễn đô thị Phát biểu khai mạc: Ông Dương Văn Nhân – Phó Giám đốc Sở KH&CN TP Cần Thơ “Xây dựng thành phố đổi mới sáng tạo không đơn thuần là đầu tư thêm các công trình, trung tâm hay thiết bị công nghệ mà quan trọng hơn là xây dựng môi trường thúc đẩy sáng tạo. Ở đó, mọi ý tưởng có giá trị đều có cơ hội được hình thành, kết nối, thử nghiệm và phát triển thành những sản phẩm, dịch vụ, giải pháp cụ thể phục vụ sự phát triển của thành phố.”\n\nLiên kết chuyên gia, viện trường & doanh nghiệp\n\nSản phẩm, dịch vụ & giải pháp cho thành phố\n\nPhát biểu khai mạc sự kiện, ông Dương Văn Nhân, Phó Giám đốc Sở Khoa học và Công nghệ TP Cần Thơ, nhấn mạnh: Xây dựng thành phố đổi mới sáng tạo không đơn thuần là đầu tư thêm các công trình, trung tâm hay thiết bị công nghệ mà quan trọng hơn là xây dựng môi trường thúc đẩy sáng tạo. Ở đó, mọi ý tưởng có giá trị đều có cơ hội được hình thành, kết nối, thử nghiệm và phát triển thành những sản phẩm, dịch vụ, giải pháp cụ thể phục vụ sự phát triển của thành phố. Xuất phát từ yêu cầu thực tiễn đó, hội thảo nhằm tạo diễn đàn để các nhà khoa học, chuyên gia, nhà quản lý cùng chia sẻ, cập nhật những xu hướng, mô hình, kinh nghiệm phát triển thành phố đổi mới sáng tạo trên thế giới và tại Việt Nam. Qua đó, phát huy mạnh mẽ vai trò của khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số trong giải quyết những bài toán thực tiễn của thành phố.\n\nCác bài tham luận tại hội thảo tập trung chia sẻ các chuyên đề về xây dựng thành phố đổi mới sáng tạo: kinh nghiệm quốc tế và bài học cho Cần Thơ; Đại học - Doanh nghiệp - Nhà nước: đồng kiến tạo hệ sinh thái đổi mới sáng tạo thành phố; dữ liệu số và trí tuệ nhân tạo trong quản trị đô thị thông minh và nâng cao chất lượng sống.\n\nỞ phiên thảo luận, đại biểu trao đổi các nhóm vấn đề trọng tâm như động lực mới cho phát triển thành phố đổi mới sáng tạo trong kỷ nguyên số; vai trò của đại học trong hệ sinh thái đổi mới sáng tạo thành phố; doanh nghiệp và đổi mới sáng tạo trong giải quyết các bài toán phát triển đô thị; thúc đẩy đổi mới sáng tạo trong khu vực công và khu vực doanh nghiệp; bàn giải pháp xây dựng không gian đồng sáng tạo kết nối chính quyền - đại học - doanh nghiệp - nhà đầu tư…",
+    "category": "cong-nghe-dmst",
+    "date": "23/12/2026",
+    "year": 2026,
+    "location": "TP. Cần Thơ (CASTID 2026)",
+    "sourceLabel": "Sở KH&CN TP. Cần Thơ • CASIC",
+    "sourceUrl": "http://casic.vn/news/detail_castid2026-09.html",
+    "tags": [
+      "CASTID2026",
+      "CASIC",
+      "CanTho",
+      "DoiMoiSangTao"
+    ],
+    "featured": false,
+    "image": "image/news/castid-2026/detail_castid2026-09-01.jpg"
+  },
+  {
+    "id": 43,
+    "order": -8,
+    "slug": "be-mac-trien-lam-khoa-hoc-cong-nghe-doi-moi-sang-tao-va-chuyen-doi-so-tp",
+    "url": "chi-tiet-tin-tuc.html?slug=be-mac-trien-lam-khoa-hoc-cong-nghe-doi-moi-sang-tao-va-chuyen-doi-so-tp",
+    "title": "Bế mạc Triển lãm khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số TP Cần Thơ năm 2026",
+    "summary": "Cơ quan, viện, trường, DN & startup",
+    "content": "Cơ quan, viện, trường, DN & startup\n\nTriển lãm quy tụ 150 gian trưng bày thực và 50 gian trưng bày ảo, cùng sự góp mặt của khoảng 200 cơ quan, viện nghiên cứu, trường đại học, doanh nghiệp và startup trong và ngoài nước.\n\nTriển lãm giới thiệu hơn 1.000 sản phẩm, công nghệ và giải pháp thiết thực trên nhiều lĩnh vực công nghệ chiến lược và mới nổi, từ trí tuệ nhân tạo (AI), bán dẫn, chuyển đổi số, công nghệ xanh đến công nghệ sinh học, y tế, không gian, lượng tử, bản sao số và các giải pháp hướng tới phát triển bền vững.\n\nBên cạnh đó, các không gian chuyên đề tại Khách sạn Mường Thanh, Đại học Cần Thơ và CASIC Complex Hub đã thực sự trở thành điểm hẹn công nghệ sống động.\n\nBên cạnh các màn trình diễn máy bay không người lái, công nghệ tự hành, AI hiện thân, robot thông minh, thực tế ảo cùng khu vực công nghệ nông nghiệp, chuyển đổi số, startup, viện - trường và quốc tế, sự kiện còn nổi bật với chuỗi hội thảo chuyên sâu (về kinh tế lượng tử, đô thị đổi mới sáng tạo, giáo dục STEM, kết nối vùng ĐBSCL), chương trình Chạm công nghệ - Mở tương lai và vòng thi Pitching - vinh danh CASTID Technology Cup 2026.\n\nTriển lãm đã đón trên 10.000 lượt khách tham quan, trải nghiệm và hợp tác, đầu tư giữa doanh nghiệp, nhà khoa học.\n\nTham quan, trải nghiệm và hợp tác, đầu tư giữa doanh nghiệp, nhà khoa học\n\nMáy bay không người lái, công nghệ tự hành, AI hiện thân, robot thông minh, thực tế ảo.\n\nCông nghệ nông nghiệp, chuyển đổi số, startup, viện - trường và quốc tế.\n\nKinh tế lượng tử, đô thị đổi mới sáng tạo, giáo dục STEM, kết nối vùng ĐBSCL.\n\nChương trình Chạm công nghệ - Mở tương lai và vòng thi Pitching - vinh danh CASTID Technology Cup 2026.\n\nPhát biểu bế mạc triển lãm, ông Nguyễn Hữu Thanh Bình, Phó Giám đốc Sở Khoa học và Công nghệ TP Cần Thơ , nhấn mạnh: Triển lãm đã khẳng định rõ nét vai trò cầu nối giữa ý tưởng và nguồn lực, giữa nhu cầu thực tiễn và giải pháp đột phá, gắn kết chặt chẽ nhà quản lý, nhà khoa học, doanh nghiệp và người dân.",
+    "category": "cong-nghe-dmst",
+    "date": "23/12/2026",
+    "year": 2026,
+    "location": "TP. Cần Thơ (CASTID 2026)",
+    "sourceLabel": "Sở KH&CN TP. Cần Thơ • CASIC",
+    "sourceUrl": "http://casic.vn/news/detail_castid2026-10.html",
+    "tags": [
+      "CASTID2026",
+      "CASIC",
+      "CanTho",
+      "DoiMoiSangTao"
+    ],
+    "featured": false,
+    "image": "image/news/castid-2026/detail_castid2026-10-01.jpg"
+  },
+  {
+    "id": 44,
+    "order": -9,
+    "slug": "long-trong-khai-mac-trien-lam-khoa-hoc-cong-nghe-doi-moi-sang-tao-va-chu",
+    "url": "chi-tiet-tin-tuc.html?slug=long-trong-khai-mac-trien-lam-khoa-hoc-cong-nghe-doi-moi-sang-tao-va-chu",
+    "title": "Long trọng khai mạc Triển lãm Khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số thành phố Cần Thơ năm 2026",
+    "summary": "Phó Giám đốc Sở Khoa học và Công nghệ thành phố Cần Thơ",
+    "content": "Phó Giám đốc Sở Khoa học và Công nghệ thành phố Cần Thơ\n\nPhó Giám đốc Trung tâm Đổi mới sáng tạo Quốc gia\n\nTham dự có ông Nguyễn Hữu Thanh Bình, Phó Giám đốc Sở Khoa học và Công nghệ thành phố Cần Thơ; TS. Đỗ Tiến Thịnh, Phó Giám đốc Trung tâm Đổi mới sáng tạo Quốc gia; GS.TS Trần Ngọc Hải – Giám đốc Đại học Cần Thơ;…. cùng lãnh đạo các sở, ban, ngành, địa phương; đại diện các viện nghiên cứu, trường đại học, doanh nghiệp, tổ chức khoa học và công nghệ, cộng đồng khởi nghiệp sáng tạo cùng các chuyên gia, nhà khoa học và nhà đầu tư trong và ngoài nước.\n\nPhát biểu khai mạc Tuần lễ, GS.TS Trần Ngọc Hải – Giám đốc Đại học Cần Thơ nhấn mạnh ý nghĩa của việc thúc đẩy khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số trong bối cảnh phát triển mới; đồng thời khẳng định vai trò của sự liên kết giữa Nhà nước, nhà trường, nhà khoa học và doanh nghiệp trong nghiên cứu, ứng dụng và chuyển giao công nghệ, góp phần tạo động lực phát triển kinh tế - xã hội cho thành phố Cần Thơ và toàn vùng Đồng bằng sông Cửu Long.\n\nTiếp nối chương trình, đại biểu được theo dõi video giới thiệu tổng quan về Triển lãm CASTID 2026, phản ánh định hướng, quy mô, nội dung và những hoạt động nổi bật của sự kiện. Nghi thức khai mạc triển lãm được tổ chức trang trọng, chính thức mở ra không gian kết nối, giao lưu và trải nghiệm các thành tựu khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số.\n\nSản phẩm, công nghệ & giải pháp ĐMST\n\nVới quy mô mang tầm khu vực và quốc tế, Triển lãm CASTID 2026 quy tụ hơn 100 đơn vị tham gia, giới thiệu trên 1.000 sản phẩm, công nghệ và giải pháp đổi mới sáng tạo thông qua 150 gian trưng bày trực tiếp và 50 gian triển lãm ảo. Đây là không gian trình diễn và trải nghiệm các công nghệ tiên tiến, tạo điều kiện để doanh nghiệp, viện nghiên cứu, trường đại học, tổ chức khởi nghiệp sáng tạo và nhà đầu tư gặp gỡ, trao đổi, tìm kiếm cơ hội hợp tác.\n\nThông qua các hoạt động trưng bày, giới thiệu và kết nối, triển lãm không chỉ góp phần quảng bá những kết quả nghiên cứu, ứng dụng khoa học và công nghệ mà còn thúc đẩy hoạt động chuyển giao công nghệ, thương mại hóa sản phẩm nghiên cứu, hợp tác đầu tư và phát triển các mô hình kinh doanh sáng tạo. Qua đó, từng bước hình thành môi trường thuận lợi để các ý tưởng, sáng kiến và giải pháp công nghệ được kết nối với nhu cầu thực tiễn, phục vụ phát triển kinh tế - xã hội của thành phố Cần Thơ và khu vực Đồng bằng sông Cửu Long.",
+    "category": "cong-nghe-dmst",
+    "date": "22/12/2026",
+    "year": 2026,
+    "location": "TP. Cần Thơ (CASTID 2026)",
+    "sourceLabel": "Sở KH&CN TP. Cần Thơ • CASIC",
+    "sourceUrl": "http://casic.vn/news/detail_castid2026-07.html",
+    "tags": [
+      "CASTID2026",
+      "CASIC",
+      "CanTho",
+      "DoiMoiSangTao"
+    ],
+    "featured": false,
+    "image": "image/news/castid-2026/detail_castid2026-07-01.png"
+  },
+  {
+    "id": 45,
+    "order": -10,
+    "slug": "ket-noi-khoa-hoc-cong-nghe-va-doi-moi-sang-tao-khoi-nguon-kinh-te-sang-t",
+    "url": "chi-tiet-tin-tuc.html?slug=ket-noi-khoa-hoc-cong-nghe-va-doi-moi-sang-tao-khoi-nguon-kinh-te-sang-t",
+    "title": "Kết nối khoa học, công nghệ và đổi mới sáng tạo, khơi nguồn kinh tế sáng tạo vùng Đồng bằng sông Cửu Long",
+    "summary": "Hội thảo là diễn đàn trao đổi học thuật và thực tiễn, quy tụ các nhà quản lý, chuyên gia, nhà khoa học, đại diện doanh nghiệp và tổ chức hỗ trợ đổi mới sáng tạo nhằm thảo luận về những cơ hội, thách thức và định hướng phát triển kinh tế sáng tạo dựa trên tiềm ",
+    "content": "Hội thảo là diễn đàn trao đổi học thuật và thực tiễn, quy tụ các nhà quản lý, chuyên gia, nhà khoa học, đại diện doanh nghiệp và tổ chức hỗ trợ đổi mới sáng tạo nhằm thảo luận về những cơ hội, thách thức và định hướng phát triển kinh tế sáng tạo dựa trên tiềm năng, lợi thế đặc trưng của vùng. Trong bối cảnh chuyển đổi số diễn ra mạnh mẽ, việc kết hợp khoa học, công nghệ, trí tuệ nhân tạo và đổi mới sáng tạo được xem là hướng đi quan trọng để nâng cao năng lực cạnh tranh, tạo lập các mô hình tăng trưởng mới và khai thác hiệu quả nguồn lực địa phương.\n\nPhát biểu khai mạc hội thảo, ông Nguyễn Hữu Thanh Bình – Phó Giám đốc Sở Khoa học và Công nghệ thành phố Cần Thơ định hướng những nội dung trọng tâm cần trao đổi, đồng thời nhấn mạnh yêu cầu tăng cường liên kết giữa các chủ thể trong hệ sinh thái đổi mới sáng tạo, phát huy vai trò của khoa học và công nghệ trong giải quyết các bài toán phát triển của vùng.\n\nHội thảo tập trung với hai tham luận chuyên sâu, mang đến góc nhìn toàn diện từ định hướng mạng lưới đổi mới sáng tạo quốc gia đến thực tiễn nâng cao năng lực cạnh tranh của cộng đồng doanh nghiệp vùng Đồng bằng sông Cửu Long:\n\nTham luận tập trung làm rõ vai trò của hệ sinh thái đổi mới sáng tạo, các mô hình thúc đẩy kinh tế sáng tạo và cơ hội để vùng Đồng bằng sông Cửu Long tham gia sâu hơn vào mạng lưới đổi mới sáng tạo quốc gia.\n\nTham luận tập trung phân tích tiềm năng phát triển kinh tế sáng tạo, vai trò của cộng đồng doanh nghiệp và yêu cầu ứng dụng công nghệ số nhằm nâng cao giá trị sản phẩm, dịch vụ và năng lực cạnh tranh của các ngành kinh tế trong vùng.\n\nMột trong những nội dung trọng tâm của hội thảo là phiên tọa đàm với chủ đề: “Xây dựng hệ sinh thái kinh tế sáng tạo vùng Đồng bằng sông Cửu Long dựa trên khoa học công nghệ, đổi mới sáng tạo và chuyển đổi số” . Các chuyên gia, nhà quản lý và đại diện doanh nghiệp cùng trao đổi, thảo luận về năm nhóm vấn đề lớn:\n\nĐịnh vị lợi thế và dư địa phát triển kinh tế sáng tạo của vùng;\n\nVai trò dẫn dắt của đại học đổi mới sáng tạo trong hệ sinh thái đổi mới sáng tạo;\n\nỨng dụng trí tuệ nhân tạo (AI), chuyển đổi số và các mô hình tạo giá trị mới cho những ngành kinh tế chủ lực;\n\nTăng cường liên kết hệ sinh thái đổi mới sáng tạo từ chính sách quốc gia đến hành động địa phương;\n\nXác định tầm nhìn và các hành động ưu tiên nhằm xây dựng kinh tế sáng tạo Đồng bằng sông Cửu Long đến năm 2030.\n\nThông qua các tham luận và trao đổi chuyên sâu, hội thảo hướng đến thúc đẩy tư duy liên kết vùng, phát huy vai trò của tri thức, công nghệ và sáng tạo trong khai thác các lợi thế đặc thù như nông nghiệp, thủy sản, công nghiệp chế biến, du lịch và các ngành dịch vụ. Đây cũng là cơ hội để các cơ quan quản lý, viện trường và doanh nghiệp cùng nhận diện những hướng đi mới, đề xuất giải pháp thiết thực nhằm thúc đẩy kinh tế xanh, kinh tế số và phát triển bền vững.",
+    "category": "cong-nghe-dmst",
+    "date": "22/12/2026",
+    "year": 2026,
+    "location": "TP. Cần Thơ (CASTID 2026)",
+    "sourceLabel": "Sở KH&CN TP. Cần Thơ • CASIC",
+    "sourceUrl": "http://casic.vn/news/detail_castid2026-06.html",
+    "tags": [
+      "CASTID2026",
+      "CASIC",
+      "CanTho",
+      "DoiMoiSangTao"
+    ],
+    "featured": false,
+    "image": "image/news/castid-2026/detail_castid2026-06-01.jpg"
+  },
+  {
+    "id": 46,
+    "order": -11,
+    "slug": "tuan-le-khoa-hoc-cong-nghe-doi-moi-sang-tao-va-chuyen-doi-so-thanh-pho-c",
+    "url": "chi-tiet-tin-tuc.html?slug=tuan-le-khoa-hoc-cong-nghe-doi-moi-sang-tao-va-chuyen-doi-so-thanh-pho-c",
+    "title": "TUẦN LỄ KHOA HỌC, CÔNG NGHỆ, ĐỔI MỚI SÁNG TẠO VÀ CHUYỂN ĐỔI SỐ THÀNH PHỐ CẦN THƠ NĂM 2026 (CASTID 2026)",
+    "summary": "09 phiên trọng điểm: WS1, WS2, WS3, WS4, WS5 (22/12); WS6, WS9, WS10 (23/12); WS15 Chương trình Dấu ấn Tuần lễ (25/12).",
+    "content": "09 phiên trọng điểm: WS1, WS2, WS3, WS4, WS5 (22/12); WS6, WS9, WS10 (23/12); WS15 Chương trình Dấu ấn Tuần lễ (25/12).\n\n04 phiên kết nối: WS3 Chạm công nghệ – Mở tương lai (22/12); WS11, WS12 Green Field Connect & WS14 (24/12).\n\n02 phiên chuyên đề tại phường Vị Tân: WS7 Hội nghị bàn tròn lãnh đạo các trung tâm ĐMST vùng ĐBSCL & WS8 Giáo dục STEM (23/12).\n\nHội thảo khoa học WS13: Công nghệ y tế và sức khỏe thông minh – Phát triển dược liệu, hoạt chất tự nhiên (14:00 – 16:00 ngày 24/12).\n\nWS1_Khai mạc Triển lãm khoa học công nghệ, đổi mới sáng tạo và chuyển đổi số 2026\n\nWS3_Chương trình tham quan, trải nghiệm khoa học, công nghệ và đổi mới sáng tạo “Chạm công nghệ – Mở tương lai”\n\nWS2_Hội thảo khoa học “Khoa học công nghệ, đổi mới sáng tạo và chuyển đổi số vùng Đồng bằng sông Cửu Long”\n\nWS4_Hội nghị Kết nối đổi mới sáng tạo, công nghệ và chuyển đổi số Thành phố Cần Thơ năm 2026\n\nWS5_Hội thảo khoa học Kinh tế lượng tử vùng Đồng bằng sông Cửu Long (Mekong Delta Quantum Economy Forum)\n\nWS6_Hội thảo khoa học Sáng kiến Thành phố đổi mới sáng tạo\n\nWS7_Hội nghị bàn tròn lãnh đạo các trung tâm đổi mới sáng tạo vùng Đồng bằng sông Cửu Long\n\nWS8_Hội thảo khoa học Thúc đẩy giáo dục STEM gắn với khoa học, công nghệ và đổi mới sáng tạo",
+    "category": "cong-nghe-dmst",
+    "date": "18/12/2026",
+    "year": 2026,
+    "location": "TP. Cần Thơ (CASTID 2026)",
+    "sourceLabel": "Sở KH&CN TP. Cần Thơ • CASIC",
+    "sourceUrl": "http://casic.vn/news/detail_castid2026-05-slide.html",
+    "tags": [
+      "CASTID2026",
+      "CASIC",
+      "CanTho",
+      "DoiMoiSangTao"
+    ],
+    "featured": false,
+    "image": "image/news/castid-2026/detail_castid2026-05-slide-01.png"
+  },
   {
     "id": 18,
     "order": -2,

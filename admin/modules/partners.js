@@ -141,15 +141,46 @@
     var form = document.getElementById('ptFormPage');
     var errEl = document.getElementById('ptFormErr');
     var submitBtn = document.getElementById('ptFormSubmitBtn');
+
+    function decodeEscapedHtml(raw) {
+      var s = String(raw || '');
+      if (!s) return '';
+      for (var pass = 0; pass < 3; pass++) {
+        if (/&lt;\/?[a-z!][\s\S]*?&gt;/i.test(s)) {
+          var ta = document.createElement('textarea');
+          ta.innerHTML = s;
+          s = ta.value;
+        } else {
+          break;
+        }
+      }
+      return s;
+    }
+
+    function stripAllHtmlToPlain(raw) {
+      var decoded = decodeEscapedHtml(raw);
+      var div = document.createElement('div');
+      div.innerHTML = decoded;
+      return String(div.textContent || div.innerText || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    var rawDescInit = p ? stripAllHtmlToPlain(p.descriptionHtml || p.description || '') : '';
     var ptEditor = global.CASIC_WORD_EDITOR
       ? global.CASIC_WORD_EDITOR.mount(document.getElementById('ptWordEditorHost'), {
-          initialHtml: p ? (p.descriptionHtml || p.description || '') : '',
+          initialHtml: rawDescInit,
           compact: true,
           placeholder: 'Soạn mô tả hợp tác và giới thiệu đối tác...',
           autosaveKey: 'pt_' + (p ? p.id : 'new'),
           previewTitleGetter: function () { return form && form.name ? form.name.value.trim() : ''; }
         })
       : null;
+    // Hide the </> HTML source toggle button on Partner description so editors never accidentally show raw HTML code
+    var ptHostEl = document.getElementById('ptWordEditorHost');
+    if (ptHostEl) {
+      ptHostEl.querySelectorAll('[data-we-action="source"], [title*="HTML"], [title*="Mã nguồn"]').forEach(function (btn) {
+        btn.style.display = 'none';
+      });
+    }
     var uploader = global.CASIC_ADMIN_IMAGE_UPLOADER.mount(document.getElementById('ptLogoUploaderHost'), {
       baseDir: 'partners',
       entityLabel: 'logo đối tác',
@@ -163,14 +194,16 @@
       e.preventDefault();
       errEl.hidden = true;
       var stVal = form.status.value;
+      var rawHtml = ptEditor ? decodeEscapedHtml(ptEditor.getHtml()) : '';
+      var cleanPlain = stripAllHtmlToPlain(rawHtml);
       var basePayload = {
         name: form.name.value.trim(),
         group: form.group.value,
         visible: stVal === 'active',
         status: stVal,
         website: form.website.value.trim(),
-        description: ptEditor ? ptEditor.getPlainText() : '',
-        descriptionHtml: ptEditor ? ptEditor.getHtml() : ''
+        description: cleanPlain,
+        descriptionHtml: rawHtml
       };
       if (!basePayload.name) { errEl.textContent = 'Vui lòng nhập Tên đối tác.'; errEl.hidden = false; return; }
       if (submitBtn) submitBtn.disabled = true;

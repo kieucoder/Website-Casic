@@ -76,7 +76,7 @@
           '</select>' +
         '</div>' +
         '<div class="adm-table-wrap"><table class="adm-table">' +
-          '<thead><tr><th>Mã</th><th>Người đăng ký</th><th>Lĩnh vực tư vấn</th><th>Ngày &amp; Hình thức</th><th>Chuyên gia phụ trách</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>' +
+          '<thead><tr><th>Mã</th><th>Người đăng ký</th><th>Lĩnh vực tư vấn</th><th>Ngày &amp; Hình thức</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>' +
           '<tbody>' +
             (pg.items.length ? pg.items.map(function (c) {
               return (
@@ -85,7 +85,6 @@
                   '<td><span class="adm-table__primary">' + UI.esc(c.customerName) + '</span><span class="adm-table__sub">' + UI.esc(c.unit || c.phone) + '</span></td>' +
                   '<td><strong>' + UI.esc(c.type) + '</strong></td>' +
                   '<td style="white-space:nowrap;">' + UI.formatDateVN(c.date) + '<span class="adm-table__sub">' + UI.esc(c.timeSlot + ' • ' + c.mode) + '</span></td>' +
-                  '<td>' + UI.esc(c.advisor || 'Chưa phân công') + '</td>' +
                   '<td>' + UI.badge(c.status) + '</td>' +
                   '<td><div class="adm-row-actions">' +
                     '<a class="adm-btn adm-btn--primary adm-btn--xs" href="consulting-detail.html?id=' + encodeURIComponent(c.id) + '">Chi tiết &amp; Xử lý</a>' +
@@ -94,7 +93,7 @@
                   '</div></td>' +
                 '</tr>'
               );
-            }).join('') : '<tr><td colspan="7"><div class="adm-empty"><div class="adm-empty__title">Không có yêu cầu tư vấn phù hợp</div></div></td></tr>') +
+            }).join('') : '<tr><td colspan="6"><div class="adm-empty"><div class="adm-empty__title">Không có yêu cầu tư vấn phù hợp</div></div></td></tr>') +
           '</tbody></table></div>' +
         UI.renderPaginationHtml(pg) +
       '</div>';

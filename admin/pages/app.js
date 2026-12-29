@@ -25,7 +25,6 @@
     'cms-home': 'cms-home.html',
     'cms-about': 'cms-about.html',
     'cms-news': 'news.html',
-    'news-categories': 'news-categories.html',
     'cms-contact': 'cms-contact.html',
     'cms-media': 'media.html',
     staff: 'staff.html',
@@ -116,7 +115,6 @@
     'news-edit': { title: 'Chỉnh sửa bài viết', nav: 'news', crumbs: [{ label: 'Quản lý tin tức', href: 'news.html' }, { label: 'Chỉnh sửa bài viết' }] },
     'news-detail': { title: 'Chi tiết bài viết', nav: 'news', crumbs: [{ label: 'Quản lý tin tức', href: 'news.html' }, { label: 'Chi tiết bài viết' }] },
     'news-delete': { title: 'Xác nhận xóa bài viết', nav: 'news', crumbs: [{ label: 'Quản lý tin tức', href: 'news.html' }, { label: 'Xóa bài viết' }] },
-    'news-categories': { title: 'Danh mục Tin tức', nav: 'news', crumbs: [{ label: 'Nội dung website', href: 'news.html' }, { label: 'Quản lý tin tức', href: 'news.html' }, { label: 'Danh mục tin tức' }] },
 
     // Thư viện đa phương tiện (Media Library)
     media: { title: 'Thư viện đa phương tiện', nav: 'media', crumbs: [{ label: 'Thư viện đa phương tiện', href: 'media.html' }, { label: 'Tất cả tệp' }] },
@@ -151,8 +149,8 @@
 
     // Báo cáo, Nhật ký, Cài đặt
     reports: { title: 'Báo cáo thống kê', nav: 'reports', crumbs: [{ label: 'Hệ thống', href: 'reports.html' }, { label: 'Báo cáo' }] },
-    logs: { title: 'Nhật ký hoạt động', nav: 'reports', crumbs: [{ label: 'Hệ thống', href: 'reports.html' }, { label: 'Nhật ký' }] },
-    settings: { title: 'Cài đặt hệ thống', nav: 'reports', crumbs: [{ label: 'Hệ thống', href: 'reports.html' }, { label: 'Cài đặt' }] }
+    logs: { title: 'Nhật ký hoạt động', nav: 'logs', crumbs: [{ label: 'Hệ thống', href: 'reports.html' }, { label: 'Nhật ký' }] },
+    settings: { title: 'Cài đặt hệ thống', nav: 'settings', crumbs: [{ label: 'Hệ thống', href: 'reports.html' }, { label: 'Cài đặt' }] }
   };
 
   var currentPage = 'dashboard';
@@ -340,7 +338,7 @@
     if (mediaLibLoading) return;
     mediaLibLoading = true;
     var sc = document.createElement('script');
-    sc.src = 'modules/media-library.js?v=20261225b';
+    sc.src = 'modules/media-library.js?v=20261229x';
     sc.onload = function () { mediaLibLoading = false; if (typeof onReady === 'function') onReady(); };
     sc.onerror = function () { mediaLibLoading = false; if (typeof onReady === 'function') onReady(); };
     document.body.appendChild(sc);

@@ -136,6 +136,7 @@
       return;
     }
 
+    var isConfirmedLocked = !!(isEdit && existing && existing.status === 'confirmed');
     var presetFac = UI.getQueryParam('facilityId') || (existing && existing.facilityId) || (db.facilities[0] ? db.facilities[0].id : '');
     var presetRoom = UI.getQueryParam('roomId') || (existing && existing.roomId) || '';
     var presetDate = UI.getQueryParam('date') || (existing && existing.date) || new Date().toISOString().slice(0, 10);
@@ -193,15 +194,19 @@
         '</div>' +
         '<div class="adm-form-card">' +
           '<div class="adm-form-card__head"><div><h2 class="adm-form-card__title">3. Nội dung sử dụng &amp; Trạng thái</h2><span class="adm-form-card__sub">Mục đích, ghi chú và trạng thái tiếp nhận</span></div></div>' +
-          '<div class="adm-form-card__body"><div class="adm-form-grid">' +
+          '<div class="adm-form-card__body">' +
+            (isConfirmedLocked
+              ? '<div class="adm-alert adm-alert--warning" id="bkStatusLockWarn" style="margin-bottom:14px;"><strong>Cảnh báo:</strong> Lịch đặt phòng này đang ở trạng thái <strong>Đã xác nhận</strong>. Hệ thống khóa chỉnh sửa phần trạng thái để đảm bảo lịch đã chốt không bị thay đổi.</div>'
+              : '') +
+            '<div class="adm-form-grid">' +
             '<div class="adm-field adm-field--full"><label class="adm-label">Mục đích / Tiêu đề sự kiện <span class="adm-req">*</span></label><input class="adm-input" name="purpose" required value="' + UI.esc(existing ? existing.purpose : '') + '"></div>' +
-            '<div class="adm-field"><label class="adm-label">Trạng thái xử lý</label><select class="adm-select" name="status">' +
+            '<div class="adm-field"><label class="adm-label">Trạng thái xử lý' + (isConfirmedLocked ? ' <span style="color:#b45309;font-weight:600;">(Đã khóa)</span>' : '') + '</label><select class="adm-select" name="status"' + (isConfirmedLocked ? ' disabled title="Lịch đã xác nhận không cho phép chỉnh sửa trạng thái"' : '') + '>' +
               '<option value="pending"' + (!existing || existing.status === 'pending' ? ' selected' : '') + '>Chờ xác nhận</option>' +
               '<option value="confirmed"' + (existing && existing.status === 'confirmed' ? ' selected' : '') + '>Đã xác nhận</option>' +
               '<option value="rejected"' + (existing && existing.status === 'rejected' ? ' selected' : '') + '>Đã từ chối</option>' +
               '<option value="canceled"' + (existing && existing.status === 'canceled' ? ' selected' : '') + '>Đã hủy</option>' +
               '<option value="archived"' + (existing && existing.status === 'archived' ? ' selected' : '') + '>Đã lưu trữ</option>' +
-            '</select></div>' +
+            '</select>' + (isConfirmedLocked ? '<span class="adm-field-hint" style="color:#b45309;">Trạng thái <strong>Đã xác nhận</strong> không thể chỉnh sửa tại Quản lý đặt lịch.</span>' : '') + '</div>' +
             '<div class="adm-field"><label class="adm-label">Ghi chú phản hồi của Admin</label><input class="adm-input" name="adminNote" value="' + UI.esc(existing ? existing.adminNote : '') + '"></div>' +
             '<div class="adm-field adm-field--full"><label class="adm-label">Ghi chú bổ sung / Thiết bị yêu cầu</label><textarea class="adm-textarea" name="note">' + UI.esc(existing ? existing.note : '') + '</textarea></div>' +
           '</div></div>' +
@@ -243,10 +248,17 @@
         endTime: form.endTime.value,
         attendees: parseInt(form.attendees.value, 10) || 10,
         purpose: form.purpose.value.trim(),
-        status: form.status.value,
+        status: isConfirmedLocked ? 'confirmed' : form.status.value,
         adminNote: form.adminNote.value.trim(),
         note: form.note.value.trim()
       };
+      if (isConfirmedLocked && form.status.value !== 'confirmed') {
+        errBanner.textContent = 'Cảnh báo: Lịch đặt phòng đã ở trạng thái "Đã xác nhận", hệ thống không cho phép chỉnh sửa trạng thái.';
+        errBanner.hidden = false;
+        UI.toast(errBanner.textContent, 'warning');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       if (!payload.customerName || !payload.phone || !payload.purpose || !payload.date || !payload.roomId) {
         errBanner.textContent = 'Vui lòng điền đầy đủ Họ tên, Số điện thoại, Phòng, Ngày và Mục đích sử dụng.';
         errBanner.hidden = false;
@@ -260,7 +272,8 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
-      UI.go('bookings.html', isEdit ? ('Đã cập nhật lịch đặt phòng ' + existing.code + '.') : ('Đã tạo lịch đặt phòng ' + res.booking.code + '.'), 'success');
+      var createdCode = (res.item && res.item.code) || (res.booking && res.booking.code) || '';
+      UI.go('bookings.html', isEdit ? ('Đã cập nhật lịch đặt phòng ' + existing.code + '.') : ('Đã tạo lịch đặt phòng ' + createdCode + '.'), 'success');
     });
   }
 
@@ -274,6 +287,7 @@
       return;
     }
 
+    var isConfirmedLocked = b.status === 'confirmed';
     var conflictCheck = DS.checkRoomConflict({
       facilityId: b.facilityId,
       roomId: b.roomId,
@@ -331,25 +345,30 @@
         '<aside class="adm-action-panel">' +
           '<div class="adm-action-panel__head">Xử lý yêu cầu đặt phòng</div>' +
           '<div class="adm-action-panel__body">' +
+            (isConfirmedLocked
+              ? '<div class="adm-alert adm-alert--warning" id="bkDetailLockWarn" style="margin-bottom:0;"><strong>Cảnh báo:</strong> Lịch đặt phòng đã ở trạng thái <strong>Đã xác nhận</strong>. Hệ thống không cho phép chỉnh sửa trạng thái của lịch đã xác nhận.</div>'
+              : '') +
             '<div class="adm-alert ' + (conflictCheck.ok ? 'adm-alert--success' : 'adm-alert--danger') + '" style="margin-bottom:0;">' +
               (conflictCheck.ok ? '<strong>Kiểm tra phòng trống:</strong> Khung giờ hợp lệ, không trùng lịch đặt khác.' : ('<strong>Cảnh báo xung đột:</strong> ' + UI.esc(conflictCheck.message))) +
             '</div>' +
             '<div class="adm-field">' +
               '<label class="adm-label" for="bkActionNote">Ghi chú / Lý do phản hồi</label>' +
-              '<textarea id="bkActionNote" class="adm-textarea" placeholder="Nhập hướng dẫn nhận phòng hoặc lý do từ chối...">' + UI.esc(b.adminNote || '') + '</textarea>' +
+              '<textarea id="bkActionNote" class="adm-textarea" placeholder="Nhập hướng dẫn nhận phòng hoặc lý do từ chối..."' + (isConfirmedLocked ? ' disabled' : '') + '>' + UI.esc(b.adminNote || '') + '</textarea>' +
               '<span class="adm-field-err" id="bkActionErr"></span>' +
             '</div>' +
-            '<button type="button" class="adm-btn adm-btn--success" id="bkApproveBtn">Xác nhận đặt phòng</button>' +
-            '<button type="button" class="adm-btn adm-btn--danger" id="bkRejectBtn">Từ chối yêu cầu</button>' +
-            '<button type="button" class="adm-btn adm-btn--outline" id="bkArchiveBtn">Chuyển lưu trữ</button>' +
+            '<button type="button" class="adm-btn adm-btn--success" id="bkApproveBtn"' + (isConfirmedLocked ? ' disabled title="Lịch đặt phòng đã ở trạng thái Đã xác nhận"' : '') + '>Xác nhận đặt phòng</button>' +
+            '<button type="button" class="adm-btn adm-btn--danger" id="bkRejectBtn"' + (isConfirmedLocked ? ' disabled title="Không thể từ chối lịch đã xác nhận"' : '') + '>Từ chối yêu cầu</button>' +
+            '<button type="button" class="adm-btn adm-btn--outline" id="bkArchiveBtn"' + (isConfirmedLocked ? ' disabled title="Không thể thay đổi trạng thái lịch đã xác nhận"' : '') + '>Chuyển lưu trữ</button>' +
           '</div>' +
         '</aside>' +
       '</div>';
 
     var noteEl = document.getElementById('bkActionNote');
     var errEl = document.getElementById('bkActionErr');
+    var lockMsg = 'Cảnh báo: Lịch đặt phòng đã ở trạng thái "Đã xác nhận", hệ thống không cho phép chỉnh sửa trạng thái.';
 
     document.getElementById('bkApproveBtn').addEventListener('click', function () {
+      if (isConfirmedLocked) { errEl.textContent = lockMsg; UI.toast(lockMsg, 'warning'); return; }
       errEl.textContent = '';
       var res = DS.updateRoomBooking(b.id, { status: 'confirmed', adminNote: noteEl.value.trim() || 'Đã xác nhận bởi CASIC Admin' });
       if (!res.ok) { errEl.textContent = res.message; UI.toast(res.message, 'danger'); return; }
@@ -358,6 +377,7 @@
     });
 
     document.getElementById('bkRejectBtn').addEventListener('click', function () {
+      if (isConfirmedLocked) { errEl.textContent = lockMsg; UI.toast(lockMsg, 'warning'); return; }
       var reason = noteEl.value.trim();
       if (reason.length < 3) {
         errEl.textContent = 'Vui lòng nhập lý do từ chối rõ ràng (tối thiểu 3 ký tự).';
@@ -365,13 +385,15 @@
         return;
       }
       var res = DS.updateRoomBooking(b.id, { status: 'rejected', adminNote: reason });
-      if (!res.ok) { errEl.textContent = res.message; return; }
+      if (!res.ok) { errEl.textContent = res.message; UI.toast(res.message, 'danger'); return; }
       UI.toast('Đã từ chối lịch đặt phòng ' + b.code + '.', 'info');
       ctx.refresh();
     });
 
     document.getElementById('bkArchiveBtn').addEventListener('click', function () {
-      DS.updateRoomBooking(b.id, { status: 'archived', adminNote: noteEl.value.trim() || b.adminNote });
+      if (isConfirmedLocked) { errEl.textContent = lockMsg; UI.toast(lockMsg, 'warning'); return; }
+      var res = DS.updateRoomBooking(b.id, { status: 'archived', adminNote: noteEl.value.trim() || b.adminNote });
+      if (!res.ok) { errEl.textContent = res.message; UI.toast(res.message, 'danger'); return; }
       UI.toast('Đã chuyển hồ sơ ' + b.code + ' vào kho lưu trữ.', 'info');
       ctx.refresh();
     });

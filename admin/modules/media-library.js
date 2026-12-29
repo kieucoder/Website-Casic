@@ -27,13 +27,15 @@
     { path: 'audio/events', name: 'Sự kiện (Audio)', group: 'audio', isDefault: true },
     { path: 'videos/introductions', name: 'Giới thiệu (Video)', group: 'videos', isDefault: true },
     { path: 'videos/events', name: 'Sự kiện (Video)', group: 'videos', isDefault: true },
-    { path: 'videos/promotions', name: 'Truyền thông (Video)', group: 'videos', isDefault: true }
+    { path: 'videos/promotions', name: 'Truyền thông (Video)', group: 'videos', isDefault: true },
+    { path: 'documents/general', name: 'Tài liệu chung', group: 'documents', isDefault: true }
   ];
 
   var state = {
     q: '',
     type: 'all',
     folder: 'all',
+    statusFilter: 'all', // 'all' | 'public' | 'hidden'
     date: '',
     sort: 'newest',
     view: 'grid', // 'grid' | 'list'
@@ -43,10 +45,16 @@
     checkedIds: {},
     showUploadPanel: false,
     showFolderForm: false,
+    uploadGroup: 'all', // 'all' | 'image' | 'video' | 'audio' | 'document'
     uploadFolder: 'images/news',
+    uploadCategory: 'Thư viện',
+    uploadTags: '',
+    uploadDesc: '',
+    uploadStatus: 'public',
     queuedFiles: [],
     uploading: false,
     uploadPct: 0,
+    abortUploadFn: null,
     serverSynced: false,
     deleteWarningId: null
   };
@@ -76,11 +84,13 @@
   function detectMediaType(item) {
     if (item && item.mediaType) return item.mediaType;
     var fmt = String((item && item.format) || '').toUpperCase();
-    if (['MP3', 'WAV', 'M4A', 'AAC', 'OGG'].indexOf(fmt) !== -1) return 'audio';
-    if (['MP4', 'WEBM', 'MOV'].indexOf(fmt) !== -1) return 'video';
+    if (['MP3', 'WAV', 'M4A', 'AAC', 'OGG', 'FLAC', 'OPUS'].indexOf(fmt) !== -1) return 'audio';
+    if (['MP4', 'WEBM', 'MOV', 'M4V', 'AVI', 'MKV', 'OGV'].indexOf(fmt) !== -1) return 'video';
+    if (['PDF', 'DOC', 'DOCX', 'XLS', 'XLSX', 'PPT', 'PPTX', 'ZIP'].indexOf(fmt) !== -1) return 'document';
     var u = String((item && (item.url || item.fileName)) || '').toLowerCase();
-    if (/\.(mp3|wav|m4a|aac|ogg)(\?|$)/.test(u)) return 'audio';
-    if (/\.(mp4|webm|mov)(\?|$)/.test(u)) return 'video';
+    if (/\.(mp3|wav|m4a|aac|ogg|flac|opus)(\?|$)/.test(u)) return 'audio';
+    if (/\.(mp4|webm|mov|m4v|avi|mkv|ogv)(\?|$)/.test(u)) return 'video';
+    if (/\.(pdf|doc|docx|xls|xlsx|ppt|pptx|zip)(\?|$)/.test(u)) return 'document';
     return 'image';
   }
 
@@ -309,6 +319,18 @@
       });
     }
 
+    // Read ?folder=...&upload=1 from URL once per navigation so opening/uploading inside a folder always stays locked to that folder
+    var qFolder = UI.getQueryParam ? UI.getQueryParam('folder') : '';
+    var qUpload = UI.getQueryParam ? UI.getQueryParam('upload') : '';
+    var navSig = qFolder + '|' + qUpload;
+    if (qFolder && state._lastNavSig !== navSig) {
+      state._lastNavSig = navSig;
+      state.folder = qFolder;
+      state.uploadFolder = qFolder;
+      if (qUpload === '1') state.showUploadPanel = true;
+      state.page = 1;
+    }
+
     var db = DS.getDb();
     var allItems = getAllMedia(db);
     var folders = getFolders();
@@ -316,6 +338,7 @@
     var imgItems = allItems.filter(function (x) { return x.mediaType === 'image'; });
     var audItems = allItems.filter(function (x) { return x.mediaType === 'audio'; });
     var vidItems = allItems.filter(function (x) { return x.mediaType === 'video'; });
+    var docItems = allItems.filter(function (x) { return x.mediaType === 'document'; });
     var totalBytes = allItems.reduce(function (sum, x) { return sum + (Number(x.sizeBytes) || 0); }, 0);
 
     var counts = {
@@ -323,6 +346,7 @@
       images: imgItems.length,
       audio: audItems.length,
       videos: vidItems.length,
+      documents: docItems.length,
       folders: folders.length
     };
 
@@ -334,9 +358,12 @@
     var filtered = allItems.filter(function (m) {
       if (effectiveType !== 'all' && m.mediaType !== effectiveType) return false;
       if (state.folder !== 'all' && m.folder !== state.folder) return false;
+      var itemStatus = (m.archived || m.status === 'hidden') ? 'hidden' : 'public';
+      if (state.statusFilter !== 'all' && itemStatus !== state.statusFilter) return false;
       if (state.date && String(m.uploadedAt || m.createdAt || '').slice(0, 10) !== state.date) return false;
       if (state.q) {
-        var hay = [m.title, m.fileName, m.format, m.folder, m.alt, m.description].join(' ').toLowerCase();
+        var tagsStr = Array.isArray(m.tags) ? m.tags.join(' ') : String(m.tags || '');
+        var hay = [m.title, m.fileName, m.format, m.folder, m.category, tagsStr, m.alt, m.description].join(' ').toLowerCase();
         if (hay.indexOf(state.q.toLowerCase()) === -1) return false;
       }
       return true;
@@ -364,17 +391,22 @@
       : (fixedType === 'video' ? 'Kho video truyền thông & giới thiệu (MP4, WEBM, MOV) — xem trước có kiểm soát, không tự phát âm thanh.'
       : 'Quản lý tập trung toàn bộ Hình ảnh, Âm thanh và Video dùng chung trên toàn hệ thống CASIC.'));
 
-    var acceptAttr = fixedType === 'image' ? '.jpg,.jpeg,.png,.webp,.gif,.svg,image/*'
-      : (fixedType === 'audio' ? '.mp3,.wav,.m4a,.aac,.ogg,audio/*'
-      : (fixedType === 'video' ? '.mp4,.webm,.mov,video/*'
-      : '.jpg,.jpeg,.png,.webp,.gif,.svg,.mp3,.wav,.m4a,.aac,.ogg,.mp4,.webm,.mov'));
+    var activeUploadGroup = fixedType || state.uploadGroup || 'all';
+    var acceptMap = {
+      image: '.jpg,.jpeg,.png,.webp,.gif,.svg,image/*',
+      video: '.mp4,.webm,.mov,.m4v,.avi,.mkv,.ogv,video/*',
+      audio: '.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus,audio/*',
+      document: '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip',
+      all: '.jpg,.jpeg,.png,.webp,.gif,.svg,.mp4,.webm,.mov,.m4v,.avi,.mkv,.ogv,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip'
+    };
+    var acceptAttr = acceptMap[activeUploadGroup] || acceptMap.all;
 
-    // Build Upload Staging Panel (inline, zero modal)
+    // Build Upload Staging Panel (inline, zero modal, 4 category tabs + metadata + real progress + cancel)
     var uploadPanelHtml = state.showUploadPanel
       ? '<div class="ml-upload-panel" id="mlUploadPanel">' +
           '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">' +
-            '<div><strong style="color:#0B2A4A;font-size:0.95rem;">Tải tệp đa phương tiện lên hệ thống</strong>' +
-            '<div style="font-size:0.78rem;color:#64748B;">Hỗ trợ Ảnh (JPG, PNG, WEBP, GIF, SVG an toàn ≤ 25MB), Âm thanh (MP3, WAV, M4A, AAC, OGG ≤ 50MB), Video (MP4, WEBM, MOV ≤ 150MB)</div></div>' +
+            '<div><strong style="color:#0B2A4A;font-size:0.95rem;">Tải tệp đa phương tiện lên hệ thống CASIC</strong>' +
+            '<div style="font-size:0.78rem;color:#64748B;">Ảnh (JPG, PNG, WEBP, GIF, SVG ≤ 20MB) • Video (MP4, WEBM, MOV, M4V, AVI, MKV, OGV ≤ 500MB) • Âm thanh (MP3, WAV, OGG, M4A, AAC, FLAC, OPUS ≤ 100MB) • Tài liệu (PDF, Office, ZIP ≤ 100MB)</div></div>' +
             '<div style="display:flex;align-items:center;gap:8px;">' +
               '<label style="font-size:0.8rem;font-weight:600;color:#0B2A4A;">Thư mục:</label>' +
               '<select class="adm-filter-select" id="mlUploadFolderSel">' +
@@ -383,17 +415,36 @@
               '<button type="button" class="adm-btn adm-btn--outline adm-btn--xs" id="mlCloseUploadPanel">Đóng</button>' +
             '</div>' +
           '</div>' +
+          (!fixedType
+            ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;" role="tablist" aria-label="Nhóm định dạng tải lên">' +
+                [
+                  { k: 'all', l: 'Tất cả định dạng' },
+                  { k: 'image', l: 'Hình ảnh' },
+                  { k: 'video', l: 'Video' },
+                  { k: 'audio', l: 'Âm thanh' },
+                  { k: 'document', l: 'Tài liệu' }
+                ].map(function (t) {
+                  return '<button type="button" class="adm-btn adm-btn--xs ' + (activeUploadGroup === t.k ? 'adm-btn--primary' : 'adm-btn--outline') + '" data-ml-up-group="' + t.k + '">' + t.l + '</button>';
+                }).join('') +
+              '</div>'
+            : '') +
           '<div class="ml-dropzone" id="mlDropZone">' +
             '<input type="file" id="mlFileInput" accept="' + acceptAttr + '" multiple hidden>' +
             '<div class="ml-dropzone__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>' +
-            '<div style="font-weight:700;color:#0B2A4A;font-size:0.92rem;">Kéo thả nhiều tệp vào đây hoặc nhấn để chọn từ máy tính</div>' +
-            '<div style="font-size:0.78rem;color:#64748B;margin-top:4px;">Xem trước tệp trước khi lưu • Không tự reload trang • Tự động kiểm tra định dạng &amp; bảo mật SVG</div>' +
+            '<div style="font-weight:700;color:#0B2A4A;font-size:0.92rem;">Kéo thả nhiều tệp vào đây hoặc nhấn Chọn tệp từ máy tính</div>' +
+            '<div style="font-size:0.78rem;color:#64748B;margin-top:4px;">Tự động lọc định dạng theo nhóm • Kiểm tra MIME type &amp; chữ ký nhị phân • Không reload trang</div>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px;">' +
+            '<div class="adm-field"><label class="adm-label">Danh mục</label><input class="adm-input" id="mlUpCategory" placeholder="Tin tức, Sự kiện, Truyền thông..." value="' + UI.esc(state.uploadCategory) + '"></div>' +
+            '<div class="adm-field"><label class="adm-label">Từ khóa (cách nhau bằng dấu phẩy)</label><input class="adm-input" id="mlUpTags" placeholder="CASIC, Khởi nghiệp, Cần Thơ..." value="' + UI.esc(state.uploadTags) + '"></div>' +
+            '<div class="adm-field"><label class="adm-label">Trạng thái hiển thị</label><select class="adm-select" id="mlUpStatus"><option value="public"' + (state.uploadStatus === 'public' ? ' selected' : '') + '>Công khai (đồng bộ Website)</option><option value="hidden"' + (state.uploadStatus === 'hidden' ? ' selected' : '') + '>Ẩn (chỉ quản lý trong Admin)</option></select></div>' +
+            '<div class="adm-field"><label class="adm-label">Mô tả chung</label><input class="adm-input" id="mlUpDesc" placeholder="Ghi chú nội dung tệp..." value="' + UI.esc(state.uploadDesc) + '"></div>' +
           '</div>' +
           (state.uploading
             ? '<div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:#EFF6FF;border:1px solid #BFDBFE;">' +
-                '<div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:600;color:#1E40AF;margin-bottom:6px;">' +
-                  '<span>Đang tải ' + state.queuedFiles.length + ' tệp lên Thư viện CASIC...</span>' +
-                  '<span id="mlUpPct">' + state.uploadPct + '%</span>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;font-weight:600;color:#1E40AF;margin-bottom:6px;">' +
+                  '<span>Đang tải ' + state.queuedFiles.length + ' tệp lên máy chủ lưu trữ CASIC...</span>' +
+                  '<div style="display:flex;align-items:center;gap:10px;"><span id="mlUpPct">' + state.uploadPct + '%</span><button type="button" class="adm-btn adm-btn--danger-outline adm-btn--xs" id="mlAbortUploadBtn">Hủy tải lên</button></div>' +
                 '</div>' +
                 '<div style="height:6px;background:#DBEAFE;border-radius:999px;overflow:hidden;"><div id="mlUpBar" style="height:100%;width:' + state.uploadPct + '%;background:#1565C0;transition:width 0.15s;"></div></div>' +
               '</div>'
@@ -405,7 +456,9 @@
                     ? '<img src="' + UI.esc(q.previewUrl) + '" alt="">'
                     : (q.mediaType === 'video'
                       ? '<video src="' + UI.esc(q.previewUrl) + '" muted preload="metadata"></video>'
-                      : '<div style="font-size:0.78rem;font-weight:700;">🎵 ' + UI.esc(q.format) + '</div>');
+                      : (q.mediaType === 'audio'
+                        ? '<div style="font-size:0.78rem;font-weight:700;color:#1565C0;">🎵 ' + UI.esc(q.format) + '</div>'
+                        : '<div style="font-size:0.78rem;font-weight:800;color:#0B2A4A;">📄 ' + UI.esc(q.format) + '</div>'));
                   return '<div class="ml-queue-item">' +
                     '<div class="ml-queue-item__preview">' + prevHtml + '</div>' +
                     '<div style="font-size:0.76rem;font-weight:700;color:#0B2A4A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="' + UI.esc(q.file.name) + '">' + UI.esc(q.file.name) + '</div>' +
@@ -491,10 +544,15 @@
         if (m.mediaType === 'image') {
           mediaHtml = '<img src="' + UI.esc(src) + '"' + mkAttr + ' alt="' + UI.esc(m.alt || m.title) + '" loading="lazy">';
         } else if (m.mediaType === 'video') {
-          mediaHtml = '<video src="' + UI.esc(src) + '"' + mkAttr + ' muted preload="metadata"></video>' +
+          var vPoster = m.thumbnailUrl ? (' poster="' + UI.esc(UI.imgUrl(m.thumbnailUrl)) + '"') : '';
+          mediaHtml = '<video src="' + UI.esc(src) + '"' + mkAttr + vPoster + ' muted preload="metadata"></video>' +
             '<span class="ml-card__play-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>';
+        } else if (m.mediaType === 'audio') {
+          mediaHtml = m.thumbnailUrl
+            ? '<img src="' + UI.esc(UI.imgUrl(m.thumbnailUrl)) + '" alt="" loading="lazy"><span class="ml-card__play-badge" aria-hidden="true">🎵</span>'
+            : '<div class="ml-card__audio-vis"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span style="font-size:0.74rem;font-weight:700;">' + UI.esc(m.duration || m.format) + '</span></div>';
         } else {
-          mediaHtml = '<div class="ml-card__audio-vis"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span style="font-size:0.74rem;font-weight:700;">' + UI.esc(m.duration || m.format) + '</span></div>';
+          mediaHtml = '<div class="ml-card__audio-vis" style="background:linear-gradient(135deg,#F1F5F9,#E2E8F0);color:#0B2A4A;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span style="font-size:0.78rem;font-weight:800;">' + UI.esc(m.format) + '</span></div>';
         }
         return '<article class="ml-card' + (isSel ? ' is-selected' : '') + (m.archived ? ' is-archived' : '') + '" data-ml-select="' + UI.esc(m.id) + '">' +
           '<label class="ml-card__check" data-ml-chk-wrap><input type="checkbox" data-ml-chk="' + UI.esc(m.id) + '"' + (isChk ? ' checked' : '') + '></label>' +
@@ -518,11 +576,22 @@
       var refs = findMediaReferences(db, selectedItem);
       var selSrc = UI.imgUrl(selectedItem.url);
       var selMkAttr = UI.mediaKeyAttr(selectedItem);
-      var prevBlock = selectedItem.mediaType === 'image'
-        ? '<img src="' + UI.esc(selSrc) + '"' + selMkAttr + ' alt="' + UI.esc(selectedItem.alt || selectedItem.title) + '">'
-        : (selectedItem.mediaType === 'video'
-          ? '<video controls preload="metadata" src="' + UI.esc(selSrc) + '"' + selMkAttr + '></video>'
-          : '<audio controls preload="metadata" src="' + UI.esc(selSrc) + '"' + selMkAttr + '></audio>');
+      var selThumb = selectedItem.thumbnailUrl ? UI.imgUrl(selectedItem.thumbnailUrl) : '';
+      var selTagsStr = Array.isArray(selectedItem.tags) ? selectedItem.tags.join(', ') : String(selectedItem.tags || '');
+      var selIsHidden = Boolean(selectedItem.archived || selectedItem.status === 'hidden');
+      var prevBlock = '';
+      if (selectedItem.mediaType === 'image') {
+        prevBlock = '<img src="' + UI.esc(selSrc) + '"' + selMkAttr + ' alt="' + UI.esc(selectedItem.alt || selectedItem.title) + '" style="cursor:zoom-in;" id="mlPreviewZoomImg">';
+      } else if (selectedItem.mediaType === 'video') {
+        prevBlock = '<video controls preload="metadata" src="' + UI.esc(selSrc) + '"' + selMkAttr + (selThumb ? (' poster="' + UI.esc(selThumb) + '"') : '') + '></video>';
+      } else if (selectedItem.mediaType === 'audio') {
+        prevBlock = (selThumb ? '<img src="' + UI.esc(selThumb) + '" alt="" style="max-height:110px;border-radius:8px;margin-bottom:8px;">' : '') +
+          '<audio controls preload="metadata" src="' + UI.esc(selSrc) + '"' + selMkAttr + ' style="width:100%;"></audio>';
+      } else if (selectedItem.format === 'PDF') {
+        prevBlock = '<iframe src="' + UI.esc(selSrc) + '" style="width:100%;height:220px;border:0;border-radius:6px;background:#fff;" title="Xem trước PDF"></iframe>';
+      } else {
+        prevBlock = '<div style="padding:20px;text-align:center;color:#0B2A4A;"><div style="font-size:1.5rem;font-weight:800;">📄 ' + UI.esc(selectedItem.format) + '</div><div style="font-size:0.76rem;color:#64748B;margin-top:4px;">' + UI.esc(selectedItem.originalName || selectedItem.fileName) + '</div></div>';
+      }
 
       inspectorHtml =
         '<aside class="ml-inspector" id="mlInspector">' +
@@ -532,11 +601,22 @@
           '</div>' +
           '<div class="ml-inspector__body">' +
             '<div class="ml-inspector__preview">' + prevBlock + '</div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              (selectedItem.mediaType === 'image' ? '<button type="button" class="adm-btn adm-btn--outline adm-btn--xs" id="mlZoomBtn">Phóng to ảnh</button>' : '') +
+              (selectedItem.mediaType === 'video' || selectedItem.mediaType === 'audio'
+                ? '<input type="file" id="mlThumbFileIn" accept=".jpg,.jpeg,.png,.webp,image/*" hidden><button type="button" class="adm-btn adm-btn--outline adm-btn--xs" id="mlUploadThumbBtn">' + (selectedItem.mediaType === 'video' ? 'Tải thumbnail video' : 'Tải ảnh đại diện') + '</button>'
+                : '') +
+              (selectedItem.format === 'PDF' ? '<a class="adm-btn adm-btn--outline adm-btn--xs" href="' + UI.esc(selSrc) + '" target="_blank" rel="noopener">Mở PDF toàn màn hình</a>' : '') +
+              '<input type="file" id="mlReplaceFileIn" accept="' + acceptMap.all + '" hidden>' +
+              '<button type="button" class="adm-btn adm-btn--outline adm-btn--xs" id="mlReplaceFileBtn">Thay thế tệp</button>' +
+            '</div>' +
             '<dl class="ml-meta-grid">' +
               '<div><dt>Định dạng</dt><dd>' + UI.esc(selectedItem.format) + '</dd></div>' +
               '<div><dt>Dung lượng</dt><dd>' + UI.esc(formatBytes(selectedItem.sizeBytes)) + '</dd></div>' +
-              '<div><dt>' + (selectedItem.mediaType === 'audio' ? 'Thời lượng' : 'Kích thước') + '</dt><dd>' + UI.esc(selectedItem.mediaType === 'audio' ? (selectedItem.duration || '—') : (selectedItem.dimensions || '—')) + '</dd></div>' +
+              '<div><dt>' + (selectedItem.mediaType === 'audio' || selectedItem.mediaType === 'video' ? 'Thời lượng' : 'Kích thước') + '</dt><dd>' + UI.esc(selectedItem.mediaType === 'audio' || selectedItem.mediaType === 'video' ? (selectedItem.duration || '—') : (selectedItem.dimensions || '—')) + '</dd></div>' +
+              '<div><dt>Trạng thái</dt><dd><span class="adm-badge ' + (selIsHidden ? 'adm-badge--warning' : 'adm-badge--success') + '">' + (selIsHidden ? 'Ẩn' : 'Công khai') + '</span></dd></div>' +
               '<div><dt>Ngày tải lên</dt><dd>' + UI.formatDateVN(selectedItem.uploadedAt || selectedItem.createdAt) + '</dd></div>' +
+              '<div><dt>Người tải lên</dt><dd>' + UI.esc(selectedItem.uploadedBy || 'CASIC Administrator') + '</dd></div>' +
             '</dl>' +
             (refs.length
               ? '<div class="ml-ref-box"><strong>Đang sử dụng tại ' + refs.length + ' vị trí:</strong><ul>' +
@@ -544,20 +624,27 @@
                 '</ul></div>'
               : '<div style="font-size:0.76rem;color:#16A34A;font-weight:600;">✓ Chưa có nội dung nào tham chiếu tệp này</div>') +
             (state.deleteWarningId === selectedItem.id && refs.length
-              ? '<div class="adm-alert adm-alert--danger" style="font-size:0.78rem;"><strong>Không thể xóa trực tiếp!</strong> Tệp này hiện đang được sử dụng trong nội dung website. Vui lòng kiểm tra các vị trí đang sử dụng trước khi xóa hoặc chọn <strong>Ẩn / Ngừng sử dụng</strong>.</div>'
+              ? '<div class="adm-alert adm-alert--danger" style="font-size:0.78rem;"><strong>Không thể xóa trực tiếp!</strong> Tệp này hiện đang được sử dụng trong nội dung website. Vui lòng kiểm tra các vị trí đang sử dụng trước khi xóa hoặc chọn <strong>Ẩn</strong>.</div>'
               : '') +
             '<div class="adm-field"><label class="adm-label">Tên tệp hiển thị</label><input class="adm-input" id="mlDetTitle" value="' + UI.esc(selectedItem.title) + '"></div>' +
-            '<div class="adm-field"><label class="adm-label">Thư mục lưu trữ</label><select class="adm-select" id="mlDetFolder">' +
+            '<div class="adm-field"><label class="adm-label">Danh mục</label><input class="adm-input" id="mlDetCat" value="' + UI.esc(selectedItem.category || 'Thư viện') + '"></div>' +
+            '<div class="adm-field"><label class="adm-label">Từ khóa (cách nhau bằng dấu phẩy)</label><input class="adm-input" id="mlDetTags" placeholder="CASIC, ĐMST..." value="' + UI.esc(selTagsStr) + '"></div>' +
+            '<div class="adm-field"><label class="adm-label">Trạng thái hiển thị</label><select class="adm-select" id="mlDetStatus"><option value="public"' + (!selIsHidden ? ' selected' : '') + '>Công khai (hiển thị Website)</option><option value="hidden"' + (selIsHidden ? ' selected' : '') + '>Ẩn (chỉ trong Admin)</option></select></div>' +
+            '<div class="adm-field"><label class="adm-label">Thư mục lưu trữ</label><div style="display:flex;gap:6px;"><select class="adm-select" id="mlDetFolder" style="flex:1;">' +
               folders.map(function (f) { return '<option value="' + UI.esc(f.path) + '"' + (selectedItem.folder === f.path ? ' selected' : '') + '>' + UI.esc(f.path) + '</option>'; }).join('') +
-            '</select></div>' +
+            '</select><button type="button" class="adm-btn adm-btn--outline adm-btn--xs" id="mlQuickMoveBtn" style="white-space:nowrap;">Chuyển</button></div></div>' +
             (selectedItem.mediaType === 'image'
               ? '<div class="adm-field"><label class="adm-label">Văn bản thay thế (ALT)</label><input class="adm-input" id="mlDetAlt" placeholder="Mô tả ngắn hỗ trợ SEO &amp; trợ năng..." value="' + UI.esc(selectedItem.alt) + '"></div>'
               : '') +
             '<div class="adm-field"><label class="adm-label">Mô tả tệp</label><textarea class="adm-textarea" id="mlDetDesc" rows="2" placeholder="Ghi chú nội dung tệp...">' + UI.esc(selectedItem.description) + '</textarea></div>' +
             '<div class="adm-field"><label class="adm-label">Đường dẫn tệp</label><div style="display:flex;gap:6px;"><input class="adm-input" readonly value="' + UI.esc(selectedItem.url) + '" style="font-family:monospace;font-size:0.76rem;background:#F8FAFC;"><button type="button" class="adm-btn adm-btn--outline adm-btn--xs" id="mlCopyPathBtn">Chép</button></div></div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<button type="button" class="adm-btn adm-btn--outline adm-btn--xs" id="mlCopyFullUrlBtn">Sao chép URL</button>' +
+              '<a class="adm-btn adm-btn--outline adm-btn--xs" href="' + UI.esc(selSrc) + '" download="' + UI.esc(selectedItem.originalName || selectedItem.fileName || 'casic-file') + '" target="_blank" rel="noopener">Tải tệp xuống</a>' +
+            '</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;">' +
               '<button type="button" class="adm-btn adm-btn--primary adm-btn--sm" id="mlSaveMetaBtn" style="flex:1;">Lưu thông tin</button>' +
-              '<button type="button" class="adm-btn adm-btn--outline adm-btn--sm" id="mlArchiveBtn">' + (selectedItem.archived ? 'Hiện lại' : 'Ẩn tệp') + '</button>' +
+              '<button type="button" class="adm-btn adm-btn--outline adm-btn--sm" id="mlArchiveBtn">' + (selIsHidden ? 'Công khai' : 'Ẩn tệp') + '</button>' +
               '<button type="button" class="adm-btn adm-btn--danger-outline adm-btn--sm" id="mlDeleteBtn">Xóa</button>' +
             '</div>' +
           '</div>' +
@@ -568,6 +655,7 @@
       '<div class="adm-page-head">' +
         '<div><h1 class="adm-page-title">' + pageTitle + '</h1><p class="adm-page-sub">' + pageSub + '</p></div>' +
         '<div class="adm-page-actions">' +
+          '<button type="button" class="adm-btn adm-btn--outline" id="mlRefreshListBtn">Làm mới danh sách</button>' +
           '<button type="button" class="adm-btn adm-btn--outline" id="mlToggleFolderFormBtn">+ Tạo thư mục</button>' +
           '<button type="button" class="adm-btn adm-btn--primary" id="mlToggleUploadBtn">+ Tải tệp lên</button>' +
         '</div>' +
@@ -576,10 +664,10 @@
 
       // 5 KPI Summary Cards
       '<div class="ml-kpi-grid">' +
-        '<div class="adm-kpi adm-kpi--blue"><div class="adm-kpi__top"><span class="adm-kpi__label">Tổng số tệp</span></div><div class="adm-kpi__val">' + counts.total + '</div><div class="adm-kpi__sub">Tài nguyên dùng chung</div></div>' +
+        '<div class="adm-kpi adm-kpi--blue"><div class="adm-kpi__top"><span class="adm-kpi__label">Tổng số tệp</span></div><div class="adm-kpi__val">' + counts.total + '</div><div class="adm-kpi__sub">Tài nguyên thực tế</div></div>' +
         '<div class="adm-kpi adm-kpi--green"><div class="adm-kpi__top"><span class="adm-kpi__label">Hình ảnh</span></div><div class="adm-kpi__val">' + counts.images + '</div><div class="adm-kpi__sub">JPG, PNG, WEBP, GIF, SVG</div></div>' +
-        '<div class="adm-kpi adm-kpi--gold"><div class="adm-kpi__top"><span class="adm-kpi__label">Âm thanh</span></div><div class="adm-kpi__val">' + counts.audio + '</div><div class="adm-kpi__sub">MP3, WAV, M4A, AAC, OGG</div></div>' +
         '<div class="adm-kpi adm-kpi--teal"><div class="adm-kpi__top"><span class="adm-kpi__label">Video</span></div><div class="adm-kpi__val">' + counts.videos + '</div><div class="adm-kpi__sub">MP4, WEBM, MOV</div></div>' +
+        '<div class="adm-kpi adm-kpi--gold"><div class="adm-kpi__top"><span class="adm-kpi__label">Tài liệu &amp; Audio</span></div><div class="adm-kpi__val">' + (counts.documents + counts.audio) + '</div><div class="adm-kpi__sub">' + counts.documents + ' tài liệu • ' + counts.audio + ' âm thanh</div></div>' +
         '<div class="adm-kpi adm-kpi--navy"><div class="adm-kpi__top"><span class="adm-kpi__label">Tổng dung lượng</span></div><div class="adm-kpi__val" style="font-size:1.35rem;">' + UI.esc(formatBytes(totalBytes)) + '</div><div class="adm-kpi__sub">' + counts.folders + ' thư mục lưu trữ</div></div>' +
       '</div>' +
 
@@ -596,12 +684,18 @@
               ? '<select class="adm-filter-select" id="mlTypeFilter">' +
                   '<option value="all">Tất cả loại tệp</option>' +
                   '<option value="image"' + (state.type === 'image' ? ' selected' : '') + '>Hình ảnh</option>' +
-                  '<option value="audio"' + (state.type === 'audio' ? ' selected' : '') + '>Âm thanh</option>' +
                   '<option value="video"' + (state.type === 'video' ? ' selected' : '') + '>Video</option>' +
+                  '<option value="document"' + (state.type === 'document' ? ' selected' : '') + '>Tài liệu (PDF, Office)</option>' +
+                  '<option value="audio"' + (state.type === 'audio' ? ' selected' : '') + '>Âm thanh</option>' +
                 '</select>'
               : '') +
             '<select class="adm-filter-select" id="mlFolderFilter"><option value="all">Tất cả thư mục</option>' +
               folders.map(function (f) { return '<option value="' + UI.esc(f.path) + '"' + (state.folder === f.path ? ' selected' : '') + '>' + UI.esc(f.path) + '</option>'; }).join('') +
+            '</select>' +
+            '<select class="adm-filter-select" id="mlStatusFilter">' +
+              '<option value="all"' + (state.statusFilter === 'all' ? ' selected' : '') + '>Tất cả trạng thái</option>' +
+              '<option value="public"' + (state.statusFilter === 'public' ? ' selected' : '') + '>Công khai</option>' +
+              '<option value="hidden"' + (state.statusFilter === 'hidden' ? ' selected' : '') + '>Ẩn</option>' +
             '</select>' +
             '<input type="date" class="adm-filter-input" id="mlDateFilter" title="Lọc theo ngày tải lên" value="' + UI.esc(state.date) + '">' +
             '<select class="adm-filter-select" id="mlSortSel">' +
@@ -642,10 +736,25 @@
     UI.bindPagination(container, function (p) { state.page = p; renderMediaPage(container, ctx, fixedType); });
 
     // Top action buttons
+    var refreshListBtn = document.getElementById('mlRefreshListBtn');
+    if (refreshListBtn) {
+      refreshListBtn.addEventListener('click', function () {
+        refreshListBtn.disabled = true;
+        refreshListBtn.textContent = 'Đang đồng bộ...';
+        syncServerMedia(DS).then(function (items) {
+          UI.toast('Đã làm mới danh sách (' + (items ? items.length : 0) + ' tệp từ máy chủ).', 'success');
+          renderMediaPage(container, ctx, fixedType);
+        }).catch(function () {
+          UI.toast('Không thể kết nối máy chủ Media. Vui lòng kiểm tra server đang chạy.', 'danger');
+          renderMediaPage(container, ctx, fixedType);
+        });
+      });
+    }
     document.getElementById('mlToggleUploadBtn').addEventListener('click', function () {
       state.showUploadPanel = !state.showUploadPanel;
       state.showFolderForm = false;
-      if (fixedType === 'audio') state.uploadFolder = 'audio/introductions';
+      if (state.folder && state.folder !== 'all') state.uploadFolder = state.folder;
+      else if (fixedType === 'audio') state.uploadFolder = 'audio/introductions';
       else if (fixedType === 'video') state.uploadFolder = 'videos/introductions';
       renderMediaPage(container, ctx, fixedType);
     });
@@ -679,6 +788,28 @@
       document.getElementById('mlCloseUploadPanel').addEventListener('click', function () { state.showUploadPanel = false; renderMediaPage(container, ctx, fixedType); });
       var folderSel = document.getElementById('mlUploadFolderSel');
       if (folderSel) folderSel.addEventListener('change', function () { state.uploadFolder = folderSel.value; });
+      container.querySelectorAll('[data-ml-up-group]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.uploadGroup = btn.getAttribute('data-ml-up-group') || 'all';
+          if (state.uploadGroup === 'image') state.uploadFolder = 'images/news';
+          else if (state.uploadGroup === 'video') state.uploadFolder = 'videos/introductions';
+          else if (state.uploadGroup === 'audio') state.uploadFolder = 'audio/introductions';
+          else if (state.uploadGroup === 'document') state.uploadFolder = 'documents/general';
+          renderMediaPage(container, ctx, fixedType);
+        });
+      });
+      var upCatEl = document.getElementById('mlUpCategory');
+      if (upCatEl) upCatEl.addEventListener('input', function () { state.uploadCategory = upCatEl.value; });
+      var upTagsEl = document.getElementById('mlUpTags');
+      if (upTagsEl) upTagsEl.addEventListener('input', function () { state.uploadTags = upTagsEl.value; });
+      var upStatusEl = document.getElementById('mlUpStatus');
+      if (upStatusEl) upStatusEl.addEventListener('change', function () { state.uploadStatus = upStatusEl.value; });
+      var upDescEl = document.getElementById('mlUpDesc');
+      if (upDescEl) upDescEl.addEventListener('input', function () { state.uploadDesc = upDescEl.value; });
+      var abortBtn = document.getElementById('mlAbortUploadBtn');
+      if (abortBtn) abortBtn.addEventListener('click', function () {
+        if (typeof state.abortUploadFn === 'function') state.abortUploadFn();
+      });
       var dropZone = document.getElementById('mlDropZone');
       var fileInput = document.getElementById('mlFileInput');
 
@@ -725,6 +856,9 @@
       var commitBtn = document.getElementById('mlCommitUploadBtn');
       if (commitBtn) commitBtn.addEventListener('click', function () {
         if (!state.queuedFiles.length || state.uploading) return;
+        var selNow = document.getElementById('mlUploadFolderSel');
+        var targetFolder = (selNow && selNow.value) ? selNow.value : (state.folder !== 'all' ? state.folder : state.uploadFolder);
+        state.uploadFolder = targetFolder;
         state.uploading = true;
         state.uploadPct = 5;
         renderMediaPage(container, ctx, fixedType);
@@ -732,7 +866,12 @@
         var rawFiles = state.queuedFiles.map(function (q) { return q.file; });
         Promise.all(rawFiles.map(extractClientMediaMeta)).then(function (metaArr) {
           return MS.uploadMediaToServer(rawFiles, {
-            folder: state.uploadFolder,
+            folder: targetFolder,
+            category: state.uploadCategory || 'Thư viện',
+            tags: state.uploadTags || '',
+            description: state.uploadDesc || '',
+            status: state.uploadStatus || 'public',
+            onRegisterAbort: function (fn) { state.abortUploadFn = fn; },
             onProgress: function (pct) {
               state.uploadPct = pct;
               var pEl = document.getElementById('mlUpPct');
@@ -741,16 +880,17 @@
               if (bEl) bEl.style.width = pct + '%';
             }
           }).then(function (savedList) {
+            state.abortUploadFn = null;
             savedList.forEach(function (saved, idx) {
               var extra = metaArr[idx] || {};
               var item = Object.assign({}, saved, {
-                folder: saved.folder || state.uploadFolder,
+                folder: saved.folder || targetFolder,
                 dimensions: (saved.dimensions && saved.dimensions !== '—') ? saved.dimensions : (extra.dimensions || '—'),
                 duration: saved.duration || extra.duration || ''
               });
               DS.registerMediaAsset(item);
               if (item.serverStored && (extra.duration || (extra.dimensions && extra.dimensions !== '—')) && typeof MS.updateServerMedia === 'function') {
-                MS.updateServerMedia(item.id, { dimensions: item.dimensions, duration: item.duration }).catch(function () {});
+                MS.updateServerMedia(item.id, { dimensions: item.dimensions, duration: item.duration, folder: item.folder }).catch(function () {});
               }
             });
             state.queuedFiles.forEach(function (q) { if (q.previewUrl) try { URL.revokeObjectURL(q.previewUrl); } catch (_) {} });
@@ -758,10 +898,13 @@
             state.uploading = false;
             state.uploadPct = 0;
             state.showUploadPanel = false;
-            UI.toast('Đã tải lên thành công ' + savedList.length + ' tệp vào thư mục "' + state.uploadFolder + '".', 'success');
+            state.folder = targetFolder;
+            state.page = 1;
+            UI.toast('Đã tải lên thành công ' + savedList.length + ' tệp vào thư mục "' + targetFolder + '".', 'success');
             renderMediaPage(container, ctx, fixedType);
           });
         }).catch(function (err) {
+          state.abortUploadFn = null;
           state.uploading = false;
           state.uploadPct = 0;
           UI.toast((err && err.message) || 'Tải tệp lên thất bại.', 'danger');
@@ -774,7 +917,14 @@
     document.getElementById('mlSearchIn').addEventListener('input', function (e) { state.q = e.target.value; state.page = 1; renderMediaPage(container, ctx, fixedType); });
     var typeSel = document.getElementById('mlTypeFilter');
     if (typeSel) typeSel.addEventListener('change', function (e) { state.type = e.target.value; state.page = 1; renderMediaPage(container, ctx, fixedType); });
-    document.getElementById('mlFolderFilter').addEventListener('change', function (e) { state.folder = e.target.value; state.page = 1; renderMediaPage(container, ctx, fixedType); });
+    document.getElementById('mlFolderFilter').addEventListener('change', function (e) {
+      state.folder = e.target.value;
+      if (state.folder !== 'all') state.uploadFolder = state.folder;
+      state.page = 1;
+      renderMediaPage(container, ctx, fixedType);
+    });
+    var stSel = document.getElementById('mlStatusFilter');
+    if (stSel) stSel.addEventListener('change', function (e) { state.statusFilter = e.target.value; state.page = 1; renderMediaPage(container, ctx, fixedType); });
     document.getElementById('mlDateFilter').addEventListener('change', function (e) { state.date = e.target.value; state.page = 1; renderMediaPage(container, ctx, fixedType); });
     document.getElementById('mlSortSel').addEventListener('change', function (e) { state.sort = e.target.value; renderMediaPage(container, ctx, fixedType); });
     container.querySelectorAll('[data-ml-view]').forEach(function (b) {
@@ -806,21 +956,29 @@
     var bulkMove = document.getElementById('mlBulkMoveBtn');
     if (bulkMove) bulkMove.addEventListener('click', function () {
       var targetFolder = document.getElementById('mlBulkFolderSel').value;
-      var latestDb = DS.getDb();
-      var list = (latestDb.cms && latestDb.cms.media) || [];
-      var moved = 0;
-      checkedList.forEach(function (id) {
-        var it = list.find(function (x) { return x && x.id === id; });
-        if (it) {
-          it.folder = targetFolder;
-          moved++;
-          if (it.serverStored && typeof MS.updateServerMedia === 'function') MS.updateServerMedia(id, { folder: targetFolder }).catch(function () {});
+      if (!targetFolder) return;
+      bulkMove.disabled = true;
+      var tasks = checkedList.map(function (id) {
+        var it = allItems.find(function (x) { return x && x.id === id; });
+        if (!it) return Promise.resolve(false);
+        if (it.serverStored && typeof MS.updateServerMedia === 'function') {
+          return MS.updateServerMedia(id, { folder: targetFolder }).then(function (updated) {
+            DS.upsertMediaItem(id, Object.assign({}, it, updated, { folder: updated.folder || targetFolder }));
+            return true;
+          }).catch(function () {
+            DS.upsertMediaItem(id, Object.assign({}, it, { folder: targetFolder }));
+            return true;
+          });
         }
+        DS.upsertMediaItem(id, Object.assign({}, it, { folder: targetFolder }));
+        return Promise.resolve(true);
       });
-      DS.saveDb(latestDb, 'Thư viện đa phương tiện', 'Di chuyển ' + moved + ' tệp vào thư mục ' + targetFolder);
-      state.checkedIds = {};
-      UI.toast('Đã di chuyển ' + moved + ' tệp vào "' + targetFolder + '".', 'success');
-      renderMediaPage(container, ctx, fixedType);
+      Promise.all(tasks).then(function (results) {
+        var moved = results.filter(Boolean).length;
+        state.checkedIds = {};
+        UI.toast('Đã chuyển ' + moved + ' tệp vào thư mục "' + targetFolder + '".', 'success');
+        renderMediaPage(container, ctx, fixedType);
+      });
     });
     var bulkDel = document.getElementById('mlBulkDelBtn');
     if (bulkDel) bulkDel.addEventListener('click', function () {
@@ -847,37 +1005,122 @@
         if (navigator.clipboard) navigator.clipboard.writeText(selectedItem.url).catch(function () {});
         UI.toast('Đã sao chép đường dẫn: ' + selectedItem.url, 'success');
       });
+      var copyFullBtn = document.getElementById('mlCopyFullUrlBtn');
+      if (copyFullBtn) {
+        copyFullBtn.addEventListener('click', function () {
+          var fullUrl = UI.imgUrl(selectedItem.url);
+          if (navigator.clipboard) navigator.clipboard.writeText(fullUrl).catch(function () {});
+          UI.toast('Đã sao chép URL: ' + fullUrl, 'success');
+        });
+      }
+      var zoomTrigger = function () {
+        var ov = document.createElement('div');
+        ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(11,42,74,0.88);display:flex;align-items:center;justify-content:center;padding:24px;cursor:zoom-out;';
+        ov.innerHTML = '<img src="' + UI.esc(UI.imgUrl(selectedItem.url)) + '" alt="" style="max-width:94vw;max-height:90vh;border-radius:10px;box-shadow:0 24px 64px rgba(0,0,0,0.5);">';
+        ov.addEventListener('click', function () { ov.remove(); });
+        document.body.appendChild(ov);
+      };
+      var zoomBtn = document.getElementById('mlZoomBtn');
+      if (zoomBtn) zoomBtn.addEventListener('click', zoomTrigger);
+      var zoomImg = document.getElementById('mlPreviewZoomImg');
+      if (zoomImg) zoomImg.addEventListener('click', zoomTrigger);
+
+      var thumbBtn = document.getElementById('mlUploadThumbBtn');
+      var thumbIn = document.getElementById('mlThumbFileIn');
+      if (thumbBtn && thumbIn) {
+        thumbBtn.addEventListener('click', function () { thumbIn.click(); });
+        thumbIn.addEventListener('change', function (e) {
+          var f = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (!f) return;
+          MS.uploadServerThumbnail(selectedItem.id, f).then(function (updated) {
+            DS.upsertMediaItem(selectedItem.id, Object.assign({}, selectedItem, { thumbnailUrl: updated.thumbnailUrl }));
+            UI.toast('Đã cập nhật ảnh đại diện / thumbnail thành công.', 'success');
+            renderMediaPage(container, ctx, fixedType);
+          }).catch(function (err) { UI.toast((err && err.message) || 'Không thể tải ảnh thumbnail.', 'danger'); });
+        });
+      }
+
+      var repBtn = document.getElementById('mlReplaceFileBtn');
+      var repIn = document.getElementById('mlReplaceFileIn');
+      if (repBtn && repIn) {
+        repBtn.addEventListener('click', function () { repIn.click(); });
+        repIn.addEventListener('change', function (e) {
+          var f = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (!f) return;
+          MS.replaceServerMedia(selectedItem.id, f).then(function (updated) {
+            DS.upsertMediaItem(selectedItem.id, Object.assign({}, selectedItem, updated));
+            UI.toast('Đã thay thế tệp thực tế thành công.', 'success');
+            renderMediaPage(container, ctx, fixedType);
+          }).catch(function (err) { UI.toast((err && err.message) || 'Không thể thay thế tệp.', 'danger'); });
+        });
+      }
+
+      var quickMoveBtn = document.getElementById('mlQuickMoveBtn');
+      if (quickMoveBtn) {
+        quickMoveBtn.addEventListener('click', function () {
+          var nextFolder = document.getElementById('mlDetFolder').value;
+          if (!nextFolder || nextFolder === selectedItem.folder) {
+            UI.toast('Tệp đã nằm trong thư mục "' + nextFolder + '".', 'info');
+            return;
+          }
+          quickMoveBtn.disabled = true;
+          var doneMove = function (updatedPatch) {
+            DS.upsertMediaItem(selectedItem.id, Object.assign({}, selectedItem, updatedPatch || { folder: nextFolder }));
+            UI.toast('Đã chuyển tệp "' + selectedItem.title + '" sang thư mục "' + nextFolder + '".', 'success');
+            renderMediaPage(container, ctx, fixedType);
+          };
+          if (selectedItem.serverStored && typeof MS.updateServerMedia === 'function') {
+            MS.updateServerMedia(selectedItem.id, { folder: nextFolder }).then(doneMove).catch(function () { doneMove({ folder: nextFolder }); });
+          } else {
+            doneMove({ folder: nextFolder });
+          }
+        });
+      }
+
       document.getElementById('mlSaveMetaBtn').addEventListener('click', function () {
         var nextTitle = document.getElementById('mlDetTitle').value.trim();
+        var nextCat = document.getElementById('mlDetCat') ? document.getElementById('mlDetCat').value.trim() : (selectedItem.category || 'Thư viện');
+        var nextTagsRaw = document.getElementById('mlDetTags') ? document.getElementById('mlDetTags').value.trim() : '';
+        var nextTags = nextTagsRaw ? nextTagsRaw.split(',').map(function (t) { return t.trim(); }).filter(Boolean) : [];
+        var nextStatus = document.getElementById('mlDetStatus') ? document.getElementById('mlDetStatus').value : 'public';
         var nextFolder = document.getElementById('mlDetFolder').value;
         var nextAlt = document.getElementById('mlDetAlt') ? document.getElementById('mlDetAlt').value.trim() : selectedItem.alt;
         var nextDesc = document.getElementById('mlDetDesc').value.trim();
         if (!nextTitle) { UI.toast('Tên tệp không được để trống.', 'danger'); return; }
-        var latestDb = DS.getDb();
-        var rec = (latestDb.cms && latestDb.cms.media || []).find(function (x) { return x && x.id === selectedItem.id; });
-        if (rec) {
-          rec.title = nextTitle;
-          rec.folder = nextFolder;
-          rec.alt = nextAlt;
-          rec.description = nextDesc;
-          DS.saveDb(latestDb, 'Thư viện đa phương tiện', 'Cập nhật thông tin tệp ' + nextTitle);
-        }
+        var patch = {
+          title: nextTitle,
+          category: nextCat || 'Thư viện',
+          tags: nextTags,
+          status: nextStatus,
+          archived: nextStatus === 'hidden',
+          folder: nextFolder,
+          alt: nextAlt,
+          description: nextDesc
+        };
         if (selectedItem.serverStored && typeof MS.updateServerMedia === 'function') {
-          MS.updateServerMedia(selectedItem.id, { title: nextTitle, folder: nextFolder, alt: nextAlt, description: nextDesc }).catch(function () {});
+          MS.updateServerMedia(selectedItem.id, patch).then(function (updated) {
+            DS.upsertMediaItem(selectedItem.id, Object.assign({}, selectedItem, patch, updated || {}));
+            UI.toast('Đã lưu thông tin tệp.', 'success');
+            renderMediaPage(container, ctx, fixedType);
+          }).catch(function () {
+            DS.upsertMediaItem(selectedItem.id, Object.assign({}, selectedItem, patch));
+            UI.toast('Đã lưu thông tin tệp.', 'success');
+            renderMediaPage(container, ctx, fixedType);
+          });
+        } else {
+          DS.upsertMediaItem(selectedItem.id, Object.assign({}, selectedItem, patch));
+          UI.toast('Đã lưu thông tin tệp.', 'success');
+          renderMediaPage(container, ctx, fixedType);
         }
-        UI.toast('Đã lưu thông tin tệp.', 'success');
-        renderMediaPage(container, ctx, fixedType);
       });
       document.getElementById('mlArchiveBtn').addEventListener('click', function () {
         var nextArch = !selectedItem.archived;
-        var latestDb = DS.getDb();
-        var rec = (latestDb.cms && latestDb.cms.media || []).find(function (x) { return x && x.id === selectedItem.id; });
-        if (rec) {
-          rec.archived = nextArch;
-          DS.saveDb(latestDb, 'Thư viện đa phương tiện', (nextArch ? 'Ẩn tệp ' : 'Hiện lại tệp ') + selectedItem.title);
-        }
+        var nextStatus = nextArch ? 'hidden' : 'public';
+        DS.upsertMediaItem(selectedItem.id, Object.assign({}, selectedItem, { archived: nextArch, status: nextStatus }));
         if (selectedItem.serverStored && typeof MS.updateServerMedia === 'function') {
-          MS.updateServerMedia(selectedItem.id, { archived: nextArch }).catch(function () {});
+          MS.updateServerMedia(selectedItem.id, { archived: nextArch, status: nextStatus }).catch(function () {});
         }
         UI.toast(nextArch ? 'Đã ẩn tệp khỏi danh sách chọn mới (vẫn bảo toàn nội dung đang dùng).' : 'Đã mở hiển thị lại tệp.', 'info');
         renderMediaPage(container, ctx, fixedType);
@@ -928,7 +1171,7 @@
       '<div class="ml-upload-panel" style="padding:14px 16px;">' +
         '<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;">' +
           '<div class="adm-field" style="flex:1;min-width:180px;"><label class="adm-label">Nhóm gốc</label>' +
-            '<select class="adm-select" id="mlfGroup"><option value="images">images/ (Hình ảnh)</option><option value="audio">audio/ (Âm thanh)</option><option value="videos">videos/ (Video)</option><option value="custom">Thư mục tùy chỉnh</option></select></div>' +
+            '<select class="adm-select" id="mlfGroup"><option value="images">images/ (Hình ảnh)</option><option value="videos">videos/ (Video)</option><option value="audio">audio/ (Âm thanh)</option><option value="documents">documents/ (Tài liệu)</option><option value="custom">Thư mục tùy chỉnh</option></select></div>' +
           '<div class="adm-field" style="flex:1.6;min-width:220px;"><label class="adm-label">Tên thư mục mới</label><input class="adm-input" id="mlfName" placeholder="Ví dụ: Sự kiện Techfest 2026"></div>' +
           '<button type="button" class="adm-btn adm-btn--primary adm-btn--sm" id="mlfAddBtn">+ Tạo thư mục</button>' +
         '</div>' +
@@ -938,6 +1181,8 @@
         folders.map(function (f) {
           var cnt = allItems.filter(function (m) { return m.folder === f.path; }).length;
           var icoCls = f.group === 'audio' ? 'ml-folder-ico--audio' : (f.group === 'videos' ? 'ml-folder-ico--video' : '');
+          var isMovingThis = state.movingFolderFrom === f.path;
+          var otherFolders = folders.filter(function (of) { return of.path !== f.path; });
           return '<div class="ml-folder-card">' +
             '<div class="ml-folder-card__top">' +
               '<div class="ml-folder-ico ' + icoCls + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>' +
@@ -948,10 +1193,24 @@
               '<span class="adm-badge adm-badge--neutral">' + cnt + ' tệp</span>' +
             '</div>' +
             '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">' +
+              '<button type="button" class="adm-btn adm-btn--primary adm-btn--xs" data-mlf-upload="' + UI.esc(f.path) + '">+ Tải tệp</button>' +
               '<button type="button" class="adm-btn adm-btn--outline adm-btn--xs" data-mlf-open="' + UI.esc(f.path) + '">Xem tệp</button>' +
+              (cnt > 0 ? '<button type="button" class="adm-btn adm-btn--outline adm-btn--xs" data-mlf-move="' + UI.esc(f.path) + '">Chuyển tệp</button>' : '') +
               '<button type="button" class="adm-btn adm-btn--outline adm-btn--xs" data-mlf-rename="' + UI.esc(f.path) + '">Đổi tên</button>' +
               (!f.isDefault ? '<button type="button" class="adm-btn adm-btn--danger-outline adm-btn--xs" data-mlf-del="' + UI.esc(f.path) + '">Xóa</button>' : '') +
             '</div>' +
+            (isMovingThis && cnt > 0
+              ? '<div style="margin-top:10px;padding:10px;border-radius:8px;background:#F8FAFC;border:1px solid var(--adm-border);display:flex;flex-direction:column;gap:8px;">' +
+                  '<div style="font-size:0.76rem;font-weight:700;color:#0B2A4A;">Chuyển toàn bộ ' + cnt + ' tệp sang thư mục:</div>' +
+                  '<select class="adm-select" id="mlfMoveTargetSel" style="height:34px;font-size:0.8rem;">' +
+                    otherFolders.map(function (of) { return '<option value="' + UI.esc(of.path) + '">' + UI.esc(of.path + ' (' + of.name + ')') + '</option>'; }).join('') +
+                  '</select>' +
+                  '<div style="display:flex;gap:6px;">' +
+                    '<button type="button" class="adm-btn adm-btn--primary adm-btn--xs" id="mlfConfirmMoveBtn">Xác nhận chuyển</button>' +
+                    '<button type="button" class="adm-btn adm-btn--outline adm-btn--xs" id="mlfCancelMoveBtn">Hủy</button>' +
+                  '</div>' +
+                '</div>'
+              : '') +
           '</div>';
         }).join('') +
       '</div>';
@@ -970,14 +1229,74 @@
       renderFoldersPage(container, ctx);
     });
 
-    container.querySelectorAll('[data-mlf-open]').forEach(function (b) {
+    container.querySelectorAll('[data-mlf-upload]').forEach(function (b) {
       b.addEventListener('click', function () {
-        state.folder = b.getAttribute('data-mlf-open');
+        var fp = b.getAttribute('data-mlf-upload');
+        state.folder = fp;
+        state.uploadFolder = fp;
+        state.showUploadPanel = true;
         state.type = 'all';
         state.page = 1;
-        UI.go('media.html');
+        UI.go('media.html?folder=' + encodeURIComponent(fp) + '&upload=1');
       });
     });
+
+    container.querySelectorAll('[data-mlf-open]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var fp = b.getAttribute('data-mlf-open');
+        state.folder = fp;
+        state.uploadFolder = fp;
+        state.type = 'all';
+        state.page = 1;
+        UI.go('media.html?folder=' + encodeURIComponent(fp));
+      });
+    });
+
+    container.querySelectorAll('[data-mlf-move]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var fp = b.getAttribute('data-mlf-move');
+        state.movingFolderFrom = (state.movingFolderFrom === fp) ? null : fp;
+        renderFoldersPage(container, ctx);
+      });
+    });
+
+    var cancelMoveBtn = document.getElementById('mlfCancelMoveBtn');
+    if (cancelMoveBtn) {
+      cancelMoveBtn.addEventListener('click', function () {
+        state.movingFolderFrom = null;
+        renderFoldersPage(container, ctx);
+      });
+    }
+
+    var confirmMoveBtn = document.getElementById('mlfConfirmMoveBtn');
+    if (confirmMoveBtn && state.movingFolderFrom) {
+      confirmMoveBtn.addEventListener('click', function () {
+        var fromFolder = state.movingFolderFrom;
+        var toFolder = document.getElementById('mlfMoveTargetSel').value;
+        if (!toFolder || toFolder === fromFolder) return;
+        confirmMoveBtn.disabled = true;
+        var MS = global.CASIC_MEDIA_STORE;
+        var itemsToMove = allItems.filter(function (m) { return m.folder === fromFolder; });
+        var tasks = itemsToMove.map(function (it) {
+          if (it.serverStored && MS && typeof MS.updateServerMedia === 'function') {
+            return MS.updateServerMedia(it.id, { folder: toFolder }).then(function (updated) {
+              DS.upsertMediaItem(it.id, Object.assign({}, it, updated, { folder: updated.folder || toFolder }));
+              return true;
+            }).catch(function () {
+              DS.upsertMediaItem(it.id, Object.assign({}, it, { folder: toFolder }));
+              return true;
+            });
+          }
+          DS.upsertMediaItem(it.id, Object.assign({}, it, { folder: toFolder }));
+          return Promise.resolve(true);
+        });
+        Promise.all(tasks).then(function (res) {
+          state.movingFolderFrom = null;
+          UI.toast('Đã chuyển ' + res.filter(Boolean).length + ' tệp từ "' + fromFolder + '" sang "' + toFolder + '".', 'success');
+          renderFoldersPage(container, ctx);
+        });
+      });
+    }
 
     container.querySelectorAll('[data-mlf-rename]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -1035,21 +1354,8 @@
 
     function close() { overlay.remove(); }
 
-    function renderPicker() {
-      var db = DS.getDb();
+    function buildPickerShell() {
       var folders = getFolders();
-      var all = getAllMedia(db).filter(function (m) { return !m.archived; });
-      var list = all.filter(function (m) {
-        if (pState.type !== 'all' && m.mediaType !== pState.type) return false;
-        if (pState.folder !== 'all' && m.folder !== pState.folder) return false;
-        if (pState.q) {
-          var hay = [m.title, m.fileName, m.folder, m.alt].join(' ').toLowerCase();
-          if (hay.indexOf(pState.q.toLowerCase()) === -1) return false;
-        }
-        return true;
-      });
-      var pickedIds = Object.keys(pState.picked).filter(function (id) { return pState.picked[id]; });
-
       overlay.innerHTML =
         '<div class="ml-picker-drawer">' +
           '<div class="ml-picker-drawer__head">' +
@@ -1059,7 +1365,11 @@
           '</div>' +
           '<div class="ml-picker-drawer__body">' +
             '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center;">' +
-              '<input type="search" class="adm-input" id="mlpSearch" placeholder="Tìm tên tệp..." value="' + UI.esc(pState.q) + '" style="flex:1;min-width:180px;">' +
+              '<div class="adm-search-field" data-search-upgraded="1" style="flex:1;min-width:220px;max-width:none;">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+                '<input type="search" id="mlpSearch" placeholder="Tìm tên tệp, thư mục, mô tả..." value="' + UI.esc(pState.q) + '">' +
+                '<button type="button" class="adm-search-btn" id="mlpSearchBtn" aria-label="Tìm kiếm">Tìm</button>' +
+              '</div>' +
               (!o.lockType
                 ? '<select class="adm-filter-select" id="mlpType">' +
                     '<option value="all"' + (pState.type === 'all' ? ' selected' : '') + '>Tất cả</option>' +
@@ -1073,45 +1383,40 @@
               '</select>' +
               '<label class="adm-btn adm-btn--primary adm-btn--sm" style="cursor:pointer;">+ Tải lên mới<input type="file" id="mlpQuickUp" accept=".jpg,.jpeg,.png,.webp,.gif,.svg,.mp3,.wav,.m4a,.aac,.ogg,.mp4,.webm,.mov" multiple hidden></label>' +
             '</div>' +
-            (list.length
-              ? '<div class="ml-grid">' + list.slice(0, 60).map(function (m) {
-                  var isPicked = Boolean(pState.picked[m.id]);
-                  var src = UI.imgUrl(m.url);
-                  var mkAttr = UI.mediaKeyAttr(m);
-                  var mediaEl = m.mediaType === 'image'
-                    ? '<img src="' + UI.esc(src) + '"' + mkAttr + ' alt="">'
-                    : (m.mediaType === 'video'
-                      ? '<video src="' + UI.esc(src) + '"' + mkAttr + ' muted preload="metadata"></video><span class="ml-card__play-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>'
-                      : '<div class="ml-card__audio-vis"><span>🎵 ' + UI.esc(m.format) + '</span></div>');
-                  return '<article class="ml-card' + (isPicked ? ' is-selected' : '') + '" data-mlp-id="' + UI.esc(m.id) + '">' +
-                    '<span class="ml-card__badge">' + (isPicked ? '✓ Đã chọn' : UI.esc(m.format)) + '</span>' +
-                    '<div class="ml-card__media">' + mediaEl + '</div>' +
-                    '<div class="ml-card__body"><div class="ml-card__title">' + UI.esc(m.title) + '</div><div class="ml-card__meta"><span>' + UI.esc(formatBytes(m.sizeBytes)) + '</span><span>• ' + UI.esc(m.folder) + '</span></div></div>' +
-                  '</article>';
-                }).join('') + '</div>'
-              : '<div class="adm-empty"><div class="adm-empty__title">Chưa có tệp phù hợp trong thư viện</div></div>') +
+            '<div id="mlpGridHost"></div>' +
           '</div>' +
           '<div class="ml-picker-drawer__foot">' +
-            '<span style="font-size:0.84rem;color:#475569;">Đã chọn: <strong>' + pickedIds.length + '</strong> tệp</span>' +
+            '<span style="font-size:0.84rem;color:#475569;">Đã chọn: <strong id="mlpFootCount">0</strong> tệp</span>' +
             '<div style="display:flex;gap:8px;">' +
               '<button type="button" class="adm-btn adm-btn--outline adm-btn--sm" id="mlpCancel">Hủy</button>' +
-              '<button type="button" class="adm-btn adm-btn--primary adm-btn--sm" id="mlpConfirm"' + (pickedIds.length ? '' : ' disabled') + '>Xác nhận lựa chọn</button>' +
+              '<button type="button" class="adm-btn adm-btn--primary adm-btn--sm" id="mlpConfirm" disabled>Xác nhận lựa chọn</button>' +
             '</div>' +
           '</div>' +
         '</div>';
 
-      if (MS && typeof MS.hydrateImages === 'function') MS.hydrateImages(overlay);
       overlay.querySelector('#mlpClose').addEventListener('click', close);
       overlay.querySelector('#mlpCancel').addEventListener('click', close);
       overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
 
-      overlay.querySelector('#mlpSearch').addEventListener('input', function (e) { pState.q = e.target.value; renderPicker(); });
+      var searchIn = overlay.querySelector('#mlpSearch');
+      var searchBtn = overlay.querySelector('#mlpSearchBtn');
+      function applySearch() {
+        pState.q = searchIn.value;
+        renderPickerGrid();
+      }
+      searchIn.addEventListener('input', applySearch);
+      searchIn.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); applySearch(); }
+      });
+      if (searchBtn) searchBtn.addEventListener('click', function (e) { e.preventDefault(); applySearch(); });
+
       var tSel = overlay.querySelector('#mlpType');
-      if (tSel) tSel.addEventListener('change', function (e) { pState.type = e.target.value; renderPicker(); });
-      overlay.querySelector('#mlpFolder').addEventListener('change', function (e) { pState.folder = e.target.value; renderPicker(); });
+      if (tSel) tSel.addEventListener('change', function (e) { pState.type = e.target.value; renderPickerGrid(); });
+      overlay.querySelector('#mlpFolder').addEventListener('change', function (e) { pState.folder = e.target.value; renderPickerGrid(); });
 
       overlay.querySelector('#mlpQuickUp').addEventListener('change', function (e) {
         var files = Array.from(e.target.files || []);
+        e.target.value = '';
         if (!files.length) return;
         MS.uploadMediaToServer(files, { folder: pState.folder !== 'all' ? pState.folder : 'images/news' }).then(function (saved) {
           saved.forEach(function (it) {
@@ -1120,11 +1425,64 @@
             pState.picked[it.id] = true;
           });
           UI.toast('Đã tải lên ' + saved.length + ' tệp vào thư viện.', 'success');
-          renderPicker();
+          renderPickerGrid();
         }).catch(function (err) { UI.toast((err && err.message) || 'Tải tệp thất bại.', 'danger'); });
       });
 
-      overlay.querySelectorAll('[data-mlp-id]').forEach(function (card) {
+      overlay.querySelector('#mlpConfirm').addEventListener('click', function () {
+        var dbNow = DS.getDb();
+        var allNow = getAllMedia(dbNow).filter(function (m) { return !m.archived; });
+        var pickedIds = Object.keys(pState.picked).filter(function (id) { return pState.picked[id]; });
+        var chosen = pickedIds.map(function (id) { return allNow.find(function (x) { return x.id === id; }); }).filter(Boolean);
+        close();
+        if (typeof o.onSelect === 'function') {
+          o.onSelect(allowMultiple ? chosen : chosen[0]);
+        }
+      });
+    }
+
+    function renderPickerGrid() {
+      var gridHost = overlay.querySelector('#mlpGridHost');
+      if (!gridHost) return;
+      var db = DS.getDb();
+      var all = getAllMedia(db).filter(function (m) { return !m.archived; });
+      var list = all.filter(function (m) {
+        if (pState.type !== 'all' && m.mediaType !== pState.type) return false;
+        if (pState.folder !== 'all' && m.folder !== pState.folder) return false;
+        if (pState.q) {
+          var hay = [m.title, m.fileName, m.folder, m.alt, m.description].join(' ').toLowerCase();
+          if (hay.indexOf(pState.q.trim().toLowerCase()) === -1) return false;
+        }
+        return true;
+      });
+      var pickedIds = Object.keys(pState.picked).filter(function (id) { return pState.picked[id]; });
+
+      gridHost.innerHTML = list.length
+        ? '<div class="ml-grid">' + list.slice(0, 60).map(function (m) {
+            var isPicked = Boolean(pState.picked[m.id]);
+            var src = UI.imgUrl(m.url);
+            var mkAttr = UI.mediaKeyAttr(m);
+            var mediaEl = m.mediaType === 'image'
+              ? '<img src="' + UI.esc(src) + '"' + mkAttr + ' alt="">'
+              : (m.mediaType === 'video'
+                ? '<video src="' + UI.esc(src) + '"' + mkAttr + ' muted preload="metadata"></video><span class="ml-card__play-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>'
+                : '<div class="ml-card__audio-vis"><span>🎵 ' + UI.esc(m.format) + '</span></div>');
+            return '<article class="ml-card' + (isPicked ? ' is-selected' : '') + '" data-mlp-id="' + UI.esc(m.id) + '">' +
+              '<span class="ml-card__badge">' + (isPicked ? '✓ Đã chọn' : UI.esc(m.format)) + '</span>' +
+              '<div class="ml-card__media">' + mediaEl + '</div>' +
+              '<div class="ml-card__body"><div class="ml-card__title">' + UI.esc(m.title) + '</div><div class="ml-card__meta"><span>' + UI.esc(formatBytes(m.sizeBytes)) + '</span><span>• ' + UI.esc(m.folder) + '</span></div></div>' +
+            '</article>';
+          }).join('') + '</div>'
+        : '<div class="adm-empty"><div class="adm-empty__title">Chưa có tệp phù hợp trong thư viện</div></div>';
+
+      var footCnt = overlay.querySelector('#mlpFootCount');
+      var confirmBtn = overlay.querySelector('#mlpConfirm');
+      if (footCnt) footCnt.textContent = String(pickedIds.length);
+      if (confirmBtn) confirmBtn.disabled = pickedIds.length === 0;
+
+      if (MS && typeof MS.hydrateImages === 'function') MS.hydrateImages(gridHost);
+
+      gridHost.querySelectorAll('[data-mlp-id]').forEach(function (card) {
         card.addEventListener('click', function () {
           var id = card.getAttribute('data-mlp-id');
           if (allowMultiple) {
@@ -1134,20 +1492,14 @@
             pState.picked = {};
             pState.picked[id] = true;
           }
-          renderPicker();
+          renderPickerGrid();
         });
-      });
-
-      overlay.querySelector('#mlpConfirm').addEventListener('click', function () {
-        var chosen = pickedIds.map(function (id) { return all.find(function (x) { return x.id === id; }); }).filter(Boolean);
-        close();
-        if (typeof o.onSelect === 'function') {
-          o.onSelect(allowMultiple ? chosen : chosen[0]);
-        }
       });
     }
 
-    syncServerMedia(DS).then(renderPicker);
+    buildPickerShell();
+    renderPickerGrid();
+    syncServerMedia(DS).then(renderPickerGrid);
   }
 
   // Register routes & global Picker API

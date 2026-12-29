@@ -511,6 +511,24 @@
         if (apiBase) logoSrc = apiBase + '/' + logoSrc.replace(/^\/+/, '');
       }
 
+      var cleanDesc = (function (raw) {
+        var s = String(raw || '');
+        if (!s) return '';
+        for (var i = 0; i < 3; i++) {
+          if (/&lt;\/?[a-z!][\s\S]*?&gt;/i.test(s)) {
+            var ta = document.createElement('textarea');
+            ta.innerHTML = s;
+            s = ta.value;
+          } else break;
+        }
+        if (/<[a-z\/!][^>]*>/i.test(s)) {
+          var d = document.createElement('div');
+          d.innerHTML = s;
+          s = d.textContent || d.innerText || '';
+        }
+        return s.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+      })(ap.description || ap.descriptionHtml || '');
+
       adminVisible.push({
         id: ap.id,
         category: catKey,
@@ -518,8 +536,8 @@
         shortName: (match && ap.name === match.name) ? match.shortName : ap.name,
         logo: logoSrc,
         logoMediaKey: mediaKey,
-        role: ap.description || (match && match.role) || ('Đối tác thuộc nhóm ' + (ap.group || 'hệ sinh thái CASIC') + '.'),
-        collaboration: ap.description || (match && match.collaboration) || 'Đồng hành phát triển hệ sinh thái khởi nghiệp và đổi mới sáng tạo TP. Cần Thơ.',
+        role: cleanDesc || (match && match.role) || ('Đối tác thuộc nhóm ' + (ap.group || 'hệ sinh thái CASIC') + '.'),
+        collaboration: cleanDesc || (match && match.collaboration) || 'Đồng hành phát triển hệ sinh thái khởi nghiệp và đổi mới sáng tạo TP. Cần Thơ.',
         website: ap.website || (match && match.website) || ''
       });
     });

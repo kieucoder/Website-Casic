@@ -135,13 +135,24 @@ const MIME_TYPES = {
   '.m4a': 'audio/mp4',
   '.aac': 'audio/aac',
   '.ogg': 'audio/ogg',
+  '.flac': 'audio/flac',
+  '.opus': 'audio/opus',
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
   '.mov': 'video/quicktime',
+  '.m4v': 'video/x-m4v',
+  '.avi': 'video/x-msvideo',
+  '.mkv': 'video/x-matroska',
+  '.ogv': 'video/ogg',
   '.pdf': 'application/pdf',
   '.txt': 'text/plain; charset=utf-8',
   '.doc': 'application/msword',
-  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.xls': 'application/vnd.ms-excel',
+  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  '.ppt': 'application/vnd.ms-powerpoint',
+  '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  '.zip': 'application/zip'
 };
 
 const ALLOWED_ATTACH_EXT = new Set(['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.png', '.jpg', '.jpeg', '.txt']);
@@ -950,12 +961,32 @@ function createAppServer(options = {}) {
 
       if (pathname === '/api/admin/media' && method === 'GET') {
         if (!checkAdminAuth(req, res)) return;
-        return sendJson(res, 200, { ok: true, items: mediaService.listMedia() });
+        return sendJson(res, 200, { ok: true, items: mediaService.listMedia(), limits: mediaService.SIZE_LIMITS });
+      }
+
+      if (pathname === '/api/public/media' && method === 'GET') {
+        return sendJson(res, 200, { ok: true, items: mediaService.listPublicMedia() });
       }
 
       if (pathname === '/api/admin/images' && method === 'GET') {
         if (!checkAdminAuth(req, res)) return;
         return sendJson(res, 200, { ok: true, images: mediaService.listMedia() });
+      }
+
+      const mediaReplaceMatch = pathname.match(/^\/api\/admin\/media\/([A-Za-z0-9_-]+)\/replace$/);
+      if (mediaReplaceMatch && method === 'POST') {
+        if (!checkAdminAuth(req, res)) return;
+        const parsed = await mediaService.parseMultipartRequest(req);
+        const updated = mediaService.replaceMediaFile(mediaReplaceMatch[1], parsed.files && parsed.files[0]);
+        return sendJson(res, 200, { ok: true, item: updated });
+      }
+
+      const mediaThumbMatch = pathname.match(/^\/api\/admin\/media\/([A-Za-z0-9_-]+)\/thumbnail$/);
+      if (mediaThumbMatch && method === 'POST') {
+        if (!checkAdminAuth(req, res)) return;
+        const parsed = await mediaService.parseMultipartRequest(req);
+        const updated = mediaService.saveThumbnailForMedia(mediaThumbMatch[1], parsed.files && parsed.files[0]);
+        return sendJson(res, 200, { ok: true, item: updated });
       }
 
       const mediaItemMatch = pathname.match(/^\/api\/admin\/media\/([A-Za-z0-9_-]+)$/);
@@ -1015,7 +1046,7 @@ function createAppServer(options = {}) {
         });
       }
 
-      // Serve uploaded media files from external storage (prevents Live Server reload!)
+      // Serve uploaded media files with HTTP Range (206 Partial Content) for HTML5 Video & Audio seeking
       if (pathname.startsWith('/uploads/') && (method === 'GET' || method === 'HEAD')) {
         const diskFile = mediaService.resolveDiskPath(decodeURIComponent(pathname.replace(/^\/+/, '')));
         if (!diskFile) {
@@ -1025,9 +1056,37 @@ function createAppServer(options = {}) {
         }
         const ext = path.extname(diskFile).toLowerCase();
         const stat = fs.statSync(diskFile);
+        const total = stat.size;
+        const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+        const rangeHeader = req.headers.range;
+
+        if (rangeHeader && /^bytes=\d*-\d*$/i.test(rangeHeader)) {
+          const parts = rangeHeader.replace(/bytes=/i, '').split('-');
+          const start = parts[0] ? parseInt(parts[0], 10) : 0;
+          const end = parts[1] ? Math.min(parseInt(parts[1], 10), total - 1) : total - 1;
+          if (Number.isNaN(start) || Number.isNaN(end) || start > end || start >= total) {
+            res.writeHead(416, { 'Content-Range': `bytes */${total}`, 'Access-Control-Allow-Origin': '*' });
+            res.end();
+            return;
+          }
+          const chunkSize = (end - start) + 1;
+          res.writeHead(206, {
+            'Content-Range': `bytes ${start}-${end}/${total}`,
+            'Accept-Ranges': 'bytes',
+            'Content-Length': chunkSize,
+            'Content-Type': contentType,
+            'Access-Control-Allow-Origin': '*',
+            'Cache-Control': 'public, max-age=3600'
+          });
+          if (method === 'HEAD') { res.end(); return; }
+          fs.createReadStream(diskFile, { start, end }).pipe(res);
+          return;
+        }
+
         res.writeHead(200, {
-          'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-          'Content-Length': stat.size,
+          'Content-Type': contentType,
+          'Content-Length': total,
+          'Accept-Ranges': 'bytes',
           'Access-Control-Allow-Origin': '*',
           'Cache-Control': 'public, max-age=3600'
         });

@@ -382,6 +382,24 @@
           '<div class="adm-form-card__head"><div><h2 class="adm-form-card__title">Hình ảnh đại diện phòng</h2><span class="adm-form-card__sub">Tải ảnh trực tiếp từ máy tính (kéo thả hoặc chọn tệp JPG, JPEG, PNG, WEBP)</span></div></div>' +
           '<div class="adm-form-card__body"><div id="rmImageUploaderHost"></div></div>' +
         '</div>' +
+        '<div class="adm-form-card">' +
+          '<div class="adm-form-card__head">' +
+            '<div><h2 class="adm-form-card__title">Thư viện hình ảnh phòng (Tải nhiều ảnh)</h2><span class="adm-form-card__sub">Cho phép nhân viên tải lên nhiều ảnh không gian, góc nhìn phòng cùng lúc hoặc chọn từ Thư viện — tự động đồng bộ sang trang Chi tiết phòng</span></div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<button type="button" class="adm-btn adm-btn--primary adm-btn--sm" id="rmGalUploadBtn">+ Tải nhiều hình ảnh</button>' +
+              '<button type="button" class="adm-btn adm-btn--outline adm-btn--sm" id="rmGalPickLibBtn">Chọn từ thư viện</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="adm-form-card__body">' +
+            '<input type="file" id="rmGalFileInput" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple hidden>' +
+            '<div id="rmGalDropzone" style="border:2px dashed var(--adm-border-strong);border-radius:10px;padding:18px 14px;text-align:center;background:var(--adm-surface-alt);cursor:pointer;margin-bottom:14px;transition:border-color .15s ease,background .15s ease;">' +
+              '<div style="font-weight:700;font-size:0.86rem;color:var(--adm-navy);">Kéo thả nhiều hình ảnh vào đây hoặc nhấn "+ Tải nhiều hình ảnh"</div>' +
+              '<div style="font-size:0.78rem;color:var(--adm-muted);margin-top:4px;">Hỗ trợ JPG, JPEG, PNG, WEBP • Có thể chọn nhiều ảnh cùng lúc</div>' +
+            '</div>' +
+            '<div id="rmGalStatus" style="font-size:0.8rem;color:var(--adm-blue);font-weight:600;margin-bottom:10px;" hidden></div>' +
+            '<div id="rmGalGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;"></div>' +
+          '</div>' +
+        '</div>' +
         '<div class="adm-form-footer">' +
           '<span class="adm-field-hint">Mọi thay đổi sức chứa, ảnh và trạng thái sẽ đồng bộ trực tiếp sang trang Đặt lịch &amp; Chi tiết phòng.</span>' +
           '<div class="adm-form-footer__actions">' +
@@ -403,9 +421,217 @@
       getTitleHint: function () { return form.name ? form.name.value.trim() : ''; }
     });
 
+    // Multi-image room gallery state (loads existing Admin gallery or static catalog gallery on edit)
+    var roomGallery = [];
+    if (r && Array.isArray(r.gallery) && r.gallery.length) {
+      roomGallery = r.gallery.map(function (g) {
+        return {
+          src: String((g && (g.src || g.url)) || '').trim(),
+          mediaKey: String((g && g.mediaKey) || '').trim(),
+          caption: String((g && g.caption) || '').trim()
+        };
+      }).filter(function (g) { return g.src || g.mediaKey; });
+    } else if (isEdit && r && global.CASIC_ROOMS_CATALOG && typeof global.CASIC_ROOMS_CATALOG.getRoomById === 'function') {
+      var baseRoom = global.CASIC_ROOMS_CATALOG.ROOMS && global.CASIC_ROOMS_CATALOG.ROOMS.find(function (x) { return x && x.id === r.id; });
+      if (baseRoom && Array.isArray(baseRoom.gallery)) {
+        roomGallery = baseRoom.gallery.map(function (g) {
+          return { src: String(g.src || '').trim(), mediaKey: String(g.mediaKey || '').trim(), caption: String(g.caption || '').trim() };
+        }).filter(function (g) { return g.src || g.mediaKey; });
+      }
+    }
+
+    var galFileIn = document.getElementById('rmGalFileInput');
+    var galUploadBtn = document.getElementById('rmGalUploadBtn');
+    var galPickLibBtn = document.getElementById('rmGalPickLibBtn');
+    var galDropzone = document.getElementById('rmGalDropzone');
+    var galStatus = document.getElementById('rmGalStatus');
+    var galGrid = document.getElementById('rmGalGrid');
+    var galUploading = false;
+
+    function renderRoomGalleryGrid() {
+      if (!galGrid) return;
+      if (!roomGallery.length) {
+        galGrid.innerHTML = '<div style="grid-column:1/-1;padding:16px;text-align:center;color:var(--adm-muted);font-size:0.83rem;background:var(--adm-surface-alt);border-radius:8px;">Chưa có hình ảnh bổ sung. Nhân viên có thể tải lên nhiều ảnh phòng để khách xem trên trang chi tiết.</div>';
+        return;
+      }
+      galGrid.innerHTML = roomGallery.map(function (g, idx) {
+        var previewSrc = UI.imgUrl(g.src);
+        var mkAttr = g.mediaKey ? (' data-media-key="' + UI.esc(g.mediaKey) + '"') : '';
+        return (
+          '<div style="border:1px solid var(--adm-border);border-radius:10px;overflow:hidden;background:var(--adm-surface);display:flex;flex-direction:column;">' +
+            '<div style="position:relative;aspect-ratio:16/10;background:#F1F5F9;overflow:hidden;">' +
+              '<img src="' + UI.esc(previewSrc) + '"' + mkAttr + ' alt="' + UI.esc(g.caption || ('Ảnh phòng ' + (idx + 1))) + '" style="width:100%;height:100%;object-fit:cover;">' +
+              '<span style="position:absolute;top:6px;left:6px;background:rgba(11,42,74,0.82);color:#fff;font-size:0.7rem;font-weight:700;padding:2px 7px;border-radius:999px;">#' + (idx + 1) + '</span>' +
+            '</div>' +
+            '<div style="padding:8px;display:flex;flex-direction:column;gap:6px;">' +
+              '<input type="text" class="adm-input" data-gal-cap="' + idx + '" value="' + UI.esc(g.caption || '') + '" placeholder="Chú thích ảnh (tùy chọn)..." style="height:30px;font-size:0.76rem;padding:0 8px;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">' +
+                '<div style="display:flex;gap:4px;">' +
+                  '<button type="button" class="adm-btn adm-btn--outline adm-btn--xs" data-gal-left="' + idx + '"' + (idx === 0 ? ' disabled' : '') + ' title="Di chuyển trái">←</button>' +
+                  '<button type="button" class="adm-btn adm-btn--outline adm-btn--xs" data-gal-right="' + idx + '"' + (idx === roomGallery.length - 1 ? ' disabled' : '') + ' title="Di chuyển phải">→</button>' +
+                '</div>' +
+                '<button type="button" class="adm-btn adm-btn--danger-outline adm-btn--xs" data-gal-del="' + idx + '">Xóa</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+      if (global.CASIC_MEDIA_STORE && typeof global.CASIC_MEDIA_STORE.hydrateImages === 'function') {
+        global.CASIC_MEDIA_STORE.hydrateImages(galGrid);
+      }
+    }
+
+    function handleRoomGalleryFiles(fileList) {
+      var files = Array.from(fileList || []).filter(function (f) { return f && /^image\/(jpeg|png|webp|gif)$/i.test(f.type || ''); });
+      if (!files.length) {
+        UI.toast('Vui lòng chọn tệp hình ảnh hợp lệ (JPG, JPEG, PNG, WEBP).', 'danger');
+        return;
+      }
+      var MS = global.CASIC_MEDIA_STORE;
+      if (!MS || typeof MS.uploadFilesToServer !== 'function') {
+        UI.toast('Không tìm thấy dịch vụ upload ảnh CASIC.', 'danger');
+        return;
+      }
+      galUploading = true;
+      if (galStatus) {
+        galStatus.textContent = 'Đang tải ' + files.length + ' hình ảnh lên hệ thống CASIC...';
+        galStatus.hidden = false;
+      }
+      MS.uploadFilesToServer(files, { folder: 'images/hubs', category: 'rooms' }).then(function (uploaded) {
+        var list = Array.isArray(uploaded) ? uploaded : (uploaded ? [uploaded] : []);
+        list.forEach(function (item) {
+          var relUrl = String(item.url || item.path || item.relativePath || '').trim();
+          if (!relUrl) return;
+          roomGallery.push({
+            src: relUrl,
+            mediaKey: '',
+            caption: (form.name && form.name.value.trim()) ? (form.name.value.trim() + ' — Ảnh ' + (roomGallery.length + 1)) : ''
+          });
+        });
+        galUploading = false;
+        if (galStatus) galStatus.hidden = true;
+        renderRoomGalleryGrid();
+        UI.toast('Đã tải lên thành công ' + list.length + ' hình ảnh vào thư viện phòng.', 'success');
+      }).catch(function (err) {
+        galUploading = false;
+        if (galStatus) galStatus.hidden = true;
+        UI.toast((err && err.message) || 'Tải ảnh thất bại. Vui lòng thử lại.', 'danger');
+      });
+    }
+
+    if (galUploadBtn && galFileIn) {
+      galUploadBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        galFileIn.value = '';
+        galFileIn.click();
+      });
+      galFileIn.addEventListener('change', function () {
+        if (galFileIn.files && galFileIn.files.length) {
+          handleRoomGalleryFiles(galFileIn.files);
+          galFileIn.value = '';
+        }
+      });
+    }
+    if (galDropzone && galFileIn) {
+      galDropzone.addEventListener('click', function (e) {
+        e.preventDefault();
+        galFileIn.value = '';
+        galFileIn.click();
+      });
+      galDropzone.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        galDropzone.style.borderColor = 'var(--adm-blue)';
+        galDropzone.style.background = '#EFF6FF';
+      });
+      galDropzone.addEventListener('dragleave', function () {
+        galDropzone.style.borderColor = 'var(--adm-border-strong)';
+        galDropzone.style.background = 'var(--adm-surface-alt)';
+      });
+      galDropzone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        galDropzone.style.borderColor = 'var(--adm-border-strong)';
+        galDropzone.style.background = 'var(--adm-surface-alt)';
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+          handleRoomGalleryFiles(e.dataTransfer.files);
+        }
+      });
+    }
+    if (galPickLibBtn) {
+      galPickLibBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (global.CASIC_MEDIA_PICKER && typeof global.CASIC_MEDIA_PICKER.open === 'function') {
+          global.CASIC_MEDIA_PICKER.open({
+            type: 'image',
+            multiple: true,
+            title: 'Chọn nhiều hình ảnh phòng từ Thư viện CASIC',
+            onSelect: function (picked) {
+              var arr = Array.isArray(picked) ? picked : (picked ? [picked] : []);
+              arr.forEach(function (it) {
+                var src = String((it && (it.url || it.src)) || '').trim();
+                var mk = String((it && it.imageMediaKey) || '').trim();
+                if (!src && !mk) return;
+                roomGallery.push({
+                  src: src,
+                  mediaKey: mk,
+                  caption: String((it && (it.alt || it.title)) || '').trim()
+                });
+              });
+              renderRoomGalleryGrid();
+            }
+          });
+        } else {
+          UI.toast('Thư viện đa phương tiện chưa sẵn sàng trên trang này.', 'warning');
+        }
+      });
+    }
+    if (galGrid) {
+      galGrid.addEventListener('input', function (e) {
+        var inp = e.target.closest('[data-gal-cap]');
+        if (!inp) return;
+        var idx = parseInt(inp.getAttribute('data-gal-cap'), 10);
+        if (roomGallery[idx]) roomGallery[idx].caption = inp.value;
+      });
+      galGrid.addEventListener('click', function (e) {
+        var delBtn = e.target.closest('[data-gal-del]');
+        if (delBtn) {
+          var idx = parseInt(delBtn.getAttribute('data-gal-del'), 10);
+          roomGallery.splice(idx, 1);
+          renderRoomGalleryGrid();
+          return;
+        }
+        var leftBtn = e.target.closest('[data-gal-left]');
+        if (leftBtn) {
+          var lIdx = parseInt(leftBtn.getAttribute('data-gal-left'), 10);
+          if (lIdx > 0) {
+            var tmpL = roomGallery[lIdx - 1];
+            roomGallery[lIdx - 1] = roomGallery[lIdx];
+            roomGallery[lIdx] = tmpL;
+            renderRoomGalleryGrid();
+          }
+          return;
+        }
+        var rightBtn = e.target.closest('[data-gal-right]');
+        if (rightBtn) {
+          var rIdx = parseInt(rightBtn.getAttribute('data-gal-right'), 10);
+          if (rIdx < roomGallery.length - 1) {
+            var tmpR = roomGallery[rIdx + 1];
+            roomGallery[rIdx + 1] = roomGallery[rIdx];
+            roomGallery[rIdx] = tmpR;
+            renderRoomGalleryGrid();
+          }
+        }
+      });
+    }
+    renderRoomGalleryGrid();
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       errEl.hidden = true;
+      if (galUploading) {
+        errEl.textContent = 'Đang tải hình ảnh lên hệ thống, vui lòng chờ hoàn tất rồi lưu.';
+        errEl.hidden = false;
+        return;
+      }
       var eq = form.equipment.value.split(/[\n,]+/).map(function (s) { return s.trim(); }).filter(Boolean);
       var basePayload = {
         code: form.code.value.trim(),
@@ -417,7 +643,8 @@
         priceInfo: form.priceInfo.value.trim() || 'Liên hệ CASIC để xác nhận chính sách hỗ trợ sử dụng',
         status: form.status.value,
         equipment: eq,
-        description: form.description.value.trim()
+        description: form.description.value.trim(),
+        gallery: roomGallery.slice()
       };
       if (!basePayload.code || !basePayload.name) {
         errEl.textContent = 'Vui lòng nhập đầy đủ Mã phòng và Tên phòng.';
@@ -426,8 +653,9 @@
       }
       if (submitBtn) submitBtn.disabled = true;
       uploader.commit().then(function (imgRes) {
+        var fallbackCover = (roomGallery[0] && roomGallery[0].src) || 'image/hubs/05-casic-complex.png';
         var payload = Object.assign({}, basePayload, {
-          image: imgRes.image || 'image/hubs/05-casic-complex.png',
+          image: imgRes.image || fallbackCover,
           imageMediaKey: imgRes.imageMediaKey || '',
           imageTargetPath: imgRes.imageTargetPath || imgRes.image || '',
           imageMeta: imgRes.imageMeta || null
@@ -464,6 +692,14 @@
             '<div class="adm-form-card__head"><h2 class="adm-form-card__title">Thông tin phòng &amp; Thiết bị</h2>' + UI.badge(r.status) + '</div>' +
             '<div class="adm-form-card__body">' +
               '<img src="' + UI.esc(UI.imgUrl(r.image)) + '"' + UI.mediaKeyAttr(r) + ' alt="" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px;border:1px solid var(--adm-border);margin-bottom:14px;">' +
+              (Array.isArray(r.gallery) && r.gallery.length
+                ? '<div style="margin-bottom:16px;"><div style="font-size:0.8rem;font-weight:700;color:var(--adm-navy);margin-bottom:8px;">Thư viện hình ảnh phòng (' + r.gallery.length + ' ảnh)</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;">' +
+                    r.gallery.map(function (g) {
+                      var mkAttr = g.mediaKey ? (' data-media-key="' + UI.esc(g.mediaKey) + '"') : '';
+                      return '<img src="' + UI.esc(UI.imgUrl(g.src)) + '"' + mkAttr + ' alt="' + UI.esc(g.caption || r.name) + '" title="' + UI.esc(g.caption || r.name) + '" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;border:1px solid var(--adm-border);">';
+                    }).join('') +
+                  '</div></div>'
+                : '') +
               '<dl class="adm-dl">' +
                 '<div class="adm-dl__item"><dt>Mã phòng</dt><dd><span class="adm-table__code">' + UI.esc(r.code) + '</span></dd></div>' +
                 '<div class="adm-dl__item"><dt>Cơ sở</dt><dd><a href="facility-detail.html?id=' + encodeURIComponent(r.facilityId) + '">' + UI.esc(DS.getFacilityName(db, r.facilityId)) + '</a></dd></div>' +

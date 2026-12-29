@@ -76,23 +76,39 @@
     return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
   }
 
+  function decodeEscapedHtml(raw) {
+    var s = String(raw || '');
+    if (!s) return '';
+    for (var pass = 0; pass < 3; pass++) {
+      if (/&lt;\/?[a-z!][\s\S]*?&gt;/i.test(s)) {
+        var ta = document.createElement('textarea');
+        ta.innerHTML = s;
+        s = ta.value;
+      } else {
+        break;
+      }
+    }
+    return s;
+  }
+
   function isHtmlString(str) {
-    return /<(p|div|h1|h2|h3|h4|ul|ol|li|table|figure|blockquote|img|strong|em|br|hr)\b/i.test(String(str || ''));
+    return /<(p|div|span|a|b|i|u|s|sub|sup|font|mark|h1|h2|h3|h4|ul|ol|li|table|tbody|thead|tr|td|th|figure|figcaption|blockquote|img|strong|em|br|hr|section|article)\b/i.test(String(str || ''));
   }
 
   function plainTextToHtml(text) {
-    var s = String(text || '').trim();
+    var s = decodeEscapedHtml(text).trim();
     if (!s) return '';
-    if (isHtmlString(s)) return s;
+    if (isHtmlString(s)) return sanitizeHtml(s);
     return s.split(/\n{2,}/).map(function (para) {
       return '<p>' + esc(para.trim()).replace(/\n/g, '<br>') + '</p>';
     }).join('');
   }
 
   function stripHtmlToPlain(html) {
+    var decoded = decodeEscapedHtml(html);
     var div = document.createElement('div');
-    div.innerHTML = String(html || '');
-    return (div.textContent || div.innerText || '').replace(/\s+\n/g, '\n').trim();
+    div.innerHTML = decoded;
+    return (div.textContent || div.innerText || '').replace(/\u00a0/g, ' ').replace(/\s+\n/g, '\n').trim();
   }
 
   /**
@@ -141,12 +157,25 @@
    * bold/italic/underline, lists, links, and tables.
    */
   function cleanWordHtml(html) {
-    var s = String(html || '')
+    var s = decodeEscapedHtml(html)
       .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/<\/?(o:p|w:[^>]+|m:[^>]+|xml|meta|link|style)[^>]*>/gi, '')
       .replace(/\sclass="Mso[^"]*"/gi, '')
       .replace(/\sstyle="[^"]*mso-[^"]*"/gi, '');
-    return sanitizeHtml(s);
+    var tpl = document.createElement('template');
+    tpl.innerHTML = sanitizeHtml(s);
+    // Strip noisy third-party attributes (Google Search, Word, web copy-paste)
+    tpl.content.querySelectorAll('*').forEach(function (el) {
+      Array.from(el.attributes).forEach(function (attr) {
+        var n = attr.name.toLowerCase();
+        if (n === 'class' || n === 'id' || n === 'style' || n.indexOf('data-') === 0 || n.indexOf('js') === 0 || n.indexOf('aria-') === 0) {
+          if (el.tagName === 'IMG' && (n === 'style' || n === 'class')) return;
+          if (el.tagName === 'FIGURE' && n === 'class') return;
+          el.removeAttribute(attr.name);
+        }
+      });
+    });
+    return tpl.innerHTML.trim();
   }
 
   function toEmbedVideoUrl(rawUrl) {

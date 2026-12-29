@@ -106,14 +106,35 @@
       var coverImg = (ar.image && String(ar.image).indexOf('idb:') !== 0)
         ? ar.image
         : ((b && b.coverImage) || 'image/hubs/05-casic-complex.png');
+      if (String(coverImg).indexOf('uploads/') === 0 && global.CASIC_MEDIA_STORE && typeof global.CASIC_MEDIA_STORE.resolveRelativePath === 'function') {
+        coverImg = global.CASIC_MEDIA_STORE.resolveRelativePath(coverImg, false);
+      }
 
       var equipList = Array.isArray(ar.equipment) && ar.equipment.length
         ? mapEquipmentStrings(ar.equipment)
         : ((b && b.equipmentList) || mapEquipmentStrings([]));
 
-      var gallery = (b && Array.isArray(b.gallery)) ? b.gallery.slice() : [];
+      var resolveGalSrc = function (srcStr) {
+        var s = String(srcStr || '').trim();
+        if (s.indexOf('uploads/') === 0 && global.CASIC_MEDIA_STORE && typeof global.CASIC_MEDIA_STORE.resolveRelativePath === 'function') {
+          return global.CASIC_MEDIA_STORE.resolveRelativePath(s, false);
+        }
+        return s;
+      };
+      var gallery = Array.isArray(ar.gallery) && ar.gallery.length
+        ? ar.gallery.map(function (g) {
+            return {
+              src: resolveGalSrc(g && (g.src || g.url)),
+              mediaKey: (g && g.mediaKey) || '',
+              caption: (g && g.caption) || ar.name
+            };
+          }).filter(function (g) { return g.src || g.mediaKey; })
+        : ((b && Array.isArray(b.gallery)) ? b.gallery.slice() : []);
+
       if (hasIdb) {
-        gallery.unshift({ src: coverImg, mediaKey: mediaKey, caption: ar.name + ' (Ảnh cập nhật)' });
+        if (!gallery.some(function (g) { return g.mediaKey === mediaKey; })) {
+          gallery.unshift({ src: coverImg, mediaKey: mediaKey, caption: ar.name + ' (Ảnh cập nhật)' });
+        }
       } else if (!gallery.length || gallery[0].src !== coverImg) {
         gallery.unshift({ src: coverImg, caption: ar.name });
       }

@@ -1678,6 +1678,12 @@
     var idx = db.roomBookings.findIndex(function (b) { return b.id === id; });
     if (idx === -1) return { ok: false, message: 'Không tìm thấy yêu cầu đặt phòng.' };
     var current = db.roomBookings[idx];
+    if (current.status === 'confirmed' && patch && Object.prototype.hasOwnProperty.call(patch, 'status') && patch.status !== 'confirmed') {
+      return {
+        ok: false,
+        message: 'Cảnh báo: Lịch đặt phòng đã ở trạng thái "Đã xác nhận", hệ thống không cho phép chỉnh sửa trạng thái.'
+      };
+    }
     var next = Object.assign({}, current, patch, { updatedAt: new Date().toISOString() });
 
     if (next.status === 'confirmed' || next.status === 'pending') {
@@ -2097,24 +2103,36 @@
       return false;
     });
     if (existing) {
+      if (p.folder && existing.folder !== p.folder) {
+        existing.folder = String(p.folder).trim();
+        existing.updatedAt = new Date().toISOString();
+        saveDb(db, { collection: 'media', action: 'update', id: existing.id, record: existing });
+      }
       return { ok: true, item: existing, reused: true };
     }
 
     var nowIso = new Date().toISOString();
     var created = {
-      id: genId('med'),
-      title: String(p.title || fileName || 'Hình ảnh tin tức').trim(),
+      id: p.id || genId('med'),
+      title: String(p.title || fileName || 'Tệp đa phương tiện').trim(),
       fileName: fileName || (urlStr.split('/').pop() || 'image.jpg'),
       category: String(p.category || 'Tin tức').trim(),
+      folder: String(p.folder || '').trim(),
+      mediaType: String(p.mediaType || '').trim(),
+      mime: String(p.mime || '').trim(),
       url: urlStr || mediaKey,
       imageMediaKey: mediaKey,
       imageTargetPath: String(p.imageTargetPath || urlStr || ''),
       dimensions: String(p.dimensions || ''),
+      duration: String(p.duration || ''),
       format: String(p.format || ''),
       sizeBytes: sizeBytes,
+      alt: String(p.alt || '').trim(),
+      description: String(p.description || '').trim(),
+      serverStored: Boolean(p.serverStored),
       fingerprint: fp,
-      uploadedAt: nowIso,
-      createdAt: nowIso,
+      uploadedAt: p.uploadedAt || nowIso,
+      createdAt: p.createdAt || nowIso,
       updatedAt: nowIso
     };
     db.cms.media.unshift(created);

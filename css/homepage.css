@@ -683,7 +683,7 @@
   border-bottom: 1px solid #E9DAB8;
 }
 
-.hero-v2__value-head > div {
+.hero-v2__value-head>div {
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -819,62 +819,157 @@
 
 /* HeroV2 Keyframes */
 @keyframes hv2Rise {
-  from { opacity: 0; transform: translateY(46px) rotate(2deg); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(46px) rotate(2deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
+
 @keyframes hv2FadeUp {
-  from { opacity: 0; transform: translateY(22px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
+
 @keyframes hv2Floaty {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-12px);
+  }
 }
+
 @keyframes hv2Floaty2 {
-  0%, 100% { transform: translateY(0) translateX(0); }
-  50% { transform: translateY(10px) translateX(-8px); }
+
+  0%,
+  100% {
+    transform: translateY(0) translateX(0);
+  }
+
+  50% {
+    transform: translateY(10px) translateX(-8px);
+  }
 }
+
 @keyframes hv2Drift {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(40px, -30px) scale(1.12); }
+
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate(40px, -30px) scale(1.12);
+  }
 }
+
 @keyframes hv2Spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
+
 @keyframes hv2Shimmer {
-  to { background-position: 200% center; }
+  to {
+    background-position: 200% center;
+  }
 }
+
 @keyframes hv2Fill {
-  from { width: 0; }
-  to { width: 100%; }
+  from {
+    width: 0;
+  }
+
+  to {
+    width: 100%;
+  }
 }
+
 @keyframes hv2Pulse {
-  0% { box-shadow: 0 0 0 0 rgba(232, 150, 15, 0.55); }
-  100% { box-shadow: 0 0 0 14px rgba(232, 150, 15, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(232, 150, 15, 0.55);
+  }
+
+  100% {
+    box-shadow: 0 0 0 14px rgba(232, 150, 15, 0);
+  }
 }
+
 @keyframes hv2Bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(5px); }
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(5px);
+  }
 }
+
 @keyframes hv2Ticker {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
 }
+
 @keyframes hv2Sweep {
-  from { transform: translateX(-120%) skewX(-20deg); }
-  to { transform: translateX(320%) skewX(-20deg); }
+  from {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+
+  to {
+    transform: translateX(320%) skewX(-20deg);
+  }
 }
+
 @keyframes hv2Rainup {
-  0% { transform: translateY(0) scale(0.6); opacity: 0; }
-  15% { opacity: 0.9; }
-  100% { transform: translateY(-420px) scale(1.2); opacity: 0; }
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: translateY(-420px) scale(1.2);
+    opacity: 0;
+  }
 }
+
 @keyframes hv2Drawline {
-  from { stroke-dashoffset: 520; }
-  to { stroke-dashoffset: 0; }
+  from {
+    stroke-dashoffset: 520;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .hero-v2 *,
   .hero-v2 *::after,
   .hero-v2 *::before {
@@ -1831,6 +1926,7 @@
    RESPONSIVE BREAKPOINTS (1440 / 1366 / 1280 / 1080 / 768 / 480 / 390)
    -------------------------------------------------------------------------- */
 @media (max-width: 1460px) and (min-width: 1081px) {
+
   .hero-v2__metric-float--28,
   .hero-v2__dock {
     right: 40px;
@@ -2066,4 +2162,1352 @@
     font-size: 10px;
     letter-spacing: 0.12em;
   }
+}
+
+
+/* ==========================================================================
+   HERO BANNER TRANG CHỦ CASIC (STATIC INSTITUTIONAL DESIGN — CẦU CẦN THƠ)
+   Palette: #FFFFFF, #F7F9FC, #0B2A4A (Navy), #1565C0 (Blue), #F59E0B (Gold)
+   Zero slider • Zero continuous animations • Full Desktop / Tablet / Mobile
+   ========================================================================== */
+.hero-casic {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(118deg, #FFFFFF 0%, #F7F9FC 52%, #EDF4FC 100%);
+  border-bottom: 1px solid rgba(11, 42, 74, 0.08);
+  color: #0B2A4A;
+  font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
+}
+
+.hero-casic__bg-hex {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-casic__grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 56px);
+  min-height: clamp(580px, 74vh, 660px);
+  padding-top: clamp(32px, 4.5vw, 52px);
+  padding-bottom: clamp(36px, 4.5vw, 56px);
+}
+
+/* --- LEFT ZONE: INSTITUTIONAL IDENTITY & MESSAGE --- */
+.hero-casic__left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.hero-casic__brand-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px 10px 12px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid rgba(11, 42, 74, 0.1);
+  box-shadow: 0 8px 24px -14px rgba(11, 42, 74, 0.16);
+}
+
+.hero-casic__logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-right: 12px;
+  border-right: 1px solid rgba(11, 42, 74, 0.12);
+  flex-shrink: 0;
+}
+
+.hero-casic__logo-wrap img {
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.hero-casic__brand-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hero-casic__org {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #0B2A4A;
+  line-height: 1.3;
+}
+
+.hero-casic__suborg {
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #475569;
+  line-height: 1.3;
+}
+
+.hero-casic__title {
+  margin: 0;
+  font-size: clamp(2.5rem, 4.7vw, 4.1rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #0B2A4A;
+}
+
+.hero-casic__title-line {
+  display: block;
+}
+
+.hero-casic__title-gold {
+  color: #F59E0B;
+  position: relative;
+  display: inline-block;
+}
+
+.hero-casic__title-gold::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 6px;
+  background: rgba(245, 158, 11, 0.22);
+  border-radius: 999px;
+  z-index: -1;
+}
+
+.hero-casic__lead {
+  margin: 0;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: clamp(1rem, 1.3vw, 1.16rem);
+  font-weight: 500;
+  line-height: 1.65;
+  color: #334155;
+  max-width: 520px;
+}
+
+.hero-casic__pillars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: rgba(21, 101, 192, 0.06);
+  border-left: 3px solid #1565C0;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #0B2A4A;
+}
+
+.hero-casic__pillar-sep {
+  color: #F59E0B;
+  font-weight: 800;
+}
+
+.hero-casic__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.hero-casic__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 10px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.hero-casic__btn--primary {
+  background: #0B2A4A;
+  color: #FFFFFF;
+  border: 1.5px solid #0B2A4A;
+  box-shadow: 0 10px 22px -10px rgba(11, 42, 74, 0.45);
+}
+
+.hero-casic__btn--primary:hover {
+  background: #1565C0;
+  border-color: #1565C0;
+  color: #FFFFFF;
+}
+
+.hero-casic__btn--secondary {
+  background: #FFFFFF;
+  color: #0B2A4A;
+  border: 1.5px solid rgba(11, 42, 74, 0.22);
+}
+
+.hero-casic__btn--secondary:hover {
+  border-color: #F59E0B;
+  background: #FFFBEB;
+  color: #0B2A4A;
+}
+
+/* --- RIGHT ZONE: CAN THO BRIDGE + TECH HEXAGON IDENTITY --- */
+.hero-casic__right {
+  position: relative;
+  width: 100%;
+}
+
+.hero-casic__visual-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #0B2A4A;
+  border: 1px solid rgba(11, 42, 74, 0.14);
+  box-shadow:
+    0 24px 54px -22px rgba(11, 42, 74, 0.36),
+    0 0 0 6px rgba(255, 255, 255, 0.78);
+}
+
+.hero-casic__bridge-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 35% 42%;
+  display: block;
+}
+
+.hero-casic__visual-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(11, 42, 74, 0.24) 0%, rgba(11, 42, 74, 0.04) 44%, rgba(11, 42, 74, 0.82) 100%),
+    radial-gradient(circle at 74% 38%, rgba(245, 158, 11, 0.22), transparent 52%);
+  pointer-events: none;
+}
+
+.hero-casic__tech-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero-casic__badge-top {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(11, 42, 74, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.hero-casic__badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #F59E0B;
+}
+
+.hero-casic__visual-footer {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(11, 42, 74, 0.86);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+}
+
+.hero-casic__visual-metrics {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hero-casic__metric {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+
+.hero-casic__metric strong {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #F59E0B;
+}
+
+.hero-casic__metric span {
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.hero-casic__metric-div {
+  width: 1px;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.hero-casic__location-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #FDE68A;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* --- RESPONSIVE: TABLET & MOBILE --- */
+@media (max-width: 1024px) {
+  .hero-casic__grid {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    gap: 28px;
+    padding-top: 28px;
+    padding-bottom: 36px;
+  }
+
+  .hero-casic__left {
+    gap: 16px;
+  }
+
+  .hero-casic__visual-frame {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-casic__brand-bar {
+    width: 100%;
+    padding: 8px 12px;
+    gap: 10px;
+  }
+
+  .hero-casic__logo-wrap img {
+    height: 28px;
+  }
+
+  .hero-casic__org {
+    font-size: 0.68rem;
+  }
+
+  .hero-casic__title {
+    font-size: 2.15rem;
+  }
+
+  .hero-casic__actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .hero-casic__btn {
+    width: 100%;
+    height: 46px;
+  }
+
+  .hero-casic__visual-frame {
+    aspect-ratio: 4 / 3;
+    border-radius: 16px;
+    box-shadow: 0 16px 34px -18px rgba(11, 42, 74, 0.35);
+  }
+
+  .hero-casic__bridge-img {
+    object-position: 34% 38%;
+  }
+
+  .hero-casic__visual-footer {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .hero-casic__visual-metrics {
+    gap: 10px;
+  }
+
+  .hero-casic__metric strong {
+    font-size: 1rem;
+  }
+}
+
+
+/* ==========================================================================
+   HERO BANNER TRANG CHỦ CASIC — MODERN LIGHT INSTITUTIONAL (CANTHOSTARTUP-INSPIRED)
+   Đồng bộ toàn hệ thống CASIC: Trắng ấm #FFFAF1 · Navy #0B2A4A · Vàng #F2A938 · Xanh #1565C0
+   ========================================================================== */
+.hero-casic-art {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 48% 58% at 72% 46%, rgba(255, 224, 130, 0.45) 0%, rgba(245, 161, 26, 0.16) 46%, transparent 74%),
+    radial-gradient(ellipse 42% 44% at 76% 86%, rgba(245, 158, 11, 0.26) 0%, transparent 64%),
+    linear-gradient(112deg, #FFFFFF 0%, #FFFCF3 40%, #FFF0C8 72%, #F9CE6C 100%);
+  color: #1F2937;
+  min-height: calc(100vh - var(--header-height, 82px));
+  min-height: calc(100svh - var(--header-height, 82px));
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #EED8A8;
+  font-family: 'Be Vietnam Pro', var(--font-heading, sans-serif);
+}
+
+.hero-casic-art__backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.hero-casic-art__beam {
+  position: absolute;
+  transform: rotate(-28deg);
+  border-radius: 999px;
+}
+
+.hero-casic-art__beam--1 {
+  top: -22%;
+  right: 18%;
+  width: 360px;
+  height: 150%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(252, 211, 115, 0.16) 60%, transparent 100%);
+}
+
+.hero-casic-art__beam--2 {
+  top: -18%;
+  right: -6%;
+  width: 440px;
+  height: 145%;
+  background: linear-gradient(180deg, rgba(245, 161, 26, 0.24) 0%, rgba(245, 161, 26, 0.06) 65%, transparent 100%);
+}
+
+.hero-casic-art__skyline {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(74%, 1180px);
+  height: auto;
+  display: block;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 100%);
+}
+
+.hero-casic-art__inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  align-items: center;
+  gap: clamp(24px, 3.2vw, 48px);
+  padding-top: clamp(26px, 3vw, 38px);
+  padding-bottom: clamp(28px, 3.2vw, 40px);
+}
+
+/* LEFT COLUMN: ULTRA-CLEAN INSTITUTIONAL TYPOGRAPHY */
+.hero-casic-art__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 13px;
+  min-width: 0;
+}
+
+.hero-casic-art__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #B46909;
+  text-transform: uppercase;
+}
+
+.hero-casic-art__eyebrow-line {
+  width: 28px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #B46909, #F5A11A);
+  flex-shrink: 0;
+}
+
+.hero-casic-art__org-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 7px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #E8E2D8;
+  box-shadow: 0 6px 18px rgba(11, 42, 74, 0.05);
+}
+
+.hero-casic-art__org-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: #0B2A4A;
+  color: #F5A11A;
+  font-size: 0.82rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+}
+
+.hero-casic-art__org-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.hero-casic-art__org-text strong {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #0B2A4A;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+}
+
+.hero-casic-art__org-text span {
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #556277;
+  line-height: 1.3;
+}
+
+.hero-casic-art__title {
+  margin: 2px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+  letter-spacing: 0.01em;
+}
+
+.hero-casic-art__title-line {
+  display: inline-block;
+  font-size: clamp(2.25rem, 3.85vw, 3.55rem);
+  font-weight: 900;
+  line-height: 1.2;
+  color: #0B2A4A;
+}
+
+.hero-casic-art__title-accent {
+  color: #E08E11;
+}
+
+.hero-casic-art__subtitle {
+  margin: 0;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: clamp(0.92rem, 1.08vw, 1.02rem);
+  font-weight: 500;
+  line-height: 1.65;
+  color: #495268;
+  max-width: 520px;
+}
+
+.hero-casic-art__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.hero-casic-art__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+}
+
+.hero-casic-art__btn--primary {
+  background: linear-gradient(135deg, #F5A11A 0%, #D9820B 100%);
+  color: #FFFFFF;
+  border: 1.5px solid #E08E11;
+  box-shadow: 0 10px 24px -10px rgba(217, 130, 11, 0.58);
+}
+
+.hero-casic-art__btn--primary:hover {
+  background: linear-gradient(135deg, #FFB32C 0%, #E08E11 100%);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+.hero-casic-art__btn--ghost {
+  background: rgba(255, 255, 255, 0.92);
+  color: #252B3B;
+  border: 1.5px solid #E4C37A;
+}
+
+.hero-casic-art__btn--ghost:hover {
+  background: #FFF4DF;
+  border-color: #D9820B;
+  color: #252B3B;
+  transform: translateY(-1px);
+}
+
+.hero-casic-art__stats {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid #E5DFD3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  width: 100%;
+  max-width: 490px;
+}
+
+.hero-casic-art__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.hero-casic-art__stat strong {
+  font-size: clamp(1.3rem, 1.7vw, 1.55rem);
+  font-weight: 900;
+  color: #0B2A4A;
+  line-height: 1.15;
+}
+
+.hero-casic-art__stat span {
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.77rem;
+  font-weight: 500;
+  color: #64748B;
+}
+
+/* RIGHT COLUMN: CANTHOSTARTUP-INSPIRED FLOATING ECOSYSTEM STAGE */
+.hero-casic-art__stage {
+  position: relative;
+  min-height: clamp(420px, 52vh, 520px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 56px 14px 16px;
+  /* Right clearance for floating Zalo / Phone */
+  min-width: 0;
+}
+
+.hero-casic-art__orbit {
+  position: absolute;
+  width: clamp(340px, 35vw, 460px);
+  height: clamp(340px, 35vw, 460px);
+  border-radius: 50%;
+  border: 1.5px solid rgba(217, 130, 11, 0.24);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.78) 0%, rgba(245, 161, 26, 0.12) 58%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-casic-art__orbit--inner {
+  width: clamp(275px, 28vw, 370px);
+  height: clamp(275px, 28vw, 370px);
+  border-style: dashed;
+  border-color: rgba(217, 130, 11, 0.42);
+}
+
+/* Centerpiece: 3D Luminous Golden "C" Sculpture over 3D Pedestal */
+.hero-casic-art__center {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  width: clamp(345px, 34vw, 465px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-casic-art__emblem-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-casic-art__emblem-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.hero-casic-art__c-float {
+  animation: casicGoldFloat 5.2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes casicGoldFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.hero-casic-art__c-label {
+  position: absolute;
+  top: 42.5%;
+  left: 50.5%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.hero-casic-art__c-label strong {
+  font-size: clamp(1.3rem, 1.85vw, 1.8rem);
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  color: #5C2804;
+  line-height: 1.08;
+  text-shadow: 0 2px 10px rgba(255, 255, 255, 0.85);
+}
+
+.hero-casic-art__c-label span {
+  font-size: clamp(0.72rem, 0.9vw, 0.86rem);
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: #B45309;
+  padding-top: 4px;
+  border-top: 2px solid rgba(217, 119, 6, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-casic-art__c-float {
+    animation: none;
+  }
+}
+
+.hero-casic-art__journey-bar {
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #EED096;
+  box-shadow: 0 8px 20px rgba(145, 84, 6, 0.10);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #0B2A4A;
+}
+
+.hero-casic-art__journey-bar i {
+  font-style: normal;
+  color: #F2A938;
+  font-weight: 900;
+}
+
+.hero-casic-art__journey-bar strong {
+  color: #E08E11;
+  font-weight: 800;
+}
+
+/* Floating Frosted-Glass Ecosystem Pillar Cards */
+.hero-casic-art__pill {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 16px 10px 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  box-shadow: 0 14px 32px -10px rgba(145, 84, 6, 0.18), 0 0 0 1px rgba(242, 169, 56, 0.28);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.hero-casic-art__pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 36px -10px rgba(145, 84, 6, 0.24), 0 0 0 1.5px rgba(242, 169, 56, 0.45);
+}
+
+.hero-casic-art__pill .hero-casic-art__pill-ic {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #FFF7DF 0%, #FDE7B4 100%);
+  color: #C26E06;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 3px 8px rgba(217, 130, 11, 0.14);
+}
+
+.hero-casic-art__pill .hero-casic-art__pill-ic svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.hero-casic-art__pill .hero-casic-art__pill-ic--gold {
+  background: linear-gradient(135deg, #FDE8B6 0%, #FACD73 100%);
+  color: #9A4D04;
+}
+
+.hero-casic-art__pill > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hero-casic-art__pill strong {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #0B2A4A;
+  line-height: 1.2;
+}
+
+.hero-casic-art__pill > div span {
+  display: block;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.71rem;
+  font-weight: 500;
+  color: #64748B;
+  line-height: 1.25;
+}
+
+.hero-casic-art__pill--tl {
+  top: 14px;
+  left: -8px;
+}
+
+.hero-casic-art__pill--tr {
+  top: 8px;
+  right: 16px;
+}
+
+.hero-casic-art__pill--bl {
+  bottom: 72px;
+  left: -12px;
+}
+
+.hero-casic-art__pill--br {
+  bottom: 72px;
+  right: 14px;
+}
+
+/* Laptop 1366px */
+@media (max-width: 1400px) {
+  .hero-casic-art__stage {
+    padding-right: 44px;
+  }
+
+  .hero-casic-art__center {
+    width: clamp(315px, 31vw, 395px);
+  }
+
+  .hero-casic-art__pill--tr {
+    right: 10px;
+  }
+
+  .hero-casic-art__pill--br {
+    right: 8px;
+  }
+}
+
+/* Tablet (768px) & Mobile (390px): Text TOP, Stage BELOW, ZERO horizontal overflow */
+@media (max-width: 1024px) {
+  .hero-casic-art {
+    min-height: 0;
+    display: block;
+  }
+
+  .hero-casic-art__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-top: 26px;
+    padding-bottom: 34px;
+  }
+
+  .hero-casic-art__stage {
+    min-height: 0;
+    padding: 16px 0 8px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .hero-casic-art__orbit {
+    display: none;
+  }
+
+  .hero-casic-art__center {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto 6px;
+    order: -1;
+  }
+
+  .hero-casic-art__pill {
+    position: static;
+    box-shadow: 0 6px 16px rgba(11, 42, 74, 0.08);
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-casic-art__inner {
+    padding-top: 20px;
+    padding-bottom: 28px;
+    gap: 18px;
+  }
+
+  .hero-casic-art__org-wrap {
+    width: 100%;
+  }
+
+  .hero-casic-art__title-line {
+    font-size: 1.95rem;
+  }
+
+  .hero-casic-art__actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .hero-casic-art__btn {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+    height: auto;
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+
+  .hero-casic-art__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  .hero-casic-art__pill {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .hero-casic-art__pill-ic {
+    width: 28px;
+    height: 28px;
+  }
+
+  .hero-casic-art__pill strong {
+    font-size: 0.74rem;
+  }
+
+  .hero-casic-art__pill span {
+    font-size: 0.66rem;
+  }
+}
+
+
+/* ==========================================================================
+   HERO BANNER CASIC V3 — PHƯƠNG ÁN 3 (VISION-TO-VALUE ARCHITECTURAL PANORAMA)
+   Hệ màu: Navy #092B55 · Tech Blue #087CC1 · Cyan #36C9E8 · White #FFFFFF · Gold #E9B94E
+   ========================================================================== */
+.hero-casic-v3 {
+  position: relative;
+  overflow: hidden;
+  min-height: calc(100vh - var(--header-height, 82px));
+  min-height: calc(100svh - var(--header-height, 82px));
+  display: flex;
+  align-items: center;
+  background:
+    radial-gradient(ellipse 46% 52% at 58% 58%, rgba(54, 201, 232, 0.24) 0%, transparent 70%),
+    radial-gradient(ellipse 44% 56% at 88% 48%, rgba(233, 185, 78, 0.30) 0%, rgba(233, 185, 78, 0.08) 54%, transparent 76%),
+    linear-gradient(108deg, #071F3F 0%, #092B55 38%, #0B4A84 68%, #087CC1 100%);
+  color: #FFFFFF;
+  font-family: 'Be Vietnam Pro', var(--font-heading, sans-serif);
+  border-bottom: 3px solid #E9B94E;
+}
+
+.hero-casic-v3__layer-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-casic-v3__panorama {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hero-casic-v3__arc-flow {
+  animation: hv3DashMove 9s linear infinite;
+}
+
+@keyframes hv3DashMove {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -140; }
+}
+
+.hero-casic-v3__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(7, 31, 63, 0.86) 0%, rgba(9, 43, 85, 0.62) 38%, rgba(9, 43, 85, 0.08) 62%, rgba(9, 43, 85, 0.22) 100%);
+}
+
+.hero-casic-v3__inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1680px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.85fr) minmax(270px, 340px);
+  align-items: center;
+  gap: clamp(18px, 2.4vw, 32px);
+  padding-top: clamp(28px, 3.6vw, 48px);
+  padding-bottom: clamp(32px, 4vw, 52px);
+  padding-left: clamp(20px, 4.5vw, 72px);
+  padding-right: clamp(24px, 5vw, 84px);
+}
+
+.hero-casic-v3__left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.hero-casic-v3__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 16px 7px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(54, 201, 232, 0.36);
+  backdrop-filter: blur(10px);
+}
+
+.hero-casic-v3__logo-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.hero-casic-v3__logo-pill img {
+  height: 22px;
+  width: auto;
+  display: block;
+}
+
+.hero-casic-v3__org {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.hero-casic-v3__org strong {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #FFFFFF;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+
+.hero-casic-v3__org span {
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.82);
+  line-height: 1.25;
+}
+
+.hero-casic-v3__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: #36C9E8;
+  text-transform: uppercase;
+}
+
+.hero-casic-v3__eyebrow::before {
+  content: '';
+  width: 32px;
+  height: 2px;
+  background: linear-gradient(90deg, #36C9E8, #E9B94E);
+  border-radius: 2px;
+}
+
+.hero-casic-v3__title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: clamp(2.25rem, 4.1vw, 3.8rem);
+  font-weight: 900;
+  line-height: 1.18;
+  letter-spacing: 0.015em;
+  color: #FFFFFF;
+  text-shadow: 0 6px 24px rgba(4, 18, 38, 0.55);
+}
+
+.hero-casic-v3__accent {
+  color: #E9B94E;
+  text-shadow: 0 6px 28px rgba(233, 185, 78, 0.38);
+}
+
+.hero-casic-v3__sub {
+  margin: 0;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: clamp(0.94rem, 1.15vw, 1.08rem);
+  font-weight: 500;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 540px;
+}
+
+.hero-casic-v3__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.hero-casic-v3__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.16s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.hero-casic-v3__btn--gold {
+  background: linear-gradient(135deg, #F6CF71 0%, #E9B94E 100%);
+  color: #092B55;
+  border: 1.5px solid #F6CF71;
+  box-shadow: 0 10px 24px -10px rgba(233, 185, 78, 0.6);
+}
+
+.hero-casic-v3__btn--gold:hover {
+  background: #F6CF71;
+  color: #092B55;
+  transform: translateY(-1px);
+}
+
+.hero-casic-v3__btn--cyan {
+  background: rgba(9, 43, 85, 0.62);
+  color: #FFFFFF;
+  border: 1.5px solid rgba(54, 201, 232, 0.55);
+  backdrop-filter: blur(8px);
+}
+
+.hero-casic-v3__btn--cyan:hover {
+  background: rgba(8, 124, 193, 0.72);
+  border-color: #36C9E8;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+.hero-casic-v3__journey {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: rgba(9, 43, 85, 0.7);
+  border: 1px solid rgba(54, 201, 232, 0.34);
+  backdrop-filter: blur(10px);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.hero-casic-v3__journey li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #FFFFFF;
+}
+
+.hero-casic-v3__journey li i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #36C9E8;
+  box-shadow: 0 0 10px #36C9E8;
+}
+
+.hero-casic-v3__journey li.is-gold { color: #E9B94E; }
+.hero-casic-v3__journey li.is-gold i { background: #E9B94E; box-shadow: 0 0 12px #E9B94E; }
+.hero-casic-v3__journey li.sep { color: rgba(255, 255, 255, 0.45); }
+
+.hero-casic-v3__right {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  align-self: center;
+}
+
+.hero-casic-v3__right-kicker {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #E9B94E;
+  text-transform: uppercase;
+}
+
+.hero-casic-v3__pillar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+  border-radius: 13px;
+  background: rgba(9, 43, 85, 0.72);
+  border: 1px solid rgba(54, 201, 232, 0.34);
+  backdrop-filter: blur(10px);
+}
+
+.hero-casic-v3__pillar--gold {
+  border-color: rgba(233, 185, 78, 0.48);
+}
+
+.hero-casic-v3__pillar-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #36C9E8;
+  box-shadow: 0 0 12px #36C9E8;
+  flex-shrink: 0;
+}
+
+.hero-casic-v3__pillar--gold .hero-casic-v3__pillar-dot {
+  background: #E9B94E;
+  box-shadow: 0 0 12px #E9B94E;
+}
+
+.hero-casic-v3__pillar strong {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1.25;
+}
+
+.hero-casic-v3__pillar span {
+  display: block;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.78);
+  margin-top: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-casic-v3__arc-flow { animation: none; }
+}
+
+@media (max-width: 1024px) {
+  .hero-casic-v3 { min-height: 0; }
+  .hero-casic-v3__inner {
+    grid-template-columns: 1fr;
+    padding-right: 16px;
+    padding-top: 28px;
+    padding-bottom: 36px;
+  }
+  .hero-casic-v3__center-spacer { display: none; }
+}
+
+@media (max-width: 640px) {
+  .hero-casic-v3__actions { width: 100%; flex-direction: column; }
+  .hero-casic-v3__btn { width: 100%; }
+  .hero-casic-v3__brand { flex-direction: column; align-items: flex-start; border-radius: 14px; padding: 10px 14px; }
 }
