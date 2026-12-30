@@ -573,7 +573,16 @@
     var url = getLiveJsonUrl() + '?t=' + Date.now();
     return global.fetch(url, { cache: 'no-store' })
       .then(function (res) {
-        if (!res.ok) return null;
+        if (!res.ok) {
+          // If running locally and data/casic-live-data.json does not exist yet, auto-seed it from browser localStorage
+          if (res.status === 404 && isLocalDevHost()) {
+            var localExisting = safeParse(safeGet(ADMIN_DB_KEY), null);
+            if (localExisting && typeof localExisting === 'object' && Array.isArray(localExisting.partners)) {
+              syncToProjectFile(localExisting);
+            }
+          }
+          return null;
+        }
         return res.json();
       })
       .then(function (remote) {
@@ -598,6 +607,9 @@
             timestamp: migrated.lastSyncedAt
           });
           return true;
+        } else if (isLocalDevHost() && local && localTs > remoteTs) {
+          // Local browser has newer edits than data/casic-live-data.json -> auto push to project file
+          syncToProjectFile(local);
         }
         return false;
       })
