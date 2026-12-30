@@ -491,6 +491,15 @@
       global.CASIC_ADMIN_UI.consumeFlashToast();
     }
 
+    // Same-tab live hydration when data/casic-live-data.json finishes loading (e.g. on Vercel / fresh browser)
+    global.addEventListener('casic:data:changed', function (ev) {
+      var detail = ev && ev.detail;
+      if (!detail || detail.source !== 'live-json') return;
+      if (!/-(create|edit)$/.test(currentPage)) {
+        renderCurrent({ isSpaNav: true, preserveScroll: true });
+      }
+    });
+
     // Live cross-tab sync when public CASIC website updates bookings/users/events/contacts
     global.addEventListener('storage', function (e) {
       if (!e.key) return;

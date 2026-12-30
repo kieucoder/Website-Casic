@@ -269,6 +269,19 @@
           '</div>' +
 
           '<div class="adm-card">' +
+            '<div class="adm-card__head"><div><h2 class="adm-card__title">Đồng bộ dữ liệu lên Website / GitHub / Vercel</h2><span class="adm-card__sub">Lưu toàn bộ Đối tác, Tin tức, Sự kiện, Thông báo... vào tệp <code>data/casic-live-data.json</code></span></div></div>' +
+            '<div class="adm-card__body">' +
+              '<div class="adm-alert adm-alert--info" style="margin-bottom:12px;"><strong>Cách cập nhật lên Vercel:</strong> Nhấn <strong>Lưu vào dự án (data/casic-live-data.json)</strong> rồi <code>git add data/casic-live-data.json</code> → <code>git commit</code> → <code>git push</code>. Mọi máy tính truy cập <strong>casic-official.vercel.app</strong> sẽ tự động tải dữ liệu mới nhất!</div>' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+                '<button type="button" class="adm-btn adm-btn--primary adm-btn--sm" id="btnSyncLiveJsonNow">Lưu vào dự án (data/casic-live-data.json)</button>' +
+                '<button type="button" class="adm-btn adm-btn--outline adm-btn--sm" id="btnExportLiveJson">Tải file JSON</button>' +
+                '<button type="button" class="adm-btn adm-btn--outline adm-btn--sm" id="btnImportLiveJson">Nhập file JSON</button>' +
+                '<input type="file" id="importLiveJsonInput" accept="application/json,.json" hidden>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="adm-card">' +
             '<div class="adm-card__head"><div><h2 class="adm-card__title">Quản lý dữ liệu Demo (localStorage)</h2><span class="adm-card__sub">Không tự động reset khi tải lại trang — chỉ khôi phục khi Admin xác nhận</span></div></div>' +
             '<div class="adm-card__body">' +
               '<div class="adm-alert adm-alert--warning"><strong>Giới hạn đồng bộ:</strong> Dữ liệu lưu trong <code>localStorage</code> chỉ chia sẻ giữa Admin và Website người dùng trên <strong>cùng trình duyệt và cùng địa chỉ origin</strong>. Khi chạy khác máy tính hoặc khác domain, dữ liệu sẽ không tự đồng bộ cho đến khi kết nối Backend API &amp; PostgreSQL.</div>' +
@@ -323,6 +336,56 @@
       saveAdminPassword();
     });
     document.getElementById('saveAdminPwBtn').addEventListener('click', saveAdminPassword);
+
+    var syncNowBtn = document.getElementById('btnSyncLiveJsonNow');
+    var exportJsonBtn = document.getElementById('btnExportLiveJson');
+    var importJsonBtn = document.getElementById('btnImportLiveJson');
+    var importJsonInput = document.getElementById('importLiveJsonInput');
+
+    if (syncNowBtn) {
+      syncNowBtn.addEventListener('click', function () {
+        var ST = global.CASIC_STORAGE_SERVICE;
+        if (!ST || typeof ST.syncToProjectFile !== 'function') return;
+        syncNowBtn.disabled = true;
+        ST.syncToProjectFile().then(function (res) {
+          syncNowBtn.disabled = false;
+          if (res && res.ok) {
+            UI.toast('Đã ghi thành công vào data/casic-live-data.json! Bạn có thể git push để cập nhật lên Vercel.', 'success');
+          } else {
+            ST.exportSnapshotJson();
+            UI.toast((res && res.error) || 'Không kết nối server cục bộ — đã tải tệp casic-live-data.json để bạn chép vào thư mục data/.', 'warning');
+          }
+        });
+      });
+    }
+    if (exportJsonBtn) {
+      exportJsonBtn.addEventListener('click', function () {
+        var ST = global.CASIC_STORAGE_SERVICE;
+        if (ST && ST.exportSnapshotJson()) {
+          UI.toast('Đã tải xuống tệp casic-live-data.json.', 'success');
+        }
+      });
+    }
+    if (importJsonBtn && importJsonInput) {
+      importJsonBtn.addEventListener('click', function () { importJsonInput.click(); });
+      importJsonInput.addEventListener('change', function () {
+        var file = importJsonInput.files && importJsonInput.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var ST = global.CASIC_STORAGE_SERVICE;
+          var res = ST && ST.importSnapshotJson(String(reader.result || ''));
+          if (res && res.ok) {
+            UI.toast('Đã nhập và đồng bộ dữ liệu từ tệp JSON thành công!', 'success');
+            ctx.refresh();
+          } else {
+            UI.toast((res && res.error) || 'Tệp JSON không hợp lệ.', 'danger');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+        importJsonInput.value = '';
+      });
+    }
 
     var showRestoreBtn = document.getElementById('btnRestoreDemoSettings');
     var restoreBox = document.getElementById('restoreInlineConfirm');

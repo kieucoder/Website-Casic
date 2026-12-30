@@ -1011,6 +1011,48 @@ function createAppServer(options = {}) {
         return sendJson(res, 200, { ok: true, removed });
       }
 
+      // ---------------------- LIVE SITE DATA SNAPSHOT (FOR GIT / VERCEL SYNC) ----------------------
+      const LIVE_DATA_PATH = path.join(PROJECT_ROOT, 'data', 'casic-live-data.json');
+      if (pathname === '/api/admin/site-data' && method === 'GET') {
+        if (!fs.existsSync(LIVE_DATA_PATH)) {
+          return sendJson(res, 404, { ok: false, error: 'Chưa có tệp dữ liệu đồng bộ data/casic-live-data.json.' });
+        }
+        try {
+          const raw = fs.readFileSync(LIVE_DATA_PATH, 'utf8');
+          return sendJson(res, 200, { ok: true, data: JSON.parse(raw) });
+        } catch (err) {
+          return sendJson(res, 500, { ok: false, error: 'Không đọc được tệp dữ liệu đồng bộ.' });
+        }
+      }
+
+      if (pathname === '/api/admin/site-data' && method === 'POST') {
+        if (!checkAdminAuth(req, res)) return;
+        const body = await readJsonBody(req, 30 * 1024 * 1024);
+        const payload = (body && body.data && typeof body.data === 'object') ? body.data : body;
+        if (!payload || typeof payload !== 'object' || !Array.isArray(payload.partners)) {
+          return sendJson(res, 400, { ok: false, error: 'Dữ liệu đồng bộ không hợp lệ.' });
+        }
+        payload.isDemoDataset = false;
+        payload.snapshotUpdatedAt = new Date().toISOString();
+        payload.lastSyncedAt = payload.snapshotUpdatedAt;
+        fs.mkdirSync(path.dirname(LIVE_DATA_PATH), { recursive: true });
+        const tmpPath = LIVE_DATA_PATH + '.tmp';
+        fs.writeFileSync(tmpPath, JSON.stringify(payload, null, 2), 'utf8');
+        fs.renameSync(tmpPath, LIVE_DATA_PATH);
+        return sendJson(res, 200, {
+          ok: true,
+          path: 'data/casic-live-data.json',
+          snapshotUpdatedAt: payload.snapshotUpdatedAt,
+          counts: {
+            partners: (payload.partners || []).length,
+            articles: (payload.articles || []).length,
+            events: (payload.events || []).length,
+            notifications: (payload.notifications || []).length,
+            rooms: (payload.rooms || []).length
+          }
+        });
+      }
+
       // Unknown API route
       if (pathname.startsWith('/api/')) {
         return sendJson(res, 404, { ok: false, error: 'API endpoint không tồn tại.' });

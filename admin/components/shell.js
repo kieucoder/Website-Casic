@@ -277,7 +277,7 @@
         '</div>' +
       '</div>' +
       '<div class="adm-header__right">' +
-        '<span class="adm-demo-chip" title="Dữ liệu lưu cục bộ trong localStorage trình duyệt">Chế độ Demo Frontend</span>' +
+        '<button type="button" class="adm-demo-chip" id="admSyncGitBtn" style="cursor:pointer;border:1px solid #E5B95C;" title="Lưu toàn bộ dữ liệu quản trị vào data/casic-live-data.json để đẩy lên GitHub / Vercel">Đồng bộ Git / Vercel</button>' +
         (isAuthenticated ?
         '<div class="adm-dropdown-wrap">' +
           '<button type="button" class="adm-icon-btn" id="admBellBtn" aria-label="Thông báo quản trị" aria-expanded="false">' +
@@ -326,6 +326,27 @@
           '</div>' +
         '</div>' +
       '</div>';
+
+    var syncGitBtn = document.getElementById('admSyncGitBtn');
+    if (syncGitBtn) {
+      syncGitBtn.addEventListener('click', function () {
+        var ST = global.CASIC_STORAGE_SERVICE;
+        if (!ST || typeof ST.syncToProjectFile !== 'function') return;
+        var origText = syncGitBtn.textContent;
+        syncGitBtn.disabled = true;
+        syncGitBtn.textContent = 'Đang đồng bộ...';
+        ST.syncToProjectFile().then(function (res) {
+          syncGitBtn.disabled = false;
+          syncGitBtn.textContent = origText;
+          if (res && res.ok) {
+            UI.toast('Đã lưu dữ liệu quản trị vào data/casic-live-data.json (' + ((res.counts && res.counts.partners) || 0) + ' đối tác). Hãy git push để cập nhật lên Vercel!', 'success');
+          } else {
+            ST.exportSnapshotJson();
+            UI.toast('Đã tải xuống tệp casic-live-data.json. Hãy chép vào thư mục data/casic-live-data.json rồi git push lên GitHub/Vercel.', 'warning');
+          }
+        });
+      });
+    }
 
     var toggleBtn = document.getElementById('admSidebarToggle');
     if (toggleBtn) {

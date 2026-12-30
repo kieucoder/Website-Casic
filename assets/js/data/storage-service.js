@@ -445,6 +445,10 @@
     if (!db || typeof db !== 'object') return false;
     db.version = SCHEMA_VERSION;
     db.lastSyncedAt = new Date().toISOString();
+    if (!meta || meta.source !== 'live-json') {
+      db.isDemoDataset = false;
+      db.snapshotUpdatedAt = db.lastSyncedAt;
+    }
     var ok = safeSet(ADMIN_DB_KEY, JSON.stringify(db));
     safeSet('casic_admin_seeded_v1', '1');
     safeSet(SCHEMA_META_KEY, SCHEMA_VERSION);
@@ -458,8 +462,146 @@
         source: m.source || 'local',
         timestamp: db.lastSyncedAt
       });
+      if (m.source !== 'live-json' && m.skipServerSync !== true) {
+        scheduleAutoSyncToProjectFile(db);
+      }
     }
     return ok;
+  }
+
+  var _autoSyncTimer = null;
+
+  function isLocalDevHost() {
+    try {
+      var h = String((global.location && global.location.hostname) || '').toLowerCase();
+      return h === 'localhost' || h === '127.0.0.1';
+    } catch (_) { return false; }
+  }
+
+  function getLocalSyncApiUrl() {
+    try {
+      if (global.location && String(global.location.port) === '3000') {
+        return '/api/admin/site-data';
+      }
+    } catch (_) {}
+    return 'http://127.0.0.1:3000/api/admin/site-data';
+  }
+
+  function getLiveJsonUrl() {
+    try {
+      var p = String((global.location && global.location.pathname) || '').replace(/\\/g, '/');
+      if (p.indexOf('/admin/') !== -1) return '../data/casic-live-data.json';
+      if (p.indexOf('/tintuc/chi-tiet/') !== -1) return '../../data/casic-live-data.json';
+    } catch (_) {}
+    return 'data/casic-live-data.json';
+  }
+
+  function syncToProjectFile(dbOverride) {
+    if (!isLocalDevHost() || typeof global.fetch !== 'function') {
+      return Promise.resolve({ ok: false, offline: true, error: 'Chỉ hỗ trợ ghi trực tiếp tệp khi chạy trên máy cục bộ (localhost).' });
+    }
+    var payload = dbOverride || safeParse(safeGet(ADMIN_DB_KEY), null);
+    if (!payload || typeof payload !== 'object') {
+      return Promise.resolve({ ok: false, error: 'Chưa có dữ liệu quản trị để đồng bộ.' });
+    }
+    return global.fetch(getLocalSyncApiUrl(), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Key': 'CASIC-ADMIN-2026'
+      },
+      body: JSON.stringify({ data: payload })
+    })
+      .then(function (res) { return res.json().catch(function () { return { ok: false, error: 'Phản hồi máy chủ không hợp lệ.' }; }); })
+      .then(function (json) {
+        if (json && json.ok && json.snapshotUpdatedAt) {
+          payload.snapshotUpdatedAt = json.snapshotUpdatedAt;
+          payload.lastSyncedAt = json.snapshotUpdatedAt;
+          payload.isDemoDataset = false;
+          safeSet(ADMIN_DB_KEY, JSON.stringify(payload));
+        }
+        return json;
+      })
+      .catch(function () {
+        return { ok: false, offline: true, error: 'Không kết nối được máy chủ CASIC (http://127.0.0.1:3000). Hãy chạy "npm start" hoặc tải tệp JSON thủ công.' };
+      });
+  }
+
+  function scheduleAutoSyncToProjectFile(db) {
+    if (!isLocalDevHost()) return;
+    if (_autoSyncTimer) clearTimeout(_autoSyncTimer);
+    _autoSyncTimer = setTimeout(function () {
+      syncToProjectFile(db);
+    }, 350);
+  }
+
+  function exportSnapshotJson() {
+    var payload = safeParse(safeGet(ADMIN_DB_KEY), null);
+    if (!payload || typeof payload !== 'object') return false;
+    payload.isDemoDataset = false;
+    payload.snapshotUpdatedAt = new Date().toISOString();
+    payload.lastSyncedAt = payload.snapshotUpdatedAt;
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'casic-live-data.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      try { document.body.removeChild(a); } catch (_) {}
+      URL.revokeObjectURL(url);
+    }, 200);
+    return true;
+  }
+
+  function importSnapshotJson(jsonText) {
+    var parsed = safeParse(jsonText, null);
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.partners)) {
+      return { ok: false, error: 'Tệp JSON không đúng cấu trúc dữ liệu CASIC.' };
+    }
+    parsed = migrateSchemaIfNeeded(parsed);
+    parsed.isDemoDataset = false;
+    parsed.snapshotUpdatedAt = new Date().toISOString();
+    parsed.lastSyncedAt = parsed.snapshotUpdatedAt;
+    writeDb(parsed, { collection: '*', action: 'import', source: 'admin-import' });
+    return { ok: true, data: parsed };
+  }
+
+  function hydrateFromLiveJson() {
+    if (typeof global.fetch !== 'function') return Promise.resolve(false);
+    var url = getLiveJsonUrl() + '?t=' + Date.now();
+    return global.fetch(url, { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) return null;
+        return res.json();
+      })
+      .then(function (remote) {
+        if (!remote || typeof remote !== 'object' || !Array.isArray(remote.partners)) return false;
+        var local = safeParse(safeGet(ADMIN_DB_KEY), null);
+        var remoteTs = Date.parse(remote.snapshotUpdatedAt || remote.lastSyncedAt || '') || 0;
+        var localTs = Date.parse((local && (local.snapshotUpdatedAt || local.lastSyncedAt)) || '') || 0;
+        var localIsDemoOnly = !local || local.isDemoDataset === true || !local.snapshotUpdatedAt;
+
+        if (localIsDemoOnly || (remoteTs > localTs)) {
+          var migrated = migrateSchemaIfNeeded(remote);
+          migrated.isDemoDataset = false;
+          migrated.snapshotUpdatedAt = remote.snapshotUpdatedAt || remote.lastSyncedAt || new Date().toISOString();
+          migrated.lastSyncedAt = migrated.snapshotUpdatedAt;
+          safeSet(ADMIN_DB_KEY, JSON.stringify(migrated));
+          safeSet('casic_admin_seeded_v1', '1');
+          safeSet(SCHEMA_META_KEY, SCHEMA_VERSION);
+          notifyChange({
+            collection: '*',
+            action: 'live-json-hydrated',
+            source: 'live-json',
+            timestamp: migrated.lastSyncedAt
+          });
+          return true;
+        }
+        return false;
+      })
+      .catch(function () { return false; });
   }
 
   function readPublicList(key) {
@@ -624,6 +766,7 @@
   }
 
   ensureStorageListener();
+  hydrateFromLiveJson();
 
   global.CASIC_STORAGE_SERVICE = {
     SCHEMA_VERSION: SCHEMA_VERSION,
@@ -649,6 +792,10 @@
     readPublicList: readPublicList,
     writePublicList: writePublicList,
     notifyChange: notifyChange,
-    subscribe: subscribe
+    subscribe: subscribe,
+    syncToProjectFile: syncToProjectFile,
+    exportSnapshotJson: exportSnapshotJson,
+    importSnapshotJson: importSnapshotJson,
+    hydrateFromLiveJson: hydrateFromLiveJson
   };
 })(window);
