@@ -240,6 +240,8 @@
         if (xhr.status >= 200 && xhr.status < 300 && json && json.ok && Array.isArray(json.files) && json.files.length) {
           if (typeof opts.onProgress === 'function') opts.onProgress(100, 1, 1);
           resolve(json.files);
+        } else if (xhr.status === 404 && global.location && !/^(localhost|127\.0\.0\.1)$/i.test(global.location.hostname || '')) {
+          reject(new Error('Vercel đang chạy ở chế độ hosting tĩnh nên chưa có API lưu tệp (/api/admin/upload-media). Hãy tải ảnh trên máy cục bộ (127.0.0.1:5500/admin) rồi bấm "Đồng bộ dữ liệu", hoặc kết nối Cloud Storage (Supabase) để tải trực tiếp trên Vercel.'));
         } else {
           reject(new Error((json && json.error) || ('Máy chủ từ chối tải tệp lên (HTTP ' + xhr.status + ').')));
         }
