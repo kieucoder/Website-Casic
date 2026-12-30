@@ -1754,21 +1754,6 @@
   ],
   "eventRegistrations": [
     {
-      "id": "reg-adm-001",
-      "code": "EV-2026-0001",
-      "userId": "usr-casic-001",
-      "fullName": "Nguyễn Văn A",
-      "email": "nguyenvana@gmail.com",
-      "phone": "0912345678",
-      "unit": "Công ty TNHH NhatMinhGas",
-      "eventId": "evt-001",
-      "eventTitle": "Tuần lễ KH&CN, Đổi mới sáng tạo và Chuyển đổi số TP. Cần Thơ 2026 (CASTID 2026) – “Khát vọng Tây Đô”",
-      "registeredAt": "2026-12-08T02:00:00.000Z",
-      "status": "confirmed",
-      "attendance": "checked_in",
-      "updatedAt": "2026-12-29T01:08:50.652Z"
-    },
-    {
       "id": "reg-adm-002",
       "code": "EV-2026-0002",
       "userId": "usr-casic-001",
@@ -2699,6 +2684,52 @@
       "updatedAt": "2026-12-01T09:00:00+07:00"
     },
     "media": [
+      {
+        "id": "med-srv-my9h1u3h-bc61b1ad",
+        "title": "Health Care Center",
+        "fileName": "health-care-center-20261230-bc61b1ad.png",
+        "category": "partners",
+        "folder": "images/partners",
+        "mediaType": "image",
+        "mime": "",
+        "url": "uploads/media/images/partners/health-care-center-20261230-bc61b1ad.png",
+        "imageMediaKey": "",
+        "imageTargetPath": "uploads/media/images/partners/health-care-center-20261230-bc61b1ad.png",
+        "dimensions": "225 × 225 px",
+        "duration": "",
+        "format": "PNG",
+        "sizeBytes": 12269,
+        "alt": "",
+        "description": "",
+        "serverStored": true,
+        "fingerprint": "health-care-center-20261230-bc61b1ad.png:12269",
+        "uploadedAt": "2026-12-30T01:44:04.253Z",
+        "createdAt": "2026-12-30T01:44:04.257Z",
+        "updatedAt": "2026-12-30T01:44:04.257Z"
+      },
+      {
+        "id": "med-srv-my9h1o4p-1c86857d",
+        "title": "Health Care Center",
+        "fileName": "health-care-center-20261230-1c86857d.png",
+        "category": "partners",
+        "folder": "images/partners",
+        "mediaType": "image",
+        "mime": "",
+        "url": "uploads/media/images/partners/health-care-center-20261230-1c86857d.png",
+        "imageMediaKey": "",
+        "imageTargetPath": "uploads/media/images/partners/health-care-center-20261230-1c86857d.png",
+        "dimensions": "225 × 225 px",
+        "duration": "",
+        "format": "PNG",
+        "sizeBytes": 12269,
+        "alt": "",
+        "description": "",
+        "serverStored": true,
+        "fingerprint": "health-care-center-20261230-1c86857d.png:12269",
+        "uploadedAt": "2026-12-30T01:43:56.520Z",
+        "createdAt": "2026-12-30T01:43:56.527Z",
+        "updatedAt": "2026-12-30T01:43:56.527Z"
+      },
       {
         "id": "med-srv-my808enh-65126bab",
         "title": "d864dae9f4a980a58011d76a0e0d0212",
@@ -5112,22 +5143,6 @@
   },
   "partners": [
     {
-      "id": "pt-my9gvlbk-1n0s1f",
-      "createdAt": "2026-12-30T01:39:12.944Z",
-      "updatedAt": "2026-12-30T01:39:12.944Z",
-      "name": "Health Care Center",
-      "group": "Cơ quan quản lý nhà nước",
-      "visible": true,
-      "status": "active",
-      "website": "",
-      "description": "",
-      "descriptionHtml": "",
-      "logo": "image/V2 Logo CASIC Final - Den Than.png",
-      "logoMediaKey": "",
-      "imageMediaKey": "",
-      "logoMeta": null
-    },
-    {
       "id": "pt-my8g2znj-691760",
       "createdAt": "2026-12-29T08:29:12.319Z",
       "updatedAt": "2026-12-29T08:29:12.319Z",
@@ -5868,6 +5883,60 @@
     }
   ],
   "logs": [
+    {
+      "id": "log-my9h2dtb-9tms",
+      "action": "Xóa dữ liệu",
+      "module": "Đăng ký sự kiện",
+      "target": "EV-2026-0001",
+      "detail": "Xóa lượt đăng ký EV-2026-0001",
+      "actor": "CASIC Administrator",
+      "createdAt": "2026-12-30T01:44:29.807Z"
+    },
+    {
+      "id": "log-my9h22dm-64s7",
+      "action": "Xóa dữ liệu",
+      "module": "Đối tác",
+      "target": "Health Care Center",
+      "detail": "Xóa đối tác Health Care Center",
+      "actor": "CASIC Administrator",
+      "createdAt": "2026-12-30T01:44:14.986Z"
+    },
+    {
+      "id": "log-my9h1utf-z8z6",
+      "action": "Sửa dữ liệu",
+      "module": "Đối tác",
+      "target": "Health Care Center",
+      "detail": "Cập nhật đối tác Health Care Center",
+      "actor": "CASIC Administrator",
+      "createdAt": "2026-12-30T01:44:05.187Z"
+    },
+    {
+      "id": "log-my9h1u3l-tirm",
+      "action": "Tạo dữ liệu",
+      "module": "Thư viện hình ảnh",
+      "target": "health-care-center-20261230-bc61b1ad.png",
+      "detail": "Tải lên hình ảnh health-care-center-20261230-bc61b1ad.png",
+      "actor": "CASIC Administrator",
+      "createdAt": "2026-12-30T01:44:04.257Z"
+    },
+    {
+      "id": "log-my9h1pem-98qr",
+      "action": "Sửa dữ liệu",
+      "module": "Đối tác",
+      "target": "Health Care Center",
+      "detail": "Cập nhật đối tác Health Care Center",
+      "actor": "CASIC Administrator",
+      "createdAt": "2026-12-30T01:43:58.174Z"
+    },
+    {
+      "id": "log-my9h1o4w-zx5n",
+      "action": "Tạo dữ liệu",
+      "module": "Thư viện hình ảnh",
+      "target": "health-care-center-20261230-1c86857d.png",
+      "detail": "Tải lên hình ảnh health-care-center-20261230-1c86857d.png",
+      "actor": "CASIC Administrator",
+      "createdAt": "2026-12-30T01:43:56.528Z"
+    },
     {
       "id": "log-my9gvlbk-t15r",
       "action": "Tạo dữ liệu",
@@ -10026,7 +10095,15 @@
       "prt-01",
       "so-khoa-hoc-va-cong-nghe-tp-can-tho",
       "pt-my9ghwk4-531p6c",
-      "truong-dai-hoc-can-tho"
+      "truong-dai-hoc-can-tho",
+      "pt-my9gvlbk-1n0s1f",
+      "health-care-center"
+    ],
+    "eventRegistrations": [
+      "reg-adm-001",
+      "ev-2026-0001",
+      "nguyenvana@gmail.com",
+      "phone:0912345678"
     ]
   },
   "newsCategories": [
@@ -10358,7 +10435,7 @@
       "createdAt": "2026-12-20T08:14:03.078Z"
     }
   ],
-  "lastSyncedAt": "2026-12-30T01:39:24.008Z",
+  "lastSyncedAt": "2026-12-30T01:44:30.175Z",
   "removedLegacyCpxRooms20261228": true,
-  "snapshotUpdatedAt": "2026-12-30T01:39:24.008Z"
+  "snapshotUpdatedAt": "2026-12-30T01:44:30.175Z"
 }

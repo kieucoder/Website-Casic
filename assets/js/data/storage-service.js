@@ -470,6 +470,8 @@
   }
 
   var _autoSyncTimer = null;
+  var SUPABASE_URL = 'https://iwmoplzrzuvedmkwkajo.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_sIMCLANhBFb11EW4s0X8bg_Xbjq_3n3';
 
   function isLocalDevHost() {
     try {
@@ -496,42 +498,100 @@
     return 'data/casic-live-data.json';
   }
 
+  function saveDbToSupabase(dbOverride) {
+    if (typeof global.fetch !== 'function') return Promise.resolve({ ok: false, error: 'Trình duyệt không hỗ trợ fetch.' });
+    var payload = dbOverride || safeParse(safeGet(ADMIN_DB_KEY), null);
+    if (!payload || typeof payload !== 'object') {
+      return Promise.resolve({ ok: false, error: 'Chưa có dữ liệu quản trị để đồng bộ.' });
+    }
+    var nowIso = new Date().toISOString();
+    payload.isDemoDataset = false;
+    payload.snapshotUpdatedAt = nowIso;
+    payload.lastSyncedAt = nowIso;
+    return global.fetch(SUPABASE_URL + '/rest/v1/casic_site_state?on_conflict=id', {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify({
+        id: 'main',
+        payload: payload,
+        updated_by: 'CASIC Administrator',
+        updated_at: nowIso
+      })
+    }).then(function (res) {
+      if (!res.ok) {
+        return res.text().then(function (t) {
+          return { ok: false, error: 'Lỗi lưu Supabase (HTTP ' + res.status + '): ' + t.slice(0, 140) };
+        });
+      }
+      safeSet(ADMIN_DB_KEY, JSON.stringify(payload));
+      return {
+        ok: true,
+        cloud: true,
+        snapshotUpdatedAt: nowIso,
+        message: 'Đã đồng bộ dữ liệu lên Supabase Cloud thành công! Mọi thiết bị & Vercel đều hiển thị ngay.'
+      };
+    }).catch(function () {
+      return { ok: false, offline: true, error: 'Không thể kết nối máy chủ đám mây Supabase. Kiểm tra kết nối mạng.' };
+    });
+  }
+
+  function fetchDbFromSupabase() {
+    if (typeof global.fetch !== 'function') return Promise.resolve(null);
+    return global.fetch(SUPABASE_URL + '/rest/v1/casic_site_state?id=eq.main&select=payload,updated_at', {
+      method: 'GET',
+      cache: 'no-store',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY
+      }
+    }).then(function (res) {
+      if (!res.ok) return null;
+      return res.json();
+    }).then(function (rows) {
+      if (!Array.isArray(rows) || !rows.length || !rows[0] || !rows[0].payload) return null;
+      var payload = rows[0].payload;
+      if (rows[0].updated_at && !payload.snapshotUpdatedAt) {
+        payload.snapshotUpdatedAt = rows[0].updated_at;
+        payload.lastSyncedAt = rows[0].updated_at;
+      }
+      return payload;
+    }).catch(function () { return null; });
+  }
+
   function syncToProjectFile(dbOverride) {
     if (!isLocalDevHost() || typeof global.fetch !== 'function') {
-      return Promise.resolve({ ok: false, offline: true, error: 'Chỉ hỗ trợ ghi trực tiếp tệp khi chạy trên máy cục bộ (localhost).' });
+      return saveDbToSupabase(dbOverride);
     }
     var payload = dbOverride || safeParse(safeGet(ADMIN_DB_KEY), null);
     if (!payload || typeof payload !== 'object') {
       return Promise.resolve({ ok: false, error: 'Chưa có dữ liệu quản trị để đồng bộ.' });
     }
-    return global.fetch(getLocalSyncApiUrl(), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Admin-Key': 'CASIC-ADMIN-2026'
-      },
-      body: JSON.stringify({ data: payload })
-    })
-      .then(function (res) { return res.json().catch(function () { return { ok: false, error: 'Phản hồi máy chủ không hợp lệ.' }; }); })
-      .then(function (json) {
-        if (json && json.ok && json.snapshotUpdatedAt) {
-          payload.snapshotUpdatedAt = json.snapshotUpdatedAt;
-          payload.lastSyncedAt = json.snapshotUpdatedAt;
-          payload.isDemoDataset = false;
-          safeSet(ADMIN_DB_KEY, JSON.stringify(payload));
-        }
-        return json;
-      })
-      .catch(function () {
-        return { ok: false, offline: true, error: 'Không kết nối được máy chủ CASIC (http://127.0.0.1:3000). Hãy chạy "npm start" hoặc tải tệp JSON thủ công.' };
-      });
+    return saveDbToSupabase(payload).then(function (cloudRes) {
+      global.fetch(getLocalSyncApiUrl(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Key': 'CASIC-ADMIN-2026' },
+        body: JSON.stringify({ data: payload })
+      }).catch(function () {});
+      return cloudRes;
+    });
   }
 
   function scheduleAutoSyncToProjectFile(db) {
-    if (!isLocalDevHost()) return;
     if (_autoSyncTimer) clearTimeout(_autoSyncTimer);
     _autoSyncTimer = setTimeout(function () {
-      syncToProjectFile(db);
+      saveDbToSupabase(db);
+      if (isLocalDevHost() && typeof global.fetch === 'function') {
+        global.fetch(getLocalSyncApiUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Key': 'CASIC-ADMIN-2026' },
+          body: JSON.stringify({ data: db })
+        }).catch(function () {});
+      }
     }, 350);
   }
 
@@ -568,102 +628,72 @@
     return { ok: true, data: parsed };
   }
 
-  function getLocalPublishApiUrl() {
-    try {
-      if (global.location && String(global.location.port) === '3000') {
-        return '/api/admin/publish-git';
+  function publishToLiveSystem(dbOverride) {
+    var payload = dbOverride || safeParse(safeGet(ADMIN_DB_KEY), null);
+    if (!payload || typeof payload !== 'object') {
+      return hydrateFromLiveJson(true).then(function (updated) {
+        return {
+          ok: true,
+          pulled: true,
+          updated: Boolean(updated),
+          message: 'Đã đồng bộ dữ liệu mới nhất từ Supabase Cloud!'
+        };
+      });
+    }
+    return saveDbToSupabase(payload).then(function (res) {
+      if (res && res.ok && isLocalDevHost() && typeof global.fetch === 'function') {
+        global.fetch(getLocalSyncApiUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Key': 'CASIC-ADMIN-2026' },
+          body: JSON.stringify({ data: payload })
+        }).catch(function () {});
       }
-    } catch (_) {}
-    return 'http://127.0.0.1:3000/api/admin/publish-git';
+      return res;
+    });
   }
 
-  function publishToLiveSystem(dbOverride) {
-    if (isLocalDevHost() && typeof global.fetch === 'function') {
-      var payload = dbOverride || safeParse(safeGet(ADMIN_DB_KEY), null);
-      if (!payload || typeof payload !== 'object') {
-        return Promise.resolve({ ok: false, error: 'Chưa có dữ liệu quản trị để đồng bộ.' });
-      }
-      return global.fetch(getLocalPublishApiUrl(), {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Admin-Key': 'CASIC-ADMIN-2026'
-        },
-        body: JSON.stringify({ data: payload })
-      })
-        .then(function (res) { return res.json().catch(function () { return { ok: false, error: 'Phản hồi máy chủ không hợp lệ.' }; }); })
-        .then(function (json) {
-          if (json && json.ok && json.snapshotUpdatedAt) {
-            payload.snapshotUpdatedAt = json.snapshotUpdatedAt;
-            payload.lastSyncedAt = json.snapshotUpdatedAt;
-            payload.isDemoDataset = false;
-            safeSet(ADMIN_DB_KEY, JSON.stringify(payload));
-          }
-          return json;
-        })
-        .catch(function () {
-          return { ok: false, offline: true, error: 'Máy chủ cục bộ (port 3000) chưa chạy. Hãy chạy lệnh "npm start" để tự động đồng bộ lên GitHub/Vercel.' };
-        });
+  function applyRemoteSnapshot(remote, forceRefresh) {
+    if (!remote || typeof remote !== 'object' || !Array.isArray(remote.partners)) return false;
+    var local = safeParse(safeGet(ADMIN_DB_KEY), null);
+    var remoteTs = Date.parse(remote.snapshotUpdatedAt || remote.lastSyncedAt || '') || 0;
+    var localTs = Date.parse((local && (local.snapshotUpdatedAt || local.lastSyncedAt)) || '') || 0;
+    var localIsDemoOnly = !local || local.isDemoDataset === true || !local.snapshotUpdatedAt;
+
+    if (forceRefresh || localIsDemoOnly || (remoteTs > localTs)) {
+      var migrated = migrateSchemaIfNeeded(remote);
+      migrated.isDemoDataset = false;
+      migrated.snapshotUpdatedAt = remote.snapshotUpdatedAt || remote.lastSyncedAt || new Date().toISOString();
+      migrated.lastSyncedAt = migrated.snapshotUpdatedAt;
+      safeSet(ADMIN_DB_KEY, JSON.stringify(migrated));
+      safeSet('casic_admin_seeded_v1', '1');
+      safeSet(SCHEMA_META_KEY, SCHEMA_VERSION);
+      notifyChange({
+        collection: '*',
+        action: 'live-json-hydrated',
+        source: 'live-json',
+        timestamp: migrated.lastSyncedAt
+      });
+      return true;
+    } else if (local && localTs > remoteTs) {
+      saveDbToSupabase(local);
     }
-    // On live Vercel / remote domain: naturally pull latest published snapshot from server (NEVER force-download a file)
-    return hydrateFromLiveJson(true).then(function (updated) {
-      return {
-        ok: true,
-        pulled: true,
-        updated: Boolean(updated),
-        message: updated
-          ? 'Đã đồng bộ dữ liệu mới nhất từ hệ thống!'
-          : 'Dữ liệu hiện tại đã là phiên bản mới nhất trên hệ thống.'
-      };
-    });
+    return false;
   }
 
   function hydrateFromLiveJson(forceRefresh) {
     if (typeof global.fetch !== 'function') return Promise.resolve(false);
-    var url = getLiveJsonUrl() + '?t=' + Date.now();
-    return global.fetch(url, { cache: 'no-store' })
-      .then(function (res) {
-        if (!res.ok) {
-          // If running locally and data/casic-live-data.json does not exist yet, auto-seed it from browser localStorage
-          if (res.status === 404 && isLocalDevHost()) {
-            var localExisting = safeParse(safeGet(ADMIN_DB_KEY), null);
-            if (localExisting && typeof localExisting === 'object' && Array.isArray(localExisting.partners)) {
-              syncToProjectFile(localExisting);
-            }
-          }
-          return null;
-        }
-        return res.json();
-      })
-      .then(function (remote) {
-        if (!remote || typeof remote !== 'object' || !Array.isArray(remote.partners)) return false;
-        var local = safeParse(safeGet(ADMIN_DB_KEY), null);
-        var remoteTs = Date.parse(remote.snapshotUpdatedAt || remote.lastSyncedAt || '') || 0;
-        var localTs = Date.parse((local && (local.snapshotUpdatedAt || local.lastSyncedAt)) || '') || 0;
-        var localIsDemoOnly = !local || local.isDemoDataset === true || !local.snapshotUpdatedAt;
-
-        if (forceRefresh || localIsDemoOnly || (remoteTs > localTs)) {
-          var migrated = migrateSchemaIfNeeded(remote);
-          migrated.isDemoDataset = false;
-          migrated.snapshotUpdatedAt = remote.snapshotUpdatedAt || remote.lastSyncedAt || new Date().toISOString();
-          migrated.lastSyncedAt = migrated.snapshotUpdatedAt;
-          safeSet(ADMIN_DB_KEY, JSON.stringify(migrated));
-          safeSet('casic_admin_seeded_v1', '1');
-          safeSet(SCHEMA_META_KEY, SCHEMA_VERSION);
-          notifyChange({
-            collection: '*',
-            action: 'live-json-hydrated',
-            source: 'live-json',
-            timestamp: migrated.lastSyncedAt
-          });
-          return true;
-        } else if (isLocalDevHost() && local && localTs > remoteTs) {
-          // Local browser has newer edits than data/casic-live-data.json -> auto push to project file
-          syncToProjectFile(local);
-        }
-        return false;
-      })
-      .catch(function () { return false; });
+    // Primary: load directly from Supabase PostgreSQL Cloud (real-time across Vercel, localhost & all devices)
+    return fetchDbFromSupabase().then(function (cloudRemote) {
+      if (cloudRemote) {
+        return applyRemoteSnapshot(cloudRemote, forceRefresh);
+      }
+      // Fallback: static data/casic-live-data.json
+      var url = getLiveJsonUrl() + '?t=' + Date.now();
+      return global.fetch(url, { cache: 'no-store' })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (remote) { return applyRemoteSnapshot(remote, forceRefresh); })
+        .catch(function () { return false; });
+    });
   }
 
   function readPublicList(key) {

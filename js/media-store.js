@@ -56,6 +56,170 @@
     zip:  { type: 'document', format: 'ZIP',  mime: 'application/zip' }
   };
   var DEFAULT_PLACEHOLDER = 'image/hubs/05-casic-complex.png';
+  var SUPABASE_URL = 'https://iwmoplzrzuvedmkwkajo.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_sIMCLANhBFb11EW4s0X8bg_Xbjq_3n3';
+  var SUPABASE_BUCKET = 'casic-media';
+
+  function mapSupabaseRowToMediaItem(row) {
+    if (!row) return null;
+    return {
+      id: row.id,
+      title: row.title || row.file_name || 'Tệp CASIC',
+      fileName: row.file_name || '',
+      folder: row.folder || 'images/news',
+      mediaType: row.media_type || 'image',
+      format: row.format || 'JPG',
+      mime: row.mime || 'image/jpeg',
+      mimeType: row.mime || 'image/jpeg',
+      sizeBytes: Number(row.size_bytes || 0),
+      dimensions: row.dimensions || '',
+      duration: row.duration || '',
+      url: row.url || '',
+      storagePath: row.storage_path || '',
+      thumbnailUrl: row.thumbnail_url || '',
+      category: row.category || 'Thư viện',
+      tags: Array.isArray(row.tags) ? row.tags : [],
+      alt: row.alt || '',
+      description: row.description || '',
+      status: row.status || 'public',
+      uploadedBy: row.uploaded_by || 'CASIC Administrator',
+      uploadedAt: (row.created_at || '').slice(0, 10) || new Date().toISOString().slice(0, 10),
+      createdAt: row.created_at || new Date().toISOString(),
+      updatedAt: row.updated_at || row.created_at || new Date().toISOString(),
+      serverStored: true,
+      cloudStored: true
+    };
+  }
+
+  function buildCloudStoragePath(file, folder) {
+    var safeFolder = String(folder || 'images/news').replace(/[^a-z0-9/_-]/gi, '').replace(/^\/+|\/+$/g, '') || 'images/news';
+    var m = String(file.name || '').toLowerCase().match(/\.([a-z0-9]+)$/);
+    var ext = m ? m[1] : 'bin';
+    var base = stripVietnamese(String(file.name || '').replace(/\.[^.]+$/, '')) || 'casic-file';
+    var stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    var rand = Math.random().toString(36).slice(2, 10);
+    var uniqueName = base + '-' + stamp + '-' + rand + '.' + ext;
+    return { folder: safeFolder, fileName: uniqueName, storagePath: safeFolder + '/' + uniqueName, ext: ext };
+  }
+
+  function uploadSingleFileToSupabase(file, opts, progressCb) {
+    var chk = validateMediaFile(file);
+    if (!chk.ok) return Promise.reject(new Error(chk.message));
+    var defaultFolder = chk.mediaType === 'audio' ? 'audio/introductions'
+      : (chk.mediaType === 'video' ? 'videos/introductions'
+      : (chk.mediaType === 'document' ? 'documents/general' : 'images/news'));
+    var info = buildCloudStoragePath(file, opts.folder || defaultFolder);
+    var uploadUrl = SUPABASE_URL + '/storage/v1/object/' + SUPABASE_BUCKET + '/' + info.storagePath.split('/').map(encodeURIComponent).join('/');
+    var publicUrl = SUPABASE_URL + '/storage/v1/object/public/' + SUPABASE_BUCKET + '/' + info.storagePath.split('/').map(encodeURIComponent).join('/');
+
+    return new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      if (typeof opts.onRegisterAbort === 'function') {
+        opts.onRegisterAbort(function () { try { xhr.abort(); } catch (_) {} });
+      }
+      xhr.open('POST', uploadUrl, true);
+      xhr.setRequestHeader('apikey', SUPABASE_KEY);
+      xhr.setRequestHeader('Authorization', 'Bearer ' + SUPABASE_KEY);
+      xhr.setRequestHeader('x-upsert', 'true');
+      xhr.setRequestHeader('Content-Type', chk.mime || file.type || 'application/octet-stream');
+      if (xhr.upload && typeof progressCb === 'function') {
+        xhr.upload.addEventListener('progress', function (ev) {
+          if (ev.lengthComputable && ev.total > 0) {
+            progressCb(Math.min(98, Math.round((ev.loaded / ev.total) * 100)), ev.loaded, ev.total);
+          }
+        });
+      }
+      xhr.onload = function () {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          var nowIso = new Date().toISOString();
+          var tagsArr = Array.isArray(opts.tags)
+            ? opts.tags
+            : String(opts.tags || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+          var row = {
+            id: 'med-sb-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+            title: String(opts.title || opts.titleHint || file.name.replace(/\.[^.]+$/, '')).trim(),
+            file_name: info.fileName,
+            folder: info.folder,
+            media_type: chk.mediaType,
+            format: chk.format,
+            mime: chk.mime,
+            size_bytes: file.size || 0,
+            dimensions: '',
+            duration: '',
+            url: publicUrl,
+            storage_path: info.storagePath,
+            thumbnail_url: '',
+            category: String(opts.category || 'Thư viện').trim(),
+            tags: tagsArr,
+            alt: '',
+            description: String(opts.description || '').trim(),
+            status: opts.status === 'hidden' ? 'hidden' : 'public',
+            uploaded_by: String(opts.uploadedBy || 'CASIC Administrator').trim(),
+            created_at: nowIso,
+            updated_at: nowIso
+          };
+          fetch(SUPABASE_URL + '/rest/v1/casic_media_files', {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_KEY,
+              'Content-Type': 'application/json',
+              'Prefer': 'return=representation'
+            },
+            body: JSON.stringify(row)
+          }).then(function (res) {
+            return res.json().catch(function () { return [row]; });
+          }).then(function (savedRows) {
+            var saved = Array.isArray(savedRows) && savedRows[0] ? savedRows[0] : row;
+            if (typeof progressCb === 'function') progressCb(100, 1, 1);
+            resolve(mapSupabaseRowToMediaItem(saved));
+          }).catch(function () {
+            if (typeof progressCb === 'function') progressCb(100, 1, 1);
+            resolve(mapSupabaseRowToMediaItem(row));
+          });
+        } else {
+          var errMsg = 'Supabase Storage từ chối tải tệp lên (HTTP ' + xhr.status + ').';
+          try {
+            var parsed = JSON.parse(xhr.responseText || '{}');
+            if (parsed && (parsed.message || parsed.error)) errMsg = parsed.message || parsed.error;
+          } catch (_) {}
+          reject(new Error(errMsg));
+        }
+      };
+      xhr.onabort = function () { reject(new Error('Đã hủy tiến trình tải tệp lên.')); };
+      xhr.onerror = function () { reject(new Error('Không thể kết nối Supabase Storage. Vui lòng kiểm tra kết nối mạng.')); };
+      xhr.send(file);
+    });
+  }
+
+  function uploadMediaToSupabase(filesOrFile, options) {
+    var opts = options || {};
+    var fileList = Array.isArray(filesOrFile) ? filesOrFile : (filesOrFile ? [filesOrFile] : []);
+    if (!fileList.length) return Promise.reject(new Error('Vui lòng chọn ít nhất một tệp để tải lên.'));
+    for (var i = 0; i < fileList.length; i++) {
+      var chk = validateMediaFile(fileList[i]);
+      if (!chk.ok) return Promise.reject(new Error(chk.message));
+    }
+    var results = [];
+    var total = fileList.length;
+    var chain = Promise.resolve();
+    fileList.forEach(function (file, idx) {
+      chain = chain.then(function () {
+        return uploadSingleFileToSupabase(file, opts, function (pct) {
+          if (typeof opts.onProgress === 'function') {
+            var overall = Math.min(99, Math.round(((idx + pct / 100) / total) * 100));
+            opts.onProgress(overall, idx + 1, total);
+          }
+        }).then(function (item) {
+          results.push(item);
+        });
+      });
+    });
+    return chain.then(function () {
+      if (typeof opts.onProgress === 'function') opts.onProgress(100, total, total);
+      return results;
+    });
+  }
 
   var dbPromise = null;
   var blobUrlCache = {};
@@ -200,126 +364,76 @@
   }
 
   function uploadMediaToServer(filesOrFile, options) {
-    var opts = options || {};
-    var fileList = Array.isArray(filesOrFile) ? filesOrFile : (filesOrFile ? [filesOrFile] : []);
-    if (!fileList.length) return Promise.reject(new Error('Vui lòng chọn ít nhất một tệp để tải lên.'));
-    for (var i = 0; i < fileList.length; i++) {
-      var chk = validateMediaFile(fileList[i]);
-      if (!chk.ok) return Promise.reject(new Error(chk.message));
-    }
-    var endpoint = (opts.apiBaseUrl ? String(opts.apiBaseUrl).replace(/\/+$/, '') : getUploadApiBase()) + '/api/admin/upload-media';
-    var fd = new FormData();
-    fileList.forEach(function (f) { fd.append('files', f, f.name); });
-    if (opts.title || opts.titleHint) fd.append('title', String(opts.title || opts.titleHint).trim());
-    if (opts.folder) fd.append('folder', String(opts.folder).trim());
-    if (opts.category) fd.append('category', String(opts.category).trim());
-    if (opts.tags) fd.append('tags', Array.isArray(opts.tags) ? opts.tags.join(', ') : String(opts.tags).trim());
-    if (opts.description) fd.append('description', String(opts.description).trim());
-    if (opts.status) fd.append('status', String(opts.status).trim());
-    if (opts.uploadedBy) fd.append('uploadedBy', String(opts.uploadedBy).trim());
-
-    return new Promise(function (resolve, reject) {
-      var xhr = new XMLHttpRequest();
-      if (typeof opts.onRegisterAbort === 'function') {
-        opts.onRegisterAbort(function () {
-          try { xhr.abort(); } catch (_) {}
-        });
-      }
-      xhr.open('POST', endpoint, true);
-      xhr.setRequestHeader('X-Admin-Key', opts.adminKey || getAdminApiKey());
-      if (xhr.upload && typeof opts.onProgress === 'function') {
-        xhr.upload.addEventListener('progress', function (ev) {
-          if (ev.lengthComputable && ev.total > 0) {
-            opts.onProgress(Math.min(99, Math.round((ev.loaded / ev.total) * 100)), ev.loaded, ev.total);
-          }
-        });
-      }
-      xhr.onload = function () {
-        var json = null;
-        try { json = JSON.parse(xhr.responseText || '{}'); } catch (_) {}
-        if (xhr.status >= 200 && xhr.status < 300 && json && json.ok && Array.isArray(json.files) && json.files.length) {
-          if (typeof opts.onProgress === 'function') opts.onProgress(100, 1, 1);
-          resolve(json.files);
-        } else if (xhr.status === 404 && global.location && !/^(localhost|127\.0\.0\.1)$/i.test(global.location.hostname || '')) {
-          reject(new Error('Vercel đang chạy ở chế độ hosting tĩnh nên chưa có API lưu tệp (/api/admin/upload-media). Hãy tải ảnh trên máy cục bộ (127.0.0.1:5500/admin) rồi bấm "Đồng bộ dữ liệu", hoặc kết nối Cloud Storage (Supabase) để tải trực tiếp trên Vercel.'));
-        } else {
-          reject(new Error((json && json.error) || ('Máy chủ từ chối tải tệp lên (HTTP ' + xhr.status + ').')));
-        }
-      };
-      xhr.onabort = function () {
-        reject(new Error('Đã hủy tiến trình tải tệp lên.'));
-      };
-      xhr.onerror = function () {
-        reject(new Error('Không thể kết nối máy chủ lưu trữ CASIC (' + endpoint + '). Vui lòng kiểm tra server đang chạy để lưu tệp thực tế.'));
-      };
-      xhr.send(fd);
-    });
+    // Primary: Upload directly to Supabase Cloud Storage (works seamlessly on BOTH Vercel and localhost!)
+    return uploadMediaToSupabase(filesOrFile, options);
   }
 
   function replaceServerMedia(id, file, options) {
     var opts = options || {};
-    var chk = validateMediaFile(file);
-    if (!chk.ok) return Promise.reject(new Error(chk.message));
-    var endpoint = getUploadApiBase() + '/api/admin/media/' + encodeURIComponent(id) + '/replace';
-    var fd = new FormData();
-    fd.append('file', file, file.name);
-    return new Promise(function (resolve, reject) {
-      var xhr = new XMLHttpRequest();
-      xhr.open('POST', endpoint, true);
-      xhr.setRequestHeader('X-Admin-Key', opts.adminKey || getAdminApiKey());
-      xhr.onload = function () {
-        var json = null;
-        try { json = JSON.parse(xhr.responseText || '{}'); } catch (_) {}
-        if (xhr.status >= 200 && xhr.status < 300 && json && json.ok && json.item) resolve(json.item);
-        else reject(new Error((json && json.error) || ('Không thể thay thế tệp (HTTP ' + xhr.status + ').')));
-      };
-      xhr.onerror = function () { reject(new Error('Lỗi kết nối khi thay thế tệp trên máy chủ.')); };
-      xhr.send(fd);
+    return uploadSingleFileToSupabase(file, opts).then(function (uploaded) {
+      return updateServerMedia(id, {
+        url: uploaded.url,
+        fileName: uploaded.fileName,
+        sizeBytes: uploaded.sizeBytes,
+        format: uploaded.format,
+        mime: uploaded.mime,
+        storagePath: uploaded.storagePath
+      }).catch(function () { return uploaded; });
     });
   }
 
   function uploadServerThumbnail(id, imageFile, options) {
-    var opts = options || {};
-    var chk = validateImageFile(imageFile);
-    if (!chk.ok) return Promise.reject(new Error(chk.message));
-    var endpoint = getUploadApiBase() + '/api/admin/media/' + encodeURIComponent(id) + '/thumbnail';
-    var fd = new FormData();
-    fd.append('file', imageFile, imageFile.name);
-    return new Promise(function (resolve, reject) {
-      var xhr = new XMLHttpRequest();
-      xhr.open('POST', endpoint, true);
-      xhr.setRequestHeader('X-Admin-Key', opts.adminKey || getAdminApiKey());
-      xhr.onload = function () {
-        var json = null;
-        try { json = JSON.parse(xhr.responseText || '{}'); } catch (_) {}
-        if (xhr.status >= 200 && xhr.status < 300 && json && json.ok && json.item) resolve(json.item);
-        else reject(new Error((json && json.error) || ('Không thể tải ảnh thumbnail (HTTP ' + xhr.status + ').')));
-      };
-      xhr.onerror = function () { reject(new Error('Lỗi kết nối khi tải ảnh thumbnail lên máy chủ.')); };
-      xhr.send(fd);
+    var opts = Object.assign({}, options || {}, { folder: 'thumbnails' });
+    return uploadSingleFileToSupabase(imageFile, opts).then(function (uploaded) {
+      return updateServerMedia(id, { thumbnailUrl: uploaded.url }).catch(function () {
+        return Object.assign({}, uploaded, { id: id, thumbnailUrl: uploaded.url });
+      });
     });
   }
 
   function fetchPublicMedia() {
-    var endpoint = getUploadApiBase() + '/api/public/media';
-    return fetch(endpoint, { method: 'GET' }).then(function (res) {
-      return res.json().then(function (data) {
-        if (!res.ok || !data || !data.ok) return [];
-        return Array.isArray(data.items) ? data.items : [];
-      });
+    return fetch(SUPABASE_URL + '/rest/v1/casic_media_files?status=eq.public&order=created_at.desc&limit=500', {
+      method: 'GET',
+      cache: 'no-store',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+    }).then(function (res) {
+      return res.ok ? res.json() : [];
+    }).then(function (rows) {
+      return Array.isArray(rows) ? rows.map(mapSupabaseRowToMediaItem) : [];
     }).catch(function () { return []; });
   }
 
   function updateServerMedia(id, patch) {
-    var endpoint = getUploadApiBase() + '/api/admin/media/' + encodeURIComponent(id);
-    return fetch(endpoint, {
+    var p = patch || {};
+    var body = { updated_at: new Date().toISOString() };
+    if (p.title !== undefined) body.title = p.title;
+    if (p.folder !== undefined) body.folder = p.folder;
+    if (p.category !== undefined) body.category = p.category;
+    if (p.tags !== undefined) body.tags = Array.isArray(p.tags) ? p.tags : String(p.tags || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    if (p.alt !== undefined) body.alt = p.alt;
+    if (p.description !== undefined) body.description = p.description;
+    if (p.status !== undefined) body.status = p.status;
+    if (p.url !== undefined) body.url = p.url;
+    if (p.fileName !== undefined) body.file_name = p.fileName;
+    if (p.sizeBytes !== undefined) body.size_bytes = p.sizeBytes;
+    if (p.format !== undefined) body.format = p.format;
+    if (p.mime !== undefined) body.mime = p.mime;
+    if (p.storagePath !== undefined) body.storage_path = p.storagePath;
+    if (p.thumbnailUrl !== undefined) body.thumbnail_url = p.thumbnailUrl;
+
+    return fetch(SUPABASE_URL + '/rest/v1/casic_media_files?id=eq.' + encodeURIComponent(id), {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', 'X-Admin-Key': getAdminApiKey() },
-      body: JSON.stringify(patch || {})
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      },
+      body: JSON.stringify(body)
     }).then(function (res) {
-      return res.json().then(function (data) {
-        if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || 'Không thể cập nhật thông tin tệp.');
-        return data.item;
+      return res.json().then(function (rows) {
+        if (!res.ok) throw new Error('Không thể cập nhật thông tin tệp trên Supabase.');
+        return (Array.isArray(rows) && rows[0]) ? mapSupabaseRowToMediaItem(rows[0]) : Object.assign({ id: id }, p);
       });
     });
   }
@@ -549,66 +663,7 @@
       var check = validateImageFile(fileList[i]);
       if (!check.ok) return Promise.reject(new Error(check.message));
     }
-
-    var endpoint = (opts.apiBaseUrl ? String(opts.apiBaseUrl).replace(/\/+$/, '') : getUploadApiBase()) + '/api/admin/upload-image';
-    var fd = new FormData();
-    fileList.forEach(function (f) {
-      fd.append('files', f, f.name);
-    });
-    if (opts.title || opts.titleHint) fd.append('title', String(opts.title || opts.titleHint).trim());
-    if (opts.category) fd.append('category', String(opts.category).trim());
-    if (opts.folder) fd.append('folder', String(opts.folder).trim());
-
-    if (typeof opts.onProgress === 'function') opts.onProgress(5, 0, 1);
-    return fetch(endpoint, {
-      method: 'POST',
-      headers: { 'X-Admin-Key': opts.adminKey || getAdminApiKey() },
-      body: fd,
-      credentials: 'same-origin'
-    }).then(function (response) {
-      return response.text().then(function (text) {
-        var json = null;
-        try { json = JSON.parse(text || '{}'); } catch (_) {}
-        if (!response.ok || !json || !json.ok || !Array.isArray(json.files) || !json.files.length) {
-          var msg = (json && json.error) || ('Máy chủ từ chối tải ảnh lên (HTTP ' + response.status + ').');
-          throw new Error(msg);
-        }
-        if (typeof opts.onProgress === 'function') opts.onProgress(100, 1, 1);
-        return json.files;
-      });
-    }).catch(function (err) {
-      var msg = String((err && err.message) || '');
-      var isNetworkErr = !msg || /failed to fetch|networkerror|load failed|kết nối/i.test(msg);
-      if (isNetworkErr) {
-        return Promise.all(fileList.map(function (f) {
-          return saveTempFile(f, {
-            baseDir: 'news',
-            folder: 'uploads',
-            titleHint: opts.title || opts.titleHint || ''
-          }).then(function (saved) {
-            var ext = getFileExtension(f.name, f.type).toUpperCase();
-            return {
-              id: 'med-idb-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
-              title: (opts.title || opts.titleHint || f.name.replace(/\.[^.]+$/, '')),
-              fileName: saved.fileName,
-              url: saved.mediaKey,
-              imageMediaKey: saved.mediaKey,
-              category: opts.category || 'Tin tức',
-              format: ext === 'JPEG' ? 'JPG' : ext,
-              mimeType: saved.mimeType,
-              sizeBytes: saved.fileSize,
-              dimensions: '—',
-              uploadedAt: new Date().toISOString().slice(0, 10),
-              serverStored: false
-            };
-          });
-        })).then(function (fallbackFiles) {
-          if (typeof opts.onProgress === 'function') opts.onProgress(100, 1, 1);
-          return fallbackFiles;
-        });
-      }
-      throw err;
-    });
+    return uploadMediaToSupabase(fileList, opts);
   }
 
   function saveFile(file, options) {
@@ -618,50 +673,39 @@
   }
 
   function fetchServerMedia() {
-    var endpoint = getUploadApiBase() + '/api/admin/media';
-    return fetch(endpoint, {
+    return fetch(SUPABASE_URL + '/rest/v1/casic_media_files?order=created_at.desc&limit=500', {
       method: 'GET',
-      headers: { 'X-Admin-Key': getAdminApiKey() }
+      cache: 'no-store',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
     }).then(function (res) {
-      return res.json().then(function (data) {
-        if (!res.ok || !data || !data.ok) {
-          throw new Error((data && data.error) || 'Không tải được thư viện ảnh từ máy chủ.');
-        }
-        return Array.isArray(data.items) ? data.items : [];
-      });
+      if (!res.ok) throw new Error('Không tải được thư viện ảnh từ Supabase.');
+      return res.json();
+    }).then(function (rows) {
+      return Array.isArray(rows) ? rows.map(mapSupabaseRowToMediaItem) : [];
     });
   }
 
   function renameServerMedia(id, newTitle) {
-    var endpoint = getUploadApiBase() + '/api/admin/media/' + encodeURIComponent(id);
-    return fetch(endpoint, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Admin-Key': getAdminApiKey()
-      },
-      body: JSON.stringify({ title: newTitle })
-    }).then(function (res) {
-      return res.json().then(function (data) {
-        if (!res.ok || !data || !data.ok) {
-          throw new Error((data && data.error) || 'Không thể đổi tên hình ảnh trên máy chủ.');
-        }
-        return data.item;
-      });
-    });
+    return updateServerMedia(id, { title: newTitle });
   }
 
   function deleteServerMedia(id) {
-    var endpoint = getUploadApiBase() + '/api/admin/media/' + encodeURIComponent(id);
-    return fetch(endpoint, {
+    return fetch(SUPABASE_URL + '/rest/v1/casic_media_files?id=eq.' + encodeURIComponent(id) + '&select=storage_path', {
       method: 'DELETE',
-      headers: { 'X-Admin-Key': getAdminApiKey() }
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Prefer': 'return=representation'
+      }
     }).then(function (res) {
-      return res.json().then(function (data) {
-        if (!res.ok || !data || !data.ok) {
-          throw new Error((data && data.error) || 'Không thể xóa hình ảnh trên máy chủ.');
+      return res.json().catch(function () { return []; }).then(function (rows) {
+        if (Array.isArray(rows) && rows[0] && rows[0].storage_path) {
+          fetch(SUPABASE_URL + '/storage/v1/object/' + SUPABASE_BUCKET + '/' + rows[0].storage_path.split('/').map(encodeURIComponent).join('/'), {
+            method: 'DELETE',
+            headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+          }).catch(function () {});
         }
-        return data.removed;
+        return { id: id, deleted: true };
       });
     });
   }
