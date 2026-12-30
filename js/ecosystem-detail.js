@@ -131,23 +131,6 @@
         .join('');
     }
 
-    const labsWrap = document.getElementById('ecodLabsWrap');
-    if (labsWrap) {
-      if (Array.isArray(hub.labs) && hub.labs.length) {
-        labsWrap.hidden = false;
-        labsWrap.innerHTML =
-          '<div class="ecod-labs-box">' +
-          '  <div class="ecod-labs-box__title">Định hướng mạng lưới 10 Phòng thí nghiệm chuyên sâu</div>' +
-          '  <div class="ecod-labs-grid">' +
-          hub.labs.map(function (lab) { return '<span>' + escapeHtml(lab) + '</span>'; }).join('') +
-          '  </div>' +
-          '</div>';
-      } else {
-        labsWrap.hidden = true;
-        labsWrap.innerHTML = '';
-      }
-    }
-
     // 4C. Rooms Configured for This Facility (hydrated live from CASIC_ROOMS_CATALOG)
     const roomsSection = document.getElementById('ecodRoomsSection');
     const roomsGrid = document.getElementById('ecodRoomsGrid');

@@ -162,17 +162,8 @@
     }
 
     if (detailLabs) {
-      if (Array.isArray(hub.labs) && hub.labs.length) {
-        detailLabs.hidden = false;
-        detailLabs.innerHTML =
-          '<div class="eco-labs-box__title">Định hướng mạng lưới 10 Phòng thí nghiệm chuyên sâu</div>' +
-          '<div class="eco-labs-grid">' +
-          hub.labs.map(function (lab) { return '<span>' + escapeHtml(lab) + '</span>'; }).join('') +
-          '</div>';
-      } else {
-        detailLabs.hidden = true;
-        detailLabs.innerHTML = '';
-      }
+      detailLabs.hidden = true;
+      detailLabs.innerHTML = '';
     }
 
     if (detailPageBtn) {
