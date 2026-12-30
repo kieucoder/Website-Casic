@@ -11,6 +11,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { execFile } = require('child_process');
 
 const { loadEnv } = require('./env');
 loadEnv();
@@ -1050,6 +1051,50 @@ function createAppServer(options = {}) {
             notifications: (payload.notifications || []).length,
             rooms: (payload.rooms || []).length
           }
+        });
+      }
+
+      if (pathname === '/api/admin/publish-git' && method === 'POST') {
+        if (!checkAdminAuth(req, res)) return;
+        const body = await readJsonBody(req, 30 * 1024 * 1024);
+        const payload = (body && body.data && typeof body.data === 'object') ? body.data : body;
+        if (!payload || typeof payload !== 'object' || !Array.isArray(payload.partners)) {
+          return sendJson(res, 400, { ok: false, error: 'Dữ liệu đồng bộ không hợp lệ.' });
+        }
+        payload.isDemoDataset = false;
+        payload.snapshotUpdatedAt = new Date().toISOString();
+        payload.lastSyncedAt = payload.snapshotUpdatedAt;
+        fs.mkdirSync(path.dirname(LIVE_DATA_PATH), { recursive: true });
+        const tmpPath = LIVE_DATA_PATH + '.tmp';
+        fs.writeFileSync(tmpPath, JSON.stringify(payload, null, 2), 'utf8');
+        fs.renameSync(tmpPath, LIVE_DATA_PATH);
+
+        const runGit = (args) => new Promise((resolve) => {
+          execFile('git', args, { cwd: PROJECT_ROOT, windowsHide: true, timeout: 45000 }, (err, stdout, stderr) => {
+            resolve({ ok: !err, stdout: String(stdout || '').trim(), stderr: String(stderr || '').trim() });
+          });
+        });
+
+        await runGit(['add', 'data/casic-live-data.json', 'uploads', 'server/data/media-manifest.json']);
+        const commitRes = await runGit(['commit', '-m', 'Dong bo du lieu quan tri CASIC (' + payload.snapshotUpdatedAt.slice(0, 16) + ')']);
+        const pushRes = await runGit(['push', 'origin', 'main']);
+
+        if (!pushRes.ok) {
+          return sendJson(res, 200, {
+            ok: true,
+            savedLocal: true,
+            pushed: false,
+            snapshotUpdatedAt: payload.snapshotUpdatedAt,
+            message: 'Đã lưu vào data/casic-live-data.json nhưng chưa đẩy được lên GitHub: ' + (pushRes.stderr || 'kiểm tra mạng/Git')
+          });
+        }
+        return sendJson(res, 200, {
+          ok: true,
+          savedLocal: true,
+          pushed: true,
+          committed: commitRes.ok,
+          snapshotUpdatedAt: payload.snapshotUpdatedAt,
+          message: 'Đã đồng bộ dữ liệu lên GitHub & Vercel thành công! Website sẽ tự cập nhật sau ~20 giây.'
         });
       }
 

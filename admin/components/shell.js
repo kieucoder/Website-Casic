@@ -277,7 +277,7 @@
         '</div>' +
       '</div>' +
       '<div class="adm-header__right">' +
-        '<button type="button" class="adm-demo-chip" id="admSyncGitBtn" style="cursor:pointer;border:1px solid #E5B95C;" title="Lưu toàn bộ dữ liệu quản trị vào data/casic-live-data.json để đẩy lên GitHub / Vercel">Đồng bộ Git / Vercel</button>' +
+        '<button type="button" class="adm-demo-chip" id="admSyncGitBtn" style="cursor:pointer;border:1px solid #E5B95C;" title="Tự động đồng bộ dữ liệu quản trị lên hệ thống &amp; Vercel (không tải file)">Đồng bộ dữ liệu</button>' +
         (isAuthenticated ?
         '<div class="adm-dropdown-wrap">' +
           '<button type="button" class="adm-icon-btn" id="admBellBtn" aria-label="Thông báo quản trị" aria-expanded="false">' +
@@ -331,18 +331,17 @@
     if (syncGitBtn) {
       syncGitBtn.addEventListener('click', function () {
         var ST = global.CASIC_STORAGE_SERVICE;
-        if (!ST || typeof ST.syncToProjectFile !== 'function') return;
+        if (!ST || typeof ST.publishToLiveSystem !== 'function') return;
         var origText = syncGitBtn.textContent;
         syncGitBtn.disabled = true;
         syncGitBtn.textContent = 'Đang đồng bộ...';
-        ST.syncToProjectFile().then(function (res) {
+        ST.publishToLiveSystem().then(function (res) {
           syncGitBtn.disabled = false;
           syncGitBtn.textContent = origText;
           if (res && res.ok) {
-            UI.toast('Đã lưu dữ liệu quản trị vào data/casic-live-data.json (' + ((res.counts && res.counts.partners) || 0) + ' đối tác). Hãy git push để cập nhật lên Vercel!', 'success');
+            UI.toast(res.message || 'Đã đồng bộ dữ liệu thành công!', res.pushed === false ? 'warning' : 'success');
           } else {
-            ST.exportSnapshotJson();
-            UI.toast('Đã tải xuống tệp casic-live-data.json. Hãy chép vào thư mục data/casic-live-data.json rồi git push lên GitHub/Vercel.', 'warning');
+            UI.toast((res && res.error) || 'Không thể đồng bộ dữ liệu lúc này. Vui lòng thử lại.', 'danger');
           }
         });
       });

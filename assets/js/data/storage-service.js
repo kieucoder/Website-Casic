@@ -568,7 +568,57 @@
     return { ok: true, data: parsed };
   }
 
-  function hydrateFromLiveJson() {
+  function getLocalPublishApiUrl() {
+    try {
+      if (global.location && String(global.location.port) === '3000') {
+        return '/api/admin/publish-git';
+      }
+    } catch (_) {}
+    return 'http://127.0.0.1:3000/api/admin/publish-git';
+  }
+
+  function publishToLiveSystem(dbOverride) {
+    if (isLocalDevHost() && typeof global.fetch === 'function') {
+      var payload = dbOverride || safeParse(safeGet(ADMIN_DB_KEY), null);
+      if (!payload || typeof payload !== 'object') {
+        return Promise.resolve({ ok: false, error: 'Chưa có dữ liệu quản trị để đồng bộ.' });
+      }
+      return global.fetch(getLocalPublishApiUrl(), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Admin-Key': 'CASIC-ADMIN-2026'
+        },
+        body: JSON.stringify({ data: payload })
+      })
+        .then(function (res) { return res.json().catch(function () { return { ok: false, error: 'Phản hồi máy chủ không hợp lệ.' }; }); })
+        .then(function (json) {
+          if (json && json.ok && json.snapshotUpdatedAt) {
+            payload.snapshotUpdatedAt = json.snapshotUpdatedAt;
+            payload.lastSyncedAt = json.snapshotUpdatedAt;
+            payload.isDemoDataset = false;
+            safeSet(ADMIN_DB_KEY, JSON.stringify(payload));
+          }
+          return json;
+        })
+        .catch(function () {
+          return { ok: false, offline: true, error: 'Máy chủ cục bộ (port 3000) chưa chạy. Hãy chạy lệnh "npm start" để tự động đồng bộ lên GitHub/Vercel.' };
+        });
+    }
+    // On live Vercel / remote domain: naturally pull latest published snapshot from server (NEVER force-download a file)
+    return hydrateFromLiveJson(true).then(function (updated) {
+      return {
+        ok: true,
+        pulled: true,
+        updated: Boolean(updated),
+        message: updated
+          ? 'Đã đồng bộ dữ liệu mới nhất từ hệ thống!'
+          : 'Dữ liệu hiện tại đã là phiên bản mới nhất trên hệ thống.'
+      };
+    });
+  }
+
+  function hydrateFromLiveJson(forceRefresh) {
     if (typeof global.fetch !== 'function') return Promise.resolve(false);
     var url = getLiveJsonUrl() + '?t=' + Date.now();
     return global.fetch(url, { cache: 'no-store' })
@@ -592,7 +642,7 @@
         var localTs = Date.parse((local && (local.snapshotUpdatedAt || local.lastSyncedAt)) || '') || 0;
         var localIsDemoOnly = !local || local.isDemoDataset === true || !local.snapshotUpdatedAt;
 
-        if (localIsDemoOnly || (remoteTs > localTs)) {
+        if (forceRefresh || localIsDemoOnly || (remoteTs > localTs)) {
           var migrated = migrateSchemaIfNeeded(remote);
           migrated.isDemoDataset = false;
           migrated.snapshotUpdatedAt = remote.snapshotUpdatedAt || remote.lastSyncedAt || new Date().toISOString();
@@ -806,6 +856,7 @@
     notifyChange: notifyChange,
     subscribe: subscribe,
     syncToProjectFile: syncToProjectFile,
+    publishToLiveSystem: publishToLiveSystem,
     exportSnapshotJson: exportSnapshotJson,
     importSnapshotJson: importSnapshotJson,
     hydrateFromLiveJson: hydrateFromLiveJson
