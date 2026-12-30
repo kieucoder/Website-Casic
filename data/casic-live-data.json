@@ -2700,6 +2700,52 @@
     },
     "media": [
       {
+        "id": "med-srv-my808enh-65126bab",
+        "title": "d864dae9f4a980a58011d76a0e0d0212",
+        "fileName": "partner-logo-20261229-65126bab.jpg",
+        "category": "Thư viện",
+        "folder": "images/logo",
+        "mediaType": "image",
+        "mime": "",
+        "url": "uploads/media/images/logo/partner-logo-20261229-65126bab.jpg",
+        "imageMediaKey": "",
+        "imageTargetPath": "uploads/media/images/logo/partner-logo-20261229-65126bab.jpg",
+        "dimensions": "736 × 736 px",
+        "duration": "",
+        "format": "JPG",
+        "sizeBytes": 15250,
+        "alt": "",
+        "description": "",
+        "serverStored": true,
+        "fingerprint": "partner-logo-20261229-65126bab.jpg:15250",
+        "uploadedAt": "2026-12-29T01:05:31.180Z",
+        "createdAt": "2026-12-29T01:05:31.180Z",
+        "updatedAt": "2026-12-30T01:39:05.568Z"
+      },
+      {
+        "id": "med-srv-my9gvdxn-873d751f",
+        "title": "Trường Đại Học Cần Thơ",
+        "fileName": "truong-dai-hoc-can-tho-20261230-873d751f.png",
+        "category": "partners",
+        "folder": "images/partners",
+        "mediaType": "image",
+        "mime": "",
+        "url": "uploads/media/images/partners/truong-dai-hoc-can-tho-20261230-873d751f.png",
+        "imageMediaKey": "",
+        "imageTargetPath": "uploads/media/images/partners/truong-dai-hoc-can-tho-20261230-873d751f.png",
+        "dimensions": "225 × 225 px",
+        "duration": "",
+        "format": "PNG",
+        "sizeBytes": 12269,
+        "alt": "",
+        "description": "",
+        "serverStored": true,
+        "fingerprint": "truong-dai-hoc-can-tho-20261230-873d751f.png:12269",
+        "uploadedAt": "2026-12-30T01:39:03.369Z",
+        "createdAt": "2026-12-30T01:39:03.375Z",
+        "updatedAt": "2026-12-30T01:39:03.375Z"
+      },
+      {
         "id": "med-srv-my9gh5mk-04885b82",
         "title": "R",
         "fileName": "r-20261230-04885b82.png",
@@ -5066,6 +5112,22 @@
   },
   "partners": [
     {
+      "id": "pt-my9gvlbk-1n0s1f",
+      "createdAt": "2026-12-30T01:39:12.944Z",
+      "updatedAt": "2026-12-30T01:39:12.944Z",
+      "name": "Health Care Center",
+      "group": "Cơ quan quản lý nhà nước",
+      "visible": true,
+      "status": "active",
+      "website": "",
+      "description": "",
+      "descriptionHtml": "",
+      "logo": "image/V2 Logo CASIC Final - Den Than.png",
+      "logoMediaKey": "",
+      "imageMediaKey": "",
+      "logoMeta": null
+    },
+    {
       "id": "pt-my8g2znj-691760",
       "createdAt": "2026-12-29T08:29:12.319Z",
       "updatedAt": "2026-12-29T08:29:12.319Z",
@@ -5806,6 +5868,33 @@
     }
   ],
   "logs": [
+    {
+      "id": "log-my9gvlbk-t15r",
+      "action": "Tạo dữ liệu",
+      "module": "Đối tác",
+      "target": "Health Care Center",
+      "detail": "Thêm đối tác Health Care Center",
+      "actor": "CASIC Administrator",
+      "createdAt": "2026-12-30T01:39:12.944Z"
+    },
+    {
+      "id": "log-my9gvfmo-gr8o",
+      "action": "Tạo dữ liệu",
+      "module": "Thư viện hình ảnh",
+      "target": "partner-logo-20261229-65126bab.jpg",
+      "detail": "Tải lên hình ảnh partner-logo-20261229-65126bab.jpg",
+      "actor": "CASIC Administrator",
+      "createdAt": "2026-12-30T01:39:05.568Z"
+    },
+    {
+      "id": "log-my9gvdxr-5jcl",
+      "action": "Tạo dữ liệu",
+      "module": "Thư viện hình ảnh",
+      "target": "truong-dai-hoc-can-tho-20261230-873d751f.png",
+      "detail": "Tải lên hình ảnh truong-dai-hoc-can-tho-20261230-873d751f.png",
+      "actor": "CASIC Administrator",
+      "createdAt": "2026-12-30T01:39:03.375Z"
+    },
     {
       "id": "log-my9gudm4-9wgb",
       "action": "Xóa dữ liệu",
@@ -10269,7 +10358,7 @@
       "createdAt": "2026-12-20T08:14:03.078Z"
     }
   ],
-  "lastSyncedAt": "2026-12-30T01:38:18.802Z",
+  "lastSyncedAt": "2026-12-30T01:39:24.008Z",
   "removedLegacyCpxRooms20261228": true,
-  "snapshotUpdatedAt": "2026-12-30T01:38:18.802Z"
+  "snapshotUpdatedAt": "2026-12-30T01:39:24.008Z"
 }
