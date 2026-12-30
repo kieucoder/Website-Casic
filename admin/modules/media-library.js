@@ -16,6 +16,7 @@
 
   var FOLDERS_STORAGE_KEY = 'casic_media_folders_v1';
   var DEFAULT_FOLDERS = [
+    { path: 'images/uploads', name: 'Ảnh tải lên (Uploads)', group: 'images', isDefault: true },
     { path: 'images/logo', name: 'Logo', group: 'images', isDefault: true },
     { path: 'images/banners', name: 'Banners', group: 'images', isDefault: true },
     { path: 'images/news', name: 'Tin tức', group: 'images', isDefault: true },
@@ -46,7 +47,7 @@
     showUploadPanel: false,
     showFolderForm: false,
     uploadGroup: 'all', // 'all' | 'image' | 'video' | 'audio' | 'document'
-    uploadFolder: 'images/news',
+    uploadFolder: 'images/uploads',
     uploadCategory: 'Thư viện',
     uploadTags: '',
     uploadDesc: '',

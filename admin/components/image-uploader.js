@@ -67,7 +67,7 @@
     var initialMediaKey = String(o.initialMediaKey || '').trim();
     var initialMeta = o.initialMeta || null;
     var baseDir = String(o.baseDir || 'events').trim() || 'events';
-    var targetFolder = String(o.folder || FOLDER_BY_BASE[baseDir] || 'images/news').replace(/^\/+|\/+$/g, '');
+    var targetFolder = String(o.folder || 'images/uploads').replace(/^\/+|\/+$/g, '');
     if (targetFolder.indexOf('image/') === 0) targetFolder = 'images/' + targetFolder.slice(6).replace(/\/+$/, '');
     var allowMultiple = Boolean(o.multiple);
     var showMetaDetails = Boolean(o.showMetaDetails);

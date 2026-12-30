@@ -126,7 +126,7 @@
   }
 
   function buildCloudStoragePath(file, folder) {
-    var safeFolder = String(folder || 'images/news').replace(/[^a-z0-9/_-]/gi, '').replace(/^\/+|\/+$/g, '') || 'images/news';
+    var safeFolder = String(folder || 'images/uploads').replace(/[^a-z0-9/_-]/gi, '').replace(/^\/+|\/+$/g, '') || 'images/uploads';
     var m = String(file.name || '').toLowerCase().match(/\.([a-z0-9]+)$/);
     var ext = m ? m[1] : 'bin';
     var base = stripVietnamese(String(file.name || '').replace(/\.[^.]+$/, '')) || 'casic-file';
@@ -142,7 +142,7 @@
     return validateSafeSvgIfNeeded(file).then(function () {
     var defaultFolder = chk.mediaType === 'audio' ? 'audio/introductions'
       : (chk.mediaType === 'video' ? 'videos/introductions'
-      : (chk.mediaType === 'document' ? 'documents/general' : 'images/news'));
+      : (chk.mediaType === 'document' ? 'documents/general' : 'images/uploads'));
     var info = buildCloudStoragePath(file, opts.folder || defaultFolder);
     var targetBucket = resolveSupabaseBucket(info.folder, chk.mediaType);
     var uploadUrl = SUPABASE_URL + '/storage/v1/object/' + targetBucket + '/' + info.storagePath.split('/').map(encodeURIComponent).join('/');
