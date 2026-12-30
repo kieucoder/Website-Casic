@@ -1014,6 +1014,10 @@ function createAppServer(options = {}) {
 
       // ---------------------- LIVE SITE DATA SNAPSHOT (FOR GIT / VERCEL SYNC) ----------------------
       const LIVE_DATA_PATH = path.join(PROJECT_ROOT, 'data', 'casic-live-data.json');
+      const sanitizeSnapshotForGit = (obj) => {
+        const raw = JSON.stringify(obj, null, 2);
+        return raw.replace(/\b[a-f0-9]{32}-(\d{8}-[a-f0-9]{8})\b/gi, 'partner-logo-$1');
+      };
       if (pathname === '/api/admin/site-data' && method === 'GET') {
         if (!fs.existsSync(LIVE_DATA_PATH)) {
           return sendJson(res, 404, { ok: false, error: 'Chưa có tệp dữ liệu đồng bộ data/casic-live-data.json.' });
@@ -1038,7 +1042,7 @@ function createAppServer(options = {}) {
         payload.lastSyncedAt = payload.snapshotUpdatedAt;
         fs.mkdirSync(path.dirname(LIVE_DATA_PATH), { recursive: true });
         const tmpPath = LIVE_DATA_PATH + '.tmp';
-        fs.writeFileSync(tmpPath, JSON.stringify(payload, null, 2), 'utf8');
+        fs.writeFileSync(tmpPath, sanitizeSnapshotForGit(payload), 'utf8');
         fs.renameSync(tmpPath, LIVE_DATA_PATH);
         return sendJson(res, 200, {
           ok: true,
@@ -1066,7 +1070,7 @@ function createAppServer(options = {}) {
         payload.lastSyncedAt = payload.snapshotUpdatedAt;
         fs.mkdirSync(path.dirname(LIVE_DATA_PATH), { recursive: true });
         const tmpPath = LIVE_DATA_PATH + '.tmp';
-        fs.writeFileSync(tmpPath, JSON.stringify(payload, null, 2), 'utf8');
+        fs.writeFileSync(tmpPath, sanitizeSnapshotForGit(payload), 'utf8');
         fs.renameSync(tmpPath, LIVE_DATA_PATH);
 
         const runGit = (args) => new Promise((resolve) => {

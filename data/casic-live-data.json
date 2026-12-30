@@ -2700,6 +2700,75 @@
     },
     "media": [
       {
+        "id": "med-srv-my9gh5mk-04885b82",
+        "title": "R",
+        "fileName": "r-20261230-04885b82.png",
+        "category": "partners",
+        "folder": "images/partners",
+        "mediaType": "image",
+        "mime": "",
+        "url": "uploads/media/images/partners/r-20261230-04885b82.png",
+        "imageMediaKey": "",
+        "imageTargetPath": "uploads/media/images/partners/r-20261230-04885b82.png",
+        "dimensions": "225 × 225 px",
+        "duration": "",
+        "format": "PNG",
+        "sizeBytes": 12269,
+        "alt": "",
+        "description": "",
+        "serverStored": true,
+        "fingerprint": "r-20261230-04885b82.png:12269",
+        "uploadedAt": "2026-12-30T01:27:59.418Z",
+        "createdAt": "2026-12-30T01:27:59.426Z",
+        "updatedAt": "2026-12-30T01:27:59.426Z"
+      },
+      {
+        "id": "med-srv-my9gh2l3-a9d105b3",
+        "title": "R",
+        "fileName": "r-20261230-a9d105b3.png",
+        "category": "partners",
+        "folder": "images/partners",
+        "mediaType": "image",
+        "mime": "",
+        "url": "uploads/media/images/partners/r-20261230-a9d105b3.png",
+        "imageMediaKey": "",
+        "imageTargetPath": "uploads/media/images/partners/r-20261230-a9d105b3.png",
+        "dimensions": "225 × 225 px",
+        "duration": "",
+        "format": "PNG",
+        "sizeBytes": 12269,
+        "alt": "",
+        "description": "",
+        "serverStored": true,
+        "fingerprint": "r-20261230-a9d105b3.png:12269",
+        "uploadedAt": "2026-12-30T01:27:55.478Z",
+        "createdAt": "2026-12-30T01:27:55.484Z",
+        "updatedAt": "2026-12-30T01:27:55.484Z"
+      },
+      {
+        "id": "med-srv-my9ggz7p-ab10d182",
+        "title": "R",
+        "fileName": "r-20261230-ab10d182.png",
+        "category": "partners",
+        "folder": "images/partners",
+        "mediaType": "image",
+        "mime": "",
+        "url": "uploads/media/images/partners/r-20261230-ab10d182.png",
+        "imageMediaKey": "",
+        "imageTargetPath": "uploads/media/images/partners/r-20261230-ab10d182.png",
+        "dimensions": "225 × 225 px",
+        "duration": "",
+        "format": "PNG",
+        "sizeBytes": 12269,
+        "alt": "",
+        "description": "",
+        "serverStored": true,
+        "fingerprint": "r-20261230-ab10d182.png:12269",
+        "uploadedAt": "2026-12-30T01:27:51.107Z",
+        "createdAt": "2026-12-30T01:27:51.116Z",
+        "updatedAt": "2026-12-30T01:27:51.116Z"
+      },
+      {
         "id": "med-srv-my8g2vh3-562c4414",
         "title": "Liên Hiệp Các Hội Khoa Học Và Kỹ Thuật Thành Phố Cần Thơ",
         "fileName": "lien-hiep-cac-hoi-khoa-hoc-va-ky-thuat-thanh-pho-can-tho-20261229-562c4414.png",
@@ -5043,6 +5112,33 @@
   },
   "partners": [
     {
+      "id": "pt-my9ghwk4-531p6c",
+      "createdAt": "2026-12-30T01:28:34.324Z",
+      "updatedAt": "2026-12-30T01:28:34.324Z",
+      "name": "Trường Đại Học Cần Thơ",
+      "group": "Trường đại học",
+      "visible": true,
+      "status": "active",
+      "website": "https://www.ctu.edu.vn/",
+      "description": "",
+      "descriptionHtml": "",
+      "logo": "uploads/media/images/partners/r-20261230-04885b82.png",
+      "logoMediaKey": "",
+      "imageMediaKey": "",
+      "logoMeta": {
+        "id": "med-srv-my9gh5mk-04885b82",
+        "fileName": "r-20261230-04885b82.png",
+        "fileSize": 12269,
+        "format": "PNG",
+        "dimensions": "225 × 225 px",
+        "targetPath": "uploads/media/images/partners/r-20261230-04885b82.png",
+        "moduleName": "partners",
+        "storageMode": "server_disk",
+        "backendSaved": true,
+        "serverStored": true
+      }
+    },
+    {
       "id": "pt-my8g2znj-691760",
       "createdAt": "2026-12-29T08:29:12.319Z",
       "updatedAt": "2026-12-29T08:29:12.319Z",
@@ -5783,6 +5879,42 @@
     }
   ],
   "logs": [
+    {
+      "id": "log-my9ghwk5-l4oz",
+      "action": "Tạo dữ liệu",
+      "module": "Đối tác",
+      "target": "Trường Đại Học Cần Thơ",
+      "detail": "Thêm đối tác Trường Đại Học Cần Thơ",
+      "actor": "CASIC Administrator",
+      "createdAt": "2026-12-30T01:28:34.325Z"
+    },
+    {
+      "id": "log-my9gh5mq-nmfy",
+      "action": "Tạo dữ liệu",
+      "module": "Thư viện hình ảnh",
+      "target": "r-20261230-04885b82.png",
+      "detail": "Tải lên hình ảnh r-20261230-04885b82.png",
+      "actor": "CASIC Administrator",
+      "createdAt": "2026-12-30T01:27:59.426Z"
+    },
+    {
+      "id": "log-my9gh2l8-o2ij",
+      "action": "Tạo dữ liệu",
+      "module": "Thư viện hình ảnh",
+      "target": "r-20261230-a9d105b3.png",
+      "detail": "Tải lên hình ảnh r-20261230-a9d105b3.png",
+      "actor": "CASIC Administrator",
+      "createdAt": "2026-12-30T01:27:55.484Z"
+    },
+    {
+      "id": "log-my9ggz7w-wgyz",
+      "action": "Tạo dữ liệu",
+      "module": "Thư viện hình ảnh",
+      "target": "r-20261230-ab10d182.png",
+      "detail": "Tải lên hình ảnh r-20261230-ab10d182.png",
+      "actor": "CASIC Administrator",
+      "createdAt": "2026-12-30T01:27:51.116Z"
+    },
     {
       "id": "log-my8g2znj-0p6x",
       "action": "Tạo dữ liệu",
@@ -10181,7 +10313,7 @@
       "createdAt": "2026-12-20T08:14:03.078Z"
     }
   ],
-  "lastSyncedAt": "2026-12-30T01:12:40.450Z",
+  "lastSyncedAt": "2026-12-30T01:28:34.693Z",
   "removedLegacyCpxRooms20261228": true,
-  "snapshotUpdatedAt": "2026-12-30T01:12:40.450Z"
+  "snapshotUpdatedAt": "2026-12-30T01:28:34.693Z"
 }
