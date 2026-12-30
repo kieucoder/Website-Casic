@@ -56,9 +56,43 @@
     zip:  { type: 'document', format: 'ZIP',  mime: 'application/zip' }
   };
   var DEFAULT_PLACEHOLDER = 'image/hubs/05-casic-complex.png';
-  var SUPABASE_URL = 'https://iwmoplzrzuvedmkwkajo.supabase.co';
-  var SUPABASE_KEY = 'sb_publishable_sIMCLANhBFb11EW4s0X8bg_Xbjq_3n3';
+  var SUPABASE_URL = (global.CASIC_SUPABASE_CONFIG && global.CASIC_SUPABASE_CONFIG.url) || 'https://iwmoplzrzuvedmkwkajo.supabase.co';
+  var SUPABASE_KEY = (global.CASIC_SUPABASE_CONFIG && global.CASIC_SUPABASE_CONFIG.publishableKey) || 'sb_publishable_sIMCLANhBFb11EW4s0X8bg_Xbjq_3n3';
   var SUPABASE_BUCKET = 'casic-media';
+
+  function resolveSupabaseBucket(folder, mediaType) {
+    if (global.CASIC_SUPABASE_CONFIG && typeof global.CASIC_SUPABASE_CONFIG.resolveBucket === 'function') {
+      return global.CASIC_SUPABASE_CONFIG.resolveBucket(folder, mediaType);
+    }
+    var f = String(folder || '').toLowerCase();
+    var t = String(mediaType || '').toLowerCase();
+    if (t === 'document' || f.indexOf('document') !== -1) return 'casic-documents';
+    if (f.indexOf('news') !== -1) return 'casic-news';
+    if (f.indexOf('event') !== -1) return 'casic-events';
+    if (f.indexOf('partner') !== -1 || f.indexOf('logo') !== -1) return 'casic-partners';
+    if (f.indexOf('banner') !== -1) return 'casic-banners';
+    if (f.indexOf('hub') !== -1 || f.indexOf('room') !== -1 || f.indexOf('facilit') !== -1) return 'casic-facilities';
+    return SUPABASE_BUCKET;
+  }
+
+  function validateSafeSvgIfNeeded(file) {
+    if (!file || !(/\.svg$/i.test(file.name || '') || file.type === 'image/svg+xml')) {
+      return Promise.resolve();
+    }
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var text = String(reader.result || '');
+        if (/<script\b|javascript:|on[a-z]+\s*=/i.test(text)) {
+          reject(new Error('Tệp SVG chứa mã kịch bản không an toàn và đã bị từ chối.'));
+          return;
+        }
+        resolve();
+      };
+      reader.onerror = function () { resolve(); };
+      reader.readAsText(file, 'utf-8');
+    });
+  }
 
   function mapSupabaseRowToMediaItem(row) {
     if (!row) return null;
@@ -105,12 +139,14 @@
   function uploadSingleFileToSupabase(file, opts, progressCb) {
     var chk = validateMediaFile(file);
     if (!chk.ok) return Promise.reject(new Error(chk.message));
+    return validateSafeSvgIfNeeded(file).then(function () {
     var defaultFolder = chk.mediaType === 'audio' ? 'audio/introductions'
       : (chk.mediaType === 'video' ? 'videos/introductions'
       : (chk.mediaType === 'document' ? 'documents/general' : 'images/news'));
     var info = buildCloudStoragePath(file, opts.folder || defaultFolder);
-    var uploadUrl = SUPABASE_URL + '/storage/v1/object/' + SUPABASE_BUCKET + '/' + info.storagePath.split('/').map(encodeURIComponent).join('/');
-    var publicUrl = SUPABASE_URL + '/storage/v1/object/public/' + SUPABASE_BUCKET + '/' + info.storagePath.split('/').map(encodeURIComponent).join('/');
+    var targetBucket = resolveSupabaseBucket(info.folder, chk.mediaType);
+    var uploadUrl = SUPABASE_URL + '/storage/v1/object/' + targetBucket + '/' + info.storagePath.split('/').map(encodeURIComponent).join('/');
+    var publicUrl = SUPABASE_URL + '/storage/v1/object/public/' + targetBucket + '/' + info.storagePath.split('/').map(encodeURIComponent).join('/');
 
     return new Promise(function (resolve, reject) {
       var xhr = new XMLHttpRequest();
@@ -147,7 +183,7 @@
             dimensions: '',
             duration: '',
             url: publicUrl,
-            storage_path: info.storagePath,
+            storage_path: targetBucket + '/' + info.storagePath,
             thumbnail_url: '',
             category: String(opts.category || 'Thư viện').trim(),
             tags: tagsArr,
@@ -158,6 +194,30 @@
             created_at: nowIso,
             updated_at: nowIso
           };
+          // Mirror metadata to normalized media_library table
+          fetch(SUPABASE_URL + '/rest/v1/media_library', {
+            method: 'POST',
+            headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+            body: JSON.stringify({
+              legacy_id: row.id,
+              title: row.title,
+              file_name: row.file_name,
+              bucket_name: targetBucket,
+              folder: row.folder,
+              media_type: row.media_type,
+              format: row.format,
+              mime_type: row.mime,
+              size_bytes: row.size_bytes,
+              url: row.url,
+              storage_path: info.storagePath,
+              category: row.category,
+              tags: row.tags,
+              description: row.description,
+              status: row.status,
+              uploaded_by: row.uploaded_by
+            })
+          }).catch(function () {});
+
           fetch(SUPABASE_URL + '/rest/v1/casic_media_files', {
             method: 'POST',
             headers: {
@@ -189,6 +249,7 @@
       xhr.onabort = function () { reject(new Error('Đã hủy tiến trình tải tệp lên.')); };
       xhr.onerror = function () { reject(new Error('Không thể kết nối Supabase Storage. Vui lòng kiểm tra kết nối mạng.')); };
       xhr.send(file);
+    });
     });
   }
 
