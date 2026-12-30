@@ -498,16 +498,72 @@
     return 'data/casic-live-data.json';
   }
 
+  var SYNC_STATUS_EVENT = 'casic:sync:status';
+  var _syncState = {
+    status: (global.navigator && global.navigator.onLine === false) ? 'offline' : 'saved', // idle | saving | saved | error | offline | reconnecting | syncing
+    realtimeConnected: false,
+    lastSavedAt: null,
+    error: ''
+  };
+  var _syncStatusListeners = [];
+  var _saveInFlight = false;
+  var _pendingDbToSave = null;
+  var _retryTimer = null;
+  var _retryCount = 0;
+
+  var _rtSocket = null;
+  var _rtHeartbeatTimer = null;
+  var _rtReconnectTimer = null;
+  var _rtRef = 0;
+  var _rtAttempts = 0;
+  var _rtClosedByApp = false;
+
+  function emitSyncStatus(patch) {
+    _syncState = Object.assign({}, _syncState, patch || {});
+    var snap = clone(_syncState);
+    _syncStatusListeners.slice().forEach(function (fn) {
+      try { fn(snap); } catch (_) {}
+    });
+    try {
+      global.dispatchEvent(new CustomEvent(SYNC_STATUS_EVENT, { detail: snap }));
+    } catch (_) {}
+  }
+
+  function onSyncStatus(cb) {
+    if (typeof cb !== 'function') return function () {};
+    _syncStatusListeners.push(cb);
+    try { cb(clone(_syncState)); } catch (_) {}
+    return function () {
+      var idx = _syncStatusListeners.indexOf(cb);
+      if (idx !== -1) _syncStatusListeners.splice(idx, 1);
+    };
+  }
+
   function saveDbToSupabase(dbOverride) {
     if (typeof global.fetch !== 'function') return Promise.resolve({ ok: false, error: 'Trình duyệt không hỗ trợ fetch.' });
     var payload = dbOverride || safeParse(safeGet(ADMIN_DB_KEY), null);
     if (!payload || typeof payload !== 'object') {
       return Promise.resolve({ ok: false, error: 'Chưa có dữ liệu quản trị để đồng bộ.' });
     }
+    if (global.navigator && global.navigator.onLine === false) {
+      _pendingDbToSave = payload;
+      emitSyncStatus({ status: 'offline', error: 'Mất kết nối mạng — sẽ tự động đồng bộ lại khi có mạng.' });
+      return Promise.resolve({ ok: false, offline: true, error: 'Mất kết nối mạng. Dữ liệu đã được giữ an toàn và sẽ tự đồng bộ lại khi có mạng.' });
+    }
+    if (_saveInFlight) {
+      _pendingDbToSave = payload;
+      return Promise.resolve({ ok: true, queued: true, message: 'Đang xếp hàng đồng bộ bản mới nhất...' });
+    }
+
+    _saveInFlight = true;
+    if (_retryTimer) { clearTimeout(_retryTimer); _retryTimer = null; }
+    emitSyncStatus({ status: 'saving', error: '' });
+
     var nowIso = new Date().toISOString();
     payload.isDemoDataset = false;
     payload.snapshotUpdatedAt = nowIso;
     payload.lastSyncedAt = nowIso;
+
     return global.fetch(SUPABASE_URL + '/rest/v1/casic_site_state?on_conflict=id', {
       method: 'POST',
       headers: {
@@ -523,21 +579,167 @@
         updated_at: nowIso
       })
     }).then(function (res) {
+      _saveInFlight = false;
       if (!res.ok) {
         return res.text().then(function (t) {
-          return { ok: false, error: 'Lỗi lưu Supabase (HTTP ' + res.status + '): ' + t.slice(0, 140) };
+          var errMsg = 'Lỗi lưu Supabase (HTTP ' + res.status + '): ' + t.slice(0, 140);
+          emitSyncStatus({ status: 'error', error: errMsg });
+          return { ok: false, error: errMsg };
         });
       }
+      _retryCount = 0;
       safeSet(ADMIN_DB_KEY, JSON.stringify(payload));
+      emitSyncStatus({ status: 'saved', lastSavedAt: nowIso, error: '' });
+      broadcastRealtimeUpdate(nowIso);
+      if (_pendingDbToSave) {
+        var nextPayload = _pendingDbToSave;
+        _pendingDbToSave = null;
+        setTimeout(function () { saveDbToSupabase(nextPayload); }, 150);
+      }
       return {
         ok: true,
         cloud: true,
         snapshotUpdatedAt: nowIso,
-        message: 'Đã đồng bộ dữ liệu lên Supabase Cloud thành công! Mọi thiết bị & Vercel đều hiển thị ngay.'
+        message: 'Đã lưu & đồng bộ Real-time lên Supabase thành công!'
       };
     }).catch(function () {
-      return { ok: false, offline: true, error: 'Không thể kết nối máy chủ đám mây Supabase. Kiểm tra kết nối mạng.' };
+      _saveInFlight = false;
+      _pendingDbToSave = payload;
+      var isOff = global.navigator && global.navigator.onLine === false;
+      emitSyncStatus({
+        status: isOff ? 'offline' : 'error',
+        error: isOff ? 'Mất kết nối mạng' : 'Lỗi kết nối máy chủ Supabase — đang thử lại...'
+      });
+      if (!isOff && _retryCount < 4) {
+        _retryCount += 1;
+        var delay = Math.min(15000, 1500 * Math.pow(2, _retryCount - 1));
+        _retryTimer = setTimeout(function () {
+          if (_pendingDbToSave) {
+            var retryData = _pendingDbToSave;
+            _pendingDbToSave = null;
+            emitSyncStatus({ status: 'reconnecting', error: '' });
+            saveDbToSupabase(retryData);
+          }
+        }, delay);
+      }
+      return { ok: false, offline: true, error: 'Không thể kết nối máy chủ đám mây Supabase. Hệ thống sẽ tự thử lại khi có mạng.' };
     });
+  }
+
+  function broadcastRealtimeUpdate(updatedAt) {
+    if (_rtSocket && _rtSocket.readyState === 1) {
+      try {
+        _rtSocket.send(JSON.stringify({
+          topic: 'realtime:casic-sync',
+          event: 'broadcast',
+          payload: {
+            type: 'broadcast',
+            event: 'casic_updated',
+            payload: { updatedAt: updatedAt || new Date().toISOString() }
+          },
+          ref: String(++_rtRef)
+        }));
+      } catch (_) {}
+    }
+  }
+
+  function disconnectRealtime() {
+    _rtClosedByApp = true;
+    if (_rtHeartbeatTimer) { clearInterval(_rtHeartbeatTimer); _rtHeartbeatTimer = null; }
+    if (_rtReconnectTimer) { clearTimeout(_rtReconnectTimer); _rtReconnectTimer = null; }
+    if (_rtSocket) {
+      try { _rtSocket.close(); } catch (_) {}
+      _rtSocket = null;
+    }
+    emitSyncStatus({ realtimeConnected: false });
+  }
+
+  function connectRealtime() {
+    if (typeof global.WebSocket !== 'function') return;
+    if (_rtSocket && (_rtSocket.readyState === 0 || _rtSocket.readyState === 1)) return;
+    if (global.navigator && global.navigator.onLine === false) return;
+
+    _rtClosedByApp = false;
+    var wsUrl = SUPABASE_URL.replace(/^http/i, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(SUPABASE_KEY) + '&vsn=1.0.0';
+    try {
+      var ws = new global.WebSocket(wsUrl);
+      _rtSocket = ws;
+
+      ws.onopen = function () {
+        _rtAttempts = 0;
+        var joinRef = String(++_rtRef);
+        ws.send(JSON.stringify({
+          topic: 'realtime:casic-sync',
+          event: 'phx_join',
+          payload: {
+            config: {
+              broadcast: { self: false, ack: false },
+              presence: { key: '' }
+            }
+          },
+          ref: joinRef
+        }));
+        if (_rtHeartbeatTimer) clearInterval(_rtHeartbeatTimer);
+        _rtHeartbeatTimer = setInterval(function () {
+          if (_rtSocket && _rtSocket.readyState === 1) {
+            _rtSocket.send(JSON.stringify({
+              topic: 'phoenix',
+              event: 'heartbeat',
+              payload: {},
+              ref: String(++_rtRef)
+            }));
+          }
+        }, 25000);
+      };
+
+      ws.onmessage = function (ev) {
+        var msg = safeParse(ev && ev.data, null);
+        if (!msg) return;
+        if (msg.event === 'phx_reply' && msg.payload && msg.payload.status === 'ok' && msg.topic === 'realtime:casic-sync') {
+          emitSyncStatus({ realtimeConnected: true });
+          return;
+        }
+        if (msg.event === 'broadcast' && msg.topic === 'realtime:casic-sync') {
+          hydrateFromLiveJson(false);
+        }
+      };
+
+      ws.onclose = function () {
+        if (_rtHeartbeatTimer) { clearInterval(_rtHeartbeatTimer); _rtHeartbeatTimer = null; }
+        _rtSocket = null;
+        emitSyncStatus({ realtimeConnected: false });
+        if (!_rtClosedByApp && (!global.navigator || global.navigator.onLine !== false)) {
+          _rtAttempts += 1;
+          var backoff = Math.min(30000, 1500 * Math.pow(2, Math.min(_rtAttempts - 1, 4)));
+          _rtReconnectTimer = setTimeout(connectRealtime, backoff);
+        }
+      };
+
+      ws.onerror = function () {
+        try { ws.close(); } catch (_) {}
+      };
+    } catch (_) {}
+  }
+
+  function bindNetworkLifecycle() {
+    if (typeof global.addEventListener !== 'function') return;
+    global.addEventListener('offline', function () {
+      emitSyncStatus({ status: 'offline', realtimeConnected: false, error: 'Mất kết nối mạng' });
+    });
+    global.addEventListener('online', function () {
+      emitSyncStatus({ status: 'reconnecting', error: '' });
+      connectRealtime();
+      if (_pendingDbToSave) {
+        var flushData = _pendingDbToSave;
+        _pendingDbToSave = null;
+        saveDbToSupabase(flushData);
+      } else {
+        hydrateFromLiveJson(false).then(function () {
+          emitSyncStatus({ status: 'saved', error: '' });
+        });
+      }
+    });
+    global.addEventListener('beforeunload', disconnectRealtime);
   }
 
   function fetchDbFromSupabase() {
@@ -853,12 +1055,15 @@
   }
 
   ensureStorageListener();
+  bindNetworkLifecycle();
   hydrateFromLiveJson();
+  connectRealtime();
 
   global.CASIC_STORAGE_SERVICE = {
     SCHEMA_VERSION: SCHEMA_VERSION,
     ADMIN_DB_KEY: ADMIN_DB_KEY,
     SYNC_EVENT_NAME: SYNC_EVENT_NAME,
+    SYNC_STATUS_EVENT: SYNC_STATUS_EVENT,
     PUB_KEYS: PUB_KEYS,
     getConfig: function () { return clone(config); },
     configure: configure,
@@ -880,6 +1085,10 @@
     writePublicList: writePublicList,
     notifyChange: notifyChange,
     subscribe: subscribe,
+    getSyncStatus: function () { return clone(_syncState); },
+    onSyncStatus: onSyncStatus,
+    connectRealtime: connectRealtime,
+    disconnectRealtime: disconnectRealtime,
     syncToProjectFile: syncToProjectFile,
     publishToLiveSystem: publishToLiveSystem,
     exportSnapshotJson: exportSnapshotJson,

@@ -491,12 +491,40 @@
       global.CASIC_ADMIN_UI.consumeFlashToast();
     }
 
-    // Same-tab live hydration when data/casic-live-data.json finishes loading (e.g. on Vercel / fresh browser)
+    // Global double-submit guard inside #admMain (prevents duplicate records on rapid double-clicks)
+    var mainHost = document.getElementById('admMain');
+    if (mainHost && !mainHost.__casicSubmitGuardBound) {
+      mainHost.__casicSubmitGuardBound = true;
+      mainHost.addEventListener('submit', function (ev) {
+        var form = ev.target;
+        if (!form || form.tagName !== 'FORM') return;
+        if (form.dataset.casicSubmitting === '1') {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          return;
+        }
+        form.dataset.casicSubmitting = '1';
+        var submitBtns = form.querySelectorAll('button[type="submit"], input[type="submit"]');
+        submitBtns.forEach(function (b) { b.disabled = true; });
+        setTimeout(function () {
+          form.dataset.casicSubmitting = '';
+          submitBtns.forEach(function (b) { b.disabled = false; });
+        }, 900);
+      }, true);
+    }
+
+    // Same-tab live hydration when Supabase Realtime or data/casic-live-data.json updates
     global.addEventListener('casic:data:changed', function (ev) {
       var detail = ev && ev.detail;
       if (!detail || detail.source !== 'live-json') return;
       if (!/-(create|edit)$/.test(currentPage)) {
         renderCurrent({ isSpaNav: true, preserveScroll: true });
+      } else if (global.CASIC_ADMIN_SHELL) {
+        var meta = PAGE_META[currentPage] || PAGE_META.dashboard;
+        if (typeof global.CASIC_ADMIN_SHELL.syncSidebarState === 'function') {
+          global.CASIC_ADMIN_SHELL.syncSidebarState(meta.nav || currentPage);
+          global.CASIC_ADMIN_SHELL.syncHeaderState();
+        }
       }
     });
 

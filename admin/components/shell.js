@@ -277,7 +277,7 @@
         '</div>' +
       '</div>' +
       '<div class="adm-header__right">' +
-        '<button type="button" class="adm-demo-chip" id="admSyncGitBtn" style="cursor:pointer;border:1px solid #E5B95C;" title="Tự động đồng bộ dữ liệu quản trị lên hệ thống &amp; Vercel (không tải file)">Đồng bộ dữ liệu</button>' +
+        '<button type="button" class="adm-demo-chip" id="admSyncGitBtn" style="cursor:pointer;border:1px solid #86EFAC;background:#ECFDF5;color:#065F46;" title="Trạng thái đồng bộ Real-time với Supabase Cloud — Nhấn để đồng bộ ngay">Real-time Supabase</button>' +
         (isAuthenticated ?
         '<div class="adm-dropdown-wrap">' +
           '<button type="button" class="adm-icon-btn" id="admBellBtn" aria-label="Thông báo quản trị" aria-expanded="false">' +
@@ -329,17 +329,61 @@
 
     var syncGitBtn = document.getElementById('admSyncGitBtn');
     if (syncGitBtn) {
+      var applySyncBadge = function (st) {
+        if (!syncGitBtn || !document.body.contains(syncGitBtn)) return;
+        var s = st || {};
+        if (s.status === 'saving') {
+          syncGitBtn.textContent = 'Đang lưu...';
+          syncGitBtn.style.background = '#EFF6FF';
+          syncGitBtn.style.borderColor = '#93C5FD';
+          syncGitBtn.style.color = '#1D4ED8';
+        } else if (s.status === 'reconnecting' || s.status === 'syncing') {
+          syncGitBtn.textContent = 'Đang đồng bộ lại...';
+          syncGitBtn.style.background = '#FFFBEB';
+          syncGitBtn.style.borderColor = '#FCD34D';
+          syncGitBtn.style.color = '#B45309';
+        } else if (s.status === 'offline') {
+          syncGitBtn.textContent = 'Mất kết nối';
+          syncGitBtn.style.background = '#FEF2F2';
+          syncGitBtn.style.borderColor = '#FCA5A5';
+          syncGitBtn.style.color = '#B91C1C';
+        } else if (s.status === 'error') {
+          syncGitBtn.textContent = 'Lưu thất bại • Thử lại';
+          syncGitBtn.style.background = '#FEF2F2';
+          syncGitBtn.style.borderColor = '#FCA5A5';
+          syncGitBtn.style.color = '#B91C1C';
+        } else if (s.realtimeConnected) {
+          syncGitBtn.textContent = 'Real-time Supabase';
+          syncGitBtn.style.background = '#ECFDF5';
+          syncGitBtn.style.borderColor = '#86EFAC';
+          syncGitBtn.style.color = '#065F46';
+        } else {
+          syncGitBtn.textContent = 'Đã lưu Cloud';
+          syncGitBtn.style.background = '#FFFBEB';
+          syncGitBtn.style.borderColor = '#E5B95C';
+          syncGitBtn.style.color = '#92400E';
+        }
+        if (s.error) syncGitBtn.title = s.error;
+        else syncGitBtn.title = 'Trạng thái đồng bộ Real-time với Supabase Cloud — Nhấn để đồng bộ ngay';
+      };
+
+      if (global.CASIC_STORAGE_SERVICE && typeof global.CASIC_STORAGE_SERVICE.onSyncStatus === 'function') {
+        if (global.__casicSyncBadgeUnsub) {
+          try { global.__casicSyncBadgeUnsub(); } catch (_) {}
+        }
+        global.__casicSyncBadgeUnsub = global.CASIC_STORAGE_SERVICE.onSyncStatus(applySyncBadge);
+      }
+
       syncGitBtn.addEventListener('click', function () {
         var ST = global.CASIC_STORAGE_SERVICE;
         if (!ST || typeof ST.publishToLiveSystem !== 'function') return;
-        var origText = syncGitBtn.textContent;
         syncGitBtn.disabled = true;
-        syncGitBtn.textContent = 'Đang đồng bộ...';
+        applySyncBadge({ status: 'saving' });
         ST.publishToLiveSystem().then(function (res) {
           syncGitBtn.disabled = false;
-          syncGitBtn.textContent = origText;
+          if (ST.getSyncStatus) applySyncBadge(ST.getSyncStatus());
           if (res && res.ok) {
-            UI.toast(res.message || 'Đã đồng bộ dữ liệu thành công!', res.pushed === false ? 'warning' : 'success');
+            UI.toast(res.message || 'Đã đồng bộ dữ liệu thành công!', 'success');
           } else {
             UI.toast((res && res.error) || 'Không thể đồng bộ dữ liệu lúc này. Vui lòng thử lại.', 'danger');
           }
