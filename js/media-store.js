@@ -66,6 +66,7 @@
     }
     var f = String(folder || '').toLowerCase();
     var t = String(mediaType || '').toLowerCase();
+    if (t === 'video' || t === 'audio' || f.indexOf('video') === 0 || f.indexOf('audio') === 0) return SUPABASE_BUCKET;
     if (t === 'document' || f.indexOf('document') !== -1) return 'casic-documents';
     if (f.indexOf('news') !== -1) return 'casic-news';
     if (f.indexOf('event') !== -1) return 'casic-events';
@@ -73,6 +74,110 @@
     if (f.indexOf('banner') !== -1) return 'casic-banners';
     if (f.indexOf('hub') !== -1 || f.indexOf('room') !== -1 || f.indexOf('facilit') !== -1) return 'casic-facilities';
     return SUPABASE_BUCKET;
+  }
+
+  function b64Utf8(str) {
+    try {
+      return btoa(unescape(encodeURIComponent(String(str || ''))));
+    } catch (_) {
+      return btoa(String(str || ''));
+    }
+  }
+
+  function formatStorageError(status, rawText, fileSizeBytes) {
+    var msg = 'Supabase Storage từ chối tải tệp lên (HTTP ' + status + ').';
+    try {
+      var parsed = JSON.parse(rawText || '{}');
+      if (parsed && (parsed.message || parsed.error)) msg = String(parsed.message || parsed.error);
+    } catch (_) {
+      if (rawText && rawText.length < 240) msg = rawText;
+    }
+    if (status === 413 || /exceeded the maximum allowed size|payload too large/i.test(msg)) {
+      return 'Tệp (' + formatBytes(fileSizeBytes || 0) + ') vượt quá giới hạn dung lượng tối đa 50MB/tệp của gói Supabase Storage hiện tại. Vui lòng nén video (MP4 H.264 dưới 50MB) rồi tải lại, hoặc nâng cấp gói Supabase Pro để tải video lớn hơn 50MB.';
+    }
+    return msg;
+  }
+
+  function uploadFileViaTusResumable(file, targetBucket, storagePath, mimeType, opts, progressCb) {
+    var CHUNK_SIZE = 6 * 1024 * 1024; // 6MB chunks (official Supabase TUS chunk size)
+    var tusEndpoint = SUPABASE_URL + '/storage/v1/upload/resumable';
+    var aborted = false;
+    var activeXhr = null;
+    if (typeof opts.onRegisterAbort === 'function') {
+      opts.onRegisterAbort(function () {
+        aborted = true;
+        if (activeXhr) { try { activeXhr.abort(); } catch (_) {} }
+      });
+    }
+    var metadata = [
+      'bucketName ' + b64Utf8(targetBucket),
+      'objectName ' + b64Utf8(storagePath),
+      'contentType ' + b64Utf8(mimeType || 'application/octet-stream'),
+      'cacheControl ' + b64Utf8('3600')
+    ].join(',');
+
+    return fetch(tusEndpoint, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Tus-Resumable': '1.0.0',
+        'Upload-Length': String(file.size),
+        'Upload-Metadata': metadata,
+        'x-upsert': 'true'
+      }
+    }).then(function (createRes) {
+      if (!createRes.ok) {
+        return createRes.text().then(function (t) {
+          throw new Error(formatStorageError(createRes.status, t, file.size));
+        });
+      }
+      var uploadLocation = createRes.headers.get('location') || createRes.headers.get('Location');
+      if (!uploadLocation) throw new Error('Không nhận được đường dẫn TUS resumable từ Supabase Storage.');
+      if (uploadLocation.indexOf('http') !== 0) {
+        uploadLocation = SUPABASE_URL + (uploadLocation.charAt(0) === '/' ? '' : '/') + uploadLocation;
+      }
+
+      var offset = 0;
+      function sendNextChunk() {
+        if (aborted) return Promise.reject(new Error('Đã hủy tiến trình tải tệp lên.'));
+        if (offset >= file.size) return Promise.resolve();
+        var end = Math.min(offset + CHUNK_SIZE, file.size);
+        var chunk = file.slice(offset, end);
+        return new Promise(function (resolve, reject) {
+          var xhr = new XMLHttpRequest();
+          activeXhr = xhr;
+          xhr.open('PATCH', uploadLocation, true);
+          xhr.setRequestHeader('apikey', SUPABASE_KEY);
+          xhr.setRequestHeader('Authorization', 'Bearer ' + SUPABASE_KEY);
+          xhr.setRequestHeader('Tus-Resumable', '1.0.0');
+          xhr.setRequestHeader('Upload-Offset', String(offset));
+          xhr.setRequestHeader('Content-Type', 'application/offset+octet-stream');
+          if (xhr.upload && typeof progressCb === 'function') {
+            xhr.upload.addEventListener('progress', function (ev) {
+              if (ev.lengthComputable && file.size > 0) {
+                var loadedTotal = offset + ev.loaded;
+                progressCb(Math.min(98, Math.round((loadedTotal / file.size) * 100)), loadedTotal, file.size);
+              }
+            });
+          }
+          xhr.onload = function () {
+            activeXhr = null;
+            if (xhr.status >= 200 && xhr.status < 300) {
+              var newOffset = parseInt(xhr.getResponseHeader('Upload-Offset') || String(end), 10);
+              offset = isNaN(newOffset) ? end : newOffset;
+              resolve();
+            } else {
+              reject(new Error(formatStorageError(xhr.status, xhr.responseText, file.size)));
+            }
+          };
+          xhr.onabort = function () { activeXhr = null; reject(new Error('Đã hủy tiến trình tải tệp lên.')); };
+          xhr.onerror = function () { activeXhr = null; reject(new Error('Mất kết nối trong lúc tải video lên Supabase Storage.')); };
+          xhr.send(chunk);
+        }).then(sendNextChunk);
+      }
+      return sendNextChunk();
+    });
   }
 
   function validateSafeSvgIfNeeded(file) {
@@ -148,107 +253,109 @@
     var uploadUrl = SUPABASE_URL + '/storage/v1/object/' + targetBucket + '/' + info.storagePath.split('/').map(encodeURIComponent).join('/');
     var publicUrl = SUPABASE_URL + '/storage/v1/object/public/' + targetBucket + '/' + info.storagePath.split('/').map(encodeURIComponent).join('/');
 
-    return new Promise(function (resolve, reject) {
-      var xhr = new XMLHttpRequest();
-      if (typeof opts.onRegisterAbort === 'function') {
-        opts.onRegisterAbort(function () { try { xhr.abort(); } catch (_) {} });
-      }
-      xhr.open('POST', uploadUrl, true);
-      xhr.setRequestHeader('apikey', SUPABASE_KEY);
-      xhr.setRequestHeader('Authorization', 'Bearer ' + SUPABASE_KEY);
-      xhr.setRequestHeader('x-upsert', 'true');
-      xhr.setRequestHeader('Content-Type', chk.mime || file.type || 'application/octet-stream');
-      if (xhr.upload && typeof progressCb === 'function') {
-        xhr.upload.addEventListener('progress', function (ev) {
-          if (ev.lengthComputable && ev.total > 0) {
-            progressCb(Math.min(98, Math.round((ev.loaded / ev.total) * 100)), ev.loaded, ev.total);
-          }
-        });
-      }
-      xhr.onload = function () {
-        if (xhr.status >= 200 && xhr.status < 300) {
-          var nowIso = new Date().toISOString();
-          var tagsArr = Array.isArray(opts.tags)
-            ? opts.tags
-            : String(opts.tags || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-          var row = {
-            id: 'med-sb-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
-            title: String(opts.title || opts.titleHint || file.name.replace(/\.[^.]+$/, '')).trim(),
-            file_name: info.fileName,
-            folder: info.folder,
-            media_type: chk.mediaType,
-            format: chk.format,
-            mime: chk.mime,
-            size_bytes: file.size || 0,
-            dimensions: '',
-            duration: '',
-            url: publicUrl,
-            storage_path: targetBucket + '/' + info.storagePath,
-            thumbnail_url: '',
-            category: String(opts.category || 'Thư viện').trim(),
-            tags: tagsArr,
-            alt: '',
-            description: String(opts.description || '').trim(),
-            status: opts.status === 'hidden' ? 'hidden' : 'public',
-            uploaded_by: String(opts.uploadedBy || 'CASIC Administrator').trim(),
-            created_at: nowIso,
-            updated_at: nowIso
-          };
-          // Mirror metadata to normalized media_library table
-          fetch(SUPABASE_URL + '/rest/v1/media_library', {
-            method: 'POST',
-            headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-            body: JSON.stringify({
-              legacy_id: row.id,
-              title: row.title,
-              file_name: row.file_name,
-              bucket_name: targetBucket,
-              folder: row.folder,
-              media_type: row.media_type,
-              format: row.format,
-              mime_type: row.mime,
-              size_bytes: row.size_bytes,
-              url: row.url,
-              storage_path: info.storagePath,
-              category: row.category,
-              tags: row.tags,
-              description: row.description,
-              status: row.status,
-              uploaded_by: row.uploaded_by
-            })
-          }).catch(function () {});
-
-          fetch(SUPABASE_URL + '/rest/v1/casic_media_files', {
-            method: 'POST',
-            headers: {
-              'apikey': SUPABASE_KEY,
-              'Authorization': 'Bearer ' + SUPABASE_KEY,
-              'Content-Type': 'application/json',
-              'Prefer': 'return=representation'
-            },
-            body: JSON.stringify(row)
-          }).then(function (res) {
-            return res.json().catch(function () { return [row]; });
-          }).then(function (savedRows) {
-            var saved = Array.isArray(savedRows) && savedRows[0] ? savedRows[0] : row;
-            if (typeof progressCb === 'function') progressCb(100, 1, 1);
-            resolve(mapSupabaseRowToMediaItem(saved));
-          }).catch(function () {
-            if (typeof progressCb === 'function') progressCb(100, 1, 1);
-            resolve(mapSupabaseRowToMediaItem(row));
-          });
-        } else {
-          var errMsg = 'Supabase Storage từ chối tải tệp lên (HTTP ' + xhr.status + ').';
-          try {
-            var parsed = JSON.parse(xhr.responseText || '{}');
-            if (parsed && (parsed.message || parsed.error)) errMsg = parsed.message || parsed.error;
-          } catch (_) {}
-          reject(new Error(errMsg));
+    var uploadPromise;
+    if (file.size > 6 * 1024 * 1024) {
+      // Use official Supabase TUS Resumable Upload (6MB chunks) for videos & files > 6MB
+      uploadPromise = uploadFileViaTusResumable(file, targetBucket, info.storagePath, chk.mime || file.type, opts, progressCb);
+    } else {
+      uploadPromise = new Promise(function (resolve, reject) {
+        var xhr = new XMLHttpRequest();
+        if (typeof opts.onRegisterAbort === 'function') {
+          opts.onRegisterAbort(function () { try { xhr.abort(); } catch (_) {} });
         }
+        xhr.open('POST', uploadUrl, true);
+        xhr.setRequestHeader('apikey', SUPABASE_KEY);
+        xhr.setRequestHeader('Authorization', 'Bearer ' + SUPABASE_KEY);
+        xhr.setRequestHeader('x-upsert', 'true');
+        xhr.setRequestHeader('Content-Type', chk.mime || file.type || 'application/octet-stream');
+        if (xhr.upload && typeof progressCb === 'function') {
+          xhr.upload.addEventListener('progress', function (ev) {
+            if (ev.lengthComputable && ev.total > 0) {
+              progressCb(Math.min(98, Math.round((ev.loaded / ev.total) * 100)), ev.loaded, ev.total);
+            }
+          });
+        }
+        xhr.onload = function () {
+          if (xhr.status >= 200 && xhr.status < 300) resolve();
+          else reject(new Error(formatStorageError(xhr.status, xhr.responseText, file.size)));
+        };
+        xhr.onabort = function () { reject(new Error('Đã hủy tiến trình tải tệp lên.')); };
+        xhr.onerror = function () { reject(new Error('Không thể kết nối Supabase Storage. Vui lòng kiểm tra kết nối mạng.')); };
+        xhr.send(file);
+      });
+    }
+
+    return uploadPromise.then(function () {
+      var nowIso = new Date().toISOString();
+      var tagsArr = Array.isArray(opts.tags)
+        ? opts.tags
+        : String(opts.tags || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      var row = {
+        id: 'med-sb-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+        title: String(opts.title || opts.titleHint || file.name.replace(/\.[^.]+$/, '')).trim(),
+        file_name: info.fileName,
+        folder: info.folder,
+        media_type: chk.mediaType,
+        format: chk.format,
+        mime: chk.mime,
+        size_bytes: file.size || 0,
+        dimensions: '',
+        duration: '',
+        url: publicUrl,
+        storage_path: targetBucket + '/' + info.storagePath,
+        thumbnail_url: '',
+        category: String(opts.category || 'Thư viện').trim(),
+        tags: tagsArr,
+        alt: '',
+        description: String(opts.description || '').trim(),
+        status: opts.status === 'hidden' ? 'hidden' : 'public',
+        uploaded_by: String(opts.uploadedBy || 'CASIC Administrator').trim(),
+        created_at: nowIso,
+        updated_at: nowIso
       };
-      xhr.onabort = function () { reject(new Error('Đã hủy tiến trình tải tệp lên.')); };
-      xhr.onerror = function () { reject(new Error('Không thể kết nối Supabase Storage. Vui lòng kiểm tra kết nối mạng.')); };
-      xhr.send(file);
+      // Mirror metadata to normalized media_library table
+      fetch(SUPABASE_URL + '/rest/v1/media_library', {
+        method: 'POST',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+        body: JSON.stringify({
+          legacy_id: row.id,
+          title: row.title,
+          file_name: row.file_name,
+          bucket_name: targetBucket,
+          folder: row.folder,
+          media_type: row.media_type,
+          format: row.format,
+          mime_type: row.mime,
+          size_bytes: row.size_bytes,
+          url: row.url,
+          storage_path: info.storagePath,
+          category: row.category,
+          tags: row.tags,
+          description: row.description,
+          status: row.status,
+          uploaded_by: row.uploaded_by
+        })
+      }).catch(function () {});
+
+      return fetch(SUPABASE_URL + '/rest/v1/casic_media_files', {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation'
+        },
+        body: JSON.stringify(row)
+      }).then(function (res) {
+        return res.json().catch(function () { return [row]; });
+      }).then(function (savedRows) {
+        var saved = Array.isArray(savedRows) && savedRows[0] ? savedRows[0] : row;
+        if (typeof progressCb === 'function') progressCb(100, 1, 1);
+        return mapSupabaseRowToMediaItem(saved);
+      }).catch(function () {
+        if (typeof progressCb === 'function') progressCb(100, 1, 1);
+        return mapSupabaseRowToMediaItem(row);
+      });
     });
     });
   }

@@ -25,6 +25,7 @@
   function resolveBucket(folder, mediaType) {
     var f = String(folder || '').toLowerCase();
     var t = String(mediaType || '').toLowerCase();
+    if (t === 'video' || t === 'audio' || f.indexOf('video') === 0 || f.indexOf('audio') === 0) return BUCKETS.media;
     if (t === 'document' || f.indexOf('document') !== -1) return BUCKETS.documents;
     if (f.indexOf('news') !== -1) return BUCKETS.news;
     if (f.indexOf('event') !== -1) return BUCKETS.events;
