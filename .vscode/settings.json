@@ -3,10 +3,13 @@
     ".vscode/**",
     "uploads/**",
     "server/**",
+    "data/**",
+    "supabase/**",
     "**/*.db",
     "**/*.db-journal",
     "**/*.db-wal",
     "**/*.db-shm",
-    "**/media-manifest.json"
+    "**/media-manifest.json",
+    "**/casic-live-data.json"
   ]
 }

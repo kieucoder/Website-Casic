@@ -584,14 +584,9 @@
   function scheduleAutoSyncToProjectFile(db) {
     if (_autoSyncTimer) clearTimeout(_autoSyncTimer);
     _autoSyncTimer = setTimeout(function () {
+      // Sync silently to Supabase Cloud PostgreSQL ONLY — never write local workspace files
+      // during form editing/image upload (which would trigger Live Server auto-reload!).
       saveDbToSupabase(db);
-      if (isLocalDevHost() && typeof global.fetch === 'function') {
-        global.fetch(getLocalSyncApiUrl(), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Admin-Key': 'CASIC-ADMIN-2026' },
-          body: JSON.stringify({ data: db })
-        }).catch(function () {});
-      }
     }, 350);
   }
 
