@@ -132,11 +132,143 @@
   font-size: clamp(15px, 1.3vw, 18px);
 }
 @media (max-width: 1000px) {
-  .cs { height: auto; min-height: 0; }
-  .cs-main { padding: 24px 20px 8px; grid-template-columns: 1fr; }
-  .cs-stage { height: auto; justify-content: center; }
-  .cs-art { height: auto; max-height: none; width: 100%; max-width: 100%; margin-left: 0; }
-  .cs-foot { min-height: 88px; padding: 14px 16px; }
+  .cs {
+    height: auto;
+    min-height: 0;
+  }
+  .cs-main {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 24px 12px;
+    gap: 18px;
+  }
+  .cs-main > div:first-child {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .cs-desc {
+    max-width: 580px;
+  }
+  .cs-btns {
+    justify-content: center;
+  }
+  .cs-stage {
+    height: auto;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 0;
+  }
+  .cs-art {
+    height: auto;
+    max-height: none;
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+  }
+  .cs-tags {
+    width: 100%;
+    max-width: 580px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 2px;
+  }
+  .cs-tags li {
+    position: static;
+    animation: none;
+    padding: 11px 14px;
+    border-radius: 14px;
+    gap: 10px;
+  }
+  .cs-tags svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+  .cs-foot {
+    min-height: 76px;
+    padding: 14px 24px;
+  }
+}
+
+@media (max-width: 560px) {
+  .cs-main {
+    padding: 20px 16px 10px;
+    gap: 14px;
+  }
+  .cs-eyebrow {
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    line-height: 1.5;
+  }
+  .cs-eyebrow:before {
+    width: 22px;
+    height: 2.5px;
+    margin-right: 8px;
+  }
+  .cs h1 {
+    font-size: clamp(32px, 9.2vw, 44px);
+    line-height: 1.14;
+    margin: 8px 0 10px;
+  }
+  .cs-desc {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .cs-btns {
+    width: 100%;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .cs-btns a {
+    flex: 1 1 148px;
+    padding: 11px 14px;
+    font-size: 0.85rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .cs-stage {
+    gap: 12px;
+  }
+  .cs-art {
+    max-width: 100%;
+  }
+  .cs-tags {
+    gap: 8px;
+  }
+  .cs-tags li {
+    padding: 9px 10px;
+    gap: 8px;
+    border-radius: 12px;
+  }
+  .cs-tags svg {
+    width: 20px;
+    height: 20px;
+  }
+  .cs-tags b {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  .cs-tags span {
+    font-size: 11px;
+    line-height: 1.3;
+    display: block;
+    margin-top: 2px;
+  }
+  .cs-foot {
+    min-height: 70px;
+    padding: 12px 14px 14px;
+    gap: 6px;
+    font-size: 11.5px;
+    letter-spacing: 1.3px;
+  }
+  .cs-right b {
+    font-size: 14.5px;
+  }
 }
 
 /* Harmonize banner palette 100% with CASIC system (#FFFAF1, #FFF4DF, #F2A938, #252B3B) */
