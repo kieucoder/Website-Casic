@@ -175,12 +175,26 @@
       initialMeta: ev ? (ev.imageMeta || null) : null,
       getTitleHint: function () { return form.title ? form.title.value.trim() : ''; }
     });
+    var scheduleHost = document.getElementById('evScheduleManagerHost');
+    var scheduleOpts = {
+      initialDays: ev ? ev.scheduleDays : null,
+      eventDate: ev ? ev.date : form.date.value
+    };
     var scheduleManager = global.CASIC_EVENT_SCHEDULE_MANAGER
-      ? global.CASIC_EVENT_SCHEDULE_MANAGER.mount(document.getElementById('evScheduleManagerHost'), {
-          initialDays: ev ? ev.scheduleDays : null,
-          eventDate: ev ? ev.date : form.date.value
-        })
+      ? global.CASIC_EVENT_SCHEDULE_MANAGER.mount(scheduleHost, scheduleOpts)
       : null;
+
+    if (!scheduleManager && scheduleHost) {
+      scheduleHost.innerHTML = '<div style="padding:12px;color:#64748B;font-size:0.86rem;">Đang tải trình quản lý Lịch trình chương trình theo từng ngày...</div>';
+      var schedScript = document.createElement('script');
+      schedScript.src = 'components/event-schedule-manager.js?v=20261230a';
+      schedScript.onload = function () {
+        if (global.CASIC_EVENT_SCHEDULE_MANAGER && document.body.contains(scheduleHost)) {
+          scheduleManager = global.CASIC_EVENT_SCHEDULE_MANAGER.mount(scheduleHost, scheduleOpts);
+        }
+      };
+      document.body.appendChild(schedScript);
+    }
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
