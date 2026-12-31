@@ -1019,11 +1019,10 @@ textarea.form-control {
    ============================================================================ */
 .ct-hero-banner {
   position: relative;
-  min-height: calc(100vh - var(--header-height, 82px));
-  min-height: calc(100svh - var(--header-height, 82px));
+  min-height: clamp(390px, 34vw, 450px);
   display: flex;
   align-items: center;
-  padding: clamp(2.5rem, 4vw, 3.5rem) 0;
+  padding: clamp(2rem, 3.2vw, 2.75rem) 0;
   background-color: #252B3B;
   color: #FFFFFF;
   overflow: hidden;
@@ -1053,7 +1052,7 @@ textarea.form-control {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 410px);
+  grid-template-columns: minmax(0, 1.15fr) minmax(365px, 440px);
   align-items: center;
   justify-content: space-between;
   gap: clamp(1.75rem, 3.5vw, 3.25rem);
@@ -1063,6 +1062,9 @@ textarea.form-control {
   position: relative;
   z-index: 2;
   max-width: 620px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .ct-hero-banner__eyebrow-dot {
@@ -1091,7 +1093,7 @@ textarea.form-control {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   padding-bottom: 14px;
   margin-bottom: 12px;
   border-bottom: 1px solid #F1EAE0;
@@ -1099,11 +1101,12 @@ textarea.form-control {
 
 .ct-hero-card__kicker {
   font-family: var(--font-heading, 'Be Vietnam Pro', sans-serif);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #9A5700;
+  white-space: nowrap;
 }
 
 .ct-hero-card__hours {
@@ -1337,6 +1340,9 @@ textarea.form-control {
     min-height: clamp(430px, 72vw, 520px);
     padding: 2.25rem 0 2.5rem;
   }
+  .ct-hero-card__head {
+    flex-wrap: wrap;
+  }
 }
 
 /* Compact spacing for Tiếp nhận yêu cầu / Gửi thông tin cho chúng tôi (#contact-form) */
@@ -1346,4 +1352,16 @@ textarea.form-control {
 }
 #contact-form .section-header {
   margin-bottom: 28px;
+}
+#contact-form .contact-eyebrow::before {
+  display: none;
+}
+
+/* Clean balanced spacing for Hệ thống cơ sở hoạt động / Tìm đến CASIC (#section-locations) */
+#section-locations.section {
+  padding-top: 48px;
+  padding-bottom: 56px;
+}
+#section-locations .section-header {
+  margin-bottom: 24px;
 }
