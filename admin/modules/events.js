@@ -94,6 +94,21 @@
     document.getElementById('evStatusFilter').addEventListener('change', function (e) { evState.status = e.target.value; evState.page = 1; renderEventsList(container, ctx); });
   }
 
+  function buildTime24Options(selectedVal) {
+    var cur = String(selectedVal || '').trim();
+    var opts = [];
+    for (var h = 0; h <= 24; h++) {
+      var mins = (h === 24) ? [0] : [0, 15, 30, 45];
+      for (var i = 0; i < mins.length; i++) {
+        opts.push(String(h).padStart(2, '0') + ':' + String(mins[i]).padStart(2, '0'));
+      }
+    }
+    if (cur && opts.indexOf(cur) === -1) opts.unshift(cur);
+    return opts.map(function (t) {
+      return '<option value="' + t + '"' + (t === cur ? ' selected' : '') + '>' + t + '</option>';
+    }).join('');
+  }
+
   function renderEventForm(container, ctx, isEdit) {
     var DS = global.CASIC_ADMIN_DATA;
     var UI = global.CASIC_ADMIN_UI;
@@ -136,8 +151,8 @@
           '<div class="adm-form-card__body"><div class="adm-form-grid">' +
             '<div class="adm-field"><label class="adm-label">Ngày bắt đầu <span class="adm-req">*</span></label><input class="adm-input" type="date" name="date" required value="' + UI.esc(ev ? ev.date : new Date().toISOString().slice(0, 10)) + '"></div>' +
             '<div class="adm-field"><label class="adm-label">Ngày kết thúc <span class="adm-req">*</span></label><input class="adm-input" type="date" name="endDate" required value="' + UI.esc(ev ? (ev.endDate || ev.date) : new Date().toISOString().slice(0, 10)) + '"><span class="adm-field-hint">Tự động chuyển sang Đã kết thúc sau ngày/giờ kết thúc</span></div>' +
-            '<div class="adm-field"><label class="adm-label">Giờ bắt đầu</label><input class="adm-input" type="time" name="startTime" value="' + UI.esc(ev ? (ev.startTime || '08:00') : '08:00') + '"></div>' +
-            '<div class="adm-field"><label class="adm-label">Giờ kết thúc</label><input class="adm-input" type="time" name="endTime" value="' + UI.esc(ev ? (ev.endTime || '11:30') : '11:30') + '"></div>' +
+            '<div class="adm-field"><label class="adm-label">Giờ bắt đầu (00:00 – 24:00)</label><select class="adm-select" name="startTime">' + buildTime24Options(ev ? (ev.startTime || '08:00') : '08:00') + '</select></div>' +
+            '<div class="adm-field"><label class="adm-label">Giờ kết thúc (00:00 – 24:00)</label><select class="adm-select" name="endTime">' + buildTime24Options(ev ? (ev.endTime || '17:00') : '17:00') + '</select></div>' +
             '<div class="adm-field adm-field--full"><label style="display:inline-flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:600;color:var(--adm-navy);cursor:pointer;"><input type="checkbox" name="isMultiDay" value="1"' + (ev && (ev.isMultiDay || (ev.endDate && ev.endDate !== ev.date)) ? ' checked' : '') + '> Sự kiện diễn ra nhiều ngày</label></div>' +
             '<div class="adm-field"><label class="adm-label">Địa điểm <span class="adm-req">*</span></label><input class="adm-input" name="location" required value="' + UI.esc(ev ? ev.location : 'CASIC Complex Hub, P. Vị Tân') + '"></div>' +
             '<div class="adm-field"><label class="adm-label">Sức chứa tối đa</label><input class="adm-input" type="number" min="10" name="capacity" value="' + UI.esc(ev ? ev.capacity : 100) + '"></div>' +

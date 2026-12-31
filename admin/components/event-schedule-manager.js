@@ -106,6 +106,21 @@
       });
     }
 
+    function buildTime24Options(selectedVal) {
+      var cur = String(selectedVal || '').trim();
+      var opts = [];
+      for (var h = 0; h <= 24; h++) {
+        var mins = (h === 24) ? [0] : [0, 15, 30, 45];
+        for (var i = 0; i < mins.length; i++) {
+          opts.push(String(h).padStart(2, '0') + ':' + String(mins[i]).padStart(2, '0'));
+        }
+      }
+      if (cur && opts.indexOf(cur) === -1) opts.unshift(cur);
+      return '<option value="">-- Chọn giờ (00:00 – 24:00) --</option>' + opts.map(function (t) {
+        return '<option value="' + t + '"' + (t === cur ? ' selected' : '') + '>' + t + '</option>';
+      }).join('');
+    }
+
     function activityHtml(day, activity, index) {
       var errors = activity.errors || {};
       var disabled = activity.editing ? '' : ' disabled';
@@ -122,8 +137,8 @@
           '</div>' +
           '<div class="esm-activity__grid">' +
             '<div class="esm-field esm-field--full"><label>Tên hoạt động *</label><input type="text" data-field="name"' + disabled + ' value="' + esc(activity.name) + '" placeholder="Nhập tên hoạt động"><small class="esm-error">' + esc(errors.name || '') + '</small></div>' +
-            '<div class="esm-field"><label>Giờ bắt đầu *</label><input type="time" data-field="startTime"' + disabled + ' value="' + esc(activity.startTime) + '"><small class="esm-error">' + esc(errors.startTime || '') + '</small></div>' +
-            '<div class="esm-field"><label>Giờ kết thúc *</label><input type="time" data-field="endTime"' + disabled + ' value="' + esc(activity.endTime) + '"><small class="esm-error">' + esc(errors.endTime || '') + '</small></div>' +
+            '<div class="esm-field"><label>Giờ bắt đầu (24h) *</label><select class="adm-select" data-field="startTime"' + disabled + '>' + buildTime24Options(activity.startTime) + '</select><small class="esm-error">' + esc(errors.startTime || '') + '</small></div>' +
+            '<div class="esm-field"><label>Giờ kết thúc (24h) *</label><select class="adm-select" data-field="endTime"' + disabled + '>' + buildTime24Options(activity.endTime) + '</select><small class="esm-error">' + esc(errors.endTime || '') + '</small></div>' +
             '<div class="esm-field esm-field--full"><label>Nội dung mô tả hoạt động</label><textarea rows="3" data-field="description"' + disabled + ' placeholder="Nhập nội dung giới thiệu chi tiết">' + esc(activity.description) + '</textarea></div>' +
             '<div class="esm-field esm-field--full"><label>Địa điểm / Phòng tổ chức</label><input type="text" data-field="location"' + disabled + ' value="' + esc(activity.location) + '" placeholder="Nhập địa điểm hoặc tên phòng tổ chức"></div>' +
           '</div>' +
