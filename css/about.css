@@ -205,7 +205,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 48%;
+  object-position: center bottom;
   opacity: 1;
 }
 
@@ -214,8 +214,8 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 58% 72% at 18% 72%, rgba(30, 34, 46, 0.84) 0%, rgba(30, 34, 46, 0.46) 54%, rgba(30, 34, 46, 0) 100%),
-    linear-gradient(0deg, rgba(30, 34, 46, 0.44) 0%, rgba(30, 34, 46, 0.1) 32%, rgba(30, 34, 46, 0) 60%);
+    radial-gradient(ellipse 56% 70% at 18% 58%, rgba(30, 34, 46, 0.84) 0%, rgba(30, 34, 46, 0.44) 54%, rgba(30, 34, 46, 0) 100%),
+    linear-gradient(0deg, rgba(30, 34, 46, 0.16) 0%, rgba(30, 34, 46, 0.04) 26%, rgba(30, 34, 46, 0) 55%);
   pointer-events: none;
 }
 
