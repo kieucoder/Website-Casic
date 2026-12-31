@@ -1338,3 +1338,12 @@ textarea.form-control {
     padding: 2.25rem 0 2.5rem;
   }
 }
+
+/* Compact spacing for Tiếp nhận yêu cầu / Gửi thông tin cho chúng tôi (#contact-form) */
+#contact-form.section {
+  padding-top: 45px;
+  padding-bottom: 45px;
+}
+#contact-form .section-header {
+  margin-bottom: 28px;
+}
