@@ -789,7 +789,7 @@
       // Sync silently to Supabase Cloud PostgreSQL ONLY — never write local workspace files
       // during form editing/image upload (which would trigger Live Server auto-reload!).
       saveDbToSupabase(db);
-    }, 350);
+    }, 120);
   }
 
   function exportSnapshotJson() {
@@ -849,6 +849,98 @@
     });
   }
 
+  var _bootTimeMs = Date.now();
+  var _publicSyncReloadTimer = null;
+  var _broadcastChannel = null;
+
+  function isAdminPagePath() {
+    try {
+      return !!(global.location && /\/admin(\/|$)/i.test(global.location.pathname || ''));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function isUserEditingForm() {
+    try {
+      var el = global.document && global.document.activeElement;
+      if (!el) return false;
+      var tag = String(el.tagName || '').toUpperCase();
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable === true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function dispatchSyntheticStorageEvent(key) {
+    try {
+      if (typeof global.StorageEvent === 'function') {
+        global.dispatchEvent(new global.StorageEvent('storage', {
+          key: key || ADMIN_DB_KEY,
+          url: global.location ? global.location.href : ''
+        }));
+      }
+    } catch (_) {}
+  }
+
+  function showPublicLiveSyncToast(msg) {
+    try {
+      var doc = global.document;
+      if (!doc || !doc.body) return;
+      var id = 'casicLiveSyncToast';
+      var el = doc.getElementById(id);
+      if (!el) {
+        el = doc.createElement('div');
+        el.id = id;
+        el.style.cssText = 'position:fixed;right:18px;bottom:20px;z-index:99999;background:#0B2A4A;color:#FFF;padding:10px 16px;border-radius:12px;font:600 13px/1.4 Inter,system-ui,sans-serif;box-shadow:0 12px 28px rgba(11,42,74,0.28);border:1px solid rgba(242,169,56,0.55);display:flex;align-items:center;gap:8px;transition:opacity .25s ease;';
+        doc.body.appendChild(el);
+      }
+      el.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:#10B981;display:inline-block;flex-shrink:0;"></span><span>' + (msg || 'Dữ liệu CASIC vừa được cập nhật') + '</span>';
+      el.style.opacity = '1';
+      clearTimeout(el._hideT);
+      el._hideT = setTimeout(function () { el.style.opacity = '0'; }, 2400);
+    } catch (_) {}
+  }
+
+  function triggerPublicLiveSyncRefresh(payload) {
+    if (isAdminPagePath()) return;
+    // Ignore initial boot hydration within first 1.5s to prevent load-time reload loops
+    if (Date.now() - _bootTimeMs < 1500) return;
+
+    dispatchSyntheticStorageEvent(ADMIN_DB_KEY);
+
+    // If page registered explicit in-place live handlers, run them without reload
+    if (Array.isArray(global.__CASIC_LIVE_HANDLERS__) && global.__CASIC_LIVE_HANDLERS__.length) {
+      var handled = false;
+      global.__CASIC_LIVE_HANDLERS__.forEach(function (fn) {
+        try {
+          if (typeof fn === 'function') { fn(payload); handled = true; }
+        } catch (_) {}
+      });
+      if (handled) {
+        showPublicLiveSyncToast('Đã đồng bộ dữ liệu mới nhất từ CASIC Admin');
+        return;
+      }
+    }
+
+    // Do not interrupt user while filling a form (e.g. contact / booking / registration)
+    if (isUserEditingForm()) {
+      showPublicLiveSyncToast('CASIC vừa cập nhật dữ liệu mới');
+      return;
+    }
+
+    // Smoothly refresh static-rendered public pages (news, events, details, homepage) so Add/Edit/Delete appears immediately
+    if (_publicSyncReloadTimer) clearTimeout(_publicSyncReloadTimer);
+    showPublicLiveSyncToast('Dữ liệu vừa được cập nhật — Đang đồng bộ...');
+    _publicSyncReloadTimer = setTimeout(function () {
+      try {
+        if (!isUserEditingForm() && global.location && typeof global.location.reload === 'function') {
+          global.location.reload();
+        }
+      } catch (_) {}
+    }, 450);
+  }
+
   function applyRemoteSnapshot(remote, forceRefresh) {
     if (!remote || typeof remote !== 'object' || !Array.isArray(remote.partners)) return false;
     var local = safeParse(safeGet(ADMIN_DB_KEY), null);
@@ -864,12 +956,18 @@
       safeSet(ADMIN_DB_KEY, JSON.stringify(migrated));
       safeSet('casic_admin_seeded_v1', '1');
       safeSet(SCHEMA_META_KEY, SCHEMA_VERSION);
-      notifyChange({
+      var syncDetail = {
         collection: '*',
         action: 'live-json-hydrated',
         source: 'live-json',
         timestamp: migrated.lastSyncedAt
-      });
+      };
+      notifyChange(syncDetail);
+      if (remoteTs > localTs && !localIsDemoOnly) {
+        triggerPublicLiveSyncRefresh(syncDetail);
+      } else {
+        dispatchSyntheticStorageEvent(ADMIN_DB_KEY);
+      }
       return true;
     } else if (local && localTs > remoteTs) {
       saveDbToSupabase(local);
@@ -926,7 +1024,8 @@
   }
 
   /**
-   * Broadcast change immediately in the SAME tab via CustomEvent + internal listeners.
+   * Broadcast change immediately in the SAME tab via CustomEvent + internal listeners,
+   * and across same-origin tabs in 0ms via BroadcastChannel.
    */
   function notifyChange(detail) {
     var payload = Object.assign({
@@ -944,11 +1043,48 @@
     try {
       global.dispatchEvent(new CustomEvent(SYNC_EVENT_NAME, { detail: payload }));
     } catch (_) {}
+
+    if (_broadcastChannel && !payload.crossTab && payload.source !== 'broadcast-channel' && payload.source !== 'live-json') {
+      try {
+        _broadcastChannel.postMessage({
+          collection: payload.collection,
+          action: payload.action,
+          id: payload.id,
+          source: payload.source,
+          timestamp: payload.timestamp
+        });
+      } catch (_) {}
+    }
   }
 
   function ensureStorageListener() {
     if (storageListenerBound || typeof global.addEventListener !== 'function') return;
     storageListenerBound = true;
+
+    if (typeof global.BroadcastChannel === 'function' && !_broadcastChannel) {
+      try {
+        _broadcastChannel = new global.BroadcastChannel('casic_realtime_sync');
+        _broadcastChannel.onmessage = function (ev) {
+          var data = ev && ev.data;
+          if (!data) return;
+          var payload = {
+            collection: data.collection || '*',
+            action: data.action || 'broadcast-sync',
+            id: data.id || null,
+            record: null,
+            source: 'broadcast-channel',
+            crossTab: true,
+            timestamp: data.timestamp || new Date().toISOString()
+          };
+          dispatchSubscribers(payload);
+          try {
+            global.dispatchEvent(new CustomEvent(SYNC_EVENT_NAME, { detail: payload }));
+          } catch (_) {}
+          triggerPublicLiveSyncRefresh(payload);
+        };
+      } catch (_) {}
+    }
+
     global.addEventListener('storage', function (e) {
       if (!e || !e.key) return;
       var matchedCollection = WATCHED_STORAGE_KEYS[e.key];
@@ -967,6 +1103,9 @@
       try {
         global.dispatchEvent(new CustomEvent(SYNC_EVENT_NAME, { detail: payload }));
       } catch (_) {}
+      if (e.key === ADMIN_DB_KEY) {
+        triggerPublicLiveSyncRefresh(payload);
+      }
     });
   }
 

@@ -521,6 +521,7 @@
     opacity: 0;
     transform: translateY(16px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -1576,6 +1577,7 @@
 
 /* Switch Showcase to Accordion + Vertical Timeline at <= 960px */
 @media (max-width: 960px) {
+
   .sol-hero__grid,
   .sol-overview__grid,
   .sol-catalog__header,
@@ -1784,6 +1786,7 @@
    ACCESSIBILITY — PREFERS REDUCED MOTION
    ============================================================================ */
 @media (prefers-reduced-motion: reduce) {
+
   .sol-enter,
   .sol-step,
   .sol-timeline__progress,
@@ -2119,7 +2122,9 @@
 }
 
 @keyframes solSpin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (max-width: 960px) {
@@ -2153,8 +2158,8 @@
    ============================================================================ */
 .sol-hero-banner {
   position: relative;
-  min-height: max(calc(100vh - var(--header-height, 82px)), 55vw);
-  min-height: max(calc(100svh - var(--header-height, 82px)), 55vw);
+  min-height: calc(100vh - var(--header-height, 82px));
+  min-height: calc(100svh - var(--header-height, 82px));
   display: flex;
   align-items: center;
   padding: clamp(2.5rem, 4vw, 3.5rem) 0;
@@ -2170,7 +2175,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center bottom;
+  object-position: center center;
   opacity: 1;
 }
 
