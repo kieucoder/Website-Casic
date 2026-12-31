@@ -1019,8 +1019,8 @@ textarea.form-control {
    ============================================================================ */
 .ct-hero-banner {
   position: relative;
-  min-height: calc(100vh - var(--header-height, 82px));
-  min-height: calc(100svh - var(--header-height, 82px));
+  min-height: max(calc(100vh - var(--header-height, 82px)), 55vw);
+  min-height: max(calc(100svh - var(--header-height, 82px)), 55vw);
   display: flex;
   align-items: center;
   padding: clamp(2.5rem, 4vw, 3.5rem) 0;
