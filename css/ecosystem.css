@@ -335,12 +335,10 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(
-    96deg,
-    rgba(22, 27, 38, 0.80) 0%,
-    rgba(31, 37, 50, 0.56) 46%,
-    rgba(31, 37, 50, 0.34) 100%
-  );
+  background:
+    radial-gradient(ellipse 56% 72% at 18% 56%, rgba(22, 27, 38, 0.84) 0%, rgba(22, 27, 38, 0.44) 54%, rgba(22, 27, 38, 0) 100%),
+    linear-gradient(0deg, rgba(22, 27, 38, 0.12) 0%, rgba(22, 27, 38, 0.03) 24%, rgba(22, 27, 38, 0) 52%);
+  pointer-events: none;
 }
 
 .eco-hero-banner__inner {
