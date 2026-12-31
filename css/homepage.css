@@ -985,6 +985,8 @@
   background-color: var(--color-cream);
   border-bottom: 1px solid var(--color-border-warm);
   overflow: hidden;
+  padding-top: 45px;
+  padding-bottom: 45px;
 }
 
 .about-grid {
