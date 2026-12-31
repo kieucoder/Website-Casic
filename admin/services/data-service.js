@@ -1673,20 +1673,181 @@
     return { ok: true, item: rec };
   }
 
+  var COMPLETED_LOCK_COLLECTIONS = {
+    roomBookings: { entityType: 'room_booking', table: 'room_bookings', moduleLabel: 'Đặt phòng' },
+    consultings: { entityType: 'consulting_request', table: 'consulting_requests', moduleLabel: 'Quản lý tư vấn' },
+    contacts: { entityType: 'contact_request', table: null, moduleLabel: 'Quản lý liên hệ' }
+  };
+
+  var STATUS_LABELS_VI = {
+    pending: 'Chờ xác nhận',
+    confirmed: 'Đã xác nhận',
+    in_progress: 'Đang thực hiện',
+    completed: 'Hoàn thành',
+    rejected: 'Đã từ chối',
+    canceled: 'Đã hủy',
+    proposed: 'Đề xuất lịch khác',
+    archived: 'Đã lưu trữ',
+    new: 'Mới tiếp nhận',
+    processing: 'Đang xử lý',
+    replied: 'Đã phản hồi',
+    closed: 'Đã đóng'
+  };
+
+  function getStatusLabel(st) {
+    return STATUS_LABELS_VI[String(st || '').toLowerCase()] || String(st || '—');
+  }
+
+  function getCurrentActor() {
+    var auth = global.CASIC_ADMIN_AUTH;
+    var s = auth && typeof auth.getSession === 'function' ? auth.getSession() : null;
+    var role = (s && s.role) ? String(s.role) : 'Super Admin';
+    var roleLow = role.toLowerCase();
+    var canReopen = /super\s*admin|quản trị viên cấp cao|admin_manager|super_admin|giám đốc/i.test(roleLow);
+    return {
+      name: (s && (s.fullName || s.username)) ? String(s.fullName || s.username) : 'CASIC Administrator',
+      role: role,
+      username: (s && s.username) ? String(s.username) : 'admin',
+      canReopen: canReopen
+    };
+  }
+
+  function isCompletedStatus(status) {
+    var s = String(status || '').toLowerCase();
+    return s === 'completed' || s === 'done';
+  }
+
+  function getSupabaseRestConfig() {
+    var cfg = global.CASIC_SUPABASE_CONFIG || {};
+    var url = cfg.url || 'https://iwmoplzrzuvedmkwkajo.supabase.co';
+    var key = cfg.publishableKey || cfg.anonKey || 'sb_publishable_sIMCLANhBFb11EW4s0X8bg_Xbjq_3n3';
+    return { url: url, key: key };
+  }
+
+  function pushStatusLogToSupabase(entry) {
+    if (typeof global.fetch !== 'function' || !entry) return;
+    var sb = getSupabaseRestConfig();
+    var body = {
+      entity_type: entry.entityType || 'service_request',
+      entity_id: String(entry.entityId || ''),
+      entity_code: entry.entityCode || null,
+      previous_status: String(entry.previousStatus || ''),
+      new_status: String(entry.newStatus || ''),
+      action_type: entry.actionType || 'status_change',
+      reason: String(entry.reason || ''),
+      actor_name: String(entry.actor || 'CASIC Administrator'),
+      actor_role: String(entry.actorRole || 'Admin')
+    };
+    global.fetch(sb.url + '/rest/v1/request_status_logs', {
+      method: 'POST',
+      headers: {
+        'apikey': sb.key,
+        'Authorization': 'Bearer ' + sb.key,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify(body)
+    }).catch(function () {});
+  }
+
+  function syncRequestStatusToSupabaseTable(collection, record, reopenMeta) {
+    var cfg = COMPLETED_LOCK_COLLECTIONS[collection];
+    if (!cfg || !cfg.table || typeof global.fetch !== 'function' || !record) return;
+    var sb = getSupabaseRestConfig();
+    var filterCol = record.code ? ('code=eq.' + encodeURIComponent(record.code)) : ('legacy_id=eq.' + encodeURIComponent(record.id));
+    var patchBody = {
+      status: record.status,
+      updated_at: record.updatedAt || new Date().toISOString()
+    };
+    if (isCompletedStatus(record.status)) {
+      patchBody.completed_at = record.completedAt || patchBody.updated_at;
+    }
+    if (reopenMeta) {
+      patchBody.reopen_count = record.reopenCount || 1;
+      patchBody.last_reopen_reason = reopenMeta.reason;
+      patchBody.last_reopen_by = reopenMeta.actor;
+      patchBody.last_reopen_at = reopenMeta.at;
+    }
+    global.fetch(sb.url + '/rest/v1/' + cfg.table + '?' + filterCol, {
+      method: 'PATCH',
+      headers: {
+        'apikey': sb.key,
+        'Authorization': 'Bearer ' + sb.key,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify(patchBody)
+    }).catch(function () {});
+  }
+
+  function appendImmutableStatusLog(collection, current, nextStatus, reason, actionType) {
+    var actor = getCurrentActor();
+    var nowIso = new Date().toISOString();
+    var cfg = COMPLETED_LOCK_COLLECTIONS[collection] || { entityType: 'service_request' };
+    var prevList = Array.isArray(current && current.statusHistory) ? current.statusHistory.slice() : [];
+    var logEntry = {
+      id: genId('slog'),
+      at: nowIso,
+      actor: actor.name,
+      actorRole: actor.role,
+      previousStatus: (current && current.status) || 'pending',
+      newStatus: nextStatus,
+      actionType: actionType || (isCompletedStatus(nextStatus) ? 'complete' : 'status_change'),
+      reason: String(reason || '').trim(),
+      immutable: true
+    };
+    prevList.push(logEntry);
+    pushStatusLogToSupabase(Object.assign({}, logEntry, {
+      entityType: cfg.entityType,
+      entityId: (current && current.id) || '',
+      entityCode: (current && current.code) || ''
+    }));
+    return { statusHistory: prevList, entry: logEntry };
+  }
+
   function updateRoomBooking(id, patch) {
     var db = syncFromPublicStores();
     var idx = db.roomBookings.findIndex(function (b) { return b.id === id; });
     if (idx === -1) return { ok: false, message: 'Không tìm thấy yêu cầu đặt phòng.' };
     var current = db.roomBookings[idx];
-    if (current.status === 'confirmed' && patch && Object.prototype.hasOwnProperty.call(patch, 'status') && patch.status !== 'confirmed') {
+    var cleanPatch = Object.assign({}, patch || {});
+    var isReopenOp = cleanPatch._reopenAuthorized === true;
+    var statusReason = cleanPatch._statusReason || cleanPatch.adminNote || '';
+    delete cleanPatch._reopenAuthorized;
+    delete cleanPatch._statusReason;
+    // Prevent mutating or deleting immutable statusHistory
+    if ('statusHistory' in cleanPatch && !isReopenOp) delete cleanPatch.statusHistory;
+
+    var hasStatusChange = Object.prototype.hasOwnProperty.call(cleanPatch, 'status') && cleanPatch.status !== current.status;
+
+    // 1. STRICT COMPLETED LOCK: never allow normal status change out of completed
+    if (isCompletedStatus(current.status) && hasStatusChange && !isReopenOp) {
       return {
         ok: false,
-        message: 'Cảnh báo: Lịch đặt phòng đã ở trạng thái "Đã xác nhận", hệ thống không cho phép chỉnh sửa trạng thái.'
+        locked: true,
+        message: 'Yêu cầu đặt phòng đã ở trạng thái HOÀN THÀNH và đã bị khóa. Chỉ Quản trị viên cấp cao mới có thể sử dụng chức năng "Mở lại yêu cầu" kèm lý do điều chỉnh.'
       };
     }
-    var next = Object.assign({}, current, patch, { updatedAt: new Date().toISOString() });
 
-    if (next.status === 'confirmed' || next.status === 'pending') {
+    // 2. Confirmed lock: allow forward progression to in_progress or completed, block backward edits via edit form
+    if (current.status === 'confirmed' && hasStatusChange && !isReopenOp) {
+      var allowedFromConfirmed = ['in_progress', 'completed'];
+      if (allowedFromConfirmed.indexOf(cleanPatch.status) === -1) {
+        return {
+          ok: false,
+          locked: true,
+          message: 'Cảnh báo: Lịch đặt phòng đã ở trạng thái "Đã xác nhận", chỉ cho phép chuyển tiếp sang "Đang thực hiện" hoặc "Hoàn thành".'
+        };
+      }
+    }
+
+    var nowIso = new Date().toISOString();
+    var next = Object.assign({}, current, cleanPatch, { updatedAt: nowIso });
+    if (hasStatusChange && isCompletedStatus(next.status)) {
+      next.completedAt = nowIso;
+    }
+
+    if (next.status === 'confirmed' || next.status === 'pending' || next.status === 'in_progress') {
       var check = checkRoomConflict({
         facilityId: next.facilityId,
         roomId: next.roomId,
@@ -1699,20 +1860,32 @@
       if (!check.ok) return { ok: false, message: check.message };
     }
 
+    if (hasStatusChange) {
+      var appended = appendImmutableStatusLog(
+        'roomBookings',
+        current,
+        next.status,
+        statusReason || ('Chuyển trạng thái từ ' + getStatusLabel(current.status) + ' sang ' + getStatusLabel(next.status)),
+        isReopenOp ? 'reopen' : (isCompletedStatus(next.status) ? 'complete' : 'status_change')
+      );
+      next.statusHistory = appended.statusHistory;
+    }
+
     db.roomBookings[idx] = next;
-    var actionLabel = patch.status && patch.status !== current.status
-      ? (patch.status === 'confirmed' ? 'Xác nhận lịch' : (patch.status === 'rejected' ? 'Từ chối lịch' : 'Sửa dữ liệu'))
+    var actionLabel = hasStatusChange
+      ? (isReopenOp ? 'Mở lại yêu cầu' : (next.status === 'completed' ? 'Hoàn thành lịch' : (next.status === 'confirmed' ? 'Xác nhận lịch' : (next.status === 'rejected' ? 'Từ chối lịch' : 'Sửa dữ liệu'))))
       : 'Sửa dữ liệu';
-    addLogInternal(db, actionLabel, 'Đặt phòng', next.code, 'Cập nhật lịch đặt phòng -> trạng thái: ' + next.status + (next.adminNote ? ' (' + next.adminNote + ')' : ''));
+    addLogInternal(db, actionLabel, 'Đặt phòng', next.code, 'Cập nhật lịch đặt phòng: ' + getStatusLabel(current.status) + ' → ' + getStatusLabel(next.status) + (statusReason ? ' | Lý do: ' + statusReason : ''));
 
     // Auto-create PRIVATE deduplicated notification on decision (never leaked to public feed!)
-    if (patch.status && patch.status !== current.status) {
-      var dedupeKey = 'room-status:' + next.code + ':' + next.status;
+    if (hasStatusChange) {
+      var dedupeKey = 'room-status:' + next.code + ':' + next.status + ':' + (next.reopenCount || 0);
       var dupExists = db.notifications.some(function (n) { return n && n.dedupeKey === dedupeKey; });
       if (!dupExists) {
         var stTitle = next.status === 'confirmed'
           ? ('Đã xác nhận đặt phòng ' + next.code)
-          : (next.status === 'rejected' ? ('Từ chối yêu cầu đặt phòng ' + next.code) : ('Cập nhật lịch đặt phòng ' + next.code));
+          : (next.status === 'completed' ? ('Hoàn thành lịch đặt phòng ' + next.code)
+            : (next.status === 'rejected' ? ('Từ chối yêu cầu đặt phòng ' + next.code) : ('Cập nhật lịch đặt phòng ' + next.code)));
         var stBody = getRoomName(db, next.roomId) + ' ngày ' + formatDateVN(next.date) + ' (' + next.startTime + ' – ' + next.endTime + ').' + (next.adminNote ? ' Ghi chú: ' + next.adminNote : '');
         db.notifications.unshift({
           id: genId('ntf'),
@@ -1740,6 +1913,91 @@
 
     saveDb(db, { collection: 'roomBookings', action: 'update', id: next.id, record: next });
     syncRoomBookingToPublic(next, 'update', db);
+    if (hasStatusChange) {
+      syncRequestStatusToSupabaseTable('roomBookings', next, isReopenOp ? {
+        reason: next.lastReopenReason,
+        actor: next.lastReopenBy,
+        at: next.lastReopenAt
+      } : null);
+    }
+    return { ok: true, item: next };
+  }
+
+  function reopenCompletedRequest(collection, id, opts) {
+    var cfg = COMPLETED_LOCK_COLLECTIONS[collection];
+    if (!cfg) return { ok: false, message: 'Loại yêu cầu không hỗ trợ chức năng mở lại.' };
+    var actor = getCurrentActor();
+    if (!actor.canReopen) {
+      return {
+        ok: false,
+        forbidden: true,
+        message: 'Tài khoản "' + actor.name + '" (' + actor.role + ') không có quyền Mở lại yêu cầu đã hoàn thành. Chức năng này chỉ dành cho Quản trị viên cấp cao (Super Admin).'
+      };
+    }
+    var o = opts || {};
+    var reason = String(o.reason || '').trim();
+    if (reason.length < 5) {
+      return { ok: false, message: 'Vui lòng nhập lý do điều chỉnh nghiệp vụ rõ ràng (tối thiểu 5 ký tự).' };
+    }
+    var targetStatus = String(o.targetStatus || (collection === 'contacts' ? 'processing' : 'in_progress')).trim();
+    var allowedTargets = collection === 'contacts'
+      ? ['processing', 'replied', 'new']
+      : ['in_progress', 'confirmed', 'pending'];
+    if (allowedTargets.indexOf(targetStatus) === -1) {
+      return { ok: false, message: 'Trạng thái mở lại không hợp lệ.' };
+    }
+
+    var db = syncFromPublicStores();
+    var list = db[collection] || [];
+    var idx = list.findIndex(function (x) { return x.id === id; });
+    if (idx === -1) return { ok: false, message: 'Không tìm thấy yêu cầu cần mở lại.' };
+    var current = list[idx];
+    if (!isCompletedStatus(current.status)) {
+      return { ok: false, message: 'Yêu cầu hiện không ở trạng thái Hoàn thành.' };
+    }
+
+    var nowIso = new Date().toISOString();
+    var reopenMeta = {
+      reopenCount: (Number(current.reopenCount) || 0) + 1,
+      lastReopenReason: reason,
+      lastReopenBy: actor.name,
+      lastReopenAt: nowIso
+    };
+
+    if (collection === 'roomBookings') {
+      return updateRoomBooking(id, Object.assign({}, reopenMeta, {
+        status: targetStatus,
+        adminNote: (current.adminNote ? (current.adminNote + ' | ') : '') + '[Mở lại bởi ' + actor.name + ']: ' + reason,
+        _reopenAuthorized: true,
+        _statusReason: reason
+      }));
+    }
+
+    var appended = appendImmutableStatusLog(collection, current, targetStatus, reason, 'reopen');
+    var prevHist = Array.isArray(current.history) ? current.history.slice() : [];
+    prevHist.push({
+      at: nowIso,
+      actor: actor.name,
+      immutable: true,
+      text: '[MỞ LẠI YÊU CẦU] ' + getStatusLabel(current.status) + ' → ' + getStatusLabel(targetStatus) + ' bởi ' + actor.name + ' (' + actor.role + '). Lý do: ' + reason
+    });
+
+    var next = Object.assign({}, current, reopenMeta, {
+      status: targetStatus,
+      statusHistory: appended.statusHistory,
+      history: prevHist,
+      updatedAt: nowIso
+    });
+    db[collection][idx] = next;
+    addLogInternal(db, 'Mở lại yêu cầu', cfg.moduleLabel, next.code || next.id,
+      getStatusLabel(current.status) + ' → ' + getStatusLabel(targetStatus) + ' bởi ' + actor.name + ' | Lý do: ' + reason);
+    saveDb(db, { collection: collection, action: 'reopen', id: next.id, record: next });
+    if (collection === 'consultings') syncConsultingToPublic(next, 'update', db);
+    syncRequestStatusToSupabaseTable(collection, next, {
+      reason: reason,
+      actor: actor.name,
+      at: nowIso
+    });
     return { ok: true, item: next };
   }
 
@@ -1912,7 +2170,35 @@
     if (id) {
       var idx = db[collection].findIndex(function (x) { return x.id === id; });
       if (idx === -1) return { ok: false, message: 'Không tìm thấy bản ghi cần cập nhật.' };
-      var next = Object.assign({}, db[collection][idx], cleanPayload, { updatedAt: nowIso });
+      var currentItem = db[collection][idx];
+
+      // Enforce COMPLETED status lock + append-only immutable statusHistory for service request collections
+      if (COMPLETED_LOCK_COLLECTIONS[collection]) {
+        var nextStatusVal = Object.prototype.hasOwnProperty.call(cleanPayload, 'status') ? cleanPayload.status : currentItem.status;
+        var statusChanged = nextStatusVal !== currentItem.status;
+        if (isCompletedStatus(currentItem.status) && statusChanged) {
+          return {
+            ok: false,
+            locked: true,
+            message: 'Yêu cầu đã ở trạng thái HOÀN THÀNH và đã bị khóa. Chỉ Quản trị viên cấp cao mới có thể dùng chức năng "Mở lại yêu cầu" kèm lý do điều chỉnh.'
+          };
+        }
+        // Protect existing immutable history entries from being modified or truncated
+        if ('statusHistory' in cleanPayload) delete cleanPayload.statusHistory;
+        if (Array.isArray(currentItem.history) && Array.isArray(cleanPayload.history)) {
+          if (cleanPayload.history.length < currentItem.history.length) {
+            cleanPayload.history = currentItem.history.concat(cleanPayload.history);
+          }
+        }
+        if (statusChanged) {
+          var statusReasonText = m.reason || cleanPayload.result || m.detail || ('Chuyển trạng thái ' + getStatusLabel(currentItem.status) + ' → ' + getStatusLabel(nextStatusVal));
+          var appendedLog = appendImmutableStatusLog(collection, currentItem, nextStatusVal, statusReasonText, isCompletedStatus(nextStatusVal) ? 'complete' : 'status_change');
+          cleanPayload.statusHistory = appendedLog.statusHistory;
+          if (isCompletedStatus(nextStatusVal)) cleanPayload.completedAt = nowIso;
+        }
+      }
+
+      var next = Object.assign({}, currentItem, cleanPayload, { updatedAt: nowIso });
       db[collection][idx] = next;
       if (global.CASIC_STORAGE_SERVICE && global.CASIC_STORAGE_SERVICE.clearDeletedInDb) {
         global.CASIC_STORAGE_SERVICE.clearDeletedInDb(db, collection, next);
@@ -1920,6 +2206,9 @@
       addLogInternal(db, m.action || 'Sửa dữ liệu', m.module || collection, next.code || next.name || next.title || next.id, m.detail || 'Cập nhật bản ghi');
       saveDb(db, { collection: collection, action: 'update', id: next.id, record: next });
 
+      if (COMPLETED_LOCK_COLLECTIONS[collection] && next.status !== currentItem.status) {
+        syncRequestStatusToSupabaseTable(collection, next, null);
+      }
       if (collection === 'users') syncUserToPublic(next, 'update');
       if (collection === 'consultings') syncConsultingToPublic(next, 'update', db);
       if (collection === 'eventRegistrations') syncEventRegToPublic(next, 'update', db);
@@ -2361,6 +2650,10 @@
     createRoomBooking: createRoomBooking,
     updateRoomBooking: updateRoomBooking,
     deleteRoomBooking: deleteRoomBooking,
+    reopenCompletedRequest: reopenCompletedRequest,
+    isCompletedStatus: isCompletedStatus,
+    getStatusLabel: getStatusLabel,
+    getCurrentActor: getCurrentActor,
     createRescheduleDemo: createRescheduleDemo,
     processRescheduleRequest: processRescheduleRequest,
     upsertCancelRequest: upsertCancelRequest,

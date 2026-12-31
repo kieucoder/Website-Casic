@@ -80,6 +80,7 @@
     pending: { label: 'Chờ xác nhận', cls: 'pending' },
     pending_publish: { label: 'Chờ xuất bản', cls: 'pending' },
     confirmed: { label: 'Đã xác nhận', cls: 'confirmed' },
+    in_progress: { label: 'Đang thực hiện', cls: 'teal' },
     rejected: { label: 'Đã từ chối', cls: 'rejected' },
     canceled: { label: 'Đã hủy', cls: 'canceled' },
     completed: { label: 'Hoàn thành', cls: 'info' },
@@ -554,6 +555,140 @@
     });
   }
 
+  function renderStatusHistoryCard(item) {
+    var DS = global.CASIC_ADMIN_DATA;
+    var logs = Array.isArray(item && item.statusHistory) ? item.statusHistory.slice().reverse() : [];
+    var legacy = Array.isArray(item && item.history) ? item.history.slice().reverse() : [];
+    var totalCount = logs.length || legacy.length;
+
+    return (
+      '<div class="adm-form-card">' +
+        '<div class="adm-form-card__head">' +
+          '<div>' +
+            '<h2 class="adm-form-card__title">Nhật ký xử lý trạng thái (' + totalCount + ')</h2>' +
+            '<span class="adm-form-card__sub">Lịch sử bất biến được bảo vệ ở tầng cơ sở dữ liệu — không thể chỉnh sửa hoặc xóa.</span>' +
+          '</div>' +
+          '<span class="adm-badge adm-badge--neutral" style="font-size:0.72rem;">🔒 Chỉ đọc</span>' +
+        '</div>' +
+        '<div class="adm-form-card__body">' +
+          (logs.length
+            ? '<div class="adm-table-wrap"><table class="adm-table" style="font-size:0.82rem;">' +
+                '<thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Trạng thái trước</th><th>Trạng thái mới</th><th>Lý do / Ghi chú</th></tr></thead>' +
+                '<tbody>' +
+                  logs.map(function (h) {
+                    var isReopen = h.actionType === 'reopen';
+                    return '<tr' + (isReopen ? ' style="background:#fffbeb;"' : '') + '>' +
+                      '<td style="white-space:nowrap;">' + formatDateTimeVN(h.at) + '</td>' +
+                      '<td><strong>' + esc(h.actor || 'CASIC Admin') + '</strong><span class="adm-table__sub">' + esc(h.actorRole || 'Admin') + '</span></td>' +
+                      '<td>' + badge(h.previousStatus) + '</td>' +
+                      '<td>' + badge(h.newStatus) + (isReopen ? '<span class="adm-table__sub" style="color:#b45309;font-weight:700;">Mở lại yêu cầu</span>' : '') + '</td>' +
+                      '<td>' + esc(h.reason || '—') + '</td>' +
+                    '</tr>';
+                  }).join('') +
+                '</tbody></table></div>'
+            : (legacy.length
+              ? '<ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:0.84rem;">' +
+                  legacy.map(function (h) {
+                    return '<li><strong>' + formatDateTimeVN(h.at) + '</strong> — ' + esc(h.text) + '</li>';
+                  }).join('') + '</ul>'
+              : '<div class="adm-empty">Chưa có nhật ký thay đổi trạng thái.</div>')) +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderReopenPanel(opts) {
+    var DS = global.CASIC_ADMIN_DATA;
+    var actor = DS && DS.getCurrentActor ? DS.getCurrentActor() : { name: 'Admin', role: 'Super Admin', canReopen: true };
+    var o = opts || {};
+    var targets = o.targets || [
+      { value: 'in_progress', label: 'Đang thực hiện' },
+      { value: 'confirmed', label: 'Đã xác nhận' },
+      { value: 'pending', label: 'Chờ xác nhận' }
+    ];
+
+    var html =
+      '<div class="adm-alert adm-alert--info" style="margin-bottom:8px;border-left:4px solid #0B2A4A;">' +
+        '<strong>🔒 Đã khóa trạng thái HOÀN THÀNH</strong><br>' +
+        'Yêu cầu này đã hoàn thành và tự động khóa quy trình cập nhật trạng thái thông thường.' +
+      '</div>';
+
+    if (!actor.canReopen) {
+      html +=
+        '<div class="adm-alert adm-alert--warning" style="margin-bottom:0;">' +
+          'Tài khoản hiện tại (<strong>' + esc(actor.role) + '</strong>) không có quyền mở lại yêu cầu đã hoàn thành. Vui lòng liên hệ Quản trị viên cấp cao (Super Admin) nếu phát sinh sai sót nghiệp vụ.' +
+        '</div>';
+      return html;
+    }
+
+    html +=
+      '<div id="casicReopenWrap" style="border-top:1px dashed #e2e8f0;padding-top:12px;margin-top:4px;">' +
+        '<button type="button" class="adm-btn adm-btn--warning" id="casicReopenToggleBtn" style="width:100%;background:#fff7ed;color:#9a3412;border:1px solid #fdba74;">🔓 Mở lại yêu cầu (Quản trị cấp cao)</button>' +
+        '<div id="casicReopenFormBox" hidden style="margin-top:12px;padding:12px;border-radius:10px;background:#fffbeb;border:1px solid #fcd34d;display:flex;flex-direction:column;gap:10px;">' +
+          '<div style="font-size:0.8rem;color:#92400e;font-weight:600;">Xác nhận mở lại hồ sơ đã hoàn thành (ghi nhật ký bất biến)</div>' +
+          '<div class="adm-field" style="margin:0;">' +
+            '<label class="adm-label" for="casicReopenStatusSel">Trạng thái mới sau khi mở lại <span class="adm-req">*</span></label>' +
+            '<select class="adm-select" id="casicReopenStatusSel">' +
+              targets.map(function (t) { return '<option value="' + esc(t.value) + '">' + esc(t.label) + '</option>'; }).join('') +
+            '</select>' +
+          '</div>' +
+          '<div class="adm-field" style="margin:0;">' +
+            '<label class="adm-label" for="casicReopenReasonIn">Lý do điều chỉnh nghiệp vụ <span class="adm-req">*</span></label>' +
+            '<textarea class="adm-textarea" id="casicReopenReasonIn" rows="3" placeholder="Bắt buộc nhập lý do mở lại yêu cầu (tối thiểu 5 ký tự)..."></textarea>' +
+            '<span class="adm-field-err" id="casicReopenErr"></span>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;justify-content:flex-end;">' +
+            '<button type="button" class="adm-btn adm-btn--outline adm-btn--sm" id="casicReopenCancelBtn">Hủy</button>' +
+            '<button type="button" class="adm-btn adm-btn--primary adm-btn--sm" id="casicReopenConfirmBtn">Xác nhận mở lại</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    return html;
+  }
+
+  function bindReopenPanel(container, opts) {
+    var DS = global.CASIC_ADMIN_DATA;
+    var toggleBtn = container.querySelector('#casicReopenToggleBtn');
+    var formBox = container.querySelector('#casicReopenFormBox');
+    var cancelBtn = container.querySelector('#casicReopenCancelBtn');
+    var confirmBtn = container.querySelector('#casicReopenConfirmBtn');
+    var statusSel = container.querySelector('#casicReopenStatusSel');
+    var reasonIn = container.querySelector('#casicReopenReasonIn');
+    var errEl = container.querySelector('#casicReopenErr');
+    if (!toggleBtn || !formBox || !confirmBtn) return;
+
+    toggleBtn.addEventListener('click', function () {
+      formBox.hidden = !formBox.hidden;
+      if (!formBox.hidden && reasonIn) reasonIn.focus();
+    });
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', function () {
+        formBox.hidden = true;
+        if (errEl) errEl.textContent = '';
+      });
+    }
+    confirmBtn.addEventListener('click', function () {
+      if (errEl) errEl.textContent = '';
+      var reason = reasonIn ? reasonIn.value.trim() : '';
+      if (reason.length < 5) {
+        if (errEl) errEl.textContent = 'Bắt buộc nhập lý do điều chỉnh nghiệp vụ (tối thiểu 5 ký tự).';
+        if (reasonIn) reasonIn.focus();
+        return;
+      }
+      var res = DS.reopenCompletedRequest(opts.collection, opts.id, {
+        targetStatus: statusSel ? statusSel.value : 'in_progress',
+        reason: reason
+      });
+      if (!res.ok) {
+        if (errEl) errEl.textContent = res.message;
+        toast(res.message, 'danger');
+        return;
+      }
+      toast('Đã mở lại yêu cầu ' + (opts.code || '') + ' và ghi nhận nhật ký xử lý bất biến.', 'success');
+      if (typeof opts.onReopened === 'function') opts.onReopened(res.item);
+    });
+  }
+
   global.CASIC_ADMIN_UI = {
     esc: esc,
     pad2: pad2,
@@ -575,6 +710,9 @@
     exportToExcelCsv: exportToExcelCsv,
     printReportPdf: printReportPdf,
     upgradeRowActions: upgradeRowActions,
-    upgradeSearchFields: upgradeSearchFields
+    upgradeSearchFields: upgradeSearchFields,
+    renderStatusHistoryCard: renderStatusHistoryCard,
+    renderReopenPanel: renderReopenPanel,
+    bindReopenPanel: bindReopenPanel
   };
 })(window);

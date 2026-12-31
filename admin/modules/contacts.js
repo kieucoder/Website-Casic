@@ -51,6 +51,7 @@
             '<option value="new"' + (st.status === 'new' ? ' selected' : '') + '>Mới tiếp nhận</option>' +
             '<option value="processing"' + (st.status === 'processing' ? ' selected' : '') + '>Đang xử lý</option>' +
             '<option value="replied"' + (st.status === 'replied' ? ' selected' : '') + '>Đã phản hồi</option>' +
+            '<option value="completed"' + (st.status === 'completed' ? ' selected' : '') + '>Hoàn thành</option>' +
             '<option value="closed"' + (st.status === 'closed' ? ' selected' : '') + '>Đã đóng</option>' +
           '</select>' +
         '</div>' +
@@ -147,6 +148,8 @@
     var c = db.contacts.find(function (x) { return x.id === ctx.id; });
     if (!c) { UI.renderNotFound(container, { backHref: 'contacts.html', backLabel: 'Quay lại Liên hệ' }); return; }
 
+    var isCompletedLocked = DS.isCompletedStatus(c.status);
+
     container.innerHTML =
       '<div class="adm-page-head">' +
         '<div><h1 class="adm-page-title">Chi tiết liên hệ ' + UI.esc(c.code) + '</h1><p class="adm-page-sub">' + UI.esc(c.title) + '</p></div>' +
@@ -169,44 +172,63 @@
               '<div class="adm-dl__item adm-dl__item--full"><dt>Nội dung chi tiết</dt><dd>' + UI.esc(c.content) + '</dd></div>' +
             '</dl></div>' +
           '</div>' +
-          '<div class="adm-form-card">' +
-            '<div class="adm-form-card__head"><h2 class="adm-form-card__title">Lịch sử xử lý (' + (c.history || []).length + ')</h2></div>' +
-            '<div class="adm-form-card__body">' +
-              ((c.history || []).length
-                ? '<ul style="margin:0;padding-left:18px;font-size:0.84rem;display:flex;flex-direction:column;gap:8px;">' +
-                  c.history.slice().reverse().map(function (h) { return '<li><strong>' + UI.formatDateTimeVN(h.at) + '</strong> — ' + UI.esc(h.text) + '</li>'; }).join('') + '</ul>'
-                : '<div class="adm-empty">Chưa có lịch sử xử lý.</div>') +
-            '</div>' +
-          '</div>' +
+          UI.renderStatusHistoryCard(c) +
         '</div>' +
         '<aside class="adm-action-panel">' +
           '<div class="adm-action-panel__head">Phân loại &amp; Phản hồi</div>' +
           '<div class="adm-action-panel__body">' +
-            '<form id="ctReplyForm" style="display:flex;flex-direction:column;gap:12px;">' +
-              '<div class="adm-field"><label class="adm-label">Phân loại chủ đề</label><select class="adm-select" name="topic">' +
-                TOPICS.map(function (t) { return '<option value="' + UI.esc(t) + '"' + (c.topic === t ? ' selected' : '') + '>' + UI.esc(t) + '</option>'; }).join('') +
-              '</select></div>' +
-              '<div class="adm-field"><label class="adm-label">Trạng thái xử lý</label><select class="adm-select" name="status">' +
-                '<option value="new"' + (c.status === 'new' ? ' selected' : '') + '>Mới tiếp nhận</option>' +
-                '<option value="processing"' + (c.status === 'processing' ? ' selected' : '') + '>Đang xử lý</option>' +
-                '<option value="replied"' + (c.status === 'replied' ? ' selected' : '') + '>Đã phản hồi</option>' +
-                '<option value="closed"' + (c.status === 'closed' ? ' selected' : '') + '>Đã đóng</option>' +
-              '</select></div>' +
-              '<div class="adm-field"><label class="adm-label">Nội dung phản hồi / Ghi chú xử lý</label><textarea class="adm-textarea" name="replyText" placeholder="Nhập nội dung phản hồi gửi khách hàng hoặc ghi chú nội bộ..."></textarea></div>' +
-              '<button type="submit" class="adm-btn adm-btn--primary">Lưu cập nhật &amp; Phản hồi</button>' +
-            '</form>' +
+            (isCompletedLocked
+              ? UI.renderReopenPanel({
+                  collection: 'contacts',
+                  id: c.id,
+                  code: c.code,
+                  targets: [
+                    { value: 'processing', label: 'Đang xử lý' },
+                    { value: 'replied', label: 'Đã phản hồi' },
+                    { value: 'new', label: 'Mới tiếp nhận' }
+                  ]
+                })
+              : (
+                '<form id="ctReplyForm" style="display:flex;flex-direction:column;gap:12px;">' +
+                  '<div class="adm-field"><label class="adm-label">Phân loại chủ đề</label><select class="adm-select" name="topic">' +
+                    TOPICS.map(function (t) { return '<option value="' + UI.esc(t) + '"' + (c.topic === t ? ' selected' : '') + '>' + UI.esc(t) + '</option>'; }).join('') +
+                  '</select></div>' +
+                  '<div class="adm-field"><label class="adm-label">Trạng thái xử lý</label><select class="adm-select" name="status">' +
+                    '<option value="new"' + (c.status === 'new' ? ' selected' : '') + '>Mới tiếp nhận</option>' +
+                    '<option value="processing"' + (c.status === 'processing' ? ' selected' : '') + '>Đang xử lý</option>' +
+                    '<option value="replied"' + (c.status === 'replied' ? ' selected' : '') + '>Đã phản hồi</option>' +
+                    '<option value="completed"' + (c.status === 'completed' ? ' selected' : '') + '>Hoàn thành (Khóa)</option>' +
+                    '<option value="closed"' + (c.status === 'closed' ? ' selected' : '') + '>Đã đóng</option>' +
+                  '</select></div>' +
+                  '<div class="adm-field"><label class="adm-label">Nội dung phản hồi / Ghi chú xử lý</label><textarea class="adm-textarea" name="replyText" placeholder="Nhập nội dung phản hồi gửi khách hàng hoặc ghi chú nội bộ..."></textarea></div>' +
+                  '<button type="submit" class="adm-btn adm-btn--primary">Lưu cập nhật &amp; Phản hồi</button>' +
+                '</form>'
+              )) +
           '</div>' +
         '</aside>' +
       '</div>';
+
+    if (isCompletedLocked) {
+      UI.bindReopenPanel(container, {
+        collection: 'contacts',
+        id: c.id,
+        code: c.code,
+        onReopened: function () { ctx.refresh(); }
+      });
+      return;
+    }
 
     document.getElementById('ctReplyForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var f = e.target;
       var txt = f.replyText.value.trim();
       var hist = (c.history || []).slice();
-      hist.push({ at: new Date().toISOString(), text: txt ? ('Phản hồi (' + f.status.value + '): ' + txt) : ('Cập nhật phân loại "' + f.topic.value + '" • trạng thái ' + f.status.value) });
-      DS.upsertItem('contacts', c.id, { topic: f.topic.value, status: f.status.value, history: hist }, { module: 'Quản lý liên hệ', detail: 'Xử lý liên hệ ' + c.code });
-      UI.toast('Đã lưu phản hồi và cập nhật trạng thái liên hệ ' + c.code + '.', 'success');
+      hist.push({ at: new Date().toISOString(), text: txt ? ('Phản hồi (' + f.status.value + '): ' + txt) : ('Cập nhật phân loại "' + f.topic.value + '" • trạng thái ' + f.status.value), immutable: true });
+      var res = DS.upsertItem('contacts', c.id, { topic: f.topic.value, status: f.status.value, history: hist }, { module: 'Quản lý liên hệ', detail: 'Xử lý liên hệ ' + c.code, reason: txt || ('Cập nhật trạng thái ' + f.status.value) });
+      if (!res.ok) { UI.toast(res.message, 'danger'); return; }
+      UI.toast(f.status.value === 'completed'
+        ? ('Đã chuyển liên hệ ' + c.code + ' sang HOÀN THÀNH và khóa quy trình chỉnh sửa trạng thái.')
+        : ('Đã lưu phản hồi và cập nhật trạng thái liên hệ ' + c.code + '.'), 'success');
       ctx.refresh();
     });
   }

@@ -70,6 +70,7 @@
             '<option value="all">Tất cả trạng thái</option>' +
             '<option value="pending"' + (st.status === 'pending' ? ' selected' : '') + '>Chờ xác nhận</option>' +
             '<option value="confirmed"' + (st.status === 'confirmed' ? ' selected' : '') + '>Đã xác nhận</option>' +
+            '<option value="in_progress"' + (st.status === 'in_progress' ? ' selected' : '') + '>Đang thực hiện</option>' +
             '<option value="proposed"' + (st.status === 'proposed' ? ' selected' : '') + '>Đề xuất lịch khác</option>' +
             '<option value="completed"' + (st.status === 'completed' ? ' selected' : '') + '>Hoàn thành</option>' +
             '<option value="rejected"' + (st.status === 'rejected' ? ' selected' : '') + '>Đã từ chối</option>' +
@@ -88,7 +89,9 @@
                   '<td>' + UI.badge(c.status) + '</td>' +
                   '<td><div class="adm-row-actions">' +
                     '<a class="adm-btn adm-btn--primary adm-btn--xs" href="consulting-detail.html?id=' + encodeURIComponent(c.id) + '">Chi tiết &amp; Xử lý</a>' +
-                    '<a class="adm-btn adm-btn--outline adm-btn--xs" href="consulting-edit.html?id=' + encodeURIComponent(c.id) + '">Sửa</a>' +
+                    (DS.isCompletedStatus(c.status)
+                      ? '<span class="adm-badge adm-badge--neutral" style="font-size:0.72rem;" title="Yêu cầu đã hoàn thành và bị khóa chỉnh sửa trạng thái">🔒 Đã khóa</span>'
+                      : '<a class="adm-btn adm-btn--outline adm-btn--xs" href="consulting-edit.html?id=' + encodeURIComponent(c.id) + '">Sửa</a>') +
                     '<a class="adm-btn adm-btn--danger-outline adm-btn--xs" href="consulting-delete.html?id=' + encodeURIComponent(c.id) + '">Xóa</a>' +
                   '</div></td>' +
                 '</tr>'
@@ -111,6 +114,7 @@
     var existing = isEdit ? db.consultings.find(function (x) { return x.id === ctx.id; }) : null;
     if (isEdit && !existing) { UI.renderNotFound(container, { backHref: 'consulting.html', backLabel: 'Quay lại Tư vấn' }); return; }
     var advisors = getAdvisorList(db);
+    var isCompletedLocked = !!(isEdit && existing && DS.isCompletedStatus(existing.status));
 
     container.innerHTML =
       '<div class="adm-page-head">' +
@@ -148,13 +152,14 @@
             '<div class="adm-field"><label class="adm-label">Chuyên gia phụ trách</label><select class="adm-select" name="advisor">' +
               advisors.map(function (a) { return '<option value="' + UI.esc(a) + '"' + (existing && existing.advisor === a ? ' selected' : '') + '>' + UI.esc(a) + '</option>'; }).join('') +
             '</select></div>' +
-            '<div class="adm-field"><label class="adm-label">Trạng thái</label><select class="adm-select" name="status">' +
+            '<div class="adm-field"><label class="adm-label">Trạng thái' + (isCompletedLocked ? ' <span style="color:#b45309;font-weight:600;">(Đã khóa)</span>' : '') + '</label><select class="adm-select" name="status"' + (isCompletedLocked ? ' disabled title="Yêu cầu đã hoàn thành, không cho phép chỉnh sửa trạng thái"' : '') + '>' +
               '<option value="pending"' + (!existing || existing.status === 'pending' ? ' selected' : '') + '>Chờ xác nhận</option>' +
               '<option value="confirmed"' + (existing && existing.status === 'confirmed' ? ' selected' : '') + '>Đã xác nhận</option>' +
+              '<option value="in_progress"' + (existing && existing.status === 'in_progress' ? ' selected' : '') + '>Đang thực hiện</option>' +
               '<option value="proposed"' + (existing && existing.status === 'proposed' ? ' selected' : '') + '>Đề xuất lịch khác</option>' +
               '<option value="completed"' + (existing && existing.status === 'completed' ? ' selected' : '') + '>Hoàn thành</option>' +
               '<option value="rejected"' + (existing && existing.status === 'rejected' ? ' selected' : '') + '>Đã từ chối</option>' +
-            '</select></div>' +
+            '</select>' + (isCompletedLocked ? '<span class="adm-field-hint" style="color:#0B2A4A;">🔒 Yêu cầu đã <strong>HOÀN THÀNH</strong>. Chỉ Quản trị viên cấp cao có thể mở lại tại <a href="consulting-detail.html?id=' + encodeURIComponent(existing.id) + '" style="text-decoration:underline;font-weight:700;">trang Chi tiết</a>.</span>' : '') + '</div>' +
             '<div class="adm-field adm-field--full"><label class="adm-label">Nội dung cần tư vấn <span class="adm-req">*</span></label><textarea class="adm-textarea" name="content" required>' + UI.esc(existing ? existing.content : '') + '</textarea></div>' +
             '<div class="adm-field adm-field--full"><label class="adm-label">Kết quả / Ghi chú tư vấn</label><textarea class="adm-textarea" name="result">' + UI.esc(existing ? existing.result : '') + '</textarea></div>' +
           '</div></div>' +
@@ -184,10 +189,15 @@
         date: form.date.value,
         timeSlot: form.timeSlot.value.trim() || '08:00 – 09:30',
         advisor: form.advisor.value,
-        status: form.status.value,
+        status: isCompletedLocked ? 'completed' : form.status.value,
         content: form.content.value.trim(),
         result: form.result.value.trim()
       };
+      if (isCompletedLocked && form.status.value !== 'completed') {
+        errEl.textContent = 'Yêu cầu tư vấn đã ở trạng thái HOÀN THÀNH và đã bị khóa. Vui lòng dùng chức năng Mở lại yêu cầu tại trang Chi tiết.';
+        errEl.hidden = false;
+        return;
+      }
       if (!payload.customerName || !payload.phone || !payload.content || !payload.date) {
         errEl.textContent = 'Vui lòng nhập đầy đủ Họ tên, Số điện thoại, Ngày và Nội dung tư vấn.';
         errEl.hidden = false;
@@ -198,11 +208,16 @@
       payload.history = hist;
       if (!isEdit) payload.code = 'TV-2026-' + String(db.consultings.length + 1).padStart(3, '0');
 
-      DS.upsertItem('consultings', isEdit ? existing.id : null, payload, {
+      var resUp = DS.upsertItem('consultings', isEdit ? existing.id : null, payload, {
         module: 'Quản lý tư vấn',
         prefix: 'con',
         detail: (isEdit ? 'Cập nhật ' : 'Tạo mới ') + (isEdit ? existing.code : payload.code)
       });
+      if (!resUp.ok) {
+        errEl.textContent = resUp.message;
+        errEl.hidden = false;
+        return;
+      }
       UI.go('consulting.html', isEdit ? ('Đã cập nhật yêu cầu ' + existing.code + '.') : ('Đã tạo yêu cầu tư vấn ' + payload.code + '.'), 'success');
     });
   }
@@ -214,13 +229,14 @@
     var c = db.consultings.find(function (x) { return x.id === ctx.id; });
     if (!c) { UI.renderNotFound(container, { backHref: 'consulting.html', backLabel: 'Quay lại Tư vấn' }); return; }
     var advisors = getAdvisorList(db);
+    var isCompletedLocked = DS.isCompletedStatus(c.status);
 
     container.innerHTML =
       '<div class="adm-page-head">' +
-        '<div><h1 class="adm-page-title">Chi tiết yêu cầu tư vấn ' + UI.esc(c.code) + '</h1><p class="adm-page-sub">Phân công chuyên gia, xác nhận, từ chối và ghi nhận kết quả tư vấn.</p></div>' +
+        '<div><h1 class="adm-page-title">Chi tiết yêu cầu tư vấn ' + UI.esc(c.code) + '</h1><p class="adm-page-sub">Phân công chuyên gia, xác nhận, hoàn thành và theo dõi nhật ký xử lý bất biến.</p></div>' +
         '<div class="adm-page-actions">' +
           '<a class="adm-btn adm-btn--outline" href="consulting.html">← Quay lại danh sách</a>' +
-          '<a class="adm-btn adm-btn--primary" href="consulting-edit.html?id=' + encodeURIComponent(c.id) + '">Chỉnh sửa</a>' +
+          (isCompletedLocked ? '' : '<a class="adm-btn adm-btn--primary" href="consulting-edit.html?id=' + encodeURIComponent(c.id) + '">Chỉnh sửa</a>') +
           '<a class="adm-btn adm-btn--danger-outline" href="consulting-delete.html?id=' + encodeURIComponent(c.id) + '">Xóa</a>' +
         '</div>' +
       '</div>' +
@@ -240,50 +256,74 @@
               '<div class="adm-dl__item adm-dl__item--full"><dt>Kết quả / Ghi chú tư vấn</dt><dd>' + UI.esc(c.result || 'Chưa cập nhật') + '</dd></div>' +
             '</dl></div>' +
           '</div>' +
-          '<div class="adm-form-card">' +
-            '<div class="adm-form-card__head"><h2 class="adm-form-card__title">Lịch sử xử lý (' + (c.history || []).length + ')</h2></div>' +
-            '<div class="adm-form-card__body">' +
-              ((c.history || []).length
-                ? '<ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:0.84rem;">' +
-                  c.history.slice().reverse().map(function (h) {
-                    return '<li><strong>' + UI.formatDateTimeVN(h.at) + '</strong> — ' + UI.esc(h.text) + '</li>';
-                  }).join('') + '</ul>'
-                : '<div class="adm-empty">Chưa có lịch sử xử lý.</div>') +
-            '</div>' +
-          '</div>' +
+          UI.renderStatusHistoryCard(c) +
         '</div>' +
         '<aside class="adm-action-panel">' +
           '<div class="adm-action-panel__head">Điều phối &amp; Cập nhật kết quả</div>' +
           '<div class="adm-action-panel__body">' +
-            '<div class="adm-field"><label class="adm-label">Phân công chuyên gia</label><select class="adm-select" id="conDetAdvisor">' +
-              advisors.map(function (a) { return '<option value="' + UI.esc(a) + '"' + (c.advisor === a ? ' selected' : '') + '>' + UI.esc(a) + '</option>'; }).join('') +
-            '</select></div>' +
-            '<div class="adm-field"><label class="adm-label">Kết quả / Lý do phản hồi</label><textarea class="adm-textarea" id="conDetNote" placeholder="Nhập ghi chú phản hồi hoặc biên bản kết quả...">' + UI.esc(c.result || '') + '</textarea><span class="adm-field-err" id="conDetErr"></span></div>' +
-            '<button type="button" class="adm-btn adm-btn--success" id="conConfirmBtn">Xác nhận &amp; Phân công</button>' +
-            '<button type="button" class="adm-btn adm-btn--primary" id="conCompleteBtn">Cập nhật hoàn thành</button>' +
-            '<button type="button" class="adm-btn adm-btn--danger" id="conRejectBtn">Từ chối yêu cầu</button>' +
+            (isCompletedLocked
+              ? UI.renderReopenPanel({
+                  collection: 'consultings',
+                  id: c.id,
+                  code: c.code,
+                  targets: [
+                    { value: 'in_progress', label: 'Đang thực hiện' },
+                    { value: 'confirmed', label: 'Đã xác nhận' },
+                    { value: 'pending', label: 'Chờ xác nhận' }
+                  ]
+                })
+              : (
+                '<div class="adm-field"><label class="adm-label">Phân công chuyên gia</label><select class="adm-select" id="conDetAdvisor">' +
+                  advisors.map(function (a) { return '<option value="' + UI.esc(a) + '"' + (c.advisor === a ? ' selected' : '') + '>' + UI.esc(a) + '</option>'; }).join('') +
+                '</select></div>' +
+                '<div class="adm-field"><label class="adm-label">Kết quả / Lý do phản hồi</label><textarea class="adm-textarea" id="conDetNote" placeholder="Nhập ghi chú phản hồi hoặc biên bản kết quả...">' + UI.esc(c.result || '') + '</textarea><span class="adm-field-err" id="conDetErr"></span></div>' +
+                '<button type="button" class="adm-btn adm-btn--success" id="conConfirmBtn">Xác nhận &amp; Phân công</button>' +
+                '<button type="button" class="adm-btn adm-btn--outline" id="conInProgressBtn">Chuyển Đang thực hiện</button>' +
+                '<button type="button" class="adm-btn adm-btn--primary" id="conCompleteBtn">✓ Cập nhật Hoàn thành (Khóa)</button>' +
+                '<button type="button" class="adm-btn adm-btn--danger" id="conRejectBtn">Từ chối yêu cầu</button>'
+              )) +
           '</div>' +
         '</aside>' +
       '</div>';
+
+    if (isCompletedLocked) {
+      UI.bindReopenPanel(container, {
+        collection: 'consultings',
+        id: c.id,
+        code: c.code,
+        onReopened: function () { ctx.refresh(); }
+      });
+      return;
+    }
 
     var advEl = document.getElementById('conDetAdvisor');
     var noteEl = document.getElementById('conDetNote');
     var errEl = document.getElementById('conDetErr');
 
     function applyAction(nextStatus, logText) {
-      var hist = (c.history || []).concat([{ at: new Date().toISOString(), text: logText }]);
-      DS.upsertItem('consultings', c.id, {
+      var hist = (c.history || []).concat([{ at: new Date().toISOString(), text: logText, immutable: true }]);
+      var res = DS.upsertItem('consultings', c.id, {
         status: nextStatus,
         advisor: advEl.value,
         result: noteEl.value.trim(),
         history: hist
-      }, { module: 'Quản lý tư vấn', detail: logText });
-      UI.toast('Đã cập nhật yêu cầu ' + c.code + '.', 'success');
+      }, { module: 'Quản lý tư vấn', detail: logText, reason: noteEl.value.trim() || logText });
+      if (!res.ok) {
+        errEl.textContent = res.message;
+        UI.toast(res.message, 'danger');
+        return;
+      }
+      UI.toast(nextStatus === 'completed'
+        ? ('Đã chuyển ' + c.code + ' sang HOÀN THÀNH và khóa quy trình chỉnh sửa trạng thái.')
+        : ('Đã cập nhật yêu cầu ' + c.code + '.'), 'success');
       ctx.refresh();
     }
 
     document.getElementById('conConfirmBtn').addEventListener('click', function () {
       applyAction('confirmed', 'Xác nhận lịch tư vấn & phân công ' + advEl.value);
+    });
+    document.getElementById('conInProgressBtn').addEventListener('click', function () {
+      applyAction('in_progress', 'Đang thực hiện tư vấn cùng ' + advEl.value);
     });
     document.getElementById('conCompleteBtn').addEventListener('click', function () {
       applyAction('completed', 'Cập nhật hoàn thành tư vấn: ' + (noteEl.value.trim() || 'Đã hoàn tất'));
